@@ -40,6 +40,11 @@ import VisibilityRoundedIcon from "@mui/icons-material/VisibilityRounded";
 import VolumeOffRoundedIcon from "@mui/icons-material/VolumeOffRounded";
 import VolumeUpRoundedIcon from "@mui/icons-material/VolumeUpRounded";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
+import FilterAltRoundedIcon from "@mui/icons-material/FilterAltRounded";
+import InboxRoundedIcon from "@mui/icons-material/InboxRounded";
+import MailOutlineRoundedIcon from "@mui/icons-material/MailOutlineRounded";
+import NotificationImportantRoundedIcon from "@mui/icons-material/NotificationImportantRounded";
+import SettingsRoundedIcon from "@mui/icons-material/SettingsRounded";
 import type { SelectedVideo, VerticalVideoItem, VideoFormat, VideoKind } from "../../lib/types";
 
 export const RV_EASE = [0.22, 1, 0.36, 1] as const;
@@ -131,6 +136,11 @@ export const ICON_MAP = {
   pause: PauseRoundedIcon,
   eye: VisibilityRoundedIcon,
   expandFull: OpenInFullRoundedIcon,
+  mail: MailOutlineRoundedIcon,
+  inbox: InboxRoundedIcon,
+  alert: NotificationImportantRoundedIcon,
+  filter: FilterAltRoundedIcon,
+  settings: SettingsRoundedIcon,
   longVideo: LongVideoSvg,
   shortVideo: ShortVideoSvg,
 } as const;

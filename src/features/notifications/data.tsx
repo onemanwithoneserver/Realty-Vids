@@ -1,4 +1,6 @@
 import { useMemo, useState } from "react";
+import type { IconName } from "../../components/common/data";
+import { IMAGES } from "../../lib/assets";
 import { useViewport } from "../../lib/viewport";
 
 export const page = { path: "/notifications", label: "Notifications" } as const;
@@ -13,6 +15,11 @@ export interface NotificationItem {
   summary: string;
   reason: NotificationReason;
   reasonLabel: string;
+  metric: string;
+  actionLabel: string;
+  thumbnail: string;
+  hasVideo: boolean;
+  group: "Today" | "Earlier";
   time: string;
   unread: boolean;
   saved: boolean;
@@ -26,6 +33,52 @@ export interface CustomNotificationFilter {
   query: string;
 }
 
+export const REASON_META: Record<
+  NotificationReason,
+  {
+    label: string;
+    icon: IconName;
+    pillClass: string;
+    dotClass: string;
+  }
+> = {
+  opportunity: {
+    label: "Deals",
+    icon: "spark",
+    pillClass: "bg-[var(--emerald-soft)] text-[var(--emerald)] border border-[var(--emerald)]/25",
+    dotClass: "bg-[var(--emerald)]",
+  },
+  insight: {
+    label: "Insights",
+    icon: "play",
+    pillClass: "bg-[var(--save-soft)] text-[var(--save)] border border-[var(--save)]/25",
+    dotClass: "bg-[var(--save)]",
+  },
+  property: {
+    label: "Resale",
+    icon: "verified",
+    pillClass: "bg-[var(--amber-soft)] text-[var(--amber)] border border-[var(--amber)]/25",
+    dotClass: "bg-[var(--amber)]",
+  },
+  project: {
+    label: "Projects",
+    icon: "apartment",
+    pillClass: "bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent-border)]",
+    dotClass: "bg-[var(--accent)]",
+  },
+};
+
+export const REASON_FILTER_OPTIONS: readonly {
+  id: NotificationReason | "all";
+  label: string;
+}[] = [
+  { id: "all", label: "All Types" },
+  { id: "opportunity", label: "Deals" },
+  { id: "project", label: "Projects" },
+  { id: "property", label: "Resale" },
+  { id: "insight", label: "Insights" },
+] as const;
+
 export const INITIAL_NOTIFICATIONS: readonly NotificationItem[] = [
   {
     id: "notif-1",
@@ -35,6 +88,11 @@ export const INITIAL_NOTIFICATIONS: readonly NotificationItem[] = [
     summary: "Updated phase inventory & verified architectural walkthrough added.",
     reason: "opportunity",
     reasonLabel: "Verified Deal",
+    metric: "-8% vs Comp",
+    actionLabel: "View Deal",
+    thumbnail: IMAGES.discover03,
+    hasVideo: true,
+    group: "Today",
     time: "14m ago",
     unread: true,
     saved: true,
@@ -48,6 +106,11 @@ export const INITIAL_NOTIFICATIONS: readonly NotificationItem[] = [
     summary: "12-minute video breakdown of Q4 registered transactions across Worli.",
     reason: "insight",
     reasonLabel: "Expert Briefing",
+    metric: "12m Video",
+    actionLabel: "Play Briefing",
+    thumbnail: IMAGES.lounge,
+    hasVideo: true,
+    group: "Today",
     time: "1h ago",
     unread: true,
     saved: false,
@@ -61,6 +124,11 @@ export const INITIAL_NOTIFICATIONS: readonly NotificationItem[] = [
     summary: "Includes evening seafront drone pass and podium amenity inspection.",
     reason: "project",
     reasonLabel: "New Film",
+    metric: "4K HDR",
+    actionLabel: "Watch Tour",
+    thumbnail: IMAGES.tower,
+    hasVideo: true,
+    group: "Today",
     time: "3h ago",
     unread: true,
     saved: false,
@@ -74,6 +142,11 @@ export const INITIAL_NOTIFICATIONS: readonly NotificationItem[] = [
     summary: "All title checks cleared for confidential private viewing slots.",
     reason: "property",
     reasonLabel: "Doc Verified",
+    metric: "OC & NOC",
+    actionLabel: "Open Dossier",
+    thumbnail: IMAGES.interior,
+    hasVideo: false,
+    group: "Today",
     time: "6h ago",
     unread: false,
     saved: true,
@@ -87,6 +160,11 @@ export const INITIAL_NOTIFICATIONS: readonly NotificationItem[] = [
     summary: "2 ready 3 BHK units remain in this verified allocation.",
     reason: "opportunity",
     reasonLabel: "Expiring Soon",
+    metric: "6d Window",
+    actionLabel: "Inspect Deal",
+    thumbnail: IMAGES.skyline,
+    hasVideo: false,
+    group: "Earlier",
     time: "1d ago",
     unread: false,
     saved: false,
@@ -100,6 +178,11 @@ export const INITIAL_NOTIFICATIONS: readonly NotificationItem[] = [
     summary: "Structure topping-out video and facade sample review added.",
     reason: "project",
     reasonLabel: "Milestone",
+    metric: "Q2 Handover",
+    actionLabel: "View Project",
+    thumbnail: IMAGES.discover04,
+    hasVideo: true,
+    group: "Earlier",
     time: "2d ago",
     unread: false,
     saved: false,
@@ -113,10 +196,15 @@ export const INITIAL_CUSTOM_FILTERS: readonly CustomNotificationFilter[] = [
   { id: "cf-films", label: "New Films & Briefings", reason: "insight", query: "" },
 ];
 
-export const CHANNEL_OPTIONS = [
-  { id: "inbox", label: "In-App Inbox", detail: "Instant real-time stream" },
-  { id: "email", label: "Email Summary", detail: "Morning digest with dossiers" },
-  { id: "whatsapp", label: "Priority Alerts", detail: "High-conviction deals only" },
+export const CHANNEL_OPTIONS: readonly {
+  id: string;
+  label: string;
+  detail: string;
+  icon: IconName;
+}[] = [
+  { id: "inbox", label: "In-App Inbox", detail: "Instant real-time stream", icon: "mobile" },
+  { id: "email", label: "Email Summary", detail: "Morning digest with dossiers", icon: "mail" },
+  { id: "whatsapp", label: "Priority Alerts", detail: "High-conviction deals only", icon: "alert" },
 ] as const;
 
 export const DIGEST_FREQUENCIES = ["Instant", "Daily", "Weekly"] as const;
@@ -125,7 +213,7 @@ export const SUBSCRIBED_SOURCES = [
   "The Reserve · Alibaug",
   "Aurelia Residences · Worli",
   "Rhea Mehta · Insights",
-  "Parkside · Lower Parel",
+  "Parkside Residences · Lower Parel",
   "Altamount Road Resale",
 ] as const;
 
@@ -146,6 +234,7 @@ export function useNotificationsInbox(actions: NotificationsPageProps) {
   ]);
   const [box, setBox] = useState<"inbox" | "saved" | "done">("inbox");
   const [onlyUnread, setOnlyUnread] = useState(false);
+  const [reasonFilter, setReasonFilter] = useState<NotificationReason | "all">("all");
   const [sourceFilter, setSourceFilter] = useState<string>("All");
   const [activeFilterId, setActiveFilterId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
@@ -162,30 +251,32 @@ export function useNotificationsInbox(actions: NotificationsPageProps) {
   const sources = useMemo(() => {
     const map = new Map<string, number>();
     for (const item of items) {
-      if (!item.done) {
+      if (!item.done && !mutedSources.has(item.source)) {
         map.set(item.source, (map.get(item.source) ?? 0) + 1);
       }
     }
     return Array.from(map.entries());
-  }, [items]);
+  }, [items, mutedSources]);
 
   const counts = useMemo(
     () => ({
-      inbox: items.filter((i) => !i.done).length,
-      unread: items.filter((i) => !i.done && i.unread).length,
+      inbox: items.filter((i) => !i.done && !mutedSources.has(i.source)).length,
+      unread: items.filter((i) => !i.done && i.unread && !mutedSources.has(i.source)).length,
       saved: items.filter((i) => i.saved).length,
       done: items.filter((i) => i.done).length,
     }),
-    [items],
+    [items, mutedSources],
   );
 
   const visibleItems = useMemo(() => {
     const q = search.trim().toLowerCase();
     return items.filter((item) => {
       if (box === "inbox" && item.done) return false;
+      if (box === "inbox" && mutedSources.has(item.source)) return false;
       if (box === "saved" && !item.saved) return false;
       if (box === "done" && !item.done) return false;
       if (onlyUnread && !item.unread) return false;
+      if (reasonFilter !== "all" && item.reason !== reasonFilter) return false;
       if (sourceFilter !== "All" && item.source !== sourceFilter) return false;
       if (activeCustomFilter) {
         if (activeCustomFilter.reason !== "all" && item.reason !== activeCustomFilter.reason) {
@@ -202,12 +293,45 @@ export function useNotificationsInbox(actions: NotificationsPageProps) {
       }
       if (q) {
         const hay =
-          `${item.source} ${item.title} ${item.summary} ${item.reasonLabel}`.toLowerCase();
+          `${item.source} ${item.sourceMeta} ${item.title} ${item.summary} ${item.reasonLabel} ${item.metric}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [activeCustomFilter, box, items, onlyUnread, search, sourceFilter]);
+  }, [
+    activeCustomFilter,
+    box,
+    items,
+    mutedSources,
+    onlyUnread,
+    reasonFilter,
+    search,
+    sourceFilter,
+  ]);
+
+  const groupedItems = useMemo(() => {
+    const today = visibleItems.filter((item) => item.group === "Today");
+    const earlier = visibleItems.filter((item) => item.group === "Earlier");
+    const groups: { label: "Today" | "Earlier"; items: NotificationItem[] }[] = [];
+    if (today.length > 0) groups.push({ label: "Today", items: today });
+    if (earlier.length > 0) groups.push({ label: "Earlier", items: earlier });
+    return groups;
+  }, [visibleItems]);
+
+  const hasActiveFilters =
+    onlyUnread ||
+    reasonFilter !== "all" ||
+    sourceFilter !== "All" ||
+    activeFilterId !== null ||
+    search.trim().length > 0;
+
+  const resetAllFilters = () => {
+    setOnlyUnread(false);
+    setReasonFilter("all");
+    setSourceFilter("All");
+    setActiveFilterId(null);
+    setSearch("");
+  };
 
   const toggleSelect = (id: string) => {
     setSelectedIds((prev) => {
@@ -278,6 +402,7 @@ export function useNotificationsInbox(actions: NotificationsPageProps) {
       query: "",
     };
     setCustomFilters((prev) => [...prev, created]);
+    setBox("inbox");
     setActiveFilterId(created.id);
     setNewFilterName("");
     setNewFilterReason("all");
@@ -304,9 +429,15 @@ export function useNotificationsInbox(actions: NotificationsPageProps) {
       const next = new Set(prev);
       const muting = !next.has(source);
       muting ? next.add(source) : next.delete(source);
+      if (muting && sourceFilter === source) setSourceFilter("All");
       onShareFeedback(`${source} ${muting ? "muted" : "unmuted"}.`);
       return next;
     });
+  };
+
+  const clearMutedSources = () => {
+    setMutedSources(new Set());
+    onShareFeedback("All muted projects and creators restored.");
   };
 
   const openNotificationTarget = (item: NotificationItem) => {
@@ -322,6 +453,8 @@ export function useNotificationsInbox(actions: NotificationsPageProps) {
     setBox,
     onlyUnread,
     setOnlyUnread,
+    reasonFilter,
+    setReasonFilter,
     sourceFilter,
     setSourceFilter,
     activeFilterId,
@@ -343,6 +476,9 @@ export function useNotificationsInbox(actions: NotificationsPageProps) {
     sources,
     counts,
     visibleItems,
+    groupedItems,
+    hasActiveFilters,
+    resetAllFilters,
     toggleSelect,
     toggleSelectAll,
     toggleSave,
@@ -354,6 +490,7 @@ export function useNotificationsInbox(actions: NotificationsPageProps) {
     removeCustomFilter,
     toggleChannel,
     toggleMuteSource,
+    clearMutedSources,
     openNotificationTarget,
   };
 }

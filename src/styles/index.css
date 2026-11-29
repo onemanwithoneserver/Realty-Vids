@@ -1511,7 +1511,12 @@
     top: 50%;
     width: 160%;
     aspect-ratio: 1;
-    background: conic-gradient(from 0deg, transparent 0deg, rgba(200, 30, 50, 0.22) 55deg, transparent 60deg);
+    background: conic-gradient(
+      from 0deg,
+      transparent 0deg,
+      rgba(200, 30, 50, 0.22) 55deg,
+      transparent 60deg
+    );
     border-radius: 50%;
     transform: translate(-50%, -50%);
     animation: rv-radar-sweep 5s linear infinite;
