@@ -63,13 +63,13 @@ export function MobileTabBar({
         aria-label={feedItem.label}
         title={feedItem.label}
         aria-current={isFeedActive ? "page" : undefined}
-        className={`pointer-events-auto w-[48px] h-[48px] rounded-full shrink-0 grid place-items-center transition-all duration-200 ${
+        className={`group/nav pointer-events-auto w-[48px] h-[48px] rounded-full shrink-0 grid place-items-center transition-all duration-200 ${
           isFeedActive
             ? "rv-accent-fill border border-white/35 scale-[1.03]"
             : "ios-glass-heavy border border-[var(--border-strong)] text-[var(--text-primary)] hover:scale-[1.03]"
         }`}
       >
-        <NavIcon name={feedItem.icon} active={isFeedActive} size={22} />
+        <NavIcon name={feedItem.icon} active={isFeedActive} size={23} />
       </m.button>
 
       <div className="pointer-events-auto flex-1 h-[48px] p-1 rounded-full ios-glass-heavy border border-[var(--border-strong)] grid grid-cols-5 items-center gap-0.5">
@@ -81,7 +81,7 @@ export function MobileTabBar({
               type="button"
               onClick={() => onSelectSection(item.id)}
               aria-current={isActive ? "page" : undefined}
-              className={`relative isolate h-full rounded-full flex flex-col items-center justify-center gap-0.5 border-0 bg-transparent transition rv-pressable ${
+              className={`group/nav relative isolate h-full rounded-full flex flex-col items-center justify-center gap-0.5 border-0 bg-transparent transition rv-pressable ${
                 isActive
                   ? "text-white font-bold"
                   : "text-[var(--text-secondary)] font-semibold hover:text-[var(--text-primary)]"
@@ -95,7 +95,7 @@ export function MobileTabBar({
                 />
               )}
               <span className="relative z-10 inline-flex items-center justify-center">
-                <NavIcon name={item.icon} active={isActive} size={18} />
+                <NavIcon name={item.icon} active={isActive} size={20} />
               </span>
               <span className="relative z-10 text-[9px] leading-none tracking-[-0.01em] truncate max-w-full px-0.5">
                 {item.label}
@@ -109,7 +109,7 @@ export function MobileTabBar({
           onClick={onNotify}
           aria-label="Notifications"
           aria-current={isNotificationsActive ? "page" : undefined}
-          className={`relative isolate h-full rounded-full flex flex-col items-center justify-center gap-0.5 border-0 bg-transparent transition rv-pressable ${
+          className={`group/nav relative isolate h-full rounded-full flex flex-col items-center justify-center gap-0.5 border-0 bg-transparent transition rv-pressable ${
             isNotificationsActive
               ? "text-white font-bold"
               : "text-[var(--text-secondary)] font-semibold hover:text-[var(--text-primary)]"
@@ -123,7 +123,7 @@ export function MobileTabBar({
             />
           )}
           <span className="relative z-10 inline-flex items-center justify-center">
-            <NavIcon name="notifications" active={isNotificationsActive} size={18} />
+            <NavIcon name="notifications" active={isNotificationsActive} size={20} />
             {!isNotificationsActive && (
               <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
             )}
@@ -153,8 +153,8 @@ export function MobileTabBar({
           )}
           <span className="relative z-10 inline-flex items-center justify-center">
             <span
-              className={`w-4 h-4 rounded-full text-[8px] font-bold grid place-items-center ${
-                isProfileActive ? "bg-white text-[var(--accent)]" : "rv-accent-fill text-white"
+              className={`w-[19px] h-[19px] rounded-full text-[8px] font-bold grid place-items-center ${
+                isProfileActive ? "bg-white text-[#b81434]" : "rv-accent-fill text-white"
               }`}
             >
               {USER_PROFILE.initials}

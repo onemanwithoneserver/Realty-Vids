@@ -51,13 +51,13 @@ export function DesktopSidebar({
               onClick={onToggleSidebarPin}
               aria-label={sidebarPinned ? "Auto-collapse sidebar on hover" : "Keep sidebar open"}
               title={sidebarPinned ? "Auto-collapse on hover" : "Pin sidebar open"}
-              className={`w-8 h-8 rounded-[8px] grid place-items-center border transition shrink-0 ${
+              className={`group/nav w-8 h-8 rounded-[8px] grid place-items-center border transition shrink-0 ${
                 sidebarPinned
                   ? "bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent)]"
                   : "bg-transparent border-transparent text-[var(--text-tertiary)] hover:bg-[var(--bg-chip)] hover:text-[var(--text-primary)]"
               }`}
             >
-              <NavIcon name="collapse" active={sidebarPinned} size={18} />
+              <NavIcon name="collapse" active={sidebarPinned} size={19} />
             </button>
           )}
         </div>
@@ -83,7 +83,7 @@ export function DesktopSidebar({
                 title={!expanded ? item.label : undefined}
                 aria-label={item.label}
                 aria-current={isActive ? "page" : undefined}
-                className={`relative isolate w-full h-12 rounded-[8px] flex items-center border-0 transition-colors ${
+                className={`group/nav relative isolate w-full h-12 rounded-[8px] flex items-center border-0 transition-colors ${
                   expanded ? "px-3 gap-3.5 justify-start" : "justify-center px-0"
                 } ${
                   isActive
@@ -99,7 +99,7 @@ export function DesktopSidebar({
                   />
                 )}
                 <span className="relative z-10 inline-flex items-center justify-center shrink-0">
-                  <NavIcon name={item.icon} active={isActive} size={23} />
+                  <NavIcon name={item.icon} active={isActive} size={24} />
                 </span>
                 {expanded && (
                   <span className="relative z-10 flex-1 text-left text-[14px] tracking-[-0.01em] whitespace-nowrap truncate">
@@ -126,7 +126,7 @@ export function DesktopSidebar({
             onClick={onOpenLists}
             title={!expanded ? `My Lists (${savedCount + 7})` : undefined}
             aria-label="My Lists"
-            className={`relative isolate w-full h-12 rounded-[8px] flex items-center border-0 transition-colors ${
+            className={`group/nav relative isolate w-full h-12 rounded-[8px] flex items-center border-0 transition-colors ${
               expanded ? "px-3 gap-3.5 justify-start" : "justify-center px-0"
             } ${
               currentView === "lists"
@@ -142,7 +142,7 @@ export function DesktopSidebar({
               />
             )}
             <span className="relative z-10 inline-flex items-center justify-center shrink-0">
-              <NavIcon name="lists" active={currentView === "lists"} size={23} />
+              <NavIcon name="lists" active={currentView === "lists"} size={24} />
               {!expanded && savedCount + 7 > 0 && (
                 <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 rounded-full rv-save-fill text-white text-[10px] font-bold grid place-items-center tabular">
                   {savedCount + 7}
@@ -172,7 +172,7 @@ export function DesktopSidebar({
             onClick={onNotify}
             title={!expanded ? "Notifications" : undefined}
             aria-label="Notifications"
-            className={`relative isolate w-full h-12 rounded-[8px] flex items-center border-0 transition-colors ${
+            className={`group/nav relative isolate w-full h-12 rounded-[8px] flex items-center border-0 transition-colors ${
               expanded ? "px-3 gap-3.5 justify-start" : "justify-center px-0"
             } ${
               currentView === "notifications"
@@ -188,9 +188,9 @@ export function DesktopSidebar({
               />
             )}
             <span className="relative z-10 inline-flex items-center justify-center shrink-0">
-              <NavIcon name="notifications" active={currentView === "notifications"} size={23} />
+              <NavIcon name="notifications" active={currentView === "notifications"} size={24} />
               {!expanded && (
-                <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-[var(--accent)]" />
+                <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-[var(--accent)] ring-2 ring-[var(--bg-page)]" />
               )}
             </span>
             {expanded && (

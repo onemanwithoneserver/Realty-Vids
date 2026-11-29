@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { m } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 import type { Section, View } from "../../lib/types";
 
 export type NavIconId =
@@ -108,102 +108,239 @@ function NormalOutlineBody({ name }: { name: NavIconId }) {
   }
 }
 
-function ThreeDIconBody({ name, uid }: { name: NavIconId; uid: string }) {
+function ThreeDIconBody({
+  name,
+  uid,
+  animateParts,
+}: {
+  name: NavIconId;
+  uid: string;
+  animateParts: boolean;
+}) {
   switch (name) {
     case "feed":
       return (
         <>
           <defs>
-            <linearGradient id={`${uid}-roof`} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#ff9a76" />
-              <stop offset="55%" stopColor="#f43f5e" />
-              <stop offset="100%" stopColor="#be123c" />
-            </linearGradient>
             <linearGradient id={`${uid}-wall`} x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#ffffff" />
-              <stop offset="100%" stopColor="#ffd6dc" />
+              <stop offset="100%" stopColor="#f1f5f9" />
+            </linearGradient>
+            <linearGradient id={`${uid}-side`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#e2e8f0" />
+              <stop offset="100%" stopColor="#cbd5e1" />
+            </linearGradient>
+            <linearGradient id={`${uid}-roof`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#fef9c3" />
+              <stop offset="52%" stopColor="#fde047" />
+              <stop offset="100%" stopColor="#facc15" />
+            </linearGradient>
+            <linearGradient id={`${uid}-roof-side`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#fde047" />
+              <stop offset="100%" stopColor="#eab308" />
             </linearGradient>
             <linearGradient id={`${uid}-door`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#fde047" />
-              <stop offset="100%" stopColor="#d97706" />
+              <stop offset="0%" stopColor="#fef08a" />
+              <stop offset="100%" stopColor="#f59e0b" />
             </linearGradient>
           </defs>
           <path
-            d="M4 10.6C4 9.95 4.32 9.34 4.86 8.97L10.86 4.86C11.55 4.39 12.45 4.39 13.14 4.86L19.14 8.97C19.68 9.34 20 9.95 20 10.6V17.5C20 19.16 18.66 20.5 17 20.5H7C5.34 20.5 4 19.16 4 17.5V10.6Z"
+            d="M4 10.6L10.2 5.4L16.4 10.6V18.8C16.4 19.75 15.65 20.5 14.7 20.5H5.7C4.75 20.5 4 19.75 4 18.8V10.6Z"
             fill={`url(#${uid}-wall)`}
-            stroke="rgba(190,18,60,0.22)"
-            strokeWidth="0.6"
           />
           <path
-            d="M2.6 10.8C2.1 10.2 2.2 9.3 2.84 8.85L10.7 3.3C11.48 2.75 12.52 2.75 13.3 3.3L21.16 8.85C21.8 9.3 21.9 10.2 21.4 10.8C20.92 11.38 20.06 11.45 19.45 11.02L12 5.75L4.55 11.02C3.94 11.45 3.08 11.38 2.6 10.8Z"
-            fill={`url(#${uid}-roof)`}
+            d="M16.4 10.6L20.2 9.4V17.6C20.2 18.45 19.65 19.2 18.85 19.5L15.6 20.42C16.1 20.1 16.4 19.5 16.4 18.8V10.6Z"
+            fill={`url(#${uid}-side)`}
           />
-          <rect x="9.5" y="13.2" width="5" height="7.3" rx="2" fill={`url(#${uid}-door)`} />
-          <ellipse cx="12" cy="5.4" rx="2.4" ry="0.6" fill="rgba(255,255,255,0.45)" />
+          <path d="M17.5 12.2L19.1 11.7V15.2L17.5 15.7V12.2Z" fill="#334155" />
+          <path
+            d="M4 11.3L10.2 6.2L16.4 11.3V12.4L10.2 7.3L4 12.4V11.3Z"
+            fill="rgba(15,23,42,0.14)"
+          />
+          <m.g
+            style={{ transformOrigin: "10.2px 20.5px", transformBox: "view-box" }}
+            initial={animateParts ? { scaleY: 0.6, opacity: 0.7 } : false}
+            animate={{ scaleY: 1, opacity: 1 }}
+            transition={{ duration: 0.45, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <path
+              d="M8.1 20.5V15.8C8.1 14.55 9.05 13.6 10.2 13.6C11.35 13.6 12.3 14.55 12.3 15.8V20.5H8.1Z"
+              fill="#7f1d1d"
+            />
+            <path
+              d="M8.65 20.5V15.9C8.65 14.95 9.35 14.2 10.2 14.2C11.05 14.2 11.75 14.95 11.75 15.9V20.5H8.65Z"
+              fill={`url(#${uid}-door)`}
+            />
+            <circle cx="11.05" cy="17.4" r="0.42" fill="#ffffff" />
+          </m.g>
+          <circle cx="10.2" cy="10.3" r="1.2" fill="#0284c7" />
+          <path
+            d="M9.5 9.8C9.8 9.45 10.35 9.35 10.8 9.6"
+            stroke="#ffffff"
+            strokeWidth="0.65"
+            strokeLinecap="round"
+            fill="none"
+          />
+          <m.g
+            style={{ transformOrigin: "11px 7px", transformBox: "view-box" }}
+            initial={animateParts ? { y: -2.6, scale: 1.06 } : false}
+            animate={{ y: 0, scale: 1 }}
+            transition={{ duration: 0.5, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <path
+              d="M10.2 3.8L13.9 3.6L21.1 8.8C21.6 9.15 21.65 9.85 21.2 10.3C20.8 10.7 20.2 10.75 19.7 10.45L16.9 9.7L10.2 3.8Z"
+              fill={`url(#${uid}-roof-side)`}
+            />
+            <path
+              d="M2.7 10.5C2.25 9.95 2.35 9.15 2.9 8.7L9.45 3.65C9.9 3.3 10.5 3.3 10.95 3.65L17.5 8.7C18.05 9.15 18.15 9.95 17.7 10.5C17.25 11.02 16.5 11.1 15.95 10.68L10.2 6.1L4.45 10.68C3.9 11.1 3.15 11.02 2.7 10.5Z"
+              fill={`url(#${uid}-roof)`}
+            />
+            <path
+              d="M3.6 9.2L10.1 4.15L13.4 3.95"
+              stroke="#ffffff"
+              strokeWidth="0.7"
+              strokeLinecap="round"
+              fill="none"
+              opacity="0.9"
+            />
+          </m.g>
         </>
       );
     case "discover":
       return (
         <>
           <defs>
-            <linearGradient id={`${uid}-ring`} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#67e8f9" />
-              <stop offset="50%" stopColor="#0ea5e9" />
-              <stop offset="100%" stopColor="#1d4ed8" />
-            </linearGradient>
-            <radialGradient id={`${uid}-face`} cx="35%" cy="30%" r="70%">
+            <linearGradient id={`${uid}-bezel`} x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stopColor="#ffffff" />
-              <stop offset="100%" stopColor="#dbeafe" />
-            </radialGradient>
-            <linearGradient id={`${uid}-needle`} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#fb7185" />
-              <stop offset="100%" stopColor="#e11d48" />
+              <stop offset="55%" stopColor="#f1f5f9" />
+              <stop offset="100%" stopColor="#e2e8f0" />
+            </linearGradient>
+            <linearGradient id={`${uid}-bowl`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#cbd5e1" />
+              <stop offset="48%" stopColor="#f8fafc" />
+              <stop offset="100%" stopColor="#ffffff" />
             </linearGradient>
           </defs>
-          <circle cx="12" cy="12" r="10" fill={`url(#${uid}-ring)`} />
-          <circle cx="12" cy="12" r="7.4" fill={`url(#${uid}-face)`} />
-          <path d="M15.8 8.2L13.4 13.4L8.2 15.8L10.6 10.6L15.8 8.2Z" fill={`url(#${uid}-needle)`} />
-          <path d="M8.2 15.8L10.6 10.6L13.4 13.4L8.2 15.8Z" fill="#1e3a8a" opacity="0.85" />
-          <circle cx="12" cy="12" r="1.25" fill="#ffffff" />
+          <circle cx="12" cy="12.8" r="9.4" fill="#cbd5e1" />
+          <circle cx="12" cy="12" r="9.4" fill={`url(#${uid}-bezel)`} />
           <path
-            d="M6.8 6.4C8.4 5.1 10.5 4.7 12.6 5"
-            stroke="rgba(255,255,255,0.65)"
+            d="M6.2 6.8C8 5 10.8 4.3 13.4 4.8"
+            stroke="#ffffff"
             strokeWidth="1.2"
             strokeLinecap="round"
             fill="none"
           />
+          <circle cx="12" cy="12" r="6.9" fill={`url(#${uid}-bowl)`} />
+          <path
+            d="M12 6.2V7.1M12 16.9V17.8M6.2 12H7.1M16.9 12H17.8"
+            stroke="#475569"
+            strokeWidth="1.15"
+            strokeLinecap="round"
+          />
+          <m.g
+            style={{ transformOrigin: "12px 12px", transformBox: "view-box" }}
+            initial={animateParts ? { rotate: -72 } : false}
+            animate={animateParts ? { rotate: [-72, 22, -9, 3, 0] } : { rotate: 0 }}
+            transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <path d="M16.2 7.8L12 12L10.6 10.6L16.2 7.8Z" fill="#fb7185" />
+            <path d="M16.2 7.8L13.4 13.4L12 12L16.2 7.8Z" fill="#be123c" />
+            <path d="M7.8 16.2L10.6 10.6L12 12L7.8 16.2Z" fill="#475569" />
+            <path d="M7.8 16.2L12 12L13.4 13.4L7.8 16.2Z" fill="#0f172a" />
+            <circle cx="12" cy="12" r="1.55" fill="#ffffff" />
+            <circle cx="12" cy="12" r="0.95" fill="#f59e0b" />
+          </m.g>
         </>
       );
     case "search":
       return (
         <>
           <defs>
-            <linearGradient id={`${uid}-lens`} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#e0f2fe" />
-              <stop offset="55%" stopColor="#7dd3fc" />
+            <linearGradient id={`${uid}-ring`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#ffffff" />
+              <stop offset="55%" stopColor="#f1f5f9" />
+              <stop offset="100%" stopColor="#e2e8f0" />
+            </linearGradient>
+            <radialGradient id={`${uid}-lens`} cx="32%" cy="28%" r="74%">
+              <stop offset="0%" stopColor="#ffffff" />
+              <stop offset="36%" stopColor="#bae6fd" />
+              <stop offset="74%" stopColor="#38bdf8" />
               <stop offset="100%" stopColor="#0284c7" />
-            </linearGradient>
+            </radialGradient>
             <linearGradient id={`${uid}-handle`} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#fda4af" />
-              <stop offset="50%" stopColor="#f43f5e" />
-              <stop offset="100%" stopColor="#be123c" />
+              <stop offset="0%" stopColor="#fef9c3" />
+              <stop offset="52%" stopColor="#fde047" />
+              <stop offset="100%" stopColor="#facc15" />
             </linearGradient>
+            <clipPath id={`${uid}-lensclip`}>
+              <circle cx="10.2" cy="10.2" r="4.85" />
+            </clipPath>
           </defs>
-          <path
-            d="M15.8 15.8L20.4 20.4"
-            stroke={`url(#${uid}-handle)`}
-            strokeWidth="3.2"
-            strokeLinecap="round"
-          />
-          <circle cx="10.5" cy="10.5" r="7.2" fill={`url(#${uid}-lens)`} />
-          <circle cx="10.5" cy="10.5" r="5.1" fill="rgba(255,255,255,0.82)" />
-          <path
-            d="M7.6 7.8C8.6 6.8 10 6.3 11.5 6.5"
-            stroke="rgba(255,255,255,0.95)"
-            strokeWidth="1.4"
-            strokeLinecap="round"
-            fill="none"
-          />
+          <m.g
+            style={{ transformOrigin: "12px 12px", transformBox: "view-box" }}
+            initial={animateParts ? { rotate: -22 } : false}
+            animate={animateParts ? { rotate: [-22, 9, -3, 0] } : { rotate: 0 }}
+            transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <path
+              d="M14.3 14.3L15.8 15.8"
+              stroke="#e2e8f0"
+              strokeWidth="2.8"
+              strokeLinecap="round"
+            />
+            <path
+              d="M15.7 16.3L20.2 20.8"
+              stroke="#eab308"
+              strokeWidth="3.6"
+              strokeLinecap="round"
+            />
+            <path
+              d="M15.5 15.5L20.1 20.1"
+              stroke={`url(#${uid}-handle)`}
+              strokeWidth="3.4"
+              strokeLinecap="round"
+            />
+            <path
+              d="M15.7 15.1L19.6 19"
+              stroke="rgba(255,255,255,0.85)"
+              strokeWidth="0.9"
+              strokeLinecap="round"
+            />
+            <circle cx="10.2" cy="10.9" r="7.2" fill="#cbd5e1" />
+            <circle cx="10.2" cy="10.2" r="7.2" fill={`url(#${uid}-ring)`} />
+            <circle cx="10.2" cy="10.2" r="4.9" fill={`url(#${uid}-lens)`} />
+            <circle
+              cx="10.2"
+              cy="10.2"
+              r="4.85"
+              fill="none"
+              stroke="rgba(2,132,199,0.45)"
+              strokeWidth="0.6"
+            />
+            {animateParts && (
+              <g clipPath={`url(#${uid}-lensclip)`}>
+                <m.rect
+                  x="-3"
+                  y="3.5"
+                  width="3.2"
+                  height="14"
+                  rx="1.6"
+                  fill="rgba(255,255,255,0.72)"
+                  transform="rotate(28 10 10)"
+                  initial={{ x: -5, opacity: 0.9 }}
+                  animate={{ x: 18, opacity: 0 }}
+                  transition={{ duration: 0.65, delay: 0.12, ease: "easeOut" }}
+                />
+              </g>
+            )}
+            <path
+              d="M7.1 8.4C7.7 7.1 9 6.3 10.5 6.3"
+              stroke="#ffffff"
+              strokeWidth="1.25"
+              strokeLinecap="round"
+              fill="none"
+            />
+          </m.g>
         </>
       );
     case "insights":
@@ -211,61 +348,109 @@ function ThreeDIconBody({ name, uid }: { name: NavIconId; uid: string }) {
         <>
           <defs>
             <linearGradient id={`${uid}-orb`} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#c084fc" />
-              <stop offset="50%" stopColor="#8b5cf6" />
-              <stop offset="100%" stopColor="#4f46e5" />
-            </linearGradient>
-            <linearGradient id={`${uid}-tri`} x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#ffffff" />
-              <stop offset="100%" stopColor="#e0e7ff" />
+              <stop offset="55%" stopColor="#f8fafc" />
+              <stop offset="100%" stopColor="#e2e8f0" />
+            </linearGradient>
+            <linearGradient id={`${uid}-dish`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#c7d2fe" />
+              <stop offset="48%" stopColor="#eef2ff" />
+              <stop offset="100%" stopColor="#ffffff" />
             </linearGradient>
           </defs>
-          <circle cx="12" cy="12" r="10" fill={`url(#${uid}-orb)`} />
+          <circle cx="12" cy="12.9" r="9.5" fill="#cbd5e1" />
+          <circle cx="12" cy="12" r="9.5" fill={`url(#${uid}-orb)`} />
           <path
-            d="M7.2 6.6C8.8 5.2 11 4.6 13.2 5"
-            stroke="rgba(255,255,255,0.55)"
-            strokeWidth="1.4"
+            d="M6.3 6.8C8.2 4.8 11 4.1 13.8 4.6"
+            stroke="#ffffff"
+            strokeWidth="1.2"
             strokeLinecap="round"
             fill="none"
           />
-          <path
-            d="M10 8.8C10 8 10.9 7.5 11.6 7.9L16.3 10.8C17 11.2 17 12.2 16.3 12.6L11.6 15.5C10.9 15.9 10 15.4 10 14.6V8.8Z"
-            fill={`url(#${uid}-tri)`}
-          />
+          <circle cx="12" cy="12" r="7.1" fill={`url(#${uid}-dish)`} />
+          <m.g
+            style={{ transformOrigin: "12.5px 12px", transformBox: "view-box" }}
+            initial={animateParts ? { scale: 0.52, x: -1.6 } : false}
+            animate={
+              animateParts ? { scale: [0.52, 1.2, 0.96, 1], x: [-1.6, 0.9, 0] } : { scale: 1, x: 0 }
+            }
+            transition={{ duration: 0.56, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <path
+              d="M10.1 9.1C10.1 8.45 10.8 8.05 11.35 8.38L16.75 11.85C17.25 12.17 17.25 12.83 16.75 13.15L11.35 16.62C10.8 16.95 10.1 16.55 10.1 15.9V9.1Z"
+              fill="rgba(67,56,202,0.22)"
+            />
+            <path
+              d="M9.9 8.7C9.9 8.05 10.6 7.65 11.15 7.98L16.55 11.45C16.9 11.68 16.9 12 16.9 12H9.9V8.7Z"
+              fill="#6366f1"
+            />
+            <path
+              d="M9.9 12H16.9C16.9 12 16.9 12.32 16.55 12.55L11.15 16.02C10.6 16.35 9.9 15.95 9.9 15.3V12Z"
+              fill="#4338ca"
+            />
+            <path
+              d="M10.7 8.9L14.5 11.3"
+              stroke="rgba(255,255,255,0.65)"
+              strokeWidth="0.9"
+              strokeLinecap="round"
+              fill="none"
+            />
+          </m.g>
         </>
       );
     case "lists":
       return (
         <>
           <defs>
-            <linearGradient id={`${uid}-card`} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#60a5fa" />
-              <stop offset="100%" stopColor="#1d4ed8" />
+            <linearGradient id={`${uid}-backcard`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#e0f2fe" />
+              <stop offset="100%" stopColor="#bae6fd" />
             </linearGradient>
-            <linearGradient id={`${uid}-tick`} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#6ee7b7" />
-              <stop offset="100%" stopColor="#10b981" />
+            <linearGradient id={`${uid}-card`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#ffffff" />
+              <stop offset="100%" stopColor="#f8fafc" />
             </linearGradient>
           </defs>
-          <rect x="3" y="3" width="18" height="18" rx="5" fill={`url(#${uid}-card)`} />
-          <path
-            d="M6.4 9L7.6 10.2L10.2 7.4"
-            stroke={`url(#${uid}-tick)`}
-            strokeWidth="1.9"
+          <m.rect
+            x="5.4"
+            y="2.4"
+            width="15.8"
+            height="15.8"
+            rx="4"
+            fill={`url(#${uid}-backcard)`}
+            style={{ transformOrigin: "12px 12px", transformBox: "view-box" }}
+            initial={animateParts ? { x: -2.2, y: 1.8, rotate: -6 } : false}
+            animate={{ x: 0, y: 0, rotate: 0 }}
+            transition={{ duration: 0.48, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
+          />
+          <rect x="2.8" y="5.5" width="16" height="16" rx="4" fill="#cbd5e1" />
+          <rect x="2.8" y="4.7" width="16" height="16" rx="4" fill={`url(#${uid}-card)`} />
+          <m.path
+            d="M5.6 10.1L6.9 11.4L9.5 8.5"
+            stroke="#047857"
+            strokeWidth="2.1"
             strokeLinecap="round"
             strokeLinejoin="round"
             fill="none"
+            style={{ transformOrigin: "7.5px 10px", transformBox: "view-box" }}
+            initial={animateParts ? { scale: 0.35, opacity: 0 } : false}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ duration: 0.34, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
           />
-          <rect x="12" y="8" width="5.8" height="1.8" rx="0.9" fill="#ffffff" />
-          <path
-            d="M6.4 15.2L7.6 16.4L10.2 13.6"
-            stroke={`url(#${uid}-tick)`}
-            strokeWidth="1.9"
+          <rect x="11.2" y="9.1" width="5.2" height="2" rx="1" fill="#334155" />
+          <m.path
+            d="M5.6 15.3L6.9 16.6L9.5 13.7"
+            stroke="#047857"
+            strokeWidth="2.1"
             strokeLinecap="round"
             strokeLinejoin="round"
             fill="none"
+            style={{ transformOrigin: "7.5px 15.2px", transformBox: "view-box" }}
+            initial={animateParts ? { scale: 0.35, opacity: 0 } : false}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ duration: 0.34, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
           />
-          <rect x="12" y="14.2" width="5.8" height="1.8" rx="0.9" fill="rgba(255,255,255,0.88)" />
+          <rect x="11.2" y="14.3" width="4.4" height="2" rx="1" fill="#475569" />
         </>
       );
     case "notifications":
@@ -273,23 +458,59 @@ function ThreeDIconBody({ name, uid }: { name: NavIconId; uid: string }) {
         <>
           <defs>
             <linearGradient id={`${uid}-bell`} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#fde047" />
-              <stop offset="55%" stopColor="#f59e0b" />
-              <stop offset="100%" stopColor="#ea580c" />
+              <stop offset="0%" stopColor="#fef9c3" />
+              <stop offset="52%" stopColor="#fde047" />
+              <stop offset="100%" stopColor="#facc15" />
+            </linearGradient>
+            <linearGradient id={`${uid}-clapper`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#fffbeb" />
+              <stop offset="100%" stopColor="#fde047" />
             </linearGradient>
           </defs>
-          <circle cx="12" cy="19.5" r="2.2" fill="#b45309" />
-          <path
-            d="M12 3.2C8.7 3.2 6 5.9 6 9.3V11.1C6 12.1 5.6 13.1 4.9 13.9L3.9 15.1C3.2 15.9 3.7 17.2 4.8 17.4C9.5 18.4 14.5 18.4 19.2 17.4C20.3 17.2 20.8 15.9 20.1 15.1L19.1 13.9C18.4 13.1 18 12.1 18 11.1V9.3C18 5.9 15.3 3.2 12 3.2Z"
-            fill={`url(#${uid}-bell)`}
-          />
-          <path
-            d="M9.2 6.8C9.8 5.8 10.8 5.2 12 5"
-            stroke="rgba(255,255,255,0.65)"
-            strokeWidth="1.3"
-            strokeLinecap="round"
-            fill="none"
-          />
+          <m.g
+            style={{ transformOrigin: "12px 3.4px", transformBox: "view-box" }}
+            initial={animateParts ? { rotate: -18 } : false}
+            animate={animateParts ? { rotate: [0, -22, 17, -11, 6, -2, 0] } : { rotate: 0 }}
+            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <m.ellipse
+              cx="12"
+              cy="19.3"
+              rx="2.3"
+              ry="1.9"
+              fill={`url(#${uid}-clapper)`}
+              initial={animateParts ? { x: 0 } : false}
+              animate={animateParts ? { x: [0, 1.5, -1.2, 0.8, -0.4, 0] } : { x: 0 }}
+              transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+            />
+            <circle cx="12" cy="3.6" r="1.4" fill="#fef9c3" />
+            <path
+              d="M12 4.1C8.4 4.1 5.9 6.7 5.9 10.3V12.1C5.9 13.1 5.45 14.1 4.7 14.9L3.8 15.8C3.2 16.5 3.65 17.7 4.65 17.9C9.4 18.8 14.6 18.8 19.35 17.9C20.35 17.7 20.8 16.5 20.2 15.8L19.3 14.9C18.55 14.1 18.1 13.1 18.1 12.1V10.3C18.1 6.7 15.6 4.1 12 4.1Z"
+              fill={`url(#${uid}-bell)`}
+            />
+            <path
+              d="M4.4 17.3C9.3 18.4 14.7 18.4 19.6 17.3"
+              stroke="#fef9c3"
+              strokeWidth="1.2"
+              strokeLinecap="round"
+              fill="none"
+            />
+            <path
+              d="M7.8 17.4Q12 18.1 16.2 17.4"
+              stroke="#b45309"
+              strokeWidth="1.1"
+              strokeLinecap="round"
+              fill="none"
+              opacity="0.65"
+            />
+            <path
+              d="M8.6 7.4C8.2 8.7 8.1 10.3 8.1 12C8.1 13 7.7 13.9 7.1 14.7"
+              stroke="rgba(255,255,255,0.85)"
+              strokeWidth="1.3"
+              strokeLinecap="round"
+              fill="none"
+            />
+          </m.g>
         </>
       );
     case "collapse":
@@ -297,17 +518,46 @@ function ThreeDIconBody({ name, uid }: { name: NavIconId; uid: string }) {
         <>
           <defs>
             <linearGradient id={`${uid}-panel`} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#94a3b8" />
-              <stop offset="100%" stopColor="#475569" />
+              <stop offset="0%" stopColor="#ffffff" />
+              <stop offset="100%" stopColor="#f1f5f9" />
+            </linearGradient>
+            <linearGradient id={`${uid}-screen`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#e2e8f0" />
+              <stop offset="100%" stopColor="#f8fafc" />
             </linearGradient>
             <linearGradient id={`${uid}-rail`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#38bdf8" />
-              <stop offset="100%" stopColor="#2563eb" />
+              <stop offset="0%" stopColor="#f43f5e" />
+              <stop offset="100%" stopColor="#be123c" />
             </linearGradient>
           </defs>
-          <rect x="2.5" y="3.5" width="19" height="17" rx="4.5" fill={`url(#${uid}-panel)`} />
-          <rect x="4" y="5" width="5.2" height="14" rx="2.5" fill={`url(#${uid}-rail)`} />
-          <rect x="10.8" y="6" width="8.5" height="12" rx="2" fill="rgba(255,255,255,0.85)" />
+          <rect x="2.5" y="4.3" width="19" height="17" rx="4" fill="#cbd5e1" />
+          <rect
+            x="2.5"
+            y="3.5"
+            width="19"
+            height="17"
+            rx="4"
+            fill={`url(#${uid}-panel)`}
+            stroke="rgba(15,23,42,0.28)"
+            strokeWidth="0.8"
+          />
+          <rect x="10.8" y="5.3" width="8.9" height="13.4" rx="2.2" fill={`url(#${uid}-screen)`} />
+          <m.g
+            initial={animateParts ? { x: -2.4, opacity: 0.7 } : false}
+            animate={{ x: 0, opacity: 1 }}
+            transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <rect x="4.1" y="5.1" width="5.5" height="13.8" rx="2.2" fill={`url(#${uid}-rail)`} />
+            <rect x="5.2" y="7.2" width="3.3" height="1.3" rx="0.65" fill="#ffffff" />
+            <rect
+              x="5.2"
+              y="9.8"
+              width="2.5"
+              height="1.3"
+              rx="0.65"
+              fill="rgba(255,255,255,0.75)"
+            />
+          </m.g>
         </>
       );
   }
@@ -326,24 +576,57 @@ export function NavIcon({
 }) {
   const rawId = useId();
   const uid = rawId.replace(/:/g, "");
+  const reduceMotion = useReducedMotion();
+
+  if (!active) {
+    return (
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        className={`shrink-0 ${className}`}
+      >
+        <NormalOutlineBody name={name} />
+      </svg>
+    );
+  }
 
   return (
     <m.svg
-      key={`${name}-${active ? "3d" : "normal"}`}
+      key={`${name}-3d`}
       width={size}
       height={size}
       viewBox="0 0 24 24"
       aria-hidden="true"
-      className={`shrink-0 ${active ? "drop-shadow-[0_2px_6px_rgba(0,0,0,0.3)]" : ""} ${className}`}
-      initial={active ? { scale: 0.65, rotate: -14, opacity: 0.45 } : { scale: 0.94, opacity: 0.8 }}
-      animate={
-        active
-          ? { scale: [0.65, 1.2, 1], rotate: [-14, 6, 0], opacity: 1 }
-          : { scale: 1, rotate: 0, opacity: 1 }
+      className={`shrink-0 drop-shadow-[0_2px_4px_rgba(75,6,20,0.34)] transition-transform duration-200 group-hover/nav:scale-110 group-hover/nav:-rotate-3 ${className}`}
+      initial={
+        reduceMotion
+          ? false
+          : {
+              transformPerspective: 260,
+              scale: 0.68,
+              rotateY: -34,
+              rotateX: 14,
+              y: 2.5,
+              opacity: 0.45,
+            }
       }
-      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      animate={
+        reduceMotion
+          ? { opacity: 1 }
+          : {
+              transformPerspective: 260,
+              scale: [0.68, 1.16, 0.97, 1],
+              rotateY: [-32, 12, -4, 0],
+              rotateX: [12, -4, 0],
+              y: [2, -1.5, 0],
+              opacity: [0.6, 1, 1, 1],
+            }
+      }
+      transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
     >
-      {active ? <ThreeDIconBody name={name} uid={uid} /> : <NormalOutlineBody name={name} />}
+      <ThreeDIconBody name={name} uid={uid} animateParts={!reduceMotion} />
     </m.svg>
   );
 }
