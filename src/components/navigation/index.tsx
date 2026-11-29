@@ -8,6 +8,9 @@ export type { NavigationProps };
 
 export function AppTopChrome(props: NavigationProps) {
   const isMobile = useIsMobile();
+  if (!isMobile && props.active === "feed" && !props.currentView) {
+    return null;
+  }
   return isMobile ? <MobileTopBar {...props} /> : <DesktopTopbar {...props} />;
 }
 
@@ -17,9 +20,7 @@ export function AppSideChrome(props: NavigationProps) {
   return <DesktopSidebar {...props} />;
 }
 
-export function AppBottomChrome(
-  props: Pick<NavigationProps, "active" | "currentView" | "onSelectSection">,
-) {
+export function AppBottomChrome(props: NavigationProps) {
   const isMobile = useIsMobile();
   if (!isMobile) return null;
   return <MobileTabBar {...props} />;

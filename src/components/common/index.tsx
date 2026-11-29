@@ -12,6 +12,7 @@ import {
   DesktopResultsToolbar,
   DesktopVerticalFeed,
   DesktopVideoCard,
+  GlassReveal,
   PlayOrb,
   SharedIcon,
 } from "./desktop";
@@ -24,12 +25,18 @@ import {
   MobileVideoCard,
 } from "./mobile";
 
-export { BrandLogo as Brand, HorizontalScrollRail, PlayOrb as PlayButton, SharedIcon as Icon };
+export { formatRadiusKm, RV_EASE, RV_SPRING } from "./data";
+export {
+  BrandLogo as Brand,
+  GlassReveal,
+  HorizontalScrollRail,
+  PlayOrb as PlayButton,
+  SharedIcon as Icon,
+};
 export type { FeaturedBannerProps, ResultsToolbarProps, VerticalFeedProps, VideoCardProps };
 
-export function DetailHeader(props: { label: string; onBack: () => void }) {
-  const isMobile = useIsMobile();
-  return isMobile ? <MobileDetailHeader {...props} /> : <DesktopDetailHeader {...props} />;
+export function DetailHeader(_props: { label: string; onBack: () => void }) {
+  return null;
 }
 
 export function FeaturedVideoBanner(props: FeaturedBannerProps) {

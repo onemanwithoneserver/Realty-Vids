@@ -136,6 +136,164 @@ export const insightVerticalPool = buildVerticalPool(
   10,
 );
 
+export interface MarketSignalItem {
+  num: string;
+  tag: string;
+  title: string;
+  detail: string;
+  metric: string;
+  duration: string;
+  image: string;
+}
+
+export const INSIGHT_SIGNALS: readonly MarketSignalItem[] = [
+  {
+    num: "01",
+    tag: "RATES & CREDIT",
+    title: "Repo Hold & Home Loan Spreads",
+    detail: "How stable benchmark rates alter 20-year EMI sensitivity on ₹5–9 Cr residences.",
+    metric: "8.35% Avg",
+    duration: "05:14",
+    image: IMAGES.skyline,
+  },
+  {
+    num: "02",
+    tag: "CORRIDORS",
+    title: "Coastal Road & Sea-Link Compression",
+    detail: "Registered buyer demand shifting along Worli, Bandra West and Sewri nodes.",
+    metric: "-24 min",
+    duration: "06:42",
+    image: IMAGES.discover01,
+  },
+  {
+    num: "03",
+    tag: "RERA & LEGAL",
+    title: "Escrow & OC Completion Discipline",
+    detail: "The 3 clauses advisors review before committing capital in pre-OC towers.",
+    metric: "Checklist",
+    duration: "04:50",
+    image: IMAGES.discover03,
+  },
+  {
+    num: "04",
+    tag: "COMMERCIAL",
+    title: "Grade-A Office Covenant Quality",
+    detail: "Why BKC tenanted suites command tighter cap rates than residential assets.",
+    metric: "5.8% Net",
+    duration: "07:08",
+    image: IMAGES.lounge,
+  },
+] as const;
+
+export interface InsightLesson {
+  id: string;
+  moduleCode: string;
+  topic: string;
+  title: string;
+  takeaway: string;
+  speaker: string;
+  speakerRole: string;
+  duration: string;
+  image: string;
+  videoSrc: string;
+}
+
+export const INSIGHT_LESSONS: readonly InsightLesson[] = [
+  {
+    id: "ins-01",
+    moduleCode: "MODULE 01",
+    topic: "Learn",
+    title: "How to Audit Carpet vs Loading Ratios Before You Visit",
+    takeaway: "Compare RERA sanctioned plan dimensions against marketing floor plates in 4 steps.",
+    speaker: "Rhea Mehta",
+    speakerRole: "Property Economist",
+    duration: "05:42",
+    image: IMAGES.discover02,
+    videoSrc: VIDEOS.insightsBanner,
+  },
+  {
+    id: "ins-02",
+    moduleCode: "MACRO BRIEF",
+    topic: "Market Updates",
+    title: "Mumbai Supply Pipeline & Absorption Across Q1–Q2",
+    takeaway: "Track where new ultra-luxury inventory concentrates versus unsold overhang.",
+    speaker: "Realty Vids Research",
+    speakerRole: "Quantitative Desk",
+    duration: "08:15",
+    image: IMAGES.skyline,
+    videoSrc: VIDEOS.preview,
+  },
+  {
+    id: "ins-03",
+    moduleCode: "ADVISOR PLAYBOOK",
+    topic: "Expert Advice",
+    title: "Five Clauses in Builder Agreements That Deserve Scrutiny",
+    takeaway: "Spot possession grace periods, parking demarcations and defect-liability caps.",
+    speaker: "Naina Shah",
+    speakerRole: "Lead Project Advisor",
+    duration: "06:28",
+    image: IMAGES.discover03,
+    videoSrc: VIDEOS.insightsBanner,
+  },
+  {
+    id: "ins-04",
+    moduleCode: "CORRIDOR STUDY",
+    topic: "Locality Insights",
+    title: "Worli Seaface vs Bandra West: Livability & Liquidity",
+    takeaway: "Side-by-side look at walkability, coastal promenade views and resale velocity.",
+    speaker: "Mira Shah",
+    speakerRole: "Design & Coastal Desk",
+    duration: "07:04",
+    image: IMAGES.discover01,
+    videoSrc: VIDEOS.discoverPrimary,
+  },
+  {
+    id: "ins-05",
+    moduleCode: "ROUND TABLE",
+    topic: "Expert Talks",
+    title: "End-Use Family vs Capital Appreciation Buyer Strategies",
+    takeaway: "Three independent advisors debate holding horizons and society maintenance drag.",
+    speaker: "Vikram Sethi",
+    speakerRole: "Investment Strategist",
+    duration: "11:20",
+    image: IMAGES.lounge,
+    videoSrc: VIDEOS.insightsBanner,
+  },
+  {
+    id: "ins-06",
+    moduleCode: "POLICY BRIEF",
+    topic: "Industry Updates",
+    title: "Stamp Duty Credits, Ready-Reckoner Rates & Redevelopment",
+    takeaway: "Plain-language implications of recent municipal FSI updates for South Mumbai.",
+    speaker: "Anika Desai",
+    speakerRole: "Policy Analyst",
+    duration: "05:18",
+    image: IMAGES.aerial,
+    videoSrc: VIDEOS.feedBanner,
+  },
+] as const;
+
+export const INSIGHT_CONTRIBUTORS = [
+  {
+    initials: "RM",
+    name: "Rhea Mehta",
+    role: "Chief Property Economist",
+    focus: "Macro Cycles · Registered Price Indices",
+  },
+  {
+    initials: "NS",
+    name: "Naina Shah",
+    role: "Lead Legal & RERA Advisor",
+    focus: "Escrow Review · Title & Possession Terms",
+  },
+  {
+    initials: "VS",
+    name: "Vikram Sethi",
+    role: "Corridor & Yield Strategist",
+    focus: "Infrastructure Nodes · Rental Yields",
+  },
+] as const;
+
 export interface InsightsProps {
   saved: Set<string>;
   toggle: (id: string) => void;

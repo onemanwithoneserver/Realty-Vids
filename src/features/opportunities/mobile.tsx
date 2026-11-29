@@ -1,19 +1,23 @@
 import { useMemo, useState } from "react";
+import { m } from "framer-motion";
+import { Icon, RV_SPRING } from "../../components/common";
 import {
-  FeaturedVideoBanner,
-  HorizontalScrollRail,
-  Icon,
-  VerticalVideoFeed,
-  VideoRailCard,
-} from "../../components/common";
-import {
-  OPPORTUNITY_BANNER_VIDEO,
   OPPORTUNITY_CATEGORIES,
-  OPPORTUNITY_COPY,
-  opportunityCuratedRows,
-  opportunityVerticalPool,
+  OPPORTUNITY_TELEMETRY,
+  VERIFIED_DEALS_LEDGER,
   type OpportunitiesProps,
+  type VerifiedDealEntry,
 } from "./data";
+
+function badgeClass(tone: VerifiedDealEntry["advantageTone"]) {
+  if (tone === "emerald") {
+    return "bg-[var(--emerald-soft)] text-[var(--emerald)] border-[var(--emerald)]/35";
+  }
+  if (tone === "save") {
+    return "bg-[var(--save-soft)] text-[var(--save)] border-[var(--save-border)]";
+  }
+  return "bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent-border)]";
+}
 
 export function MobileOpportunities({
   saved,
@@ -21,149 +25,169 @@ export function MobileOpportunities({
   onVideo,
   onOpportunity,
   onEnquire,
-  previewPaused,
 }: OpportunitiesProps) {
-  const [category, setCategory] = useState("Hot Deals");
-  const hero = OPPORTUNITY_COPY[category];
-  const opportunityItems = useMemo(
-    () =>
-      opportunityVerticalPool.map((item) => ({
-        ...item,
-        category,
-        creatorMeta: `${category} · ${item.location}`,
-      })),
-    [category],
-  );
+  const [category, setCategory] = useState("All");
+  const filterTabs = ["All", ...OPPORTUNITY_CATEGORIES.map((c) => c.label)];
+
+  const filtered = useMemo(() => {
+    if (category === "All") return VERIFIED_DEALS_LEDGER;
+    const matches = VERIFIED_DEALS_LEDGER.filter((d) => d.category === category);
+    return matches.length > 0 ? matches : VERIFIED_DEALS_LEDGER;
+  }, [category]);
 
   return (
-    <section className="px-5 pt-6 pb-28">
-      <div className="flex items-center justify-between gap-2">
-        <span className="ios-eyebrow">Curated Advantages</span>
-        <span className="rv-badge-verified !text-[9px] !py-0.5 !px-2">
-          <Icon name="verified" size={13} />
-          Verified
-        </span>
-      </div>
-      <h1 className="ios-large-title text-[34px] mt-1">Opportunities</h1>
-      <p className="mt-1.5 text-[13px] text-[var(--text-secondary)] leading-relaxed">
-        See the project, understand the documented advantage, then decide.
-      </p>
+    <section className="rv-page-mobile">
+      <div className="ios-card p-4 mb-3.5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="ios-eyebrow">Deal Desk</span>
+          <span className="rv-badge-verified">
+            <Icon name="verified" size={13} />
+            Benchmarked
+          </span>
+        </div>
+        <h1 className="ios-large-title text-[30px] mt-1">Opportunities</h1>
 
-      {/* Horizontal Category Cards */}
-      <div className="my-4">
-        <HorizontalScrollRail snap={false} className="!gap-3" ariaLabel="Opportunity categories">
-          {OPPORTUNITY_CATEGORIES.map((item) => {
-            const active = category === item.label;
-            return (
-              <button
-                key={item.label}
-                type="button"
-                onClick={() => setCategory(item.label)}
-                className={`w-[138px] shrink-0 p-3.5 rounded-2xl border text-left flex flex-col gap-3 transition ${
-                  active
-                    ? "rv-accent-fill border-transparent text-white shadow-md"
-                    : "bg-[var(--bg-elevated)] border-[var(--border-subtle)] text-[var(--text-primary)]"
-                }`}
-              >
+        <div className="grid grid-cols-2 gap-2 mt-3.5">
+          {OPPORTUNITY_TELEMETRY.map((kpi) => (
+            <div key={kpi.label} className="p-2.5 rounded-[8px] rv-glass-tile">
+              <span className="block ios-label">{kpi.label}</span>
+              <strong className="block font-extrabold text-[18px] text-[var(--accent)] mt-0.5 tabular">
+                {kpi.value}
+              </strong>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="-mx-5 px-5 py-1 mb-3.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        {filterTabs.map((tab) => {
+          const active = category === tab;
+          return (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => setCategory(tab)}
+              className={`relative isolate min-h-[34px] px-3.5 rounded-full text-[12px] font-semibold shrink-0 transition rv-pressable ${
+                active
+                  ? "text-white font-bold border-0"
+                  : "rv-glass-pill text-[var(--text-secondary)]"
+              }`}
+            >
+              {active && (
+                <m.span
+                  layoutId="opportunities-mobile-filter"
+                  transition={RV_SPRING}
+                  className="absolute inset-0 z-0 pointer-events-none rounded-full rv-accent-fill"
+                />
+              )}
+              <span className="relative z-10">{tab}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="space-y-4">
+        {filtered.map((deal) => {
+          const isSaved = saved.has(deal.id);
+          return (
+            <article
+              key={deal.id}
+              onClick={onOpportunity}
+              className="ios-card p-4 space-y-3 cursor-pointer"
+            >
+              <div className="flex items-center justify-between gap-2">
                 <span
-                  className={`w-9 h-9 rounded-xl grid place-items-center ${
-                    active
-                      ? "bg-white text-[#b81434] shadow-xs"
-                      : "bg-[var(--bg-subtle)] text-[var(--accent)]"
+                  className={`px-2.5 py-0.5 rounded-[4px] border text-[10px] font-extrabold uppercase tracking-wider ${badgeClass(
+                    deal.advantageTone,
+                  )}`}
+                >
+                  {deal.advantageBadge}
+                </span>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    toggle(deal.id);
+                  }}
+                  className={`rv-save-pill w-8 h-8 rounded-full grid place-items-center ${
+                    isSaved ? "is-saved" : ""
                   }`}
                 >
-                  <Icon name={item.icon} size={21} />
-                </span>
-                <div>
-                  <strong className="block font-bold text-[13px] leading-tight">
-                    {item.label}
-                  </strong>
-                  <small
-                    className={`block text-[10px] mt-0.5 ${
-                      active ? "text-white/95" : "text-[var(--text-tertiary)]"
-                    }`}
-                  >
-                    {item.detail}
-                  </small>
+                  <Icon name={isSaved ? "bookmarkFilled" : "bookmark"} size={15} />
+                </button>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onVideo("opportunity", "landscape", {
+                      title: deal.title,
+                      creator: "Verification Desk",
+                      creatorMeta: deal.location,
+                      poster: deal.image,
+                      eyebrow: `${deal.advantageBadge} · ${deal.duration}`,
+                      videoSrc: deal.videoSrc,
+                    });
+                  }}
+                  className="relative w-24 aspect-[4/3] rounded-[8px] overflow-hidden bg-black shrink-0 border border-white/15 p-0"
+                >
+                  <img src={deal.image} alt="" className="w-full h-full object-cover" />
+                  <span className="absolute inset-0 bg-black/30 grid place-items-center text-white">
+                    <Icon name="play" size={24} />
+                  </span>
+                </button>
+                <div className="min-w-0 flex-1">
+                  <span className="ios-eyebrow">{deal.location}</span>
+                  <h2 className="mt-0.5 font-bold text-[15px] text-[var(--text-primary)] leading-snug">
+                    {deal.title}
+                  </h2>
+                  <p className="mt-1 text-[11px] text-[var(--text-secondary)] line-clamp-2">
+                    {deal.evidenceNote}
+                  </p>
                 </div>
-              </button>
-            );
-          })}
-        </HorizontalScrollRail>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div className="p-2.5 rounded-[4px] rv-glass-tile">
+                  <span className="block text-[9px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+                    {deal.benchmarkLabel}
+                  </span>
+                  <strong className="block text-[13px] font-bold text-[var(--text-secondary)] line-through tabular">
+                    {deal.benchmarkValue}
+                  </strong>
+                </div>
+                <div className="p-2.5 rounded-[4px] bg-[var(--accent-soft)]/45 border border-[var(--accent-border)]">
+                  <span className="block text-[9px] font-bold uppercase tracking-wider text-[var(--accent)]">
+                    {deal.offerLabel}
+                  </span>
+                  <strong className="block text-[14px] font-extrabold text-[var(--text-primary)] tabular">
+                    {deal.offerValue}
+                  </strong>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--border-subtle)]">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onEnquire();
+                  }}
+                  className="h-8 px-3 rounded-[4px] rv-glass-tile text-[11px] font-bold text-[var(--text-secondary)]"
+                >
+                  Request Dossier
+                </button>
+                <span className="h-8 px-3 rounded-[4px] rv-glass-tile text-[var(--text-primary)] inline-flex items-center gap-1 text-[12px] font-bold">
+                  <span>View Deal</span>
+                  <Icon name="arrow" size={13} />
+                </span>
+              </div>
+            </article>
+          );
+        })}
       </div>
-
-      <FeaturedVideoBanner
-        image={hero.image}
-        videoSrc={OPPORTUNITY_BANNER_VIDEO}
-        eyebrow={category.toUpperCase()}
-        title={hero.title}
-        creator="Verification Desk"
-        category="Lower Parel"
-        duration="04:36"
-        summary="A concise video review of the residence, terms and registered comps."
-        badge={`${hero.badge} · ${hero.label}`}
-        verified
-        previewPaused={previewPaused}
-        onWatch={() =>
-          onVideo("opportunity", "landscape", {
-            title: hero.title,
-            creator: "Realty Vids Verification Desk",
-            creatorMeta: `${category} · Independently reviewed`,
-            poster: hero.image,
-            eyebrow: "VERIFIED OPPORTUNITY · 04:36",
-            videoSrc: OPPORTUNITY_BANNER_VIDEO,
-          })
-        }
-        onDetails={onOpportunity}
-        detailsLabel="View Deal"
-      />
-
-      {opportunityCuratedRows.map(({ eyebrow, title, videos }, row) => (
-        <div className="mt-9" key={eyebrow}>
-          <div className="mb-3.5">
-            <span className="ios-eyebrow !text-[10px]">{eyebrow}</span>
-            <h2 className="ios-section-title text-[20px] mt-1">{title}</h2>
-          </div>
-          <HorizontalScrollRail ariaLabel={title}>
-            {videos.map(([image, vtitle, creator, context, duration, label], i) => (
-              <VideoRailCard
-                key={`${row}-${vtitle}`}
-                image={image}
-                title={vtitle}
-                creator={creator}
-                context={context}
-                duration={duration}
-                label={label}
-                saved={saved}
-                saveId={`opportunity-stream-${row}-${i}`}
-                toggle={toggle}
-                onOpen={() =>
-                  onVideo("opportunity", "landscape", {
-                    title: vtitle,
-                    creator,
-                    creatorMeta: context,
-                    poster: image,
-                    eyebrow: `${label} · ${duration}`,
-                  })
-                }
-              />
-            ))}
-          </HorizontalScrollRail>
-        </div>
-      ))}
-
-      <VerticalVideoFeed
-        eyebrow={`${category.toUpperCase()} · FEED`}
-        title="More opportunities"
-        description="Independently reviewed opportunities with documented benefits."
-        items={opportunityItems}
-        contextKey={`opportunities-${category}`}
-        saved={saved}
-        toggle={toggle}
-        onVideo={onVideo}
-        onDetails={onOpportunity}
-        onEnquire={onEnquire}
-      />
     </section>
   );
 }

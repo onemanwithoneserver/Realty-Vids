@@ -1,3 +1,4 @@
+import { useCallback, useRef, useState } from "react";
 import { IMAGES, VIDEOS } from "../../lib/assets";
 import { buildVerticalPool } from "../../lib/feed-utils";
 import { discoverVideoRails } from "../discover/data";
@@ -5,7 +6,336 @@ import type { SelectedVideo, VideoFormat, VideoKind } from "../../lib/types";
 
 export const page = { path: "/feed", label: "My Feed" } as const;
 
-export const FEED_TABS = ["All", "Education", "My Home", "Investment"] as const;
+export const DEFAULT_FEED_TABS = ["All", "Education", "My Home", "Investment"] as const;
+export const FEED_TABS = DEFAULT_FEED_TABS;
+
+const CUSTOM_FEED_TABS_KEY = "rv_custom_feed_tabs";
+const FEED_TABS_STORAGE_KEY = "rv_feed_tabs_list";
+
+export function loadFeedTabs(): string[] {
+  if (typeof window === "undefined") return [...DEFAULT_FEED_TABS];
+  try {
+    const stored = localStorage.getItem(FEED_TABS_STORAGE_KEY);
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        const withoutAll = parsed.filter(
+          (t) => t !== "All" && typeof t === "string" && t.trim().length > 0,
+        );
+        return ["All", ...withoutAll];
+      }
+    }
+    const raw = localStorage.getItem(CUSTOM_FEED_TABS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return [...new Set([...DEFAULT_FEED_TABS, ...parsed])];
+      }
+    }
+  } catch {}
+  return [...DEFAULT_FEED_TABS];
+}
+
+export function saveCustomFeedTab(tabName: string): string[] {
+  const trimmed = tabName.trim();
+  if (!trimmed) return loadFeedTabs();
+  const current = loadFeedTabs();
+  const next = [...new Set([...current, trimmed])];
+  try {
+    localStorage.setItem(FEED_TABS_STORAGE_KEY, JSON.stringify(next));
+    const customOnly = next.filter((t) => !DEFAULT_FEED_TABS.includes(t as any));
+    localStorage.setItem(CUSTOM_FEED_TABS_KEY, JSON.stringify(customOnly));
+  } catch {}
+  window.dispatchEvent(new CustomEvent("rv:feed-tab-created", { detail: trimmed }));
+  return next;
+}
+
+export function deleteFeedTab(tabName: string): string[] {
+  if (tabName === "All") return loadFeedTabs();
+  const current = loadFeedTabs();
+  const next = current.filter((t) => t !== tabName);
+  try {
+    localStorage.setItem(FEED_TABS_STORAGE_KEY, JSON.stringify(next));
+    const customOnly = next.filter((t) => !DEFAULT_FEED_TABS.includes(t as any));
+    localStorage.setItem(CUSTOM_FEED_TABS_KEY, JSON.stringify(customOnly));
+  } catch {}
+  window.dispatchEvent(new CustomEvent("rv:feed-tab-deleted", { detail: tabName }));
+  return next;
+}
+
+export interface LinkedInVideoPost {
+  id: string;
+  creator: string;
+  creatorInitials: string;
+  avatarTone: string;
+  actionLabel: string;
+  postedAgo: string;
+  verified: boolean;
+  topic: "Education" | "My Home" | "Investment";
+  title: string;
+  poster: string;
+  videoSrc: string;
+  duration: string;
+  format: VideoFormat;
+  kind: VideoKind;
+  contextTitle: string;
+  contextMeta: string;
+  views: string;
+  likesCount: string;
+}
+
+export const LINKEDIN_VIDEO_POSTS: readonly LinkedInVideoPost[] = [
+  {
+    id: "feed-post-01",
+    creator: "Prime Infra",
+    creatorInitials: "P",
+    avatarTone: "linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%)",
+    actionLabel: "posted a video",
+    postedAgo: "5h ago",
+    verified: true,
+    topic: "My Home",
+    title: "Interior Proportions You'll Love at Aurelia",
+    poster: IMAGES.interior,
+    videoSrc: VIDEOS.feedBanner,
+    duration: "0:48",
+    format: "portrait",
+    kind: "project",
+    contextTitle: "Aurelia Residences · Worli",
+    contextMeta: "From ₹6.8 Cr · 3 & 4 BHK",
+    views: "9.8K",
+    likesCount: "1.4K",
+  },
+  {
+    id: "feed-post-02",
+    creator: "Rhea Mehta",
+    creatorInitials: "R",
+    avatarTone: "linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%)",
+    actionLabel: "shared a podcast",
+    postedAgo: "3 days ago",
+    verified: true,
+    topic: "Education",
+    title: "The Future of Urban Real Estate: What to Expect in 2027",
+    poster: IMAGES.discover02,
+    videoSrc: VIDEOS.insightsBanner,
+    duration: "28:10",
+    format: "landscape",
+    kind: "education",
+    contextTitle: "Rhea Mehta · Chief Economist",
+    contextMeta: "Macro Outlook & Rates Briefing",
+    views: "24.1K",
+    likesCount: "3.1K",
+  },
+  {
+    id: "feed-post-03",
+    creator: "Mira Shah",
+    creatorInitials: "M",
+    avatarTone: "linear-gradient(135deg, #e11d48 0%, #be123c 100%)",
+    actionLabel: "posted a video",
+    postedAgo: "8h ago",
+    verified: true,
+    topic: "My Home",
+    title: "60 Seconds Inside The Reserve Coastal Courtyard",
+    poster: IMAGES.pool,
+    videoSrc: VIDEOS.discoverPrimary,
+    duration: "0:54",
+    format: "portrait",
+    kind: "project",
+    contextTitle: "The Reserve · Alibaug",
+    contextMeta: "From ₹4.25 Cr · Coastal Villas",
+    views: "14.2K",
+    likesCount: "1.9K",
+  },
+  {
+    id: "feed-post-04",
+    creator: "Verification Desk",
+    creatorInitials: "V",
+    avatarTone: "linear-gradient(135deg, #059669 0%, #047857 100%)",
+    actionLabel: "shared a walkthrough",
+    postedAgo: "1 day ago",
+    verified: true,
+    topic: "Investment",
+    title: "Lower Parel Registered Comps Breakdown: ₹80L Advantage",
+    poster: IMAGES.tower,
+    videoSrc: VIDEOS.opportunitiesBanner,
+    duration: "14:22",
+    format: "landscape",
+    kind: "opportunity",
+    contextTitle: "Parkside Residences · Lower Parel",
+    contextMeta: "₹5.95 Cr · 12% Below Area Benchmark",
+    views: "19.7K",
+    likesCount: "1.6K",
+  },
+  {
+    id: "feed-post-05",
+    creator: "Studio Ardete",
+    creatorInitials: "S",
+    avatarTone: "linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)",
+    actionLabel: "posted a video",
+    postedAgo: "2 days ago",
+    verified: true,
+    topic: "Education",
+    title: "Why Recessed Ceiling Lighting Doubles Perceived Depth",
+    poster: IMAGES.lounge,
+    videoSrc: VIDEOS.discoverSecondary,
+    duration: "0:42",
+    format: "portrait",
+    kind: "education",
+    contextTitle: "Sample Flat Design Checklist",
+    contextMeta: "Architecture & Natural Light Notes",
+    views: "11.5K",
+    likesCount: "1.1K",
+  },
+  {
+    id: "feed-post-06",
+    creator: "Vikram Sethi",
+    creatorInitials: "V",
+    avatarTone: "linear-gradient(135deg, #d97706 0%, #b45309 100%)",
+    actionLabel: "shared a briefing",
+    postedAgo: "4 days ago",
+    verified: true,
+    topic: "Investment",
+    title: "Deconstructing 5.8% Net Rental Yields in BKC Commercial",
+    poster: IMAGES.skyline,
+    videoSrc: VIDEOS.preview,
+    duration: "18:45",
+    format: "landscape",
+    kind: "education",
+    contextTitle: "BKC Grade-A Lease Review",
+    contextMeta: "5-Year Lock-In · Tenant Covenant",
+    views: "16.8K",
+    likesCount: "980",
+  },
+] as const;
+
+export function formatVideoClock(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+  return `${mins}:${String(secs).padStart(2, "0")}`;
+}
+
+export function useInlinePostPlayer(isActive: boolean) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [paused, setPaused] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+
+  const togglePlayPause = useCallback(() => {
+    const vid = videoRef.current;
+    if (!vid) return;
+    if (vid.paused) {
+      vid.play().catch(() => {});
+      setPaused(false);
+    } else {
+      vid.pause();
+      setPaused(true);
+    }
+  }, []);
+
+  const toggleMute = useCallback(() => {
+    const vid = videoRef.current;
+    if (!vid) return;
+    vid.muted = !vid.muted;
+    setMuted(vid.muted);
+  }, []);
+
+  const seekTo = useCallback((pct: number) => {
+    const vid = videoRef.current;
+    if (!vid || !vid.duration) return;
+    const nextTime = (pct / 100) * vid.duration;
+    vid.currentTime = nextTime;
+    setProgress(pct);
+    setCurrentTime(nextTime);
+  }, []);
+
+  const onTimeUpdate = useCallback(() => {
+    const vid = videoRef.current;
+    if (!vid || !vid.duration) return;
+    setCurrentTime(vid.currentTime);
+    setDuration(vid.duration);
+    setProgress((vid.currentTime / vid.duration) * 100);
+  }, []);
+
+  return {
+    videoRef,
+    paused: isActive ? paused : false,
+    muted,
+    progress,
+    currentTime,
+    duration,
+    togglePlayPause,
+    toggleMute,
+    seekTo,
+    onTimeUpdate,
+    onPlayStateChange: (isPaused: boolean) => setPaused(isPaused),
+  };
+}
+
+export interface ShortFormVideo {
+  id: string;
+  title: string;
+  creator: string;
+  creatorInitials: string;
+  topic: "Education" | "My Home" | "Investment";
+  duration: string;
+  views: string;
+  poster: string;
+  videoSrc: string;
+  kind: VideoKind;
+}
+
+export const SHORT_FORM_VIDEOS: readonly ShortFormVideo[] = [
+  {
+    id: "short-reel-01",
+    title: "Why this room feels 30% larger",
+    creator: "Studio Ardete",
+    creatorInitials: "SA",
+    topic: "My Home",
+    duration: "0:48",
+    views: "18.4K",
+    poster: IMAGES.interior,
+    videoSrc: VIDEOS.feedBanner,
+    kind: "project",
+  },
+  {
+    id: "short-reel-02",
+    title: "Worli Seafront in 60 seconds",
+    creator: "Rhea Mehta",
+    creatorInitials: "RM",
+    topic: "Education",
+    duration: "0:57",
+    views: "24.1K",
+    poster: IMAGES.city,
+    videoSrc: VIDEOS.insightsBanner,
+    kind: "education",
+  },
+  {
+    id: "short-reel-03",
+    title: "The quiet luxury material check",
+    creator: "Mira Shah",
+    creatorInitials: "MS",
+    topic: "My Home",
+    duration: "0:42",
+    views: "14.9K",
+    poster: IMAGES.pool,
+    videoSrc: VIDEOS.discoverPrimary,
+    kind: "project",
+  },
+  {
+    id: "short-reel-04",
+    title: "1 rental yield trap to avoid",
+    creator: "Vikram Sethi",
+    creatorInitials: "VS",
+    topic: "Investment",
+    duration: "0:51",
+    views: "21.3K",
+    poster: IMAGES.lounge,
+    videoSrc: VIDEOS.opportunitiesBanner,
+    kind: "opportunity",
+  },
+] as const;
 
 export const FEED_HERO = {
   image: IMAGES.tower,
@@ -80,5 +410,6 @@ export interface FeedProps {
   onVideo: (kind: VideoKind, format?: VideoFormat, selected?: SelectedVideo) => void;
   onProject: () => void;
   onCreateFeed: () => void;
+  onLocation?: () => void;
   previewPaused: boolean;
 }

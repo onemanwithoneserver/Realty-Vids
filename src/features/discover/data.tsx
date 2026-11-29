@@ -335,13 +335,230 @@ export function buildDiscoverVerticalPool(market: string, category: string): Ver
   });
 }
 
+export interface DiscoverCorridor {
+  id: string;
+  label: string;
+  left: number;
+  top: number;
+  avgPrice: string;
+  inventory: string;
+  note: string;
+}
+
+export const DISCOVER_CORRIDORS: readonly DiscoverCorridor[] = [
+  {
+    id: "All",
+    label: "All Mumbai",
+    left: 50,
+    top: 50,
+    avgPrice: "₹64K / sq ft",
+    inventory: "228 Active",
+    note: "Full metropolitan radar across primary & resale stock",
+  },
+  {
+    id: "Worli",
+    label: "Worli Seafront",
+    left: 28,
+    top: 64,
+    avgPrice: "₹92K / sq ft",
+    inventory: "42 Active",
+    note: "Coastal sky decks & ultra-low-density towers",
+  },
+  {
+    id: "Bandra West",
+    label: "Bandra West",
+    left: 24,
+    top: 34,
+    avgPrice: "₹84K / sq ft",
+    inventory: "31 Active",
+    note: "Boutique walkable lanes & owner residences",
+  },
+  {
+    id: "Powai",
+    label: "Powai",
+    left: 68,
+    top: 28,
+    avgPrice: "₹46K / sq ft",
+    inventory: "28 Active",
+    note: "Lakefront gated communities & open parks",
+  },
+  {
+    id: "Alibaug",
+    label: "Alibaug Coast",
+    left: 42,
+    top: 82,
+    avgPrice: "₹28K / sq ft",
+    inventory: "18 Active",
+    note: "18-acre landscaped villas 20 min by jetty",
+  },
+  {
+    id: "BKC",
+    label: "BKC District",
+    left: 76,
+    top: 58,
+    avgPrice: "₹74K / sq ft",
+    inventory: "19 Active",
+    note: "Grade-A commercial suites & executive homes",
+  },
+] as const;
+
+export interface DiscoverListingItem {
+  id: string;
+  title: string;
+  builderOrSource: string;
+  market: "Primary Market" | "Secondary Market";
+  category: "Flats" | "Villas" | "Open Plots" | "Commercial";
+  corridor: string;
+  price: string;
+  config: string;
+  statusTag: string;
+  duration: string;
+  image: string;
+  videoSrc: string;
+  verified?: boolean;
+}
+
+export const DISCOVER_CATALOGUE: readonly DiscoverListingItem[] = [
+  {
+    id: "disc-01",
+    title: "Aurelia Residences",
+    builderOrSource: "By K Raheja · Worli",
+    market: "Primary Market",
+    category: "Flats",
+    corridor: "Worli",
+    price: "₹6.8 Cr+",
+    config: "3 & 4 BHK · Sea Facing",
+    statusTag: "New Launch",
+    duration: "06:24",
+    image: IMAGES.tower,
+    videoSrc: VIDEOS.discoverPrimary,
+    verified: true,
+  },
+  {
+    id: "disc-02",
+    title: "The Reserve Coastal Villas",
+    builderOrSource: "Private Enclave · Alibaug",
+    market: "Primary Market",
+    category: "Villas",
+    corridor: "Alibaug",
+    price: "₹4.25 Cr+",
+    config: "3 & 4 BHK · 18 Acres",
+    statusTag: "Early Phase",
+    duration: "05:08",
+    image: IMAGES.pool,
+    videoSrc: VIDEOS.feedBanner,
+    verified: true,
+  },
+  {
+    id: "disc-03",
+    title: "Sea-Facing Residence Altamount",
+    builderOrSource: "Owner Verified · South Mumbai",
+    market: "Secondary Market",
+    category: "Flats",
+    corridor: "Worli",
+    price: "₹9.4 Cr",
+    config: "3 BHK · 2,180 sq ft",
+    statusTag: "Ready to Move",
+    duration: "04:18",
+    image: IMAGES.interior,
+    videoSrc: VIDEOS.discoverSecondary,
+    verified: true,
+  },
+  {
+    id: "disc-04",
+    title: "Maison 77 Boutique Wing",
+    builderOrSource: "Pali Hill Desk · Bandra West",
+    market: "Primary Market",
+    category: "Flats",
+    corridor: "Bandra West",
+    price: "₹7.9 Cr+",
+    config: "3 & 4 BHK Duplex",
+    statusTag: "Under Construction",
+    duration: "04:36",
+    image: IMAGES.discover01,
+    videoSrc: VIDEOS.preview,
+  },
+  {
+    id: "disc-05",
+    title: "BKC Grade-A Executive Suite",
+    builderOrSource: "Commercial Desk · BKC",
+    market: "Secondary Market",
+    category: "Commercial",
+    corridor: "BKC",
+    price: "₹3.6 Cr",
+    config: "1,180 sq ft · Tenanted",
+    statusTag: "5.8% Yield",
+    duration: "03:54",
+    image: IMAGES.lounge,
+    videoSrc: VIDEOS.discoverSecondary,
+    verified: true,
+  },
+  {
+    id: "disc-06",
+    title: "Lakefront Courtyard Estate",
+    builderOrSource: "Hiranandani Precinct · Powai",
+    market: "Primary Market",
+    category: "Villas",
+    corridor: "Powai",
+    price: "₹5.1 Cr+",
+    config: "4 BHK · Private Lawn",
+    statusTag: "Show Villa Ready",
+    duration: "05:47",
+    image: IMAGES.discover08,
+    videoSrc: VIDEOS.discoverPrimary,
+    verified: true,
+  },
+  {
+    id: "disc-07",
+    title: "Earth & Sky Land Parcels",
+    builderOrSource: "Greenfield Masterplan · Alibaug",
+    market: "Primary Market",
+    category: "Open Plots",
+    corridor: "Alibaug",
+    price: "₹1.45 Cr+",
+    config: "2,400–4,200 sq ft",
+    statusTag: "Phase I Plots",
+    duration: "05:11",
+    image: IMAGES.aerial,
+    videoSrc: VIDEOS.discoverPrimary,
+  },
+  {
+    id: "disc-08",
+    title: "Pali Hill Heritage Penthouse",
+    builderOrSource: "Verified Owner · Bandra West",
+    market: "Secondary Market",
+    category: "Villas",
+    corridor: "Bandra West",
+    price: "₹11.2 Cr",
+    config: "4 BHK + Terrace Deck",
+    statusTag: "Owner Listed",
+    duration: "06:03",
+    image: IMAGES.discover09,
+    videoSrc: VIDEOS.discoverSecondary,
+    verified: true,
+  },
+  {
+    id: "disc-09",
+    title: "One BKC Corner Tower Floor",
+    builderOrSource: "Institutional Desk · BKC",
+    market: "Primary Market",
+    category: "Commercial",
+    corridor: "BKC",
+    price: "₹7.5 Cr+",
+    config: "2,600 sq ft · Bare Shell",
+    statusTag: "Possession 2027",
+    duration: "04:45",
+    image: IMAGES.skyline,
+    videoSrc: VIDEOS.discoverPrimary,
+  },
+] as const;
+
 export interface DiscoverProps {
   saved: Set<string>;
   toggle: (id: string) => void;
   onVideo: (kind: VideoKind, format?: VideoFormat, selected?: SelectedVideo) => void;
   onProject: () => void;
   onProperty: () => void;
-  onSearch: () => void;
   onLocation: () => void;
   onPrimary: () => void;
   onSecondary: () => void;

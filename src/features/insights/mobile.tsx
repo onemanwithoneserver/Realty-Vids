@@ -1,165 +1,158 @@
 import { useMemo, useState } from "react";
-import {
-  FeaturedVideoBanner,
-  HorizontalScrollRail,
-  Icon,
-  VerticalVideoFeed,
-  VideoRailCard,
-} from "../../components/common";
-import {
-  INSIGHT_CATEGORIES,
-  INSIGHT_COPY,
-  INSIGHTS_BANNER_VIDEO,
-  insightCuratedRows,
-  insightVerticalPool,
-  type InsightsProps,
-} from "./data";
+import { m } from "framer-motion";
+import { Icon, RV_SPRING } from "../../components/common";
+import { INSIGHT_CATEGORIES, INSIGHT_LESSONS, type InsightsProps } from "./data";
 
-export function MobileInsights({ saved, toggle, onVideo, onExpert, previewPaused }: InsightsProps) {
-  const [category, setCategory] = useState("Learn");
-  const hero = INSIGHT_COPY[category];
-  const insightItems = useMemo(
-    () =>
-      insightVerticalPool.map((item) => ({
-        ...item,
-        category,
-        creatorMeta: `${category} · ${item.creator}`,
-      })),
-    [category],
-  );
+export function MobileInsights({ saved, toggle, onVideo, onExpert }: InsightsProps) {
+  const [topic, setTopic] = useState("All");
+
+  const filteredLessons = useMemo(() => {
+    if (topic === "All") return INSIGHT_LESSONS;
+    const matches = INSIGHT_LESSONS.filter((l) => l.topic === topic);
+    return matches.length > 0 ? matches : INSIGHT_LESSONS;
+  }, [topic]);
+
+  const filterTabs = ["All", ...INSIGHT_CATEGORIES.map((c) => c.label)];
 
   return (
-    <section className="px-5 pt-6 pb-28">
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <span className="ios-eyebrow">Watch · Learn · Decide</span>
-          <h1 className="ios-large-title text-[34px] mt-1">Insights</h1>
+    <section className="rv-page-mobile">
+      <div className="ios-card p-4 mb-3.5">
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <span className="ios-eyebrow">Editorial Journal</span>
+            <h1 className="ios-large-title text-[30px] mt-0.5">Insights</h1>
+          </div>
+          <button
+            type="button"
+            onClick={onExpert}
+            className="h-9 px-3 rounded-full rv-glass-pill inline-flex items-center gap-1.5 text-[12px] font-bold text-[var(--text-primary)] shrink-0 rv-pressable"
+          >
+            <Icon name="user" size={15} className="text-[var(--accent)]" />
+            <span>Economist</span>
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={onExpert}
-          className="h-9 px-3.5 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-strong)] inline-flex items-center gap-1.5 text-[12px] font-bold text-[var(--text-primary)] mt-2"
-        >
-          <Icon name="user" size={17} className="text-[var(--accent)]" />
-          <span>Experts</span>
-        </button>
       </div>
-      <p className="mt-1.5 text-[13px] text-[var(--text-secondary)] leading-relaxed">
-        Real estate knowledge from independent market voices.
-      </p>
 
-      <div className="my-4">
-        <HorizontalScrollRail snap={false} className="!gap-3" ariaLabel="Insight categories">
-          {INSIGHT_CATEGORIES.map((item) => {
-            const active = category === item.label;
-            return (
-              <button
-                key={item.label}
-                type="button"
-                onClick={() => setCategory(item.label)}
-                className={`w-[138px] shrink-0 p-3.5 rounded-2xl border text-left flex flex-col gap-3 transition ${
-                  active
-                    ? "rv-accent-fill border-transparent text-white shadow-md"
-                    : "bg-[var(--bg-elevated)] border-[var(--border-subtle)] text-[var(--text-primary)]"
-                }`}
-              >
-                <span
-                  className={`w-9 h-9 rounded-xl grid place-items-center ${
-                    active
-                      ? "bg-white text-[#b81434] shadow-xs"
-                      : "bg-[var(--bg-subtle)] text-[var(--accent)]"
-                  }`}
+      <div
+        className="-mx-5 px-5 py-1 mb-3.5 flex items-center gap-2 overflow-x-auto no-scrollbar"
+        role="tablist"
+        aria-label="Insight topics"
+      >
+        {filterTabs.map((tab) => {
+          const active = topic === tab;
+          return (
+            <button
+              key={tab}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setTopic(tab)}
+              className={`relative isolate min-h-[34px] px-3.5 rounded-full text-[12px] font-semibold shrink-0 transition rv-pressable ${
+                active
+                  ? "text-white font-bold border-0"
+                  : "rv-glass-pill text-[var(--text-secondary)]"
+              }`}
+            >
+              {active && (
+                <m.span
+                  layoutId="insights-mobile-topic"
+                  transition={RV_SPRING}
+                  className="absolute inset-0 z-0 pointer-events-none rounded-full rv-accent-fill"
+                />
+              )}
+              <span className="relative z-10 inline-flex items-center gap-1.5">
+                {active && (
+                  <span
+                    className="w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_6px_rgba(255,255,255,0.85)]"
+                    aria-hidden="true"
+                  />
+                )}
+                {tab}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="space-y-3.5">
+        {filteredLessons.map((lesson) => {
+          const isSaved = saved.has(lesson.id);
+          return (
+            <article key={lesson.id} className="ios-card p-3.5 space-y-2.5">
+              <div className="flex items-start gap-3">
+                <button
+                  type="button"
+                  onClick={() =>
+                    onVideo("education", "landscape", {
+                      title: lesson.title,
+                      creator: lesson.speaker,
+                      creatorMeta: `${lesson.topic} · ${lesson.speakerRole}`,
+                      poster: lesson.image,
+                      eyebrow: `${lesson.moduleCode} · ${lesson.duration}`,
+                      videoSrc: lesson.videoSrc,
+                    })
+                  }
+                  className="relative w-24 aspect-[16/10] rounded-[8px] overflow-hidden bg-black shrink-0 p-0 border-0"
                 >
-                  <Icon name={item.icon} size={21} />
-                </span>
-                <div>
-                  <strong className="block font-bold text-[13px] leading-tight">
-                    {item.label}
-                  </strong>
-                  <small
-                    className={`block text-[10px] mt-0.5 ${
-                      active ? "text-white/95" : "text-[var(--text-tertiary)]"
+                  <img src={lesson.image} alt="" className="w-full h-full object-cover" />
+                  <span className="absolute inset-0 bg-black/30 grid place-items-center text-white">
+                    <Icon name="play" size={24} />
+                  </span>
+                </button>
+                <div className="min-w-0 flex-1">
+                  <span className="ios-eyebrow">
+                    {lesson.moduleCode} · {lesson.duration}
+                  </span>
+                  <h3 className="mt-0.5 font-bold text-[14px] text-[var(--text-primary)] leading-snug">
+                    {lesson.title}
+                  </h3>
+                  <p className="mt-1 text-[11px] text-[var(--text-secondary)] line-clamp-2">
+                    {lesson.takeaway}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--border-subtle)]">
+                <button
+                  type="button"
+                  onClick={onExpert}
+                  className="text-[11px] font-bold text-[var(--text-secondary)] bg-transparent border-0 p-0"
+                >
+                  {lesson.speaker}
+                </button>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => toggle(lesson.id)}
+                    className={`rv-save-pill w-8 h-8 rounded-full grid place-items-center ${
+                      isSaved ? "is-saved" : ""
                     }`}
                   >
-                    {item.detail}
-                  </small>
+                    <Icon name={isSaved ? "bookmarkFilled" : "bookmark"} size={14} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onVideo("education", "landscape", {
+                        title: lesson.title,
+                        creator: lesson.speaker,
+                        creatorMeta: `${lesson.topic} · ${lesson.speakerRole}`,
+                        poster: lesson.image,
+                        eyebrow: `${lesson.moduleCode} · ${lesson.duration}`,
+                        videoSrc: lesson.videoSrc,
+                      })
+                    }
+                    className="h-8 px-3 rounded-[4px] rv-glass-tile text-[var(--text-primary)] text-[11px] font-bold inline-flex items-center gap-1"
+                  >
+                    <span>Watch</span>
+                    <Icon name="arrow" size={13} />
+                  </button>
                 </div>
-              </button>
-            );
-          })}
-        </HorizontalScrollRail>
+              </div>
+            </article>
+          );
+        })}
       </div>
-
-      <FeaturedVideoBanner
-        image={hero.poster}
-        videoSrc={INSIGHTS_BANNER_VIDEO}
-        eyebrow={hero.eyebrow}
-        title={hero.title}
-        creator="Rhea Mehta"
-        category={category}
-        duration="12:46"
-        summary={hero.description}
-        badge="EXPERT VIDEO"
-        previewPaused={previewPaused}
-        onWatch={() =>
-          onVideo("education", "landscape", {
-            title: hero.title,
-            creator: "Rhea Mehta",
-            creatorMeta: `${category} · Realty Vids Learning`,
-            poster: hero.poster,
-            eyebrow: `${hero.eyebrow} · 12:46`,
-            videoSrc: INSIGHTS_BANNER_VIDEO,
-          })
-        }
-        onDetails={onExpert}
-        detailsLabel="Expert Profile"
-      />
-
-      {insightCuratedRows.map(({ eyebrow, title, videos }, row) => (
-        <div className="mt-9" key={eyebrow}>
-          <div className="mb-3.5">
-            <span className="ios-eyebrow !text-[10px]">{eyebrow}</span>
-            <h2 className="ios-section-title text-[20px] mt-1">{title}</h2>
-          </div>
-          <HorizontalScrollRail ariaLabel={title}>
-            {videos.map(([image, vtitle, creator, context, duration, label], i) => (
-              <VideoRailCard
-                key={`${row}-${vtitle}`}
-                image={image}
-                title={vtitle}
-                creator={creator}
-                context={context}
-                duration={duration}
-                label={label}
-                saved={saved}
-                saveId={`insight-stream-${row}-${i}`}
-                toggle={toggle}
-                onOpen={() =>
-                  onVideo("education", "landscape", {
-                    title: vtitle,
-                    creator,
-                    creatorMeta: context,
-                    poster: image,
-                    eyebrow: `${label} · ${duration}`,
-                  })
-                }
-              />
-            ))}
-          </HorizontalScrollRail>
-        </div>
-      ))}
-
-      <VerticalVideoFeed
-        eyebrow={`${category.toUpperCase()} · LEARNING FEED`}
-        title="Keep learning"
-        description="Continuous expert explanations and market guides."
-        items={insightItems}
-        contextKey={`insights-${category}`}
-        saved={saved}
-        toggle={toggle}
-        onVideo={onVideo}
-        onDetails={onExpert}
-      />
     </section>
   );
 }

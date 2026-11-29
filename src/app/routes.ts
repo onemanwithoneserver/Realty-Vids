@@ -1,9 +1,10 @@
 import { page as feed } from "../features/feed/data";
 import { page as discover } from "../features/discover/data";
-import { page as opportunities } from "../features/opportunities/data";
+import { page as search } from "../features/search/data";
 import { page as insights } from "../features/insights/data";
 import { page as lists } from "../features/saved-lists/data";
-import { page as search } from "../features/search/data";
+import { page as profile } from "../features/profile/data";
+import { page as notifications } from "../features/notifications/data";
 import { page as primaryResults } from "../features/primary-market/data";
 import { page as secondaryResults } from "../features/secondary-market/data";
 import { page as project } from "../features/project-detail/data";
@@ -15,10 +16,11 @@ import type { Section, View } from "../lib/types";
 export const pageRoutes = [
   feed,
   discover,
-  opportunities,
+  search,
   insights,
   lists,
-  search,
+  profile,
+  notifications,
   primaryResults,
   secondaryResults,
   project,
@@ -29,7 +31,8 @@ export const pageRoutes = [
 
 export const VIEW_PATHS: Record<Exclude<View, null>, string> = {
   lists: "/lists",
-  search: "/search",
+  profile: "/profile",
+  notifications: "/notifications",
   "primary-results": "/primary-results",
   "secondary-results": "/secondary-results",
   project: "/project",
@@ -42,7 +45,7 @@ export const PATH_VIEWS: Record<string, Exclude<View, null>> = Object.fromEntrie
   Object.entries(VIEW_PATHS).map(([view, path]) => [path, view]),
 ) as Record<string, Exclude<View, null>>;
 
-export const SECTIONS = ["feed", "discover", "opportunities", "insights"] as const;
+export const SECTIONS = ["feed", "discover", "search", "insights"] as const;
 
 export function isSection(value: unknown): value is Section {
   return typeof value === "string" && SECTIONS.includes(value as Section);

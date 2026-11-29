@@ -25,6 +25,11 @@ function AppRoutes() {
             path={`/${theme}/${viewMode}`}
             element={<Navigate to={`/${theme}/${viewMode}/discover`} replace />}
           />,
+          <Route
+            key={`${theme}-${viewMode}-opportunities`}
+            path={`/${theme}/${viewMode}/opportunities`}
+            element={<Navigate to={`/${theme}/${viewMode}/search`} replace />}
+          />,
           ...pageRoutes.map(({ path }) => (
             <Route
               key={`${theme}-${viewMode}${path}`}
@@ -46,6 +51,7 @@ function AppRoutes() {
       {pageRoutes.map(({ path }) => (
         <Route key={path} path={path} element={<Navigate to={`/light/desktop${path}`} replace />} />
       ))}
+      <Route path="/opportunities" element={<Navigate to="/light/desktop/search" replace />} />
       <Route path="*" element={<Navigate to="/light/desktop/discover" replace />} />
     </Routes>
   );

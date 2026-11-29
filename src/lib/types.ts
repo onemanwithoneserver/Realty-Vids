@@ -1,11 +1,12 @@
 export type AppTheme = "light" | "dark";
 export type ViewMode = "desktop" | "mobile";
 
-export type Section = "feed" | "discover" | "opportunities" | "insights";
+export type Section = "feed" | "discover" | "search" | "insights";
 
 export type View =
   | "lists"
-  | "search"
+  | "profile"
+  | "notifications"
   | "primary-results"
   | "secondary-results"
   | "project"
@@ -14,7 +15,7 @@ export type View =
   | "expert"
   | null;
 
-export type Sheet = "location" | "filters" | "feed" | "list" | "enquiry" | null;
+export type Sheet = "location" | "filters" | "feed" | "list" | "enquiry" | "search" | null;
 
 export type VideoKind = "project" | "property" | "opportunity" | "education";
 export type VideoFormat = "landscape" | "portrait";

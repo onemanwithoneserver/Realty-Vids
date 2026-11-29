@@ -23,7 +23,11 @@ import IosShareRoundedIcon from "@mui/icons-material/IosShareRounded";
 import LandscapeRoundedIcon from "@mui/icons-material/LandscapeRounded";
 import LightModeRoundedIcon from "@mui/icons-material/LightModeRounded";
 import LocationOnRoundedIcon from "@mui/icons-material/LocationOnRounded";
+import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
+import MoreVertRoundedIcon from "@mui/icons-material/MoreVertRounded";
 import NotificationsNoneRoundedIcon from "@mui/icons-material/NotificationsNoneRounded";
+import OpenInFullRoundedIcon from "@mui/icons-material/OpenInFullRounded";
+import PauseRoundedIcon from "@mui/icons-material/PauseRounded";
 import PersonRoundedIcon from "@mui/icons-material/PersonRounded";
 import PhoneIphoneRoundedIcon from "@mui/icons-material/PhoneIphoneRounded";
 import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
@@ -32,10 +36,58 @@ import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import TuneRoundedIcon from "@mui/icons-material/TuneRounded";
 import VerifiedRoundedIcon from "@mui/icons-material/VerifiedRounded";
 import VillaRoundedIcon from "@mui/icons-material/VillaRounded";
+import VisibilityRoundedIcon from "@mui/icons-material/VisibilityRounded";
 import VolumeOffRoundedIcon from "@mui/icons-material/VolumeOffRounded";
 import VolumeUpRoundedIcon from "@mui/icons-material/VolumeUpRounded";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import type { SelectedVideo, VerticalVideoItem, VideoFormat, VideoKind } from "../../lib/types";
+
+export const RV_EASE = [0.22, 1, 0.36, 1] as const;
+
+export const RV_SPRING = {
+  type: "spring",
+  stiffness: 420,
+  damping: 34,
+  mass: 0.85,
+} as const;
+
+export function formatRadiusKm(radiusKm: number): string {
+  return radiusKm >= 100 ? "100+ km" : `${radiusKm} km`;
+}
+
+function LongVideoSvg({ sx, className = "" }: { sx?: { fontSize?: number }; className?: string }) {
+  const s = sx?.fontSize ?? 22;
+  return (
+    <svg
+      width={s}
+      height={s}
+      viewBox="0 0 24 24"
+      fill="none"
+      className={className}
+      aria-hidden="true"
+    >
+      <rect x="2.5" y="5.5" width="19" height="13" rx="3" stroke="currentColor" strokeWidth="1.9" />
+      <path d="M10.2 9.2L15.2 12L10.2 14.8V9.2Z" fill="currentColor" />
+    </svg>
+  );
+}
+
+function ShortVideoSvg({ sx, className = "" }: { sx?: { fontSize?: number }; className?: string }) {
+  const s = sx?.fontSize ?? 22;
+  return (
+    <svg
+      width={s}
+      height={s}
+      viewBox="0 0 24 24"
+      fill="none"
+      className={className}
+      aria-hidden="true"
+    >
+      <rect x="6.5" y="2.5" width="11" height="19" rx="3" stroke="currentColor" strokeWidth="1.9" />
+      <path d="M10.2 9.4L14.8 12L10.2 14.6V9.4Z" fill="currentColor" />
+    </svg>
+  );
+}
 
 export const ICON_MAP = {
   home: HomeRoundedIcon,
@@ -69,11 +121,18 @@ export const ICON_MAP = {
   commercial: BusinessCenterRoundedIcon,
   dark: DarkModeRoundedIcon,
   light: LightModeRoundedIcon,
+  logout: LogoutRoundedIcon,
   desktop: DesktopMacRoundedIcon,
   mobile: PhoneIphoneRoundedIcon,
   plus: AddRoundedIcon,
   volume: VolumeUpRoundedIcon,
   mute: VolumeOffRoundedIcon,
+  moreVert: MoreVertRoundedIcon,
+  pause: PauseRoundedIcon,
+  eye: VisibilityRoundedIcon,
+  expandFull: OpenInFullRoundedIcon,
+  longVideo: LongVideoSvg,
+  shortVideo: ShortVideoSvg,
 } as const;
 
 export type IconName = keyof typeof ICON_MAP;

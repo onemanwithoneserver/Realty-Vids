@@ -21,9 +21,10 @@ import { isSection, pageRoutes, PATH_VIEWS, VIEW_PATHS } from "./routes";
 
 const VideoFeedHome = lazy(() => import("../features/feed"));
 const VideoDiscoverHome = lazy(() => import("../features/discover"));
-const VideoOpportunitiesHome = lazy(() => import("../features/opportunities"));
 const VideoInsightsHome = lazy(() => import("../features/insights"));
 const MyLists = lazy(() => import("../features/saved-lists"));
+const ProfilePage = lazy(() => import("../features/profile"));
+const NotificationsPage = lazy(() => import("../features/notifications"));
 const SearchPage = lazy(() => import("../features/search"));
 const PrimaryResults = lazy(() => import("../features/primary-market"));
 const SecondaryResults = lazy(() => import("../features/secondary-market"));
@@ -68,6 +69,7 @@ function ShellLayout({
     selected?: SelectedVideo;
   } | null>(null);
   const [sheet, setSheet] = useState<Sheet>(null);
+  const [sidebarPinned, setSidebarPinned] = useState(false);
   const browsingScroll = useRef(0);
   const inlinePlayerRef = useRef<HTMLDivElement>(null);
 
@@ -148,7 +150,8 @@ function ShellLayout({
     const listener = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setView("search");
+        setInlineVideo(null);
+        navigate(`/${theme}/${viewMode}/search`);
       }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "m") {
         e.preventDefault();
@@ -157,28 +160,31 @@ function ShellLayout({
     };
     window.addEventListener("keydown", listener);
     return () => window.removeEventListener("keydown", listener);
-  }, [setHeaderVisible, setView]);
+  }, [navigate, setHeaderVisible, theme, viewMode]);
 
   const navProps = {
     active,
     currentView: view,
     savedCount: saved.size,
     headerVisible,
+    sidebarPinned,
+    onToggleSidebarPin: () => setSidebarPinned((v) => !v),
     onSelectSection: openSection,
     onOpenLists: () => setView("lists"),
-    onOpenSearch: () => setView("search"),
+    onOpenProfile: () => setView("profile"),
+    onLogout: () => onShareFeedback("Signed out of Arjun Kapoor."),
     onOpenLocation: () => setSheet("location"),
-    onNotify: () => onShareFeedback("2 new verified films in Worli & Alibaug."),
+    onNotify: () => setView("notifications"),
   };
 
   const mainRoutes = (
     <AnimatePresence mode="wait" initial={false}>
       <m.main
         key={location.pathname}
-        initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={reduceMotion ? undefined : { opacity: 0, y: -4 }}
-        transition={{ duration: reduceMotion ? 0 : 0.18, ease: "easeOut" }}
+        initial={reduceMotion ? false : { opacity: 0, y: 12, scale: 0.992 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={reduceMotion ? undefined : { opacity: 0, y: -6, scale: 0.996 }}
+        transition={{ duration: reduceMotion ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
         className="flex-1 min-w-0"
       >
         <Suspense
@@ -216,12 +222,25 @@ function ShellLayout({
               onVideo={() => openVideo("project")}
             />
           )}
-          {view === "search" && (
-            <SearchPage
+          {view === "profile" && (
+            <ProfilePage
+              saved={saved}
+              onBack={() => setView(null)}
+              onEditLocation={() => setSheet("location")}
+              onOpenLists={() => setView("lists")}
+              onPlayVideo={() => openVideo("project")}
+              onOpenProject={() => setView("project")}
+              onEnquire={() => setSheet("enquiry")}
+            />
+          )}
+          {view === "notifications" && (
+            <NotificationsPage
               onBack={() => setView(null)}
               onProject={() => setView("project")}
               onProperty={() => setView("property")}
-              onLocation={() => setSheet("location")}
+              onOpportunity={() => setView("opportunity")}
+              onExpert={() => setView("expert")}
+              onVideo={() => openVideo("project")}
             />
           )}
           {view === "primary-results" && (
@@ -285,6 +304,7 @@ function ShellLayout({
               toggle={toggle}
               onVideo={openVideo}
               onProject={() => setView("project")}
+              onLocation={() => setSheet("location")}
               onCreateFeed={() => setSheet("feed")}
               previewPaused={Boolean(inlineVideo)}
             />
@@ -296,7 +316,6 @@ function ShellLayout({
               onVideo={openVideo}
               onProject={() => setView("project")}
               onProperty={() => setView("property")}
-              onSearch={() => setView("search")}
               onLocation={() => setSheet("location")}
               onPrimary={() => setView("primary-results")}
               onSecondary={() => setView("secondary-results")}
@@ -304,14 +323,15 @@ function ShellLayout({
               previewPaused={Boolean(inlineVideo)}
             />
           )}
-          {!view && active === "opportunities" && (
-            <VideoOpportunitiesHome
+          {!view && active === "search" && (
+            <SearchPage
               saved={saved}
               toggle={toggle}
               onVideo={openVideo}
-              onOpportunity={() => setView("opportunity")}
-              onEnquire={() => setSheet("enquiry")}
-              previewPaused={Boolean(inlineVideo)}
+              onProject={() => setView("project")}
+              onProperty={() => setView("property")}
+              onLocation={() => setSheet("location")}
+              onExpert={() => setView("expert")}
             />
           )}
           {!view && active === "insights" && (
@@ -350,34 +370,22 @@ function ShellLayout({
         )}
       </AnimatePresence>
 
-      {!headerVisible && (
-        <button
-          type="button"
-          onClick={() => setHeaderVisible(true)}
-          title="Show Studio Bar (Ctrl+M)"
-          className="fixed bottom-5 right-5 z-[100] h-9 px-3.5 rounded-full ios-glass-heavy border border-[var(--border-strong)] shadow-lg text-[12px] font-bold text-[var(--text-primary)] inline-flex items-center gap-1.5"
-        >
-          <Icon name="spark" size={16} className="text-[var(--accent)]" />
-          <span>Studio Bar</span>
-        </button>
-      )}
-
       {isPreviewFrame ? (
         <div className="rv-device-stage">
           <AppTopChrome {...navProps} />
           {mainRoutes}
-          <AppBottomChrome active={active} currentView={view} onSelectSection={openSection} />
+          <AppBottomChrome {...navProps} />
         </div>
       ) : isMobile ? (
         <div className="min-h-screen flex flex-col">
           <AppTopChrome {...navProps} />
           {mainRoutes}
-          <AppBottomChrome active={active} currentView={view} onSelectSection={openSection} />
+          <AppBottomChrome {...navProps} />
         </div>
       ) : (
         <div className="rv-desktop-workspace">
           <AppSideChrome {...navProps} />
-          <div className="rv-desktop-main">
+          <div className={`rv-desktop-main ${sidebarPinned ? "is-sidebar-pinned" : ""}`}>
             <AppTopChrome {...navProps} />
             {mainRoutes}
           </div>
@@ -393,6 +401,14 @@ function ShellLayout({
             initialRadius={radiusKm}
             close={() => setSheet(null)}
             onSuccess={handleSheetSuccess}
+            onSearchNavigate={(target) => {
+              if (target === "location") {
+                setSheet("location");
+                return;
+              }
+              setSheet(null);
+              setView(target);
+            }}
           />
         )}
       </AnimatePresence>
@@ -463,6 +479,12 @@ function ShellOuter({
         !headerVisible ? "header-hidden" : ""
       }`}
     >
+      <div className="rv-ambient-canvas" aria-hidden="true">
+        <span className="rv-ambient-orb rv-ambient-orb-1" />
+        <span className="rv-ambient-orb rv-ambient-orb-2" />
+        <span className="rv-ambient-orb rv-ambient-orb-3" />
+      </div>
+
       <ShellLayout
         theme={theme}
         viewMode={viewMode}
@@ -474,14 +496,14 @@ function ShellOuter({
       <AnimatePresence>
         {toast && (
           <m.div
-            initial={{ opacity: 0, y: 18, scale: 0.96 }}
+            initial={{ opacity: 0, y: 20, scale: 0.94 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.96 }}
+            exit={{ opacity: 0, y: 12, scale: 0.95 }}
             transition={{ type: "spring", stiffness: 460, damping: 32 }}
             role="status"
-            className="fixed bottom-24 lg:bottom-7 left-1/2 -translate-x-1/2 z-[150] px-5 py-3 rounded-full bg-[#16161d] text-white border border-white/15 shadow-2xl inline-flex items-center gap-2.5 text-[13px] font-semibold whitespace-nowrap max-w-[92vw]"
+            className="fixed bottom-24 lg:bottom-7 left-1/2 -translate-x-1/2 z-[150] px-5 py-3 rounded-full bg-[#12141e]/82 backdrop-blur-2xl text-white border border-white/22 shadow-[0_18px_48px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.22)] inline-flex items-center gap-2.5 text-[13px] font-semibold whitespace-nowrap max-w-[92vw]"
           >
-            <Icon name="checkCircle" size={19} className="text-[#30d158] shrink-0" />
+            <Icon name="checkCircle" size={19} className="text-[#34d661] shrink-0" />
             <span className="truncate">{toast}</span>
           </m.div>
         )}

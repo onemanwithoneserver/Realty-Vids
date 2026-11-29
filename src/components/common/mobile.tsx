@@ -1,6 +1,10 @@
 import { useState, type ReactNode } from "react";
+import { m, useReducedMotion } from "framer-motion";
 import { useViewport } from "../../lib/viewport";
+import type { VerticalVideoItem } from "../../lib/types";
 import {
+  formatRadiusKm,
+  RV_EASE,
   useHorizontalScrollArrows,
   useInfiniteVideoFeed,
   useVideoPreview,
@@ -10,7 +14,6 @@ import {
   type VideoCardProps,
 } from "./data";
 import { PlayOrb, SharedIcon } from "./desktop";
-import type { VerticalVideoItem } from "../../lib/types";
 
 export function HorizontalScrollRail({
   children,
@@ -76,31 +79,8 @@ export function HorizontalScrollRail({
   );
 }
 
-export function MobileDetailHeader({ label, onBack }: { label: string; onBack: () => void }) {
-  const { onShareFeedback } = useViewport();
-  return (
-    <div className="sticky top-[var(--mobile-topbar-h)] z-30 -mx-5 px-5 h-12 ios-glass border-b border-[var(--border-subtle)] flex items-center justify-between gap-2 mb-5">
-      <button
-        type="button"
-        onClick={onBack}
-        className="inline-flex items-center gap-1 text-[15px] font-semibold text-[var(--accent)] bg-transparent border-0 p-1 -ml-1"
-      >
-        <SharedIcon name="back" size={18} />
-        <span>Back</span>
-      </button>
-      <span className="text-[12px] font-bold tracking-[0.06em] uppercase text-[var(--text-secondary)] truncate max-w-[180px]">
-        {label}
-      </span>
-      <button
-        type="button"
-        onClick={() => onShareFeedback("Link copied to clipboard.")}
-        aria-label="Share"
-        className="w-9 h-9 rounded-full bg-[var(--bg-chip)] grid place-items-center text-[var(--text-primary)] border-0"
-      >
-        <SharedIcon name="share" size={19} />
-      </button>
-    </div>
-  );
+export function MobileDetailHeader(_props: { label: string; onBack: () => void }) {
+  return null;
 }
 
 export function MobileFeaturedBanner(props: FeaturedBannerProps) {
@@ -133,9 +113,12 @@ export function MobileFeaturedBanner(props: FeaturedBannerProps) {
   } = useVideoPreview(videoSrc, previewPaused);
 
   return (
-    <article
+    <m.article
       ref={containerRef}
       onClick={onWatch}
+      initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.42, ease: RV_EASE }}
       className={`rv-hero-banner rv-hero-banner-mobile ${
         ready && !failed && !reducedMotion ? "is-video-ready" : ""
       }`}
@@ -160,21 +143,21 @@ export function MobileFeaturedBanner(props: FeaturedBannerProps) {
       <div className="rv-hero-scrim" />
 
       <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2 z-10">
-        <span className="rv-badge-glass !text-[10px] !py-1 !px-2.5 truncate max-w-[65%]">
+        <span className="rv-badge-glass !py-1 !px-2.5 truncate max-w-[65%]">
           {verified ? "VERIFIED · " : ""}
           {badge ?? eyebrow}
         </span>
         <div className="flex items-center gap-1.5">
-          <span className="rv-badge-glass !text-[10px] !py-1 !px-2.5">{duration}</span>
+          <span className="rv-badge-glass !py-1 !px-2.5 tabular">{duration}</span>
           {ready && !failed && (
             <button
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
-                setMuted((m) => !m);
+                setMuted((v) => !v);
               }}
               aria-label={muted ? "Unmute" : "Mute"}
-              className="w-8 h-8 rounded-full bg-black/55 border border-white/20 grid place-items-center text-white"
+              className="w-8 h-8 rounded-full bg-black/50 backdrop-blur-xl border border-white/25 grid place-items-center text-white"
             >
               <SharedIcon name={muted ? "mute" : "volume"} size={17} />
             </button>
@@ -182,26 +165,26 @@ export function MobileFeaturedBanner(props: FeaturedBannerProps) {
         </div>
       </div>
 
-      <div className="absolute bottom-4 left-4 right-4 z-10">
+      <div className="absolute bottom-3.5 left-3.5 right-3.5 z-10 p-3.5 rounded-[8px] bg-black/38 backdrop-blur-xl border border-white/18 shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
         <span className="text-[10px] font-bold tracking-[0.12em] uppercase text-[#ffa3aa]">
           {eyebrow}
         </span>
-        <h2 className="mt-1 font-[800] text-[25px] leading-[1.06] tracking-[-0.032em] text-white line-clamp-3">
+        <h2 className="mt-1 font-extrabold text-[22px] leading-[1.08] tracking-[-0.025em] text-white line-clamp-3">
           {title.replace("\n", " ")}
         </h2>
-        <p className="mt-1.5 text-[12px] text-white/95 truncate">
+        <p className="mt-1 text-[12px] text-white/90 truncate">
           <strong className="text-white font-semibold">{creator}</strong> · {category}
         </p>
-        <div className="grid grid-cols-2 gap-2.5 mt-3.5">
+        <div className="grid grid-cols-2 gap-2 mt-3">
           <button
             type="button"
             onClick={(e) => {
               e.stopPropagation();
               onWatch();
             }}
-            className="btn-ios-primary !min-h-[44px] !px-3 !text-[13px]"
+            className="btn-ios-primary !min-h-[42px] !px-3 !text-[13px]"
           >
-            <SharedIcon name="play" size={20} />
+            <SharedIcon name="play" size={19} />
             <span>Watch Now</span>
           </button>
           <button
@@ -210,13 +193,13 @@ export function MobileFeaturedBanner(props: FeaturedBannerProps) {
               e.stopPropagation();
               onDetails();
             }}
-            className="btn-ios-glass !min-h-[44px] !px-3 !text-[13px]"
+            className="btn-ios-glass !min-h-[42px] !px-3 !text-[13px]"
           >
             <span className="truncate">{detailsLabel}</span>
           </button>
         </div>
       </div>
-    </article>
+    </m.article>
   );
 }
 
@@ -237,7 +220,7 @@ export function MobileVideoCard({
   return (
     <article
       onClick={onOpen}
-      className={`ios-card overflow-hidden shrink-0 snap-start cursor-pointer ${
+      className={`ios-card overflow-hidden shrink-0 snap-start cursor-pointer rv-pressable ${
         portrait ? "w-[192px]" : "w-[276px]"
       }`}
     >
@@ -248,9 +231,7 @@ export function MobileVideoCard({
       >
         <img src={image} alt="" loading="lazy" className="w-full h-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/25" />
-        <span className="rv-badge-glass absolute top-3 left-3 !text-[9px] !py-1 !px-2.5">
-          {label}
-        </span>
+        <span className="rv-badge-glass absolute top-3 left-3 !py-1 !px-2.5">{label}</span>
         <button
           type="button"
           onClick={(e) => {
@@ -258,10 +239,10 @@ export function MobileVideoCard({
             toggle(saveId);
           }}
           aria-label={isSaved ? "Unsave" : "Save"}
-          className={`absolute top-3 right-3 w-9 h-9 rounded-full grid place-items-center backdrop-blur-md border ${
+          className={`absolute top-3 right-3 w-10 h-10 rounded-full grid place-items-center backdrop-blur-xl border transition-all duration-200 ${
             isSaved
-              ? "bg-[var(--accent-fill)] border-white/50 text-white"
-              : "bg-black/65 border-white/30 text-white"
+              ? "rv-save-fill border-white/60 shadow-[var(--save-glow)] scale-105"
+              : "bg-black/45 border-white/30 text-white hover:bg-black/75"
           }`}
         >
           <SharedIcon name={isSaved ? "bookmarkFilled" : "bookmark"} size={19} />
@@ -269,7 +250,7 @@ export function MobileVideoCard({
         <div className="absolute inset-0 grid place-items-center pointer-events-none">
           <PlayOrb small />
         </div>
-        <span className="absolute bottom-3 right-3 px-2.5 py-0.5 rounded-full bg-black/65 text-white text-[11px] font-semibold">
+        <span className="absolute bottom-3 right-3 px-2.5 py-0.5 rounded-full bg-black/55 border border-white/20 backdrop-blur-xl text-white text-[11px] font-semibold tabular">
           {duration}
         </span>
       </div>
@@ -302,6 +283,7 @@ function MobileVerticalCard({
 }) {
   const { onShareFeedback } = useViewport();
   const [liked, setLiked] = useState(false);
+  const reduceMotion = useReducedMotion();
   const saveId = `vertical-${item.id}`;
   const isSaved = saved.has(saveId);
   const initials = item.creator
@@ -311,7 +293,13 @@ function MobileVerticalCard({
     .slice(0, 2);
 
   return (
-    <article className="ios-card overflow-hidden">
+    <m.article
+      initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.1 }}
+      transition={{ duration: 0.36, ease: RV_EASE }}
+      className="ios-card overflow-hidden"
+    >
       <button
         type="button"
         onClick={() =>
@@ -328,9 +316,9 @@ function MobileVerticalCard({
         }`}
       >
         <img src={item.poster} alt="" loading="lazy" className="w-full h-full object-cover" />
-        <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/25" />
-        <span className="rv-badge-glass absolute top-3 left-3 !text-[10px]">{item.category}</span>
-        <span className="rv-badge-glass absolute bottom-3 right-3 !text-[10px]">
+        <span className="absolute inset-0 bg-gradient-to-t from-black/72 via-transparent to-black/25" />
+        <span className="rv-badge-glass absolute top-3 left-3">{item.category}</span>
+        <span className="rv-badge-glass absolute bottom-3 right-3 tabular">
           {item.eyebrow.split(" · ").at(-1)}
         </span>
         <span className="absolute inset-0 grid place-items-center">
@@ -339,43 +327,58 @@ function MobileVerticalCard({
       </button>
 
       <div className="p-4">
-        <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] font-bold text-[12px] grid place-items-center shrink-0">
-            {initials}
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1">
-              <strong className="text-[13px] font-bold text-[var(--text-primary)] truncate">
-                {item.creator}
-              </strong>
-              {item.verified && (
-                <SharedIcon name="verified" size={16} className="text-[var(--emerald)] shrink-0" />
-              )}
+        <div className="flex items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[var(--accent)]/20 via-[var(--bg-glass-tile)] to-[var(--accent)]/5 text-[var(--accent)] font-extrabold text-[13px] grid place-items-center shrink-0 border border-[var(--accent-border)]">
+              {initials}
             </div>
-            <span className="block text-[11px] text-[var(--text-tertiary)] truncate">
-              {item.creatorMeta}
-            </span>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1">
+                <strong className="text-[13px] font-bold text-[var(--text-primary)] truncate">
+                  {item.creator}
+                </strong>
+                {item.verified && (
+                  <SharedIcon
+                    name="verified"
+                    size={16}
+                    className="text-[var(--emerald)] shrink-0"
+                  />
+                )}
+              </div>
+              <span className="block text-[11px] font-medium text-[var(--text-tertiary)] truncate">
+                {item.creatorMeta}
+              </span>
+            </div>
           </div>
+          <span className="px-2 py-0.5 rounded-[4px] rv-glass-tile text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] shrink-0 tabular">
+            {item.category}
+          </span>
         </div>
 
-        <h3 className="mt-3 font-bold text-[17px] leading-snug tracking-[-0.02em] text-[var(--text-primary)]">
+        <h3 className="mt-3 font-extrabold text-[18px] leading-snug tracking-[-0.024em] text-[var(--text-primary)]">
           {item.title}
         </h3>
 
-        <div className="mt-3 p-3 rounded-xl bg-[var(--bg-subtle)] flex items-center gap-2.5">
-          <SharedIcon
-            name={item.kind === "education" ? "play" : "pin"}
-            size={19}
-            className="text-[var(--accent)] shrink-0"
-          />
-          <div className="min-w-0">
-            <strong className="block text-[12px] font-semibold text-[var(--text-primary)] truncate">
-              {item.contextTitle}
-            </strong>
-            <span className="block text-[11px] text-[var(--text-secondary)] truncate">
-              {item.contextMeta}
-            </span>
+        <div
+          onClick={onDetails}
+          className="mt-3 p-2.5 rounded-[4px] rv-glass-tile flex items-center justify-between gap-2 cursor-pointer"
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="w-7 h-7 rounded-[4px] bg-[var(--bg-glass-heavy)] grid place-items-center text-[var(--accent)] shrink-0 shadow-2xs border border-[var(--border-subtle)]">
+              <SharedIcon name={item.kind === "education" ? "play" : "pin"} size={16} />
+            </div>
+            <div className="min-w-0">
+              <strong className="block text-[12px] font-bold text-[var(--text-primary)] truncate">
+                {item.contextTitle}
+              </strong>
+              <span className="block text-[10px] text-[var(--text-tertiary)] truncate">
+                {item.contextMeta}
+              </span>
+            </div>
           </div>
+          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-[4px] bg-[var(--bg-glass-heavy)] border border-[var(--border-subtle)] text-[var(--text-secondary)] shrink-0">
+            Overview
+          </span>
         </div>
 
         <div className="flex items-center justify-between gap-2 mt-3.5 pt-3 border-t border-[var(--border-subtle)]">
@@ -383,62 +386,59 @@ function MobileVerticalCard({
             <button
               type="button"
               onClick={() => setLiked((v) => !v)}
-              className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-full text-[12px] font-semibold border-0 ${
+              className={`inline-flex items-center gap-1.5 h-8 px-2.5 rounded-full text-[12px] font-semibold border transition rv-pressable tabular ${
                 liked
-                  ? "bg-[var(--accent-soft)] text-[var(--accent)]"
-                  : "bg-[var(--bg-subtle)] text-[var(--text-secondary)]"
+                  ? "rv-pink-fill border-transparent text-white font-bold"
+                  : "rv-glass-pill text-[var(--text-secondary)]"
               }`}
             >
-              <SharedIcon name={liked ? "heartFilled" : "heart"} size={18} />
+              <SharedIcon name={liked ? "heartFilled" : "heart"} size={16} />
               <span>{liked ? "Liked" : item.engagement}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => toggle(saveId)}
-              aria-label="Save video"
-              className={`w-9 h-9 rounded-full grid place-items-center border-0 ${
-                isSaved
-                  ? "bg-[var(--accent-soft)] text-[var(--accent)]"
-                  : "bg-[var(--bg-subtle)] text-[var(--text-secondary)]"
-              }`}
-            >
-              <SharedIcon name={isSaved ? "bookmarkFilled" : "bookmark"} size={19} />
             </button>
             <button
               type="button"
               onClick={() => onShareFeedback(`Shared "${item.title}"`)}
               aria-label="Share video"
-              className="w-9 h-9 rounded-full bg-[var(--bg-subtle)] text-[var(--text-secondary)] grid place-items-center border-0"
+              className="w-8 h-8 rounded-full rv-glass-pill text-[var(--text-secondary)] grid place-items-center rv-pressable"
             >
-              <SharedIcon name="share" size={18} />
+              <SharedIcon name="share" size={16} />
+            </button>
+            <button
+              type="button"
+              onClick={() => toggle(saveId)}
+              aria-label={isSaved ? "Remove saved video" : "Save video"}
+              className={`rv-save-pill w-8 h-8 rounded-full grid place-items-center transition rv-pressable ${
+                isSaved ? "is-saved" : ""
+              }`}
+            >
+              <SharedIcon name={isSaved ? "bookmarkFilled" : "bookmark"} size={16} />
             </button>
           </div>
 
-          {onEnquire && item.kind !== "education" ? (
-            <button
-              type="button"
-              onClick={onEnquire}
-              className="btn-ios-primary !min-h-[36px] !px-4 !text-[12px]"
-            >
-              Enquire
-            </button>
-          ) : (
-            onDetails && (
+          <div className="flex items-center gap-1.5 ml-auto">
+            {onEnquire && item.kind !== "education" && (
+              <button
+                type="button"
+                onClick={onEnquire}
+                className="btn-ios-secondary !min-h-[34px] !px-3 !text-[12px] font-bold rounded-[4px]"
+              >
+                Enquire
+              </button>
+            )}
+            {onDetails && (
               <button
                 type="button"
                 onClick={onDetails}
-                className="group/details btn-ios-secondary !min-h-[36px] !px-4 !text-[12px] hover:!border-[var(--accent-border)] hover:!text-[var(--accent)]"
+                className="h-[34px] px-3.5 rounded-[4px] rv-glass-tile hover:bg-[var(--accent)] hover:border-transparent text-[var(--text-primary)] hover:text-white text-[12px] font-bold inline-flex items-center gap-1.5 transition-all duration-200 shrink-0 cursor-pointer"
               >
-                <span>Details</span>
-                <span className="inline-flex items-center max-w-0 opacity-0 -translate-x-1 overflow-hidden group-hover/details:max-w-[18px] group-hover/details:opacity-100 group-hover/details:translate-x-0 transition-all duration-200">
-                  <SharedIcon name="arrow" size={15} />
-                </span>
+                <span>View Details</span>
+                <SharedIcon name="arrow" size={14} />
               </button>
-            )
-          )}
+            )}
+          </div>
         </div>
       </div>
-    </article>
+    </m.article>
   );
 }
 
@@ -461,13 +461,11 @@ export function MobileVerticalFeed(props: VerticalFeedProps) {
   );
 
   return (
-    <section className="mt-10 pt-8 border-t border-[var(--border-subtle)]">
-      <header className="mb-5">
+    <section className="mt-7 pt-6 border-t border-[var(--border-subtle)]">
+      <header className="mb-4">
         <span className="ios-eyebrow">{eyebrow}</span>
-        <h2 className="ios-section-title text-[22px] mt-1">{title}</h2>
-        <p className="mt-1.5 text-[13px] text-[var(--text-secondary)] leading-relaxed">
-          {description}
-        </p>
+        <h2 className="ios-section-title text-[20px] mt-1">{title}</h2>
+        <p className="mt-1.5 ios-meta leading-relaxed">{description}</p>
       </header>
 
       <div className="space-y-5">
@@ -517,41 +515,44 @@ export function MobileVerticalFeed(props: VerticalFeedProps) {
 export function MobileResultsToolbar({ market, count, onBack, onFilters }: ResultsToolbarProps) {
   const { locationLabel, radiusKm } = useViewport();
   const [sort, setSort] = useState("Recommended");
+  const formattedRadius = formatRadiusKm(radiusKm);
 
   return (
     <div className="mb-5">
       <MobileDetailHeader label={market} onBack={onBack} />
-      <span className="ios-eyebrow">
-        {locationLabel.toUpperCase()} · {radiusKm} KM
-      </span>
-      <h1 className="ios-large-title text-[30px] mt-1">{market}</h1>
-      <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
-        {count} matched to your search
-      </p>
-
-      <div className="flex items-center gap-2 mt-4 overflow-x-auto no-scrollbar pb-1">
-        <button
-          type="button"
-          onClick={onFilters}
-          className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-[var(--accent-fill)] text-white text-[12px] font-semibold border-0 shrink-0"
-        >
-          <SharedIcon name="tune" size={17} />
-          <span>Filters (2)</span>
-        </button>
-        <label className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-strong)] text-[12px] font-semibold shrink-0">
-          <select
-            value={sort}
-            onChange={(e) => setSort(e.target.value)}
-            className="bg-transparent border-0 focus:outline-none font-semibold text-[var(--text-primary)]"
-          >
-            <option>Sort: Recommended</option>
-            <option>Sort: Newest</option>
-            <option>Price: Low to High</option>
-          </select>
-        </label>
-        <span className="inline-flex items-center h-9 px-3 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[12px] font-medium shrink-0">
-          3–4 BHK
+      <div className="ios-card p-4">
+        <span className="ios-eyebrow">
+          {locationLabel.toUpperCase()} · {formattedRadius.toUpperCase()}
         </span>
+        <h1 className="ios-large-title text-[28px] mt-1">{market}</h1>
+        <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
+          {count} matched to your search
+        </p>
+
+        <div className="flex items-center gap-2 mt-3.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button
+            type="button"
+            onClick={onFilters}
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full rv-accent-fill text-white text-[12px] font-semibold border-0 shrink-0"
+          >
+            <SharedIcon name="tune" size={17} />
+            <span>Filters (2)</span>
+          </button>
+          <label className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full rv-glass-pill text-[12px] font-semibold shrink-0">
+            <select
+              value={sort}
+              onChange={(e) => setSort(e.target.value)}
+              className="bg-transparent border-0 focus:outline-none font-semibold text-[var(--text-primary)]"
+            >
+              <option>Sort: Recommended</option>
+              <option>Sort: Newest</option>
+              <option>Price: Low to High</option>
+            </select>
+          </label>
+          <span className="inline-flex items-center h-9 px-3 rounded-full rv-glass-pill text-[12px] font-medium shrink-0">
+            3–4 BHK
+          </span>
+        </div>
       </div>
     </div>
   );

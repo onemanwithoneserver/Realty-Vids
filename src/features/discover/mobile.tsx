@@ -1,20 +1,12 @@
 import { useMemo, useState } from "react";
 import { m } from "framer-motion";
 import { useViewport } from "../../lib/viewport";
+import { formatRadiusKm, Icon, PlayButton, RV_SPRING } from "../../components/common";
 import {
-  FeaturedVideoBanner,
-  HorizontalScrollRail,
-  Icon,
-  VerticalVideoFeed,
-  VideoRailCard,
-} from "../../components/common";
-import {
-  buildDiscoverVerticalPool,
+  DISCOVER_CATALOGUE,
   DISCOVER_CATEGORIES,
-  DISCOVER_HERO_OPTIONS,
+  DISCOVER_CORRIDORS,
   DISCOVER_MARKETS,
-  DISCOVER_VIDEO_VIDEOS,
-  discoverVideoRails,
   type DiscoverProps,
 } from "./data";
 
@@ -24,105 +16,108 @@ export function MobileDiscover({
   onVideo,
   onProject,
   onProperty,
-  onSearch,
-  onLocation,
   onPrimary,
   onSecondary,
   onEnquire,
-  previewPaused,
 }: DiscoverProps) {
-  const { locationLabel, radiusKm, isPreviewFrame, headerVisible } = useViewport();
+  const { locationLabel, radiusKm } = useViewport();
   const [category, setCategory] = useState("All Properties");
   const [market, setMarket] = useState("Primary Market");
+  const [corridorId, setCorridorId] = useState("All");
   const isResale = market === "Secondary Market";
-  const hero = DISCOVER_HERO_OPTIONS[category][isResale ? "secondary" : "primary"];
-  const verticalItems = useMemo(
-    () => buildDiscoverVerticalPool(market, category),
-    [category, market],
-  );
-  const videoSrc = isResale ? DISCOVER_VIDEO_VIDEOS.secondary : DISCOVER_VIDEO_VIDEOS.primary;
+
+  const filtered = useMemo(() => {
+    const exact = DISCOVER_CATALOGUE.filter((item) => {
+      const mMatch = item.market === market;
+      const cMatch = category === "All Properties" || item.category === category;
+      const rMatch = corridorId === "All" || item.corridor === corridorId;
+      return mMatch && cMatch && rMatch;
+    });
+    return exact.length > 0 ? exact : DISCOVER_CATALOGUE.filter((item) => item.market === market);
+  }, [category, corridorId, market]);
 
   return (
-    <section className="px-5 pt-6 pb-28">
-      <span className="ios-eyebrow">Video-First Discovery</span>
-      <div className="flex items-center justify-between gap-3 mt-1">
-        <h1 className="ios-large-title text-[34px]">Discover</h1>
-        <button
-          type="button"
-          onClick={isResale ? onSecondary : onPrimary}
-          className="h-9 px-3.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] text-[12px] font-bold inline-flex items-center gap-1 border border-[var(--accent-border)]"
-        >
-          <span>{isResale ? "186 Homes" : "42 Projects"}</span>
-          <Icon name="chevron" size={17} />
-        </button>
-      </div>
-      <p className="mt-1.5 text-[13px] text-[var(--text-secondary)] leading-relaxed">
-        Watch verified tours across {locationLabel} ({radiusKm} km).
-      </p>
+    <section className="rv-page-mobile">
+      <div className="ios-card p-4 mb-3.5">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <span className="ios-eyebrow">
+              {locationLabel} · {formatRadiusKm(radiusKm)}
+            </span>
+            <h1 className="ios-large-title text-[30px] mt-0.5">Discover Atlas</h1>
+          </div>
+          <button
+            type="button"
+            onClick={isResale ? onSecondary : onPrimary}
+            className="h-9 px-3 rounded-full rv-glass-pill text-[12px] font-bold text-[var(--accent)] inline-flex items-center gap-1 shrink-0 rv-pressable"
+          >
+            <span>{isResale ? "186 Homes" : "42 Projects"}</span>
+            <Icon name="arrow" size={14} />
+          </button>
+        </div>
 
-      {/* Quick Search Pill */}
-      <div className="flex items-center gap-2.5 mt-5">
-        <button
-          type="button"
-          onClick={onSearch}
-          className="flex-1 h-11 px-3.5 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-strong)] flex items-center gap-2.5 text-left text-[13px] text-[var(--text-secondary)] shadow-2xs"
+        <div
+          className="w-full grid grid-cols-2 gap-2 mt-3.5"
+          role="group"
+          aria-label="Choose market"
         >
-          <Icon name="search" size={20} className="text-[var(--text-tertiary)]" />
-          <span className="truncate">Projects, localities, builders…</span>
-        </button>
-        <button
-          type="button"
-          onClick={onLocation}
-          aria-label="Choose location"
-          className="h-11 px-3.5 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-strong)] inline-flex items-center gap-1.5 text-[12px] font-bold text-[var(--text-primary)] shrink-0"
-        >
-          <Icon name="pin" size={18} className="text-[var(--accent)]" />
-          <span>{radiusKm} km</span>
-        </button>
+          {DISCOVER_MARKETS.map((item) => {
+            const active = market === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setMarket(item.id)}
+                className={`relative isolate py-2 px-3 rounded-full text-center transition rv-pressable ${
+                  active ? "text-white border-0" : "rv-glass-pill text-[var(--text-secondary)]"
+                }`}
+              >
+                {active && (
+                  <m.span
+                    layoutId="mobile-market-seg"
+                    transition={RV_SPRING}
+                    className="absolute inset-0 z-0 pointer-events-none rounded-full rv-accent-fill"
+                  />
+                )}
+                <strong className="relative z-10 block text-[12px] font-bold">{item.id}</strong>
+                <small
+                  className={`relative z-10 block text-[10px] font-medium truncate tabular ${
+                    active ? "text-white/90" : "text-[var(--text-secondary)]"
+                  }`}
+                >
+                  {item.inventoryBadge}
+                </small>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {/* iOS Segmented Market Switch */}
-      <div
-        className="w-full grid grid-cols-2 p-1 rounded-2xl bg-[var(--bg-chip)] border border-[var(--border-subtle)] mt-4"
-        role="group"
-        aria-label="Choose market"
-      >
-        {DISCOVER_MARKETS.map((item) => {
-          const active = market === item.id;
+      <div className="-mx-5 px-5 py-1 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        {DISCOVER_CORRIDORS.map((pin) => {
+          const active = corridorId === pin.id;
           return (
             <button
-              key={item.id}
+              key={pin.id}
               type="button"
-              aria-pressed={active}
-              onClick={() => setMarket(item.id)}
-              className={`relative isolate py-2.5 px-3 rounded-xl text-center border-0 bg-transparent transition z-10 ${
-                active ? "text-[var(--text-primary)]" : "text-[var(--text-secondary)]"
+              onClick={() => setCorridorId(pin.id)}
+              className={`min-h-[34px] px-3.5 rounded-full inline-flex items-center gap-1.5 text-[12px] font-semibold shrink-0 border transition rv-pressable ${
+                active
+                  ? "rv-accent-fill border-transparent text-white font-bold"
+                  : "rv-glass-pill text-[var(--text-secondary)]"
               }`}
             >
-              {active && (
-                <m.span
-                  layoutId="mobile-market-seg"
-                  transition={{ type: "spring", stiffness: 460, damping: 35 }}
-                  className="ios-segment-pill !rounded-xl"
-                />
-              )}
-              <strong className="relative z-10 block text-[13px] font-bold">{item.id}</strong>
-              <small className="relative z-10 block text-[10px] text-[var(--text-tertiary)] mt-0.5 truncate">
-                {item.inventoryBadge}
-              </small>
+              <Icon name="pin" size={14} />
+              <span>{pin.label}</span>
             </button>
           );
         })}
       </div>
 
-      {/* Sticky Category Chips */}
       <nav
         aria-label="Property categories"
-        className={`sticky ${
-          isPreviewFrame && headerVisible
-            ? "top-[calc(var(--preview-bar-h)+var(--mobile-topbar-h))]"
-            : "top-[var(--mobile-topbar-h)]"
-        } z-30 -mx-5 px-5 py-3 my-4 ios-glass border-y border-[var(--border-subtle)] flex items-center gap-2.5 overflow-x-auto no-scrollbar`}
+        className="-mx-5 px-5 py-1 my-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar"
       >
         {DISCOVER_CATEGORIES.map((item) => {
           const active = category === item.label;
@@ -130,105 +125,128 @@ export function MobileDiscover({
             <button
               key={item.label}
               type="button"
-              aria-pressed={active}
               onClick={() => setCategory(item.label)}
-              className={`h-9 px-3.5 rounded-full inline-flex items-center gap-1.5 text-[12px] font-semibold shrink-0 border transition ${
+              className={`relative isolate min-h-[34px] px-3.5 rounded-full inline-flex items-center gap-1.5 text-[12px] font-semibold shrink-0 transition rv-pressable ${
                 active
-                  ? "bg-[var(--accent-fill)] border-[var(--accent-fill)] text-white shadow-xs"
-                  : "bg-[var(--bg-elevated)] border-[var(--border-subtle)] text-[var(--text-secondary)]"
+                  ? "text-white font-bold border-0"
+                  : "rv-glass-pill text-[var(--text-secondary)]"
               }`}
             >
-              <Icon name={item.icon} size={18} />
-              <span>{item.label}</span>
+              {active && (
+                <m.span
+                  layoutId="discover-mobile-cat-pill"
+                  transition={RV_SPRING}
+                  className="absolute inset-0 z-0 pointer-events-none rounded-full rv-accent-fill"
+                />
+              )}
+              <span className="relative z-10 inline-flex items-center">
+                <Icon name={item.icon} size={16} />
+              </span>
+              <span className="relative z-10 inline-flex items-center gap-1.5">
+                {active && (
+                  <span
+                    className="w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_6px_rgba(255,255,255,0.85)]"
+                    aria-hidden="true"
+                  />
+                )}
+                {item.label}
+              </span>
             </button>
           );
         })}
       </nav>
 
-      <FeaturedVideoBanner
-        image={hero.image}
-        videoSrc={videoSrc}
-        eyebrow={isResale ? "RESALE WALKTHROUGH" : "PROJECT WALKTHROUGH"}
-        title={hero.title}
-        creator={isResale ? "Realty Vids Resale Desk" : "Realty Vids Studios"}
-        category={`${market} · ${category}`}
-        duration={isResale ? "04:18" : "06:24"}
-        summary={hero.description}
-        badge={hero.location}
-        verified={isResale}
-        previewPaused={previewPaused}
-        onWatch={() =>
-          onVideo(isResale ? "property" : "project", "landscape", {
-            title: hero.title,
-            creator: isResale ? "Realty Vids Resale Desk" : "Realty Vids Studios",
-            creatorMeta: `${market} · ${category} · ${hero.facts}`,
-            poster: hero.image,
-            eyebrow: `${isResale ? "HOME WALKTHROUGH" : "PROJECT WALKTHROUGH"} · ${
-              isResale ? "04:18" : "06:24"
-            }`,
-            videoSrc,
-          })
-        }
-        onDetails={isResale ? onProperty : onProject}
-        detailsLabel={isResale ? "View Property" : "View Project"}
-      />
+      <div className="space-y-4 mt-3">
+        {filtered.map((item) => {
+          const isSaved = saved.has(item.id);
+          const detailFn = item.market === "Secondary Market" ? onProperty : onProject;
+          return (
+            <article key={item.id} onClick={detailFn} className="ios-card overflow-hidden">
+              <div className="relative aspect-[16/10] bg-black">
+                <img
+                  src={item.image}
+                  alt={item.title}
+                  loading="lazy"
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/25" />
+                <span className="rv-badge-glass absolute top-3 left-3">{item.statusTag}</span>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    toggle(item.id);
+                  }}
+                  aria-label="Save"
+                  className={`absolute top-3 right-3 w-9 h-9 rounded-full grid place-items-center backdrop-blur-xl border transition ${
+                    isSaved
+                      ? "rv-save-fill border-white/60 shadow-[var(--save-glow)]"
+                      : "bg-black/45 border-white/30 text-white"
+                  }`}
+                >
+                  <Icon name={isSaved ? "bookmarkFilled" : "bookmark"} size={18} />
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onVideo(
+                      item.market === "Secondary Market" ? "property" : "project",
+                      "landscape",
+                      {
+                        title: item.title,
+                        creator: item.builderOrSource,
+                        creatorMeta: `${item.corridor} · ${item.config}`,
+                        poster: item.image,
+                        eyebrow: `${item.category.toUpperCase()} · ${item.duration}`,
+                        videoSrc: item.videoSrc,
+                      },
+                    );
+                  }}
+                  className="absolute bottom-3 left-3 h-8 pl-1.5 pr-3 rounded-full bg-black/55 backdrop-blur-xl border border-white/30 text-white text-[11px] font-semibold inline-flex items-center gap-1.5 tabular"
+                >
+                  <span className="scale-75 -ml-1">
+                    <PlayButton small />
+                  </span>
+                  <span>Tour · {item.duration}</span>
+                </button>
+              </div>
 
-      {discoverVideoRails.map(({ eyebrow, title, videos }, row) => (
-        <div className="mt-9" key={eyebrow}>
-          <div className="flex items-end justify-between gap-2 mb-3.5">
-            <div>
-              <span className="ios-eyebrow !text-[10px]">{eyebrow}</span>
-              <h2 className="ios-section-title text-[20px] mt-1">{title}</h2>
-            </div>
-            <button
-              type="button"
-              onClick={isResale ? onSecondary : onPrimary}
-              className="text-[12px] font-bold text-[var(--accent)] bg-transparent border-0 shrink-0"
-            >
-              See all
-            </button>
-          </div>
+              <div className="p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="ios-eyebrow">{item.corridor}</span>
+                  <span className="text-[11px] font-bold text-[var(--accent)] tabular">
+                    {item.price}
+                  </span>
+                </div>
+                <h2 className="mt-1 font-bold text-[17px] text-[var(--text-primary)]">
+                  {item.title}
+                </h2>
+                <p className="mt-0.5 text-[12px] text-[var(--text-secondary)]">
+                  {item.builderOrSource} · {item.config}
+                </p>
 
-          <HorizontalScrollRail ariaLabel={title}>
-            {videos.map(([image, vtitle, creator, context, duration, label], i) => (
-              <VideoRailCard
-                key={`${row}-${vtitle}`}
-                image={image}
-                title={vtitle}
-                creator={creator}
-                context={context}
-                duration={duration}
-                label={label}
-                saved={saved}
-                saveId={`discover-stream-${row}-${i}`}
-                toggle={toggle}
-                onOpen={() =>
-                  onVideo(isResale ? "property" : "project", "landscape", {
-                    title: vtitle,
-                    creator,
-                    creatorMeta: context,
-                    poster: image,
-                    eyebrow: `${label} · ${duration}`,
-                  })
-                }
-              />
-            ))}
-          </HorizontalScrollRail>
-        </div>
-      ))}
-
-      <VerticalVideoFeed
-        eyebrow={`${market.toUpperCase()} · ${category.toUpperCase()}`}
-        title="More property videos"
-        description="Keep scrolling through walkthroughs matched to your market and property filter."
-        items={verticalItems}
-        contextKey={`discover-${market}-${category}`}
-        saved={saved}
-        toggle={toggle}
-        onVideo={onVideo}
-        onDetails={isResale ? onProperty : onProject}
-        onEnquire={onEnquire}
-      />
+                <div className="flex items-center justify-between gap-2 mt-3 pt-2.5 border-t border-[var(--border-subtle)]">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onEnquire();
+                    }}
+                    className="h-8 px-3 rounded-[4px] rv-glass-tile text-[12px] font-bold text-[var(--text-secondary)]"
+                  >
+                    Enquire
+                  </button>
+                  <span className="h-8 px-3 rounded-[4px] rv-glass-tile text-[var(--text-primary)] inline-flex items-center gap-1.5 text-[12px] font-bold">
+                    <span>View Details</span>
+                    <Icon name="arrow" size={14} />
+                  </span>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
     </section>
   );
 }

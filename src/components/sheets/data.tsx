@@ -1,13 +1,16 @@
 import { useState } from "react";
 import { IMAGES } from "../../lib/assets";
+import { saveCustomFeedTab } from "../../features/feed/data";
+import type { IconName } from "../common/data";
 import type { Sheet } from "../../lib/types";
 
 export const SHEET_TITLES: Record<Exclude<Sheet, null>, { eyebrow: string; title: string }> = {
-  location: { eyebrow: "SEARCH AREA & RADIUS", title: "Choose your search area" },
+  location: { eyebrow: "", title: "Choose your search area" },
   filters: { eyebrow: "PRECISION DISCOVERY", title: "Refine your discovery" },
-  feed: { eyebrow: "CUSTOM STREAM", title: "Create a custom feed" },
+  feed: { eyebrow: "", title: "Create a custom feed" },
   list: { eyebrow: "RESEARCH COLLECTION", title: "Create a custom list" },
   enquiry: { eyebrow: "CONCIERGE ADVISORY", title: "Request a private consultation" },
+  search: { eyebrow: "QUICK SPOTLIGHT", title: "Search Realty Vids" },
 };
 
 export const QUICK_LOCATIONS = [
@@ -26,18 +29,37 @@ export const NEARBY_INVENTORY = [
   { title: "Sea-facing residence", meta: "Altamount Rd · 5.1 km", image: IMAGES.interior },
 ] as const;
 
+export const VIDEO_FORMAT_CARDS: readonly {
+  id: string;
+  label: string;
+  icon: IconName;
+}[] = [
+  {
+    id: "Full walkthroughs",
+    label: "Full Walkthroughs",
+    icon: "longVideo",
+  },
+  {
+    id: "Short format reels",
+    label: "Short Format Reels",
+    icon: "shortVideo",
+  },
+];
+
 export const FILTER_GROUPS = {
   propertyType: ["Apartment", "Villa", "Plot", "Penthouse"],
   projectStatus: ["New launch", "Ready to move", "Under construction", "Upcoming"],
   listedBy: ["Builder", "Owner", "Broker", "Verified"],
   bedrooms: ["2", "3", "4", "5+"],
   feedTopics: [
+    "Market benchmarks",
     "Project tours",
-    "Education",
-    "Market updates",
-    "Opportunities",
-    "Expert advice",
+    "Developer interviews",
     "Locality guides",
+    "Education",
+    "My Home",
+    "Investment",
+    "Expert advice",
   ],
   savedItems: [
     "The Reserve · Alibaug Project",
@@ -52,6 +74,7 @@ export interface ActionSheetProps {
   initialRadius?: number;
   close: () => void;
   onSuccess: (message: string, locationUpdate?: { city: string; radius: number }) => void;
+  onSearchNavigate?: (target: "project" | "property" | "location") => void;
 }
 
 export function useActionSheetForm({
@@ -66,13 +89,34 @@ export function useActionSheetForm({
   const [error, setError] = useState("");
   const [locationQuery, setLocationQuery] = useState(`${initialCity}, Maharashtra`);
   const [choices, setChoices] = useState(
-    () => new Set(["Apartment", "Villa", "3", "Project tours", "Education", "Market updates"]),
+    () =>
+      new Set([
+        "Apartment",
+        "Villa",
+        "3",
+        "Full walkthroughs",
+        "Short format reels",
+        "Project tours",
+        "Education",
+      ]),
   );
 
   const toggleChoice = (value: string) => {
     setChoices((prev) => {
       const next = new Set(prev);
       next.has(value) ? next.delete(value) : next.add(value);
+      return next;
+    });
+  };
+
+  const selectChoices = (values: readonly string[]) => {
+    setChoices((prev) => new Set([...prev, ...values]));
+  };
+
+  const clearChoices = (values: readonly string[]) => {
+    setChoices((prev) => {
+      const next = new Set(prev);
+      values.forEach((v) => next.delete(v));
       return next;
     });
   };
@@ -85,6 +129,10 @@ export function useActionSheetForm({
     setError("");
     setStep("loading");
     const cleanCity = locationQuery.split(",")[0]?.trim() || "Mumbai";
+    const feedName = name.trim();
+    if (type === "feed" && feedName) {
+      saveCustomFeedTab(feedName);
+    }
     window.setTimeout(() => {
       setStep("success");
       window.setTimeout(() => {
@@ -92,8 +140,12 @@ export function useActionSheetForm({
           type === "enquiry"
             ? "Enquiry sent. A dedicated advisor will reach out shortly."
             : type === "location"
-              ? `Location updated to ${cleanCity} (${radius} km).`
-              : `${type === "feed" ? "Custom feed" : type === "list" ? "Custom list" : "Filters"} applied.`,
+              ? `Location updated to ${cleanCity} (${radius >= 100 ? "100+" : radius} km).`
+              : type === "feed"
+                ? `Custom feed "${feedName}" created and added as new tab.`
+                : type === "list"
+                  ? "Custom list applied."
+                  : "Filters applied.",
           type === "location" ? { city: cleanCity, radius } : undefined,
         );
       }, 620);
@@ -111,6 +163,8 @@ export function useActionSheetForm({
     setLocationQuery,
     choices,
     toggleChoice,
+    selectChoices,
+    clearChoices,
     submit,
   };
 }
