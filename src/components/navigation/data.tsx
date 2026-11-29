@@ -319,18 +319,19 @@ function ThreeDIconBody({
             />
             {animateParts && (
               <g clipPath={`url(#${uid}-lensclip)`}>
-                <m.rect
-                  x="-3"
-                  y="3.5"
-                  width="3.2"
-                  height="14"
-                  rx="1.6"
-                  fill="rgba(255,255,255,0.72)"
-                  transform="rotate(28 10 10)"
-                  initial={{ x: -5, opacity: 0.9 }}
-                  animate={{ x: 18, opacity: 0 }}
-                  transition={{ duration: 0.65, delay: 0.12, ease: "easeOut" }}
-                />
+                <g transform="rotate(28 10.2 10.2)">
+                  <m.rect
+                    x="5"
+                    y="3"
+                    width="3.2"
+                    height="15"
+                    rx="1.6"
+                    fill="rgba(255,255,255,0.72)"
+                    initial={{ x: -7, opacity: 0.9 }}
+                    animate={{ x: 13, opacity: 0 }}
+                    transition={{ duration: 0.65, delay: 0.12, ease: "easeOut" }}
+                  />
+                </g>
               </g>
             )}
             <path
@@ -469,7 +470,7 @@ function ThreeDIconBody({
           </defs>
           <m.g
             style={{ transformOrigin: "12px 3.4px", transformBox: "view-box" }}
-            initial={animateParts ? { rotate: -18 } : false}
+            initial={animateParts ? { rotate: 0 } : false}
             animate={animateParts ? { rotate: [0, -22, 17, -11, 6, -2, 0] } : { rotate: 0 }}
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
           >
@@ -593,40 +594,42 @@ export function NavIcon({
   }
 
   return (
-    <m.svg
-      key={`${name}-3d`}
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      className={`shrink-0 drop-shadow-[0_2px_4px_rgba(75,6,20,0.34)] transition-transform duration-200 group-hover/nav:scale-110 group-hover/nav:-rotate-3 ${className}`}
-      initial={
-        reduceMotion
-          ? false
-          : {
-              transformPerspective: 260,
-              scale: 0.68,
-              rotateY: -34,
-              rotateX: 14,
-              y: 2.5,
-              opacity: 0.45,
-            }
-      }
-      animate={
-        reduceMotion
-          ? { opacity: 1 }
-          : {
-              transformPerspective: 260,
-              scale: [0.68, 1.16, 0.97, 1],
-              rotateY: [-32, 12, -4, 0],
-              rotateX: [12, -4, 0],
-              y: [2, -1.5, 0],
-              opacity: [0.6, 1, 1, 1],
-            }
-      }
-      transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
-    >
-      <ThreeDIconBody name={name} uid={uid} animateParts={!reduceMotion} />
-    </m.svg>
+    <span className="inline-flex items-center justify-center transition-transform duration-200 group-hover/nav:scale-110 group-hover/nav:-rotate-3">
+      <m.svg
+        key={`${name}-3d`}
+        width={size}
+        height={size}
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        className={`shrink-0 drop-shadow-[0_2px_4px_rgba(24,8,16,0.28)] ${className}`}
+        initial={
+          reduceMotion
+            ? false
+            : {
+                transformPerspective: 260,
+                scale: 0.68,
+                rotateY: -32,
+                rotateX: 12,
+                y: 2,
+                opacity: 0.6,
+              }
+        }
+        animate={
+          reduceMotion
+            ? { opacity: 1 }
+            : {
+                transformPerspective: 260,
+                scale: [0.68, 1.16, 0.97, 1],
+                rotateY: [-32, 12, -4, 0],
+                rotateX: [12, -4, 0],
+                y: [2, -1.5, 0],
+                opacity: [0.6, 1, 1, 1],
+              }
+        }
+        transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <ThreeDIconBody name={name} uid={uid} animateParts={!reduceMotion} />
+      </m.svg>
+    </span>
   );
 }
