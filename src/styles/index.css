@@ -8,7 +8,7 @@
   --accent: #c81e32;
   --accent-strong: #ad1729;
   --accent-fill: #c81e32;
-  --accent-gradient: linear-gradient(135deg, #e12640 0%, #ad142d 100%);
+  --accent-gradient: linear-gradient(135deg, #d41c35 0%, #9f1229 100%);
   --accent-soft: rgba(200, 30, 50, 0.11);
   --accent-border: rgba(200, 30, 50, 0.32);
   --accent-glow: 0 10px 28px rgba(200, 30, 50, 0.28);
