@@ -4,7 +4,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig(({ mode }) => ({
-  base: mode === "pages" || process.env.GITHUB_PAGES === "true" ? "/Realty-Vids/" : "/",
+  base: process.env.VITE_BASE || (mode === "development" ? "/" : "/Realty-Vids/"),
   build: {
     sourcemap: mode === "development" ? "inline" : false,
     minify: mode !== "development",
