@@ -18,7 +18,7 @@ export function MobilePreviewBar({
   return (
     <header className="sticky top-0 z-[95] h-[var(--preview-bar-h)] px-3 ios-glass border-b border-[var(--border-subtle)] flex items-center justify-between gap-2">
       <Link
-        to={`/${theme}/${viewMode}/discover`}
+        to={`/${theme}/${viewMode}/feed`}
         aria-label="Realty Vids home"
         className="inline-flex items-center no-underline text-[var(--text-primary)] shrink-0"
       ></Link>

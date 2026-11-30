@@ -10,12 +10,12 @@ const viewModes: ViewMode[] = ["desktop", "mobile"];
 function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/light/desktop/discover" replace />} />
+      <Route path="/" element={<Navigate to="/light/desktop/feed" replace />} />
       {themes.map((theme) => (
         <Route
           key={theme}
           path={`/${theme}`}
-          element={<Navigate to={`/${theme}/desktop/discover`} replace />}
+          element={<Navigate to={`/${theme}/desktop/feed`} replace />}
         />
       ))}
       {themes.flatMap((theme) =>
@@ -23,7 +23,7 @@ function AppRoutes() {
           <Route
             key={`${theme}-${viewMode}-index`}
             path={`/${theme}/${viewMode}`}
-            element={<Navigate to={`/${theme}/${viewMode}/discover`} replace />}
+            element={<Navigate to={`/${theme}/${viewMode}/feed`} replace />}
           />,
           <Route
             key={`${theme}-${viewMode}-opportunities`}
@@ -52,7 +52,7 @@ function AppRoutes() {
         <Route key={path} path={path} element={<Navigate to={`/light/desktop${path}`} replace />} />
       ))}
       <Route path="/opportunities" element={<Navigate to="/light/desktop/search" replace />} />
-      <Route path="*" element={<Navigate to="/light/desktop/discover" replace />} />
+      <Route path="*" element={<Navigate to="/light/desktop/feed" replace />} />
     </Routes>
   );
 }

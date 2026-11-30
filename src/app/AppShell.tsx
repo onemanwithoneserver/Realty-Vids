@@ -52,14 +52,14 @@ function ShellLayout({
   const reduceMotion = useReducedMotion();
 
   const routePath =
-    location.pathname.replace(/^\/(?:light|dark)\/(?:desktop|mobile)(?=\/|$)/, "") || "/discover";
+    location.pathname.replace(/^\/(?:light|dark)\/(?:desktop|mobile)(?=\/|$)/, "") || "/feed";
   const routeSection = routePath.slice(1);
   const previousSection = (location.state as { active?: unknown } | null)?.active;
   const active: Section = isSection(routeSection)
     ? routeSection
     : isSection(previousSection)
       ? previousSection
-      : "discover";
+      : "feed";
   const view: View = PATH_VIEWS[routePath] ?? null;
 
   const [saved, setSaved] = useState<Set<string>>(() => new Set(["short02"]));
