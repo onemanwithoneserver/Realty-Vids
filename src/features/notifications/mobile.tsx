@@ -15,6 +15,7 @@ export function MobileNotifications(props: NotificationsPageProps) {
   const { onVideo } = props;
   const state = useNotificationsInbox(props);
   const [moreMenuId, setMoreMenuId] = useState<string | null>(null);
+  const [moreMenuPlacement, setMoreMenuPlacement] = useState<"top" | "bottom">("top");
 
   return (
     <section className="rv-page-mobile">
@@ -291,11 +292,11 @@ export function MobileNotifications(props: NotificationsPageProps) {
                       key={item.id}
                       layout
                       transition={RV_SPRING}
-                      className={`ios-card p-0 overflow-hidden ${
+                      className={`ios-card p-0 ${
                         item.unread ? "ring-1 ring-[var(--accent-border)]" : ""
                       }`}
                     >
-                      <div className="relative h-[90px] w-full overflow-hidden">
+                      <div className="relative h-[90px] w-full overflow-hidden rounded-t-[inherit]">
                         <img
                           src={item.thumbnail}
                           alt={item.source}
@@ -374,9 +375,12 @@ export function MobileNotifications(props: NotificationsPageProps) {
                             <div className="relative">
                               <button
                                 type="button"
-                                onClick={() =>
-                                  setMoreMenuId((cur) => (cur === item.id ? null : item.id))
-                                }
+                                onClick={(e) => {
+                                  const rect = e.currentTarget.getBoundingClientRect();
+                                  const spaceBelow = window.innerHeight - rect.bottom;
+                                  setMoreMenuPlacement(spaceBelow < 150 ? "top" : "bottom");
+                                  setMoreMenuId((cur) => (cur === item.id ? null : item.id));
+                                }}
                                 aria-label="More options"
                                 className={`w-8 h-8 rounded-full grid place-items-center transition rv-pressable ${
                                   moreMenuId === item.id
@@ -394,11 +398,23 @@ export function MobileNotifications(props: NotificationsPageProps) {
                                       onClick={() => setMoreMenuId(null)}
                                     />
                                     <m.div
-                                      initial={{ opacity: 0, scale: 0.95, y: 4 }}
+                                      initial={{
+                                        opacity: 0,
+                                        scale: 0.95,
+                                        y: moreMenuPlacement === "top" ? 4 : -4,
+                                      }}
                                       animate={{ opacity: 1, scale: 1, y: 0 }}
-                                      exit={{ opacity: 0, scale: 0.95, y: 4 }}
+                                      exit={{
+                                        opacity: 0,
+                                        scale: 0.95,
+                                        y: moreMenuPlacement === "top" ? 4 : -4,
+                                      }}
                                       transition={{ duration: 0.15, ease: RV_EASE }}
-                                      className="absolute right-0 bottom-full mb-1.5 z-30 w-44 ios-card p-1 shadow-xl border border-[var(--border-subtle)]"
+                                      className={`absolute right-0 z-30 w-44 ios-card p-1 shadow-xl border border-[var(--border-subtle)] ${
+                                        moreMenuPlacement === "top"
+                                          ? "bottom-full mb-1.5"
+                                          : "top-full mt-1.5"
+                                      }`}
                                     >
                                       {item.hasVideo && (
                                         <button

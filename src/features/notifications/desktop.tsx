@@ -23,6 +23,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
   const [filterDialogOpen, setFilterDialogOpen] = useState(false);
   const [newReasonOpen, setNewReasonOpen] = useState(false);
   const [moreMenuId, setMoreMenuId] = useState<string | null>(null);
+  const [moreMenuPlacement, setMoreMenuPlacement] = useState<"top" | "bottom">("bottom");
 
   const activeTypeLabel =
     state.reasonFilter === "all"
@@ -531,8 +532,8 @@ export function DesktopNotifications(props: NotificationsPageProps) {
         )}
       </AnimatePresence>
 
-      <div className="ios-card overflow-hidden">
-        <div className="sticky top-0 z-10 p-3.5 border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3 ios-glass">
+      <div className="ios-card">
+        <div className="sticky top-0 z-10 p-3.5 border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3 ios-glass rounded-t-[inherit]">
           <div className="flex items-center gap-3">
             <label className="inline-flex items-center gap-2 text-[13px] font-semibold text-[var(--text-primary)] cursor-pointer">
               <input
@@ -665,23 +666,31 @@ export function DesktopNotifications(props: NotificationsPageProps) {
           </div>
         ) : (
           <div className="divide-y divide-[var(--border-subtle)]">
-            {state.groupedItems.map((group) => (
-              <div key={group.label}>
+            {state.groupedItems.map((group, groupIndex) => (
+              <div
+                key={group.label}
+                className={
+                  groupIndex === state.groupedItems.length - 1 ? "rounded-b-[inherit]" : ""
+                }
+              >
                 <div className="px-5 py-2.5 bg-[var(--bg-glass-tile)]/60 border-b border-[var(--border-subtle)]">
                   <span className="ios-eyebrow text-[10px]">{group.label}</span>
                 </div>
                 <div className="divide-y divide-[var(--border-subtle)]">
-                  {group.items.map((item) => {
+                  {group.items.map((item, itemIndex) => {
                     const checked = state.selectedIds.has(item.id);
                     const meta = REASON_META[item.reason];
+                    const isLast =
+                      groupIndex === state.groupedItems.length - 1 &&
+                      itemIndex === group.items.length - 1;
                     return (
                       <m.div
                         key={item.id}
                         layout
                         transition={RV_SPRING}
                         className={`group flex items-start gap-3.5 p-4 transition hover:bg-[var(--bg-glass-tile)] ${
-                          item.unread ? "bg-[var(--accent-soft)]/20" : ""
-                        }`}
+                          isLast ? "rounded-b-[inherit]" : ""
+                        } ${item.unread ? "bg-[var(--accent-soft)]/20" : ""}`}
                       >
                         <div className="pt-1 shrink-0">
                           <input
@@ -764,9 +773,12 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                           <div className="relative">
                             <button
                               type="button"
-                              onClick={() =>
-                                setMoreMenuId((cur) => (cur === item.id ? null : item.id))
-                              }
+                              onClick={(e) => {
+                                const rect = e.currentTarget.getBoundingClientRect();
+                                const spaceBelow = window.innerHeight - rect.bottom;
+                                setMoreMenuPlacement(spaceBelow < 150 ? "top" : "bottom");
+                                setMoreMenuId((cur) => (cur === item.id ? null : item.id));
+                              }}
                               aria-label="More options"
                               title="More options"
                               className={`w-9 h-9 rounded-full grid place-items-center transition rv-pressable ${
@@ -785,11 +797,23 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                                     onClick={() => setMoreMenuId(null)}
                                   />
                                   <m.div
-                                    initial={{ opacity: 0, scale: 0.95, y: -4 }}
+                                    initial={{
+                                      opacity: 0,
+                                      scale: 0.95,
+                                      y: moreMenuPlacement === "top" ? 4 : -4,
+                                    }}
                                     animate={{ opacity: 1, scale: 1, y: 0 }}
-                                    exit={{ opacity: 0, scale: 0.95, y: -4 }}
+                                    exit={{
+                                      opacity: 0,
+                                      scale: 0.95,
+                                      y: moreMenuPlacement === "top" ? 4 : -4,
+                                    }}
                                     transition={{ duration: 0.15, ease: RV_EASE }}
-                                    className="absolute right-0 top-full mt-1.5 z-30 w-44 ios-card p-1 shadow-xl border border-[var(--border-subtle)]"
+                                    className={`absolute right-0 z-30 w-44 ios-card p-1 shadow-xl border border-[var(--border-subtle)] ${
+                                      moreMenuPlacement === "top"
+                                        ? "bottom-full mb-1.5"
+                                        : "top-full mt-1.5"
+                                    }`}
                                   >
                                     {item.hasVideo && (
                                       <button
