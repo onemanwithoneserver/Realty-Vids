@@ -13,7 +13,7 @@
           return;
         }
         var route = current.pathname.slice(basePath.length) + current.search + current.hash;
-        sessionStorage.setItem("realty-vids-redirect", route || "/light/desktop/discover");
+        sessionStorage.setItem("realty-vids-redirect", route || "/light/desktop/feed");
         window.location.replace(basePath + "/");
       })();
     </script>
