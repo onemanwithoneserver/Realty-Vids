@@ -1,11 +1,10 @@
 import { useState } from "react";
-import { IMAGES } from "../../lib/assets";
 import { saveCustomFeedTab } from "../../features/feed/data";
 import type { IconName } from "../common/data";
 import type { Sheet } from "../../lib/types";
 
 export const SHEET_TITLES: Record<Exclude<Sheet, null>, { eyebrow: string; title: string }> = {
-  location: { eyebrow: "", title: "Choose your search area" },
+  location: { eyebrow: "LOCATION & RANGE", title: "Choose your search area" },
   filters: { eyebrow: "PRECISION DISCOVERY", title: "Refine your discovery" },
   feed: { eyebrow: "", title: "Create a custom feed" },
   list: { eyebrow: "RESEARCH COLLECTION", title: "Create a custom list" },
@@ -21,12 +20,12 @@ export const QUICK_LOCATIONS = [
   { place: "Alibaug", kind: "Coastal villas & plots", projects: 18 },
 ] as const;
 
-export const RADIUS_STEPS = [2, 5, 10, 15, 25, 50] as const;
-
-export const NEARBY_INVENTORY = [
-  { title: "Aurelia Residences", meta: "Worli · 3.2 km", image: IMAGES.tower },
-  { title: "Maison 77", meta: "Bandra West · 8.6 km", image: IMAGES.lounge },
-  { title: "Sea-facing residence", meta: "Altamount Rd · 5.1 km", image: IMAGES.interior },
+export const RADIUS_MILESTONES = [
+  { value: 1, label: "1 km" },
+  { value: 25, label: "25 km" },
+  { value: 50, label: "50 km" },
+  { value: 75, label: "75 km" },
+  { value: 105, label: "100+ km" },
 ] as const;
 
 export const VIDEO_FORMAT_CARDS: readonly {
