@@ -294,36 +294,26 @@ export function useInfiniteExploreFeed(
 ) {
   const isFiltering = query.trim().length > 0;
   const [visibleCount, setVisibleCount] = useState(batchSize);
-  const [loading, setLoading] = useState(false);
   const sentinelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setVisibleCount(batchSize);
-    setLoading(false);
   }, [batchSize, query]);
 
   useEffect(() => {
     if (isFiltering || items.length === 0) return;
     const sentinel = sentinelRef.current;
     if (!sentinel) return;
-    let timer: number | undefined;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
         observer.disconnect();
-        setLoading(true);
-        timer = window.setTimeout(() => {
-          setVisibleCount((current) => current + batchSize);
-          setLoading(false);
-        }, 320);
+        setVisibleCount((current) => current + batchSize);
       },
-      { rootMargin: "420px 0px" },
+      { rootMargin: "900px 0px" },
     );
     observer.observe(sentinel);
-    return () => {
-      observer.disconnect();
-      if (timer) window.clearTimeout(timer);
-    };
+    return () => observer.disconnect();
   }, [batchSize, isFiltering, items.length, visibleCount]);
 
   const feedItems = useMemo(() => {
@@ -339,7 +329,7 @@ export function useInfiniteExploreFeed(
 
   return {
     feedItems,
-    loading,
+    loading: false,
     sentinelRef,
     isInfinite: !isFiltering && items.length > 0,
   };

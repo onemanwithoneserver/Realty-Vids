@@ -91,11 +91,7 @@ export function FeedPostCard({
   }
 
   return (
-    <m.article
-      initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.08 }}
-      transition={{ duration: 0.34, ease: RV_EASE }}
+    <article
       className={`group relative ios-card w-full transition-[box-shadow,border-color] duration-200 hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-md),var(--glass-inner-glow)] ${
         menuOpen ? "z-30" : "z-[1]"
       }`}
@@ -424,7 +420,7 @@ export function FeedPostCard({
           {post.topic}
         </span>
       </div>
-    </m.article>
+    </article>
   );
 }
 

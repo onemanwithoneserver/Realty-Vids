@@ -293,36 +293,26 @@ export function useInfiniteFeedPosts(
   batchSize = 6,
 ) {
   const [visibleCount, setVisibleCount] = useState(batchSize);
-  const [loading, setLoading] = useState(false);
   const sentinelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setVisibleCount(batchSize);
-    setLoading(false);
   }, [batchSize, resetKey]);
 
   useEffect(() => {
     if (posts.length === 0) return;
     const sentinel = sentinelRef.current;
     if (!sentinel) return;
-    let timer: number | undefined;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
         observer.disconnect();
-        setLoading(true);
-        timer = window.setTimeout(() => {
-          setVisibleCount((current) => current + batchSize);
-          setLoading(false);
-        }, 260);
+        setVisibleCount((current) => current + batchSize);
       },
-      { rootMargin: "640px 0px" },
+      { rootMargin: "900px 0px" },
     );
     observer.observe(sentinel);
-    return () => {
-      observer.disconnect();
-      if (timer) window.clearTimeout(timer);
-    };
+    return () => observer.disconnect();
   }, [batchSize, posts.length, visibleCount]);
 
   const feedEntries = useMemo(() => {
@@ -338,7 +328,7 @@ export function useInfiniteFeedPosts(
     });
   }, [posts, visibleCount]);
 
-  return { feedEntries, loading, sentinelRef };
+  return { feedEntries, loading: false, sentinelRef };
 }
 
 export function formatVideoClock(seconds: number): string {

@@ -293,13 +293,7 @@ function MobileVerticalCard({
     .slice(0, 2);
 
   return (
-    <m.article
-      initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.1 }}
-      transition={{ duration: 0.36, ease: RV_EASE }}
-      className="group ios-card overflow-hidden"
-    >
+    <article className="group ios-card overflow-hidden">
       <button
         type="button"
         onClick={() =>
@@ -438,7 +432,7 @@ function MobileVerticalCard({
           </div>
         </div>
       </div>
-    </m.article>
+    </article>
   );
 }
 

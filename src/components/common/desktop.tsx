@@ -31,10 +31,10 @@ export function GlassReveal({
   }
   return (
     <m.div
-      initial={{ opacity: 0, y: 16, scale: 0.985 }}
-      whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, amount: 0.08 }}
-      transition={{ duration: 0.48, delay, ease: RV_EASE }}
+      initial={{ opacity: 0.92, y: 5 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: "some" }}
+      transition={{ duration: 0.16, delay: Math.min(delay, 0.04), ease: RV_EASE }}
       className={className}
     >
       {children}
@@ -149,12 +149,9 @@ export function DesktopFeaturedBanner(props: FeaturedBannerProps) {
   } = useVideoPreview(videoSrc, previewPaused);
 
   return (
-    <m.article
+    <article
       ref={containerRef}
       onClick={onWatch}
-      initial={reducedMotion ? false : { opacity: 0, y: 12, scale: 0.992 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.48, ease: RV_EASE }}
       className={`rv-hero-banner rv-hero-banner-desktop group ${
         ready && !failed && !reducedMotion ? "is-video-ready" : ""
       }`}
@@ -249,7 +246,7 @@ export function DesktopFeaturedBanner(props: FeaturedBannerProps) {
           </div>
         </div>
       </div>
-    </m.article>
+    </article>
   );
 }
 
@@ -352,13 +349,7 @@ function DesktopVerticalCard({
     .slice(0, 2);
 
   return (
-    <m.article
-      initial={reduceMotion ? false : { opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.1 }}
-      transition={{ duration: 0.42, ease: RV_EASE }}
-      className="group ios-card overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-0"
-    >
+    <article className="group ios-card overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-0">
       <button
         type="button"
         onClick={() =>
@@ -511,7 +502,7 @@ function DesktopVerticalCard({
           </div>
         </div>
       </div>
-    </m.article>
+    </article>
   );
 }
 

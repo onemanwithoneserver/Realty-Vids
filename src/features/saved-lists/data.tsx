@@ -268,8 +268,8 @@ export function useUploadStudio(onShareFeedback: (msg: string) => void) {
       window.setTimeout(() => {
         setPublishState("idle");
         setStudioTab("library");
-      }, 1100);
-    }, 850);
+      }, 600);
+    }, 300);
   }, [
     activePoster,
     activeSample.label,

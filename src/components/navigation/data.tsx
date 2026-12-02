@@ -595,27 +595,15 @@ export function NavIcon({
           reduceMotion
             ? false
             : {
-                transformPerspective: 260,
-                scale: 0.68,
-                rotateY: -32,
-                rotateX: 12,
-                y: 2,
-                opacity: 0.6,
+                scale: 0.86,
+                opacity: 0.8,
               }
         }
-        animate={
-          reduceMotion
-            ? { opacity: 1 }
-            : {
-                transformPerspective: 260,
-                scale: [0.68, 1.16, 0.97, 1],
-                rotateY: [-32, 12, -4, 0],
-                rotateX: [12, -4, 0],
-                y: [2, -1.5, 0],
-                opacity: [0.6, 1, 1, 1],
-              }
-        }
-        transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
+        animate={{
+          scale: 1,
+          opacity: 1,
+        }}
+        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
       >
         <ThreeDIconBody name={name} uid={uid} animateParts={!reduceMotion} />
       </m.svg>
