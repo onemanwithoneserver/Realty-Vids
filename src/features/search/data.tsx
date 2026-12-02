@@ -315,7 +315,7 @@ export function useInfiniteExploreFeed(
         timer = window.setTimeout(() => {
           setVisibleCount((current) => current + batchSize);
           setLoading(false);
-        }, 60);
+        }, 320);
       },
       { rootMargin: "420px 0px" },
     );

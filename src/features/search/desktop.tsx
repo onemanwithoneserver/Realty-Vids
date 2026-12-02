@@ -192,8 +192,14 @@ export function DesktopSearch({
                 return (
                   <m.article
                     key={renderKey}
+                    initial={reduceMotion ? false : { opacity: 0, y: 12, scale: 0.985 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
                     whileHover={reduceMotion ? undefined : { y: -3 }}
-                    transition={{ duration: 0.18, ease: RV_EASE }}
+                    transition={{
+                      duration: 0.28,
+                      delay: Math.min((idx % 10) * 0.025, 0.2),
+                      ease: RV_EASE,
+                    }}
                     onClick={() => openItem(item)}
                     onKeyDown={(e) => {
                       if (e.key === "Enter" || e.key === " ") {

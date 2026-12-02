@@ -91,7 +91,11 @@ export function FeedPostCard({
   }
 
   return (
-    <article
+    <m.article
+      initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.08 }}
+      transition={{ duration: 0.34, ease: RV_EASE }}
       className={`group relative ios-card w-full transition-[box-shadow,border-color] duration-200 hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-md),var(--glass-inner-glow)] ${
         menuOpen ? "z-30" : "z-[1]"
       }`}
@@ -420,7 +424,7 @@ export function FeedPostCard({
           {post.topic}
         </span>
       </div>
-    </article>
+    </m.article>
   );
 }
 
@@ -1333,7 +1337,11 @@ export function DesktopFeed({
         ))}
 
         {loading && (
-          <div className="ios-card p-4 space-y-3" aria-label="Loading more videos" role="status">
+          <div
+            className="ios-card p-4 space-y-3"
+            aria-label="Loading more videos"
+            role="status"
+          >
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-full rv-skeleton shrink-0" />
               <div className="flex-1 space-y-1.5">

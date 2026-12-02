@@ -31,9 +31,10 @@ export function GlassReveal({
   }
   return (
     <m.div
-      initial={{ opacity: 0, y: 6 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.2, delay: Math.min(delay, 0.06), ease: RV_EASE }}
+      initial={{ opacity: 0, y: 16, scale: 0.985 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.08 }}
+      transition={{ duration: 0.48, delay, ease: RV_EASE }}
       className={className}
     >
       {children}
@@ -351,7 +352,13 @@ function DesktopVerticalCard({
     .slice(0, 2);
 
   return (
-    <article className="group ios-card overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-0">
+    <m.article
+      initial={reduceMotion ? false : { opacity: 0, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.1 }}
+      transition={{ duration: 0.42, ease: RV_EASE }}
+      className="group ios-card overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-0"
+    >
       <button
         type="button"
         onClick={() =>
@@ -504,7 +511,7 @@ function DesktopVerticalCard({
           </div>
         </div>
       </div>
-    </article>
+    </m.article>
   );
 }
 

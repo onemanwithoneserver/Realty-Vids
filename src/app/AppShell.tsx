@@ -1,5 +1,13 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, domAnimation, LazyMotion, m, useReducedMotion } from "framer-motion";
+import {
+  AnimatePresence,
+  domAnimation,
+  LazyMotion,
+  m,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+} from "framer-motion";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Icon } from "../components/common";
 import { AppBottomChrome, AppSideChrome, AppTopChrome } from "../components/navigation";
@@ -178,178 +186,181 @@ function ShellLayout({
   };
 
   const mainRoutes = (
-    <m.main
-      key={location.pathname}
-      initial={reduceMotion ? false : { opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: reduceMotion ? 0 : 0.16, ease: "easeOut" }}
-      className="flex-1 min-w-0"
-    >
-      <Suspense
-        fallback={
-          <div className="rv-page space-y-5" aria-label="Loading view">
-            <div className="ios-card p-6 space-y-3">
-              <div className="h-4 w-36 rv-skeleton rounded-[4px]" />
-              <div className="h-10 w-72 rv-skeleton rounded-[8px]" />
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              <div className="h-64 rv-skeleton rounded-[8px]" />
-              <div className="h-64 rv-skeleton rounded-[8px]" />
-              <div className="h-64 rv-skeleton rounded-[8px]" />
-            </div>
-          </div>
-        }
+    <AnimatePresence mode="wait" initial={false}>
+      <m.main
+        key={location.pathname}
+        initial={reduceMotion ? false : { opacity: 0, y: 14, scale: 0.992, filter: "blur(4px)" }}
+        animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+        exit={reduceMotion ? undefined : { opacity: 0, y: -8, scale: 0.996, filter: "blur(2px)" }}
+        transition={{ duration: reduceMotion ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}
+        className="flex-1 min-w-0"
       >
-        {inlineVideo && (
-          <div ref={inlinePlayerRef}>
-            <InlineExpandedPlayer
-              kind={inlineVideo.kind}
-              format={inlineVideo.format}
-              selected={inlineVideo.selected}
+        <Suspense
+          fallback={
+            <div className="rv-page space-y-5" aria-label="Loading view">
+              <div className="ios-card p-6 space-y-3">
+                <div className="h-4 w-36 rv-skeleton rounded-[4px]" />
+                <div className="h-10 w-72 rv-skeleton rounded-[8px]" />
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div className="h-64 rv-skeleton rounded-[8px]" />
+                <div className="h-64 rv-skeleton rounded-[8px]" />
+                <div className="h-64 rv-skeleton rounded-[8px]" />
+              </div>
+            </div>
+          }
+        >
+          {inlineVideo && (
+            <div ref={inlinePlayerRef}>
+              <InlineExpandedPlayer
+                kind={inlineVideo.kind}
+                format={inlineVideo.format}
+                selected={inlineVideo.selected}
+                saved={saved}
+                toggle={toggle}
+                onClose={closeInlineVideo}
+                onProject={() => openInlineDetail("project")}
+                onProperty={() => openInlineDetail("property")}
+                onExpert={() => openInlineDetail("expert")}
+                onEnquire={() => setSheet("enquiry")}
+                onSelectRelated={(kind) => setInlineVideo({ kind, format: "landscape" })}
+              />
+            </div>
+          )}
+
+          {view === "lists" && (
+            <MyLists
+              saved={saved}
+              onBack={() => setView(null)}
+              onCreate={() => setSheet("list")}
+              onProject={() => setView("project")}
+              onVideo={() => openVideo("project")}
+            />
+          )}
+          {view === "profile" && (
+            <ProfilePage
+              saved={saved}
+              onBack={() => setView(null)}
+              onEditLocation={() => setSheet("location")}
+              onOpenLists={() => setView("lists")}
+              onPlayVideo={() => openVideo("project")}
+              onOpenProject={() => setView("project")}
+              onEnquire={() => setSheet("enquiry")}
+            />
+          )}
+          {view === "notifications" && (
+            <NotificationsPage
+              onBack={() => setView(null)}
+              onProject={() => setView("project")}
+              onProperty={() => setView("property")}
+              onOpportunity={() => setView("opportunity")}
+              onExpert={() => setView("expert")}
+              onVideo={() => openVideo("project")}
+            />
+          )}
+          {view === "primary-results" && (
+            <PrimaryResults
               saved={saved}
               toggle={toggle}
-              onClose={closeInlineVideo}
-              onProject={() => openInlineDetail("project")}
-              onProperty={() => openInlineDetail("property")}
-              onExpert={() => openInlineDetail("expert")}
-              onEnquire={() => setSheet("enquiry")}
-              onSelectRelated={(kind) => setInlineVideo({ kind, format: "landscape" })}
+              onBack={() => setView(null)}
+              onProject={() => setView("project")}
+              onVideo={() => openVideo("project")}
+              onFilters={() => setSheet("filters")}
             />
-          </div>
-        )}
-
-        {view === "lists" && (
-          <MyLists
-            saved={saved}
-            onBack={() => setView(null)}
-            onCreate={() => setSheet("list")}
-            onProject={() => setView("project")}
-            onVideo={() => openVideo("project")}
-          />
-        )}
-        {view === "profile" && (
-          <ProfilePage
-            saved={saved}
-            onBack={() => setView(null)}
-            onEditLocation={() => setSheet("location")}
-            onOpenLists={() => setView("lists")}
-            onPlayVideo={() => openVideo("project")}
-            onOpenProject={() => setView("project")}
-            onEnquire={() => setSheet("enquiry")}
-          />
-        )}
-        {view === "notifications" && (
-          <NotificationsPage
-            onBack={() => setView(null)}
-            onProject={() => setView("project")}
-            onProperty={() => setView("property")}
-            onOpportunity={() => setView("opportunity")}
-            onExpert={() => setView("expert")}
-            onVideo={() => openVideo("project")}
-          />
-        )}
-        {view === "primary-results" && (
-          <PrimaryResults
-            saved={saved}
-            toggle={toggle}
-            onBack={() => setView(null)}
-            onProject={() => setView("project")}
-            onVideo={() => openVideo("project")}
-            onFilters={() => setSheet("filters")}
-          />
-        )}
-        {view === "secondary-results" && (
-          <SecondaryResults
-            saved={saved}
-            toggle={toggle}
-            onBack={() => setView(null)}
-            onProperty={() => setView("property")}
-            onVideo={() => openVideo("property")}
-            onFilters={() => setSheet("filters")}
-          />
-        )}
-        {view === "project" && (
-          <ProjectDetail
-            saved={saved}
-            toggle={toggle}
-            onBack={() => setView(null)}
-            onVideo={() => openVideo("project")}
-            onEnquire={() => setSheet("enquiry")}
-          />
-        )}
-        {view === "property" && (
-          <PropertyDetail
-            saved={saved}
-            toggle={toggle}
-            onBack={() => setView(null)}
-            onVideo={() => openVideo("property")}
-            onEnquire={() => setSheet("enquiry")}
-          />
-        )}
-        {view === "opportunity" && (
-          <OpportunityDetail
-            saved={saved}
-            toggle={toggle}
-            onBack={() => setView(null)}
-            onEnquire={() => setSheet("enquiry")}
-          />
-        )}
-        {view === "expert" && (
-          <ExpertProfile
-            saved={saved}
-            toggle={toggle}
-            onBack={() => setView(null)}
-            onVideo={() => openVideo("education")}
-            onConsult={() => setSheet("enquiry")}
-          />
-        )}
-        {!view && active === "feed" && (
-          <VideoFeedHome
-            saved={saved}
-            toggle={toggle}
-            onVideo={openVideo}
-            onProject={() => setView("project")}
-            onLocation={() => setSheet("location")}
-            onCreateFeed={() => setSheet("feed")}
-            previewPaused={Boolean(inlineVideo)}
-          />
-        )}
-        {!view && active === "discover" && (
-          <VideoDiscoverHome
-            saved={saved}
-            toggle={toggle}
-            onVideo={openVideo}
-            onProject={() => setView("project")}
-            onProperty={() => setView("property")}
-            onLocation={() => setSheet("location")}
-            onPrimary={() => setView("primary-results")}
-            onSecondary={() => setView("secondary-results")}
-            onEnquire={() => setSheet("enquiry")}
-            previewPaused={Boolean(inlineVideo)}
-          />
-        )}
-        {!view && active === "search" && (
-          <SearchPage
-            saved={saved}
-            toggle={toggle}
-            onVideo={openVideo}
-            onProject={() => setView("project")}
-            onProperty={() => setView("property")}
-            onLocation={() => setSheet("location")}
-            onExpert={() => setView("expert")}
-          />
-        )}
-        {!view && active === "insights" && (
-          <VideoInsightsHome
-            saved={saved}
-            toggle={toggle}
-            onVideo={openVideo}
-            onExpert={() => setView("expert")}
-            previewPaused={Boolean(inlineVideo)}
-          />
-        )}
-      </Suspense>
-    </m.main>
+          )}
+          {view === "secondary-results" && (
+            <SecondaryResults
+              saved={saved}
+              toggle={toggle}
+              onBack={() => setView(null)}
+              onProperty={() => setView("property")}
+              onVideo={() => openVideo("property")}
+              onFilters={() => setSheet("filters")}
+            />
+          )}
+          {view === "project" && (
+            <ProjectDetail
+              saved={saved}
+              toggle={toggle}
+              onBack={() => setView(null)}
+              onVideo={() => openVideo("project")}
+              onEnquire={() => setSheet("enquiry")}
+            />
+          )}
+          {view === "property" && (
+            <PropertyDetail
+              saved={saved}
+              toggle={toggle}
+              onBack={() => setView(null)}
+              onVideo={() => openVideo("property")}
+              onEnquire={() => setSheet("enquiry")}
+            />
+          )}
+          {view === "opportunity" && (
+            <OpportunityDetail
+              saved={saved}
+              toggle={toggle}
+              onBack={() => setView(null)}
+              onEnquire={() => setSheet("enquiry")}
+            />
+          )}
+          {view === "expert" && (
+            <ExpertProfile
+              saved={saved}
+              toggle={toggle}
+              onBack={() => setView(null)}
+              onVideo={() => openVideo("education")}
+              onConsult={() => setSheet("enquiry")}
+            />
+          )}
+          {!view && active === "feed" && (
+            <VideoFeedHome
+              saved={saved}
+              toggle={toggle}
+              onVideo={openVideo}
+              onProject={() => setView("project")}
+              onLocation={() => setSheet("location")}
+              onCreateFeed={() => setSheet("feed")}
+              previewPaused={Boolean(inlineVideo)}
+            />
+          )}
+          {!view && active === "discover" && (
+            <VideoDiscoverHome
+              saved={saved}
+              toggle={toggle}
+              onVideo={openVideo}
+              onProject={() => setView("project")}
+              onProperty={() => setView("property")}
+              onLocation={() => setSheet("location")}
+              onPrimary={() => setView("primary-results")}
+              onSecondary={() => setView("secondary-results")}
+              onEnquire={() => setSheet("enquiry")}
+              previewPaused={Boolean(inlineVideo)}
+            />
+          )}
+          {!view && active === "search" && (
+            <SearchPage
+              saved={saved}
+              toggle={toggle}
+              onVideo={openVideo}
+              onProject={() => setView("project")}
+              onProperty={() => setView("property")}
+              onLocation={() => setSheet("location")}
+              onExpert={() => setView("expert")}
+            />
+          )}
+          {!view && active === "insights" && (
+            <VideoInsightsHome
+              saved={saved}
+              toggle={toggle}
+              onVideo={openVideo}
+              onExpert={() => setView("expert")}
+              previewPaused={Boolean(inlineVideo)}
+            />
+          )}
+        </Suspense>
+      </m.main>
+    </AnimatePresence>
   );
 
   return (
@@ -475,6 +486,13 @@ function ShellOuter({
   onLocationApplied: (city: string, radius: number) => void;
 }) {
   const { isPreviewFrame } = useViewport();
+  const reduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 240,
+    damping: 32,
+    restDelta: 0.001,
+  });
 
   return (
     <div
@@ -483,10 +501,19 @@ function ShellOuter({
         !headerVisible ? "header-hidden" : ""
       }`}
     >
+      {!reduceMotion && (
+        <m.div
+          className="rv-scroll-progress"
+          style={{ scaleX: smoothProgress }}
+          aria-hidden="true"
+        />
+      )}
+
       <div className="rv-ambient-canvas" aria-hidden="true">
         <span className="rv-ambient-orb rv-ambient-orb-1" />
         <span className="rv-ambient-orb rv-ambient-orb-2" />
         <span className="rv-ambient-orb rv-ambient-orb-3" />
+        <span className="rv-ambient-orb rv-ambient-orb-4" />
       </div>
 
       <ShellLayout

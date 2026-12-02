@@ -465,7 +465,7 @@ export function DesktopProjectDetail({ saved, toggle, onBack, onEnquire }: Proje
                 </h2>
               </div>
               <span className="px-3 py-1 rounded-full rv-glass-pill text-[11.5px] font-bold text-[var(--emerald)] inline-flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[var(--emerald)]" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--emerald)] animate-pulse" />
                 Ro-Ro & MTHL Active
               </span>
             </div>

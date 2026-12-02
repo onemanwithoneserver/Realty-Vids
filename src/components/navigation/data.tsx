@@ -136,28 +136,24 @@ function ThreeDIconBody({
           <defs>
             <linearGradient id={`${uid}-wall`} x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#ffffff" />
-              <stop offset="100%" stopColor="#e2e8f0" />
+              <stop offset="100%" stopColor="#f1f5f9" />
             </linearGradient>
             <linearGradient id={`${uid}-side`} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#cbd5e1" />
-              <stop offset="100%" stopColor="#94a3b8" />
-            </linearGradient>
-            <linearGradient id={`${uid}-roof`} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#ffffff" />
-              <stop offset="52%" stopColor="#f1f5f9" />
+              <stop offset="0%" stopColor="#e2e8f0" />
               <stop offset="100%" stopColor="#cbd5e1" />
             </linearGradient>
+            <linearGradient id={`${uid}-roof`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#fef9c3" />
+              <stop offset="52%" stopColor="#fde047" />
+              <stop offset="100%" stopColor="#facc15" />
+            </linearGradient>
             <linearGradient id={`${uid}-roof-side`} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#cbd5e1" />
-              <stop offset="100%" stopColor="#64748b" />
+              <stop offset="0%" stopColor="#fde047" />
+              <stop offset="100%" stopColor="#eab308" />
             </linearGradient>
             <linearGradient id={`${uid}-door`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#334155" />
-              <stop offset="100%" stopColor="#0f172a" />
-            </linearGradient>
-            <linearGradient id={`${uid}-sky`} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#e0f2fe" />
-              <stop offset="100%" stopColor="#38bdf8" />
+              <stop offset="0%" stopColor="#fef08a" />
+              <stop offset="100%" stopColor="#f59e0b" />
             </linearGradient>
           </defs>
           <path
@@ -171,20 +167,25 @@ function ThreeDIconBody({
           <path d="M17.5 12.2L19.1 11.7V15.2L17.5 15.7V12.2Z" fill="#334155" />
           <path
             d="M4 11.3L10.2 6.2L16.4 11.3V12.4L10.2 7.3L4 12.4V11.3Z"
-            fill="rgba(15,23,42,0.16)"
+            fill="rgba(15,23,42,0.14)"
           />
-          <g>
+          <m.g
+            style={{ transformOrigin: "10.2px 20.5px", transformBox: "view-box" }}
+            initial={animateParts ? { scaleY: 0.6, opacity: 0.7 } : false}
+            animate={{ scaleY: 1, opacity: 1 }}
+            transition={{ duration: 0.45, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+          >
             <path
               d="M8.1 20.5V15.8C8.1 14.55 9.05 13.6 10.2 13.6C11.35 13.6 12.3 14.55 12.3 15.8V20.5H8.1Z"
-              fill="#475569"
+              fill="#7f1d1d"
             />
             <path
               d="M8.65 20.5V15.9C8.65 14.95 9.35 14.2 10.2 14.2C11.05 14.2 11.75 14.95 11.75 15.9V20.5H8.65Z"
               fill={`url(#${uid}-door)`}
             />
-            <circle cx="11.05" cy="17.4" r="0.45" fill="#e2e8f0" />
-          </g>
-          <circle cx="10.2" cy="10.3" r="1.3" fill={`url(#${uid}-sky)`} />
+            <circle cx="11.05" cy="17.4" r="0.42" fill="#ffffff" />
+          </m.g>
+          <circle cx="10.2" cy="10.3" r="1.2" fill="#0284c7" />
           <path
             d="M9.5 9.8C9.8 9.45 10.35 9.35 10.8 9.6"
             stroke="#ffffff"
@@ -192,7 +193,12 @@ function ThreeDIconBody({
             strokeLinecap="round"
             fill="none"
           />
-          <g>
+          <m.g
+            style={{ transformOrigin: "11px 7px", transformBox: "view-box" }}
+            initial={animateParts ? { y: -2.6, scale: 1.06 } : false}
+            animate={{ y: 0, scale: 1 }}
+            transition={{ duration: 0.5, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
+          >
             <path
               d="M10.2 3.8L13.9 3.6L21.1 8.8C21.6 9.15 21.65 9.85 21.2 10.3C20.8 10.7 20.2 10.75 19.7 10.45L16.9 9.7L10.2 3.8Z"
               fill={`url(#${uid}-roof-side)`}
@@ -204,12 +210,12 @@ function ThreeDIconBody({
             <path
               d="M3.6 9.2L10.1 4.15L13.4 3.95"
               stroke="#ffffff"
-              strokeWidth="0.85"
+              strokeWidth="0.7"
               strokeLinecap="round"
               fill="none"
-              opacity="0.95"
+              opacity="0.9"
             />
-          </g>
+          </m.g>
         </>
       );
     case "discover":
@@ -577,7 +583,7 @@ export function NavIcon({
   }
 
   return (
-    <span className="inline-flex items-center justify-center transition-transform duration-200 group-hover/nav:scale-105">
+    <span className="inline-flex items-center justify-center transition-transform duration-200 group-hover/nav:scale-110 group-hover/nav:-rotate-3">
       <m.svg
         key={`${name}-3d`}
         width={size}
@@ -585,11 +591,33 @@ export function NavIcon({
         viewBox="0 0 24 24"
         aria-hidden="true"
         className={`shrink-0 drop-shadow-[0_2px_4px_rgba(24,8,16,0.28)] ${className}`}
-        initial={reduceMotion ? false : { scale: 0.88, opacity: 0.8 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+        initial={
+          reduceMotion
+            ? false
+            : {
+                transformPerspective: 260,
+                scale: 0.68,
+                rotateY: -32,
+                rotateX: 12,
+                y: 2,
+                opacity: 0.6,
+              }
+        }
+        animate={
+          reduceMotion
+            ? { opacity: 1 }
+            : {
+                transformPerspective: 260,
+                scale: [0.68, 1.16, 0.97, 1],
+                rotateY: [-32, 12, -4, 0],
+                rotateX: [12, -4, 0],
+                y: [2, -1.5, 0],
+                opacity: [0.6, 1, 1, 1],
+              }
+        }
+        transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
       >
-        <ThreeDIconBody name={name} uid={uid} animateParts={false} />
+        <ThreeDIconBody name={name} uid={uid} animateParts={!reduceMotion} />
       </m.svg>
     </span>
   );
