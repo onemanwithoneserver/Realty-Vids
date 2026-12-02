@@ -13,7 +13,7 @@ export function MobileTopBar({
 
   return (
     <header
-      className={`sticky z-40 h-[var(--mobile-topbar-h)] px-4 ios-glass border-b border-[var(--border-subtle)] flex items-center justify-between gap-2 ${
+      className={`sticky z-40 h-[var(--mobile-topbar-h)] px-4 rv-liquid-bar flex items-center justify-between gap-2 ${
         headerVisible ? "top-[var(--preview-bar-h)]" : "top-0"
       }`}
     >
@@ -25,13 +25,14 @@ export function MobileTopBar({
           onClick={onOpenLists}
           aria-label="Upload Video"
           title="Upload Video"
-          className={`group/nav w-9 h-9 rounded-full grid place-items-center transition rv-pressable ${
+          className={`group/nav h-9 px-3 rounded-full inline-flex items-center gap-1.5 text-[12px] font-bold transition rv-pressable ${
             currentView === "lists"
-              ? "rv-accent-fill text-white border-0"
-              : "rv-glass-pill text-[var(--text-primary)]"
+              ? "rv-accent-fill text-white border-0 shadow-[var(--accent-glow)]"
+              : "rv-glass-pill border-[var(--accent-border)] text-[var(--text-primary)]"
           }`}
         >
-          <NavIcon name="lists" active={currentView === "lists"} size={19} />
+          <NavIcon name="lists" active size={18} />
+          <span>Upload</span>
         </button>
 
         <button
@@ -87,13 +88,13 @@ export function MobileTabBar({
         className={`group/nav pointer-events-auto w-[48px] h-[48px] rounded-full shrink-0 grid place-items-center transition-all duration-200 ${
           isFeedActive
             ? "rv-accent-fill border border-white/35 scale-[1.03]"
-            : "ios-glass-heavy border border-[var(--border-strong)] text-[var(--text-primary)] hover:scale-[1.03]"
+            : "rv-liquid-dock text-[var(--text-primary)] hover:scale-[1.03]"
         }`}
       >
         <NavIcon name={feedItem.icon} active={isFeedActive} size={23} />
       </m.button>
 
-      <div className="pointer-events-auto flex-1 h-[48px] p-1 rounded-full ios-glass-heavy border border-[var(--border-strong)] grid grid-cols-5 items-center gap-0.5">
+      <div className="pointer-events-auto flex-1 h-[48px] p-1 rounded-full rv-liquid-dock grid grid-cols-5 items-center gap-0.5">
         {clusterItems.map((item) => {
           const isActive = !currentView && active === item.id;
           return (
@@ -119,7 +120,7 @@ export function MobileTabBar({
                 <NavIcon name={item.icon} active={isActive} size={20} />
               </span>
               <span className="relative z-10 text-[9px] leading-none tracking-[-0.01em] truncate max-w-full px-0.5">
-                {item.label}
+                {item.shortLabel}
               </span>
             </button>
           );

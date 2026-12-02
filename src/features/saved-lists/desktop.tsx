@@ -1,7 +1,14 @@
-import { useRef, useState } from "react";
-import { m } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, m } from "framer-motion";
 import { useViewport } from "../../lib/viewport";
-import { DetailHeader, Icon, PlayButton, RV_SPRING } from "../../components/common";
+import {
+  DetailHeader,
+  GlassReveal,
+  Icon,
+  PlayButton,
+  RV_EASE,
+  RV_SPRING,
+} from "../../components/common";
 import {
   SAMPLE_STUDIO_CLIPS,
   STUDIO_HASHTAGS,
@@ -12,6 +19,109 @@ import {
   useUploadStudio,
   type SavedListsProps,
 } from "./data";
+
+function StudioGlassSelect({
+  label,
+  icon,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  icon: "pin" | "building";
+  value: string;
+  options: readonly string[];
+  onChange: (next: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("mousedown", onPointerDown);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("mousedown", onPointerDown);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <div ref={wrapRef} className="relative">
+      <span className="block text-[11px] font-bold uppercase tracking-wider text-[var(--text-tertiary)] mb-1.5">
+        {label}
+      </span>
+      <button
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen((prev) => !prev)}
+        className={`w-full h-11 px-3.5 rounded-[8px] rv-glass-tile flex items-center justify-between gap-2.5 text-left transition cursor-pointer ${
+          open
+            ? "border-[var(--accent)] shadow-[0_0_0_3px_var(--accent-soft)]"
+            : "border-[var(--border-strong)] hover:border-[var(--accent-border)]"
+        }`}
+      >
+        <span className="inline-flex items-center gap-2 min-w-0">
+          <Icon name={icon} size={15} className="text-[var(--accent)] shrink-0" />
+          <span className="text-[13px] font-semibold text-[var(--text-primary)] truncate">
+            {value}
+          </span>
+        </span>
+        <Icon
+          name="chevron"
+          size={16}
+          className={`text-[var(--text-tertiary)] shrink-0 transition-transform duration-200 ${
+            open ? "-rotate-90 text-[var(--accent)]" : "rotate-90"
+          }`}
+        />
+      </button>
+
+      <AnimatePresence>
+        {open && (
+          <m.div
+            role="listbox"
+            initial={{ opacity: 0, y: -6, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -4, scale: 0.98 }}
+            transition={{ duration: 0.16, ease: RV_EASE }}
+            className="absolute left-0 right-0 top-[calc(100%+6px)] z-30 p-1.5 rounded-[8px] ios-glass-heavy border border-[var(--border-strong)] shadow-[var(--shadow-lg)] max-h-[220px] overflow-y-auto space-y-0.5"
+          >
+            {options.map((opt) => {
+              const active = opt === value;
+              return (
+                <button
+                  key={opt}
+                  type="button"
+                  role="option"
+                  aria-selected={active}
+                  onClick={() => {
+                    onChange(opt);
+                    setOpen(false);
+                  }}
+                  className={`w-full px-3 py-2 rounded-[4px] text-[12.5px] flex items-center justify-between gap-2 text-left transition cursor-pointer ${
+                    active
+                      ? "bg-[var(--accent-soft)] text-[var(--accent)] font-bold"
+                      : "text-[var(--text-primary)] hover:bg-[var(--bg-chip-hover)] font-medium"
+                  }`}
+                >
+                  <span className="truncate">{opt}</span>
+                  {active && <Icon name="check" size={14} className="shrink-0" />}
+                </button>
+              );
+            })}
+          </m.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
 
 function StudioSwitchRow({
   label,
@@ -59,13 +169,23 @@ export function DesktopSavedLists({ onBack, onProject, onVideo }: SavedListsProp
       <DetailHeader label="CREATOR STUDIO" onBack={onBack} />
 
       <div className="ios-card p-5 lg:p-6 mb-6 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <span className="ios-eyebrow">Instagram-Inspired Creator Flow</span>
-          <h1 className="ios-large-title text-[34px] xl:text-[40px] mt-1">Upload Video</h1>
-          <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
-            Upload reels, property walkthroughs & stories with live cover framing, captions, tags
-            and location pins.
-          </p>
+        <div className="flex items-center gap-4">
+          <div className="w-12 h-12 rounded-[8px] rv-accent-fill text-white grid place-items-center shadow-[var(--accent-glow)] shrink-0">
+            <Icon name="plus" size={24} />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="ios-eyebrow">Creator Studio</span>
+              <span className="px-2 py-0.5 rounded-full bg-[var(--emerald-soft)] text-[var(--emerald)] text-[10px] font-bold">
+                4K HDR Ready
+              </span>
+            </div>
+            <h1 className="ios-large-title text-[32px] xl:text-[38px] mt-0.5">Upload Video</h1>
+            <p className="mt-0.5 text-[13px] text-[var(--text-secondary)]">
+              Publish reels, property walkthroughs & stories with live framing, captions, tags and
+              location pins.
+            </p>
+          </div>
         </div>
 
         <div className="inline-flex items-center p-1 rounded-full rv-glass-tile border border-[var(--border-subtle)] gap-1">
@@ -157,7 +277,7 @@ export function DesktopSavedLists({ onBack, onProject, onVideo }: SavedListsProp
 
                   <div className="p-4">
                     <span className="ios-eyebrow">{item.location}</span>
-                    <h3 className="mt-1 font-bold text-[16px] text-[var(--text-primary)] line-clamp-1">
+                    <h3 className="mt-1 font-bold text-[16px] text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors line-clamp-1">
                       {item.title}
                     </h3>
                     <p className="mt-1 text-[12px] text-[var(--text-secondary)] line-clamp-2">
@@ -174,9 +294,10 @@ export function DesktopSavedLists({ onBack, onProject, onVideo }: SavedListsProp
                   <button
                     type="button"
                     onClick={onProject}
-                    className="font-bold text-[var(--accent)] hover:underline bg-transparent border-0 p-0 cursor-pointer"
+                    className="h-7 px-2.5 rounded-[4px] rv-glass-tile group-hover:bg-[var(--accent)] group-hover:border-transparent text-[var(--text-primary)] group-hover:text-white group-hover:shadow-[var(--accent-glow)] text-[11px] font-bold inline-flex items-center gap-1 transition-all duration-200 cursor-pointer"
                   >
-                    Linked Project
+                    <span>Linked Project</span>
+                    <Icon name="arrow" size={12} />
                   </button>
                 </div>
               </article>
@@ -184,9 +305,9 @@ export function DesktopSavedLists({ onBack, onProject, onVideo }: SavedListsProp
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <GlassReveal className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
           <div className="xl:col-span-5 ios-card p-5 space-y-4">
-            <div className="grid grid-cols-3 gap-1.5">
+            <div className="grid grid-cols-3 gap-2 p-1 rounded-[8px] rv-glass-tile border border-[var(--border-subtle)]">
               {UPLOAD_FORMATS.map((fmt) => {
                 const active = studio.format === fmt.id;
                 return (
@@ -194,23 +315,32 @@ export function DesktopSavedLists({ onBack, onProject, onVideo }: SavedListsProp
                     key={fmt.id}
                     type="button"
                     onClick={() => studio.setFormat(fmt.id)}
-                    className={`p-2.5 rounded-[8px] border text-left transition rv-pressable cursor-pointer ${
+                    className={`relative isolate p-2.5 rounded-[8px] text-left transition rv-pressable cursor-pointer ${
                       active
-                        ? "rv-accent-fill border-transparent text-white shadow-[var(--accent-glow)]"
-                        : "bg-[var(--bg-subtle)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+                        ? "text-white"
+                        : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                     }`}
                   >
-                    <Icon name={fmt.icon} size={17} />
-                    <strong className="block text-[12px] font-bold mt-1 leading-tight truncate">
-                      {fmt.label}
-                    </strong>
-                    <span
-                      className={`block text-[10px] mt-0.5 ${
-                        active ? "text-white/80" : "text-[var(--text-tertiary)]"
-                      }`}
-                    >
-                      {fmt.aspectLabel}
-                    </span>
+                    {active && (
+                      <m.span
+                        layoutId="upload-format-card"
+                        transition={RV_SPRING}
+                        className="absolute inset-0 z-0 rounded-[8px] rv-accent-fill shadow-[var(--accent-glow)]"
+                      />
+                    )}
+                    <div className="relative z-10">
+                      <Icon name={fmt.icon} size={17} />
+                      <strong className="block text-[12px] font-bold mt-1 leading-tight truncate">
+                        {fmt.label}
+                      </strong>
+                      <span
+                        className={`block text-[10px] mt-0.5 ${
+                          active ? "text-white/85" : "text-[var(--text-tertiary)]"
+                        }`}
+                      >
+                        {fmt.aspectLabel}
+                      </span>
+                    </div>
                   </button>
                 );
               })}
@@ -227,27 +357,44 @@ export function DesktopSavedLists({ onBack, onProject, onVideo }: SavedListsProp
                 setDragging(false);
                 studio.handleFilePick(e.dataTransfer.files?.[0]);
               }}
-              className={`p-3.5 rounded-[8px] border border-dashed transition flex items-center justify-between gap-3 ${
+              onClick={() => fileInputRef.current?.click()}
+              className={`group p-4 rounded-[8px] border border-dashed transition-all duration-200 flex items-center justify-between gap-3 cursor-pointer ${
                 dragging
-                  ? "border-[var(--accent)] bg-[var(--accent-soft)]"
-                  : "border-[var(--border-strong)] bg-[var(--bg-subtle)]"
+                  ? "border-[var(--accent)] bg-[var(--accent-soft)] scale-[1.01] shadow-[var(--accent-glow)]"
+                  : "border-[var(--accent-border)] rv-glass-surface hover:border-[var(--accent)] hover:shadow-[var(--shadow-sm)]"
               }`}
             >
-              <div className="min-w-0">
-                <strong className="block text-[12.5px] font-bold text-[var(--text-primary)] truncate">
-                  {studio.customFileName || "Drag video here or browse file"}
-                </strong>
-                <span className="block text-[11px] text-[var(--text-tertiary)] truncate">
-                  MP4, WebM or MOV · Preview below in real time
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="w-10 h-10 rounded-[8px] bg-gradient-to-br from-[#fde047]/20 via-[#f43f5e]/20 to-[#9333ea]/20 border border-[var(--accent-border)] text-[var(--accent)] grid place-items-center shrink-0 group-hover:scale-105 transition-transform">
+                  <Icon name="plus" size={20} />
                 </span>
+                <div className="min-w-0">
+                  <strong className="block text-[13px] font-extrabold text-[var(--text-primary)] truncate">
+                    {studio.customFileName || "Drop video or click to upload"}
+                  </strong>
+                  <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                    <span className="px-1.5 py-0.5 rounded-[4px] bg-[var(--bg-subtle)] text-[9.5px] font-bold text-[var(--text-secondary)]">
+                      MP4
+                    </span>
+                    <span className="px-1.5 py-0.5 rounded-[4px] bg-[var(--bg-subtle)] text-[9.5px] font-bold text-[var(--text-secondary)]">
+                      MOV
+                    </span>
+                    <span className="text-[10.5px] text-[var(--text-tertiary)] truncate">
+                      Instant live preview
+                    </span>
+                  </div>
+                </div>
               </div>
-              <div className="flex items-center gap-1.5 shrink-0">
+              <div
+                className="flex items-center gap-1.5 shrink-0"
+                onClick={(e) => e.stopPropagation()}
+              >
                 {studio.customFileName && (
                   <button
                     type="button"
                     onClick={studio.clearCustomFile}
                     aria-label="Remove uploaded file"
-                    className="w-8 h-8 rounded-full rv-glass-tile grid place-items-center text-[var(--text-secondary)] cursor-pointer"
+                    className="w-8 h-8 rounded-full rv-glass-tile grid place-items-center text-[var(--text-secondary)] hover:text-[var(--accent)] cursor-pointer"
                   >
                     <Icon name="close" size={14} />
                   </button>
@@ -255,9 +402,9 @@ export function DesktopSavedLists({ onBack, onProject, onVideo }: SavedListsProp
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="h-8 px-3 rounded-[4px] rv-accent-fill text-white text-[11.5px] font-bold border-0 cursor-pointer rv-pressable"
+                  className="h-8 px-3.5 rounded-full rv-accent-fill text-white text-[11.5px] font-bold border-0 cursor-pointer rv-pressable shadow-xs"
                 >
-                  Choose File
+                  Browse
                 </button>
               </div>
               <input
@@ -269,10 +416,10 @@ export function DesktopSavedLists({ onBack, onProject, onVideo }: SavedListsProp
               />
             </div>
 
-            <div className="relative rounded-[8px] overflow-hidden bg-black border border-white/15 shadow-xl">
+            <div className="relative p-3 rounded-[8px] bg-gradient-to-b from-black/92 via-black/95 to-black border border-white/15 shadow-xl">
               <div
-                className={`relative mx-auto overflow-hidden bg-black ${
-                  isVertical ? "aspect-[9/16] max-w-[270px]" : "aspect-video w-full"
+                className={`relative mx-auto rounded-[8px] overflow-hidden bg-black ring-1 ring-white/15 ${
+                  isVertical ? "aspect-[9/16] max-w-[265px]" : "aspect-video w-full"
                 }`}
               >
                 {studio.isImageFile && studio.customFileUrl ? (
@@ -294,11 +441,12 @@ export function DesktopSavedLists({ onBack, onProject, onVideo }: SavedListsProp
                   />
                 )}
 
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/30 pointer-events-none" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/88 via-transparent to-black/35 pointer-events-none" />
 
                 <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-                  <span className="px-2 py-0.5 rounded-full bg-black/55 backdrop-blur-md text-white text-[10px] font-bold">
-                    Live {studio.format === "walkthrough" ? "16:9" : "9:16"} Preview
+                  <span className="px-2.5 py-0.5 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-white text-[10px] font-bold inline-flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#34d399] animate-pulse" />
+                    Live {studio.format === "walkthrough" ? "16:9" : "9:16"}
                   </span>
                   <button
                     type="button"
@@ -310,7 +458,24 @@ export function DesktopSavedLists({ onBack, onProject, onVideo }: SavedListsProp
                   </button>
                 </div>
 
-                <div className="absolute inset-x-3 bottom-3 space-y-1.5 text-left">
+                {isVertical && (
+                  <div
+                    aria-hidden="true"
+                    className="absolute right-2.5 bottom-16 flex flex-col items-center gap-2.5 pointer-events-none"
+                  >
+                    <span className="w-7 h-7 rounded-full bg-black/45 backdrop-blur-md border border-white/20 text-white grid place-items-center">
+                      <Icon name="heart" size={14} />
+                    </span>
+                    <span className="w-7 h-7 rounded-full bg-black/45 backdrop-blur-md border border-white/20 text-white grid place-items-center">
+                      <Icon name="bookmark" size={14} />
+                    </span>
+                    <span className="w-7 h-7 rounded-full bg-black/45 backdrop-blur-md border border-white/20 text-white grid place-items-center">
+                      <Icon name="share" size={13} />
+                    </span>
+                  </div>
+                )}
+
+                <div className="absolute inset-x-3 bottom-3 pr-9 space-y-1.5 text-left">
                   <div className="flex items-center gap-1.5">
                     <span className="w-6 h-6 rounded-full rv-accent-fill text-white text-[9px] font-extrabold grid place-items-center">
                       AK
@@ -443,39 +608,21 @@ export function DesktopSavedLists({ onBack, onProject, onVideo }: SavedListsProp
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <span className="block text-[11px] font-bold uppercase tracking-wider text-[var(--text-tertiary)] mb-1.5">
-                      Add Location
-                    </span>
-                    <select
-                      value={studio.location}
-                      onChange={(e) => studio.setLocation(e.target.value)}
-                      className="w-full h-10 px-3 rounded-[8px] bg-[var(--bg-subtle)] border border-[var(--border-strong)] text-[13px] font-semibold text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)]"
-                    >
-                      {STUDIO_LOCATIONS.map((loc) => (
-                        <option key={loc} value={loc}>
-                          {loc}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                  <StudioGlassSelect
+                    label="Add Location"
+                    icon="pin"
+                    value={studio.location}
+                    options={STUDIO_LOCATIONS}
+                    onChange={studio.setLocation}
+                  />
 
-                  <div>
-                    <span className="block text-[11px] font-bold uppercase tracking-wider text-[var(--text-tertiary)] mb-1.5">
-                      Tag Property / Project
-                    </span>
-                    <select
-                      value={studio.propertyTag}
-                      onChange={(e) => studio.setPropertyTag(e.target.value)}
-                      className="w-full h-10 px-3 rounded-[8px] bg-[var(--bg-subtle)] border border-[var(--border-strong)] text-[13px] font-semibold text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)]"
-                    >
-                      {STUDIO_PROJECTS.map((proj) => (
-                        <option key={proj} value={proj}>
-                          {proj}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                  <StudioGlassSelect
+                    label="Tag Property / Project"
+                    icon="building"
+                    value={studio.propertyTag}
+                    options={STUDIO_PROJECTS}
+                    onChange={studio.setPropertyTag}
+                  />
                 </div>
 
                 <div>
@@ -560,7 +707,7 @@ export function DesktopSavedLists({ onBack, onProject, onVideo }: SavedListsProp
               </>
             )}
           </div>
-        </div>
+        </GlassReveal>
       )}
     </section>
   );

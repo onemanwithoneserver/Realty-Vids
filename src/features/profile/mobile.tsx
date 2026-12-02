@@ -23,7 +23,7 @@ export function MobileProfile({
 
       <div className="ios-card p-5">
         <div className="flex items-center gap-3.5">
-          <div className="w-16 h-16 rounded-full rv-accent-fill text-white font-extrabold text-[22px] grid place-items-center shrink-0">
+          <div className="w-16 h-16 rounded-full rv-accent-fill text-white font-extrabold text-[22px] grid place-items-center shrink-0 ring-4 ring-[var(--accent-soft)] shadow-[var(--accent-glow)]">
             AK
           </div>
           <div className="min-w-0 flex-1">

@@ -8,6 +8,7 @@ import {
   formatVideoClock,
   LINKEDIN_VIDEO_POSTS,
   loadFeedTabs,
+  useInfiniteFeedPosts,
   useInlinePostPlayer,
   useLikedPosts,
   type FeedProps,
@@ -95,7 +96,7 @@ export function FeedPostCard({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.08 }}
       transition={{ duration: 0.34, ease: RV_EASE }}
-      className={`relative ios-card w-full transition-[box-shadow,border-color] duration-200 hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-md),var(--glass-inner-glow)] ${
+      className={`group relative ios-card w-full transition-[box-shadow,border-color] duration-200 hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-md),var(--glass-inner-glow)] ${
         menuOpen ? "z-30" : "z-[1]"
       }`}
     >
@@ -391,7 +392,7 @@ export function FeedPostCard({
               aria-label="View Details"
               className={`group/details ${
                 compact ? "h-7 px-[6.5px] hover:px-2.5" : "h-8 px-[7.5px] hover:px-3"
-              } rounded-full ${actionGlassClass} hover:bg-[var(--accent)] hover:border-transparent hover:shadow-[var(--accent-glow)] inline-flex items-center justify-end transition-all duration-200 rv-pressable cursor-pointer`}
+              } rounded-full ${actionGlassClass} group-hover:bg-[var(--accent)] group-hover:border-transparent group-hover:shadow-[var(--accent-glow)] hover:bg-[var(--accent)] hover:border-transparent hover:shadow-[var(--accent-glow)] inline-flex items-center justify-end transition-all duration-200 rv-pressable cursor-pointer`}
             >
               <span className="max-w-0 overflow-hidden opacity-0 group-hover/details:max-w-[84px] group-hover/details:opacity-100 group-hover/details:mr-1.5 group-focus-visible/details:max-w-[84px] group-focus-visible/details:opacity-100 group-focus-visible/details:mr-1.5 text-[11px] font-bold whitespace-nowrap transition-all duration-200">
                 View Details
@@ -402,16 +403,26 @@ export function FeedPostCard({
         </div>
       </div>
 
-      <div className={`${compact ? "px-3 py-2.5" : "px-3.5 py-2.5"}`}>
-        <button
-          type="button"
-          onClick={onProject}
-          className={`text-left bg-transparent border-0 p-0 ${
-            compact ? "text-[13px]" : "text-[14px]"
-          } font-bold text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors leading-snug cursor-pointer`}
-        >
-          {post.title}
-        </button>
+      <div
+        className={`${compact ? "px-3 py-2.5" : "px-3.5 py-3"} flex items-center justify-between gap-3`}
+      >
+        <div className="min-w-0 flex-1">
+          <button
+            type="button"
+            onClick={onProject}
+            className={`text-left bg-transparent border-0 p-0 ${
+              compact ? "text-[13px]" : "text-[14.5px]"
+            } font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors leading-snug cursor-pointer line-clamp-2`}
+          >
+            {post.title}
+          </button>
+          <span className="block mt-0.5 text-[11px] font-medium text-[var(--text-tertiary)] truncate">
+            {post.contextTitle} · {post.contextMeta}
+          </span>
+        </div>
+        <span className="px-2 py-0.5 rounded-[4px] rv-glass-tile text-[10px] font-bold uppercase tracking-wider text-[var(--accent)] shrink-0">
+          {post.topic}
+        </span>
       </div>
     </m.article>
   );
@@ -1221,9 +1232,11 @@ export function DesktopFeed({
     return exact.length > 0 ? exact : LINKEDIN_VIDEO_POSTS;
   }, [feed]);
 
+  const { feedEntries, loading, sentinelRef } = useInfiniteFeedPosts(posts, feed, 6);
+
   return (
     <section className="w-full pb-16">
-      <header className="sticky top-0 z-30 h-14 px-6 lg:px-8 bg-[var(--bg-app)]/85 backdrop-blur-xl border-b border-[var(--border-subtle)] flex items-center justify-between gap-4">
+      <header className="sticky top-0 z-30 h-14 px-6 lg:px-8 rv-liquid-bar flex items-center justify-between gap-4">
         {onLocation && (
           <button
             type="button"
@@ -1307,12 +1320,12 @@ export function DesktopFeed({
       </header>
 
       <div className="max-w-[580px] mx-auto pt-4 px-4 space-y-4">
-        {posts.map((post, idx) => (
+        {feedEntries.map(({ post, sourceIndex, renderKey }) => (
           <FeedPostCard
-            key={post.id}
+            key={renderKey}
             post={post}
             isPlaying={false}
-            onStartPlay={() => setSliderIndex(idx)}
+            onStartPlay={() => setSliderIndex(sourceIndex)}
             onStopPlay={() => setSliderIndex(null)}
             liked={likedIds.has(post.id)}
             onToggleLike={() => toggleLike(post.id)}
@@ -1322,6 +1335,25 @@ export function DesktopFeed({
             onProject={onProject}
           />
         ))}
+
+        {loading && (
+          <div
+            className="ios-card p-4 space-y-3"
+            aria-label="Loading more videos"
+            role="status"
+          >
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-full rv-skeleton shrink-0" />
+              <div className="flex-1 space-y-1.5">
+                <div className="h-3 w-36 rounded-[4px] rv-skeleton" />
+                <div className="h-2.5 w-20 rounded-[4px] rv-skeleton" />
+              </div>
+            </div>
+            <div className="aspect-video w-full rounded-[8px] rv-skeleton" />
+          </div>
+        )}
+
+        <div ref={sentinelRef} className="h-8" aria-hidden="true" />
       </div>
 
       {sliderIndex !== null && (

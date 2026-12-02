@@ -19,6 +19,8 @@ export function DesktopInsights({ saved, toggle, onVideo, onExpert }: InsightsPr
   }, [topic]);
 
   const filterTabs = ["All", ...INSIGHT_CATEGORIES.map((c) => c.label)];
+  const featured = filteredLessons[0] ?? INSIGHT_LESSONS[0];
+  const featuredSaved = saved.has(featured.id);
 
   return (
     <section className="rv-page">
@@ -35,7 +37,7 @@ export function DesktopInsights({ saved, toggle, onVideo, onExpert }: InsightsPr
         <button
           type="button"
           onClick={onExpert}
-          className="p-2.5 pr-4 rounded-full rv-glass-pill inline-flex items-center gap-3 text-left rv-pressable shrink-0"
+          className="p-2.5 pr-4 rounded-full rv-glass-pill inline-flex items-center gap-3 text-left rv-pressable shrink-0 cursor-pointer"
         >
           <span className="w-9 h-9 rounded-full rv-accent-fill text-white font-extrabold text-[12px] grid place-items-center">
             RM
@@ -51,6 +53,101 @@ export function DesktopInsights({ saved, toggle, onVideo, onExpert }: InsightsPr
           <Icon name="arrow" size={16} className="text-[var(--accent)] ml-1" />
         </button>
       </div>
+
+      <GlassReveal className="mb-6">
+        <div
+          onClick={() =>
+            onVideo("education", "landscape", {
+              title: featured.title,
+              creator: featured.speaker,
+              creatorMeta: `${featured.topic} · ${featured.speakerRole}`,
+              poster: featured.image,
+              eyebrow: `FEATURED BRIEFING · ${featured.moduleCode} · ${featured.duration}`,
+              videoSrc: featured.videoSrc,
+            })
+          }
+          className="group relative ios-card overflow-hidden grid grid-cols-1 lg:grid-cols-12 cursor-pointer"
+        >
+          <div className="lg:col-span-7 relative min-h-[260px] lg:min-h-[300px] bg-black overflow-hidden">
+            <img
+              src={featured.image}
+              alt={featured.title}
+              className="w-full h-full object-cover group-hover:scale-105 transition duration-700"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/25" />
+            <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2">
+              <span className="rv-badge-glass inline-flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#34d399]" />
+                Featured Editorial Briefing
+              </span>
+              <span className="rv-badge-glass tabular">{featured.duration}</span>
+            </div>
+            <span className="absolute inset-0 grid place-items-center">
+              <PlayButton />
+            </span>
+          </div>
+
+          <div className="lg:col-span-5 p-6 lg:p-7 flex flex-col justify-between gap-5">
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="ios-eyebrow">
+                  {featured.moduleCode} · {featured.topic}
+                </span>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    toggle(featured.id);
+                  }}
+                  aria-label={featuredSaved ? "Unsave featured module" : "Save featured module"}
+                  className={`rv-save-pill w-9 h-9 rounded-full grid place-items-center rv-pressable cursor-pointer ${
+                    featuredSaved ? "is-saved" : ""
+                  }`}
+                >
+                  <Icon name={featuredSaved ? "bookmarkFilled" : "bookmark"} size={16} />
+                </button>
+              </div>
+              <h2 className="mt-2 font-extrabold text-[24px] xl:text-[26px] leading-tight text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">
+                {featured.title}
+              </h2>
+              <p className="mt-2.5 text-[13.5px] text-[var(--text-secondary)] leading-relaxed">
+                {featured.takeaway}
+              </p>
+            </div>
+
+            <div className="pt-4 border-t border-[var(--border-subtle)] flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onExpert();
+                }}
+                className="inline-flex items-center gap-2.5 text-left bg-transparent border-0 p-0 cursor-pointer"
+              >
+                <span className="w-9 h-9 rounded-full rv-glass-tile text-[var(--accent)] font-extrabold text-[11px] grid place-items-center">
+                  {featured.speaker
+                    .split(" ")
+                    .map((n) => n[0])
+                    .join("")}
+                </span>
+                <div>
+                  <strong className="block text-[13px] font-bold text-[var(--text-primary)]">
+                    {featured.speaker}
+                  </strong>
+                  <span className="block text-[11px] text-[var(--text-tertiary)]">
+                    {featured.speakerRole}
+                  </span>
+                </div>
+              </button>
+
+              <span className="btn-ios-primary !min-h-[38px] px-4 text-[12.5px] transition-all duration-200 group-hover:scale-[1.03] group-hover:shadow-[var(--accent-glow)]">
+                <span>Play Briefing</span>
+                <Icon name="arrow" size={15} />
+              </span>
+            </div>
+          </div>
+        </div>
+      </GlassReveal>
 
       <div className="flex items-center justify-between gap-3 mb-5 flex-wrap">
         <div
@@ -184,7 +281,7 @@ export function DesktopInsights({ saved, toggle, onVideo, onExpert }: InsightsPr
                         videoSrc: lesson.videoSrc,
                       })
                     }
-                    className="h-8 px-3 rounded-[4px] rv-glass-tile hover:bg-[var(--accent)] hover:border-transparent text-[var(--text-primary)] hover:text-white text-[12px] font-bold inline-flex items-center gap-1 transition cursor-pointer"
+                    className="h-8 px-3 rounded-[4px] rv-glass-tile group-hover:bg-[var(--accent)] group-hover:border-transparent text-[var(--text-primary)] group-hover:text-white group-hover:shadow-[var(--accent-glow)] text-[12px] font-bold inline-flex items-center gap-1 transition-all duration-200 cursor-pointer"
                   >
                     <span>Watch</span>
                     <Icon name="arrow" size={14} />

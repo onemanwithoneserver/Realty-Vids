@@ -1,7 +1,7 @@
-import { useState } from "react";
-import { AnimatePresence, m } from "framer-motion";
-import { Icon, ResultsHeader, RV_EASE } from "../../components/common";
-import { PRIMARY_PROJECTS, type PrimaryResultsProps } from "./data";
+import { useMemo, useState } from "react";
+import { m } from "framer-motion";
+import { Icon, ResultsHeader, RV_SPRING } from "../../components/common";
+import { PRIMARY_MAP_MARKERS, PRIMARY_PROJECTS, type PrimaryResultsProps } from "./data";
 
 export function MobilePrimaryMarket({
   saved,
@@ -11,7 +11,16 @@ export function MobilePrimaryMarket({
   onVideo,
   onFilters,
 }: PrimaryResultsProps) {
-  const [showMap, setShowMap] = useState(false);
+  const [selectedCorridor, setSelectedCorridor] = useState<string>("All");
+
+  const visibleProjects = useMemo(() => {
+    if (selectedCorridor === "All") return PRIMARY_PROJECTS;
+    const key = selectedCorridor.toLowerCase();
+    const matches = PRIMARY_PROJECTS.filter((p) => p.place.toLowerCase().includes(key));
+    return matches.length > 0 ? matches : PRIMARY_PROJECTS;
+  }, [selectedCorridor]);
+
+  const corridors = ["All", ...PRIMARY_MAP_MARKERS.map((mItem) => mItem.area)];
 
   return (
     <section className="rv-page-mobile">
@@ -22,54 +31,53 @@ export function MobilePrimaryMarket({
         onFilters={onFilters}
       />
 
-      <button
-        type="button"
-        onClick={() => setShowMap((v) => !v)}
-        className="w-full mb-4 p-3.5 rounded-[var(--radius-md)] rv-glass-tile border-[var(--border-strong)] flex items-center justify-between text-[13px] font-bold text-[var(--text-primary)] rv-pressable"
-      >
-        <span className="inline-flex items-center gap-2">
-          <Icon name="pin" size={19} className="text-[var(--accent)]" />
-          <span>{showMap ? "Hide Market Map" : "View 42 Projects on Map"}</span>
-        </span>
-        <Icon
-          name="expand"
-          size={20}
-          className={showMap ? "rotate-180 transition" : "transition"}
-        />
-      </button>
-
-      <AnimatePresence initial={false}>
-        {showMap && (
-          <m.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.25, ease: RV_EASE }}
-            className="overflow-hidden mb-4"
-          >
-            <div className="rv-radar-map h-48 p-3 flex items-center justify-center">
-              <span className="rv-radar-ring w-32 h-32" />
-              <button
-                type="button"
-                onClick={onProject}
-                className="btn-ios-primary !min-h-[38px] !text-[12px] relative z-10"
-              >
-                <Icon name="pin" size={16} />
-                <span>Explore Worli Cluster (14)</span>
-              </button>
-            </div>
-          </m.div>
-        )}
-      </AnimatePresence>
+      <div className="-mx-3 px-3 py-1 mb-3.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        {corridors.map((area) => {
+          const active = selectedCorridor === area;
+          const marker = PRIMARY_MAP_MARKERS.find((item) => item.area === area);
+          return (
+            <button
+              key={area}
+              type="button"
+              onClick={() => setSelectedCorridor(area)}
+              className={`relative isolate h-9 px-3.5 rounded-full text-[12px] font-semibold inline-flex items-center gap-1.5 shrink-0 transition rv-pressable ${
+                active
+                  ? "text-white font-bold border-0"
+                  : "rv-glass-pill text-[var(--text-secondary)]"
+              }`}
+            >
+              {active && (
+                <m.span
+                  layoutId="primary-mobile-corridor"
+                  transition={RV_SPRING}
+                  className="absolute inset-0 z-0 pointer-events-none rounded-full rv-accent-fill"
+                />
+              )}
+              <span className="relative z-10 inline-flex items-center gap-1.5">
+                <span>{area}</span>
+                {marker && (
+                  <span
+                    className={`text-[10px] font-bold tabular ${
+                      active ? "text-white/85" : "text-[var(--accent)]"
+                    }`}
+                  >
+                    {marker.count}
+                  </span>
+                )}
+              </span>
+            </button>
+          );
+        })}
+      </div>
 
       <div className="space-y-4 rv-stagger">
-        {PRIMARY_PROJECTS.map((proj) => {
+        {visibleProjects.map((proj) => {
           const isSaved = saved.has(proj.id);
           return (
             <article
               key={proj.id}
               onClick={onProject}
-              className="ios-card overflow-hidden cursor-pointer rv-pressable"
+              className="group ios-card overflow-hidden cursor-pointer rv-pressable"
             >
               <div className="relative aspect-[16/10] bg-black">
                 <img src={proj.image} alt="" className="w-full h-full object-cover" />
@@ -98,7 +106,7 @@ export function MobilePrimaryMarket({
                     e.stopPropagation();
                     onVideo();
                   }}
-                  className="absolute bottom-3 left-3 h-8 px-3 rounded-full bg-black/55 backdrop-blur-xl text-white text-[11px] font-semibold inline-flex items-center gap-1.5 border border-white/25 tabular"
+                  className="absolute bottom-3 left-3 h-8 px-3 rounded-full bg-black/55 group-hover:bg-[var(--accent-fill)] group-hover:border-transparent group-hover:shadow-[var(--accent-glow)] backdrop-blur-xl text-white text-[11px] font-semibold inline-flex items-center gap-1.5 border border-white/25 transition-all duration-200 tabular"
                 >
                   <Icon name="play" size={16} />
                   <span>{proj.videos}</span>

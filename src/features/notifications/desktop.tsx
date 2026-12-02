@@ -533,7 +533,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
       </AnimatePresence>
 
       <div className="ios-card">
-        <div className="sticky top-0 z-10 p-3.5 border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3 ios-glass rounded-t-[inherit]">
+        <div className="sticky top-0 z-10 p-3.5 flex flex-wrap items-center justify-between gap-3 rv-liquid-bar rounded-t-[inherit]">
           <div className="flex items-center gap-3">
             <label className="inline-flex items-center gap-2 text-[13px] font-semibold text-[var(--text-primary)] cursor-pointer">
               <input

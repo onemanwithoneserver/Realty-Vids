@@ -16,7 +16,7 @@ export function MobilePreviewBar({
   const brand = getThemeBrandAssets(theme);
 
   return (
-    <header className="sticky top-0 z-[95] h-[var(--preview-bar-h)] px-3 ios-glass border-b border-[var(--border-subtle)] flex items-center justify-between gap-2">
+    <header className="sticky top-0 z-[95] h-[var(--preview-bar-h)] px-3 rv-liquid-bar flex items-center justify-between gap-2">
       <Link
         to={`/${theme}/${viewMode}/feed`}
         aria-label="Realty Vids home"

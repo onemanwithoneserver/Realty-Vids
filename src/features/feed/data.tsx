@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { IMAGES, VIDEOS } from "../../lib/assets";
 import { buildVerticalPool } from "../../lib/feed-utils";
 import { discoverVideoRails } from "../discover/data";
@@ -205,7 +205,141 @@ export const LINKEDIN_VIDEO_POSTS: readonly LinkedInVideoPost[] = [
     views: "16.8K",
     likesCount: "980",
   },
+  {
+    id: "feed-post-07",
+    creator: "Coastal Estates",
+    creatorInitials: "C",
+    avatarTone: "linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%)",
+    actionLabel: "posted a tour",
+    postedAgo: "5 days ago",
+    verified: true,
+    topic: "My Home",
+    title: "Inside a 4,200 Sq Ft Assagao Laterite Villa With Private Pool",
+    poster: IMAGES.discover05,
+    videoSrc: VIDEOS.discoverPrimary,
+    duration: "0:56",
+    format: "portrait",
+    kind: "property",
+    contextTitle: "Assagao Sanctuary · North Goa",
+    contextMeta: "₹8.9 Cr · Ready to Move · Private Courtyard",
+    views: "22.4K",
+    likesCount: "2.7K",
+  },
+  {
+    id: "feed-post-08",
+    creator: "Corridor Atlas",
+    creatorInitials: "A",
+    avatarTone: "linear-gradient(135deg, #10b981 0%, #047857 100%)",
+    actionLabel: "shared an analysis",
+    postedAgo: "6 days ago",
+    verified: true,
+    topic: "Investment",
+    title: "Why Kokapet & Neopolis Are Leading Hyderabad Luxury Appreciation",
+    poster: IMAGES.discover07,
+    videoSrc: VIDEOS.opportunitiesBanner,
+    duration: "11:18",
+    format: "landscape",
+    kind: "project",
+    contextTitle: "Neopolis Skyline · Hyderabad",
+    contextMeta: "+16.4% YoY · ORR Connectivity",
+    views: "18.9K",
+    likesCount: "1.5K",
+  },
+  {
+    id: "feed-post-09",
+    creator: "Design Desk",
+    creatorInitials: "D",
+    avatarTone: "linear-gradient(135deg, #ec4899 0%, #be185d 100%)",
+    actionLabel: "posted a reel",
+    postedAgo: "1 week ago",
+    verified: true,
+    topic: "Education",
+    title: "3 Floor-Plan Red Flags to Spot in Under 60 Seconds",
+    poster: IMAGES.discover09,
+    videoSrc: VIDEOS.feedBanner,
+    duration: "0:49",
+    format: "portrait",
+    kind: "education",
+    contextTitle: "Buyer Floor-Plan Audit",
+    contextMeta: "Cross-Ventilation · Carpet Efficiency",
+    views: "31.2K",
+    likesCount: "4.2K",
+  },
+  {
+    id: "feed-post-10",
+    creator: "Bengaluru Desk",
+    creatorInitials: "B",
+    avatarTone: "linear-gradient(135deg, #6366f1 0%, #4338ca 100%)",
+    actionLabel: "posted a walkthrough",
+    postedAgo: "1 week ago",
+    verified: true,
+    topic: "My Home",
+    title: "Canopy Living in Indiranagar: Terraced Sky Villas Tour",
+    poster: IMAGES.discover11,
+    videoSrc: VIDEOS.discoverSecondary,
+    duration: "0:52",
+    format: "portrait",
+    kind: "project",
+    contextTitle: "Canopy Estates · Bengaluru",
+    contextMeta: "From ₹5.4 Cr · 4 BHK Sky Villas",
+    views: "15.6K",
+    likesCount: "1.8K",
+  },
 ] as const;
+
+export function useInfiniteFeedPosts(
+  posts: readonly LinkedInVideoPost[],
+  resetKey: string,
+  batchSize = 6,
+) {
+  const [visibleCount, setVisibleCount] = useState(batchSize);
+  const [loading, setLoading] = useState(false);
+  const sentinelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setVisibleCount(batchSize);
+    setLoading(false);
+  }, [batchSize, resetKey]);
+
+  useEffect(() => {
+    if (posts.length === 0) return;
+    const sentinel = sentinelRef.current;
+    if (!sentinel) return;
+    let timer: number | undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        setLoading(true);
+        timer = window.setTimeout(() => {
+          setVisibleCount((current) => current + batchSize);
+          setLoading(false);
+        }, 260);
+      },
+      { rootMargin: "640px 0px" },
+    );
+    observer.observe(sentinel);
+    return () => {
+      observer.disconnect();
+      if (timer) window.clearTimeout(timer);
+    };
+  }, [batchSize, posts.length, visibleCount]);
+
+  const feedEntries = useMemo(() => {
+    if (posts.length === 0) return [];
+    return Array.from({ length: visibleCount }, (_, idx) => {
+      const sourceIndex = idx % posts.length;
+      const post = posts[sourceIndex];
+      return {
+        post,
+        sourceIndex,
+        renderKey: `${post.id}-stream-${idx}`,
+      };
+    });
+  }, [posts, visibleCount]);
+
+  return { feedEntries, loading, sentinelRef };
+}
 
 export function formatVideoClock(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds < 0) return "0:00";

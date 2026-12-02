@@ -37,7 +37,7 @@ export function MobileExpertProfile({
       </div>
 
       <div className="ios-card p-5 text-center">
-        <div className="w-20 h-20 mx-auto rounded-[var(--radius-xl)] rv-accent-fill text-white font-extrabold text-[26px] grid place-items-center">
+        <div className="w-20 h-20 mx-auto rounded-[var(--radius-xl)] rv-accent-fill text-white font-extrabold text-[26px] grid place-items-center ring-4 ring-[var(--accent-soft)] shadow-[var(--accent-glow)]">
           RM
         </div>
         <span className="rv-badge-verified mt-3">

@@ -31,10 +31,10 @@ export function GlassReveal({
   }
   return (
     <m.div
-      initial={{ opacity: 0, y: 14 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.44, delay, ease: RV_EASE }}
+      initial={{ opacity: 0, y: 16, scale: 0.985 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.08 }}
+      transition={{ duration: 0.48, delay, ease: RV_EASE }}
       className={className}
     >
       {children}
@@ -357,7 +357,7 @@ function DesktopVerticalCard({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.1 }}
       transition={{ duration: 0.42, ease: RV_EASE }}
-      className="ios-card overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-0"
+      className="group ios-card overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-0"
     >
       <button
         type="button"
@@ -419,7 +419,7 @@ function DesktopVerticalCard({
             </span>
           </div>
 
-          <h3 className="mt-4 font-extrabold text-[21px] xl:text-[23px] leading-[1.3] tracking-[-0.03em] text-[var(--text-primary)]">
+          <h3 className="mt-4 font-extrabold text-[21px] xl:text-[23px] leading-[1.3] tracking-[-0.03em] text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">
             {item.title}
           </h3>
 
@@ -501,7 +501,7 @@ function DesktopVerticalCard({
                 <button
                   type="button"
                   onClick={onDetails}
-                  className="h-10 px-5 rounded-[4px] rv-glass-tile hover:bg-[var(--accent)] hover:border-transparent text-[var(--text-primary)] hover:text-white text-[13px] font-bold inline-flex items-center gap-2 transition-all duration-200 shadow-2xs hover:shadow-[var(--accent-glow)] shrink-0 cursor-pointer"
+                  className="h-10 px-5 rounded-[4px] rv-glass-tile group-hover:bg-[var(--accent)] group-hover:border-transparent text-[var(--text-primary)] group-hover:text-white group-hover:shadow-[var(--accent-glow)] text-[13px] font-bold inline-flex items-center gap-2 transition-all duration-200 shadow-2xs shrink-0 cursor-pointer"
                 >
                   <span>View Details</span>
                   <SharedIcon name="arrow" size={16} />
@@ -612,12 +612,22 @@ export function DesktopResultsToolbar({ market, count, onBack, onFilters }: Resu
     <div className="mb-8">
       <DesktopDetailHeader label={`${market.toUpperCase()} INVENTORY`} onBack={onBack} />
       <div className="ios-card p-6 lg:p-7 flex flex-wrap items-end justify-between gap-6">
-        <div>
-          <span className="ios-eyebrow">
-            DISCOVER · {locationLabel.toUpperCase()} · {formattedRadius.toUpperCase()}
-          </span>
-          <h1 className="ios-large-title text-[38px] xl:text-[42px] mt-1.5">{market}</h1>
-          <p className="mt-2 text-[15px] text-[var(--text-secondary)]">
+        <div className="space-y-2">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <button
+              type="button"
+              onClick={onBack}
+              className="h-8 px-3 rounded-full rv-glass-pill hover:border-[var(--accent-border)] text-[12px] font-bold text-[var(--text-primary)] inline-flex items-center gap-1.5 transition rv-pressable cursor-pointer"
+            >
+              <SharedIcon name="back" size={13} />
+              <span>Back</span>
+            </button>
+            <span className="ios-eyebrow">
+              CITIES · {locationLabel.toUpperCase()} · {formattedRadius.toUpperCase()}
+            </span>
+          </div>
+          <h1 className="ios-large-title text-[36px] xl:text-[42px]">{market}</h1>
+          <p className="text-[14px] text-[var(--text-secondary)]">
             {count} curated listings with verified video walkthroughs
           </p>
         </div>

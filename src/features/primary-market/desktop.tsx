@@ -1,6 +1,13 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { m, useReducedMotion } from "framer-motion";
-import { Icon, PlayButton, ResultsHeader, RV_EASE } from "../../components/common";
+import {
+  GlassReveal,
+  Icon,
+  PlayButton,
+  ResultsHeader,
+  RV_EASE,
+  RV_SPRING,
+} from "../../components/common";
 import { PRIMARY_MAP_MARKERS, PRIMARY_PROJECTS, type PrimaryResultsProps } from "./data";
 
 export function DesktopPrimaryMarket({
@@ -12,7 +19,14 @@ export function DesktopPrimaryMarket({
   onFilters,
 }: PrimaryResultsProps) {
   const reduceMotion = useReducedMotion();
-  const [moveSearch, setMoveSearch] = useState(true);
+  const [selectedCorridor, setSelectedCorridor] = useState<string>("All");
+
+  const visibleProjects = useMemo(() => {
+    if (selectedCorridor === "All") return PRIMARY_PROJECTS;
+    const key = selectedCorridor.toLowerCase();
+    const matches = PRIMARY_PROJECTS.filter((p) => p.place.toLowerCase().includes(key));
+    return matches.length > 0 ? matches : PRIMARY_PROJECTS;
+  }, [selectedCorridor]);
 
   return (
     <section className="rv-page">
@@ -24,8 +38,8 @@ export function DesktopPrimaryMarket({
       />
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-7 items-start">
-        <div className="xl:col-span-7 space-y-5 rv-stagger">
-          {PRIMARY_PROJECTS.map((proj) => {
+        <GlassReveal className="xl:col-span-7 space-y-5 rv-stagger">
+          {visibleProjects.map((proj) => {
             const isSaved = saved.has(proj.id);
             return (
               <m.article
@@ -51,7 +65,7 @@ export function DesktopPrimaryMarket({
                       e.stopPropagation();
                       onVideo();
                     }}
-                    className="absolute bottom-3 left-3 h-9 pl-1.5 pr-3.5 rounded-full bg-black/55 backdrop-blur-xl border border-white/30 text-white text-[12px] font-semibold inline-flex items-center gap-2 hover:bg-[var(--accent-fill)] shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] transition tabular"
+                    className="absolute bottom-3 left-3 h-9 pl-1.5 pr-3.5 rounded-full bg-black/55 group-hover:bg-[var(--accent-fill)] group-hover:border-transparent group-hover:shadow-[var(--accent-glow)] backdrop-blur-xl border border-white/30 text-white text-[12px] font-semibold inline-flex items-center gap-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] transition-all duration-200 tabular cursor-pointer"
                   >
                     <span className="scale-75 -ml-1">
                       <PlayButton small />
@@ -72,7 +86,7 @@ export function DesktopPrimaryMarket({
                           e.stopPropagation();
                           toggle(proj.id);
                         }}
-                        className={`rv-save-pill inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-[12px] font-semibold shrink-0 rv-pressable ${
+                        className={`rv-save-pill inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-[12px] font-semibold shrink-0 rv-pressable cursor-pointer ${
                           isSaved ? "is-saved" : ""
                         }`}
                       >
@@ -119,60 +133,126 @@ export function DesktopPrimaryMarket({
               </m.article>
             );
           })}
-        </div>
+        </GlassReveal>
 
         <aside className="xl:col-span-5 sticky top-[calc(var(--preview-bar-h)+var(--topbar-h)+24px)]">
-          <div className="rv-radar-map h-[540px] p-5 flex flex-col justify-between">
-            <span className="rv-radar-ring w-44 h-44" />
-            <span className="rv-radar-ring w-80 h-80 opacity-60" />
-
-            <div className="flex items-center justify-between relative z-10">
-              <span className="px-3 py-1.5 rounded-full ios-glass-heavy border border-[var(--border-subtle)] text-[11px] font-bold uppercase tracking-wider text-[var(--text-primary)]">
-                Interactive Market Map
-              </span>
-              <button
-                type="button"
-                onClick={() => setMoveSearch((v) => !v)}
-                className={`px-3 py-1.5 rounded-full text-[12px] font-semibold border transition inline-flex items-center gap-1.5 rv-pressable ${
-                  moveSearch
-                    ? "rv-accent-fill border-transparent text-white"
-                    : "rv-glass-pill text-[var(--text-secondary)]"
-                }`}
-              >
-                {moveSearch && <Icon name="check" size={14} />}
-                <span>Search as map moves</span>
-              </button>
+          <div className="ios-card p-6 space-y-5">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <span className="ios-eyebrow">Corridor Intelligence</span>
+                <h2 className="ios-section-title text-[22px] mt-0.5">Active Launch Clusters</h2>
+                <p className="mt-1 text-[12.5px] text-[var(--text-secondary)]">
+                  Filter RERA-verified towers by micro-market velocity and video coverage.
+                </p>
+              </div>
+              {selectedCorridor !== "All" && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedCorridor("All")}
+                  className="h-8 px-3 rounded-full rv-glass-pill text-[11.5px] font-bold text-[var(--accent)] shrink-0 cursor-pointer rv-pressable"
+                >
+                  All Areas
+                </button>
+              )}
             </div>
 
-            {PRIMARY_MAP_MARKERS.map((marker) => (
-              <button
-                key={marker.area}
-                type="button"
-                onClick={onProject}
-                style={{ left: `${marker.left}%`, top: `${marker.top}%` }}
-                className="group absolute -translate-x-1/2 -translate-y-1/2 z-10 px-3 py-1.5 rounded-full ios-glass-heavy hover:bg-[var(--accent-fill)] hover:text-white border border-[var(--accent-border)] shadow-md inline-flex items-center gap-1.5 text-[12px] font-bold text-[var(--text-primary)] transition rv-pressable"
-              >
-                <Icon name="apartment" size={16} />
-                <span>{marker.area}</span>
-                <span className="px-1.5 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] group-hover:bg-white/20 group-hover:text-white text-[11px] transition tabular">
-                  {marker.count}
-                </span>
-              </button>
-            ))}
-
-            <div className="relative z-10 p-4 rounded-[var(--radius-md)] ios-glass-heavy border border-[var(--border-strong)] flex items-center justify-between gap-3">
-              <div>
-                <strong className="block text-[14px] font-bold text-[var(--text-primary)] tabular">
-                  42 verified projects in view
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="p-3.5 rounded-[8px] rv-glass-tile">
+                <span className="ios-label block">RERA Verified</span>
+                <strong className="mt-1 block text-[20px] font-extrabold text-[var(--text-primary)] tabular">
+                  42 Towers
                 </strong>
-                <span className="ios-meta">Select a cluster pin to inspect project films</span>
+                <span className="text-[11px] font-semibold text-[var(--emerald)]">
+                  100% film audited
+                </span>
+              </div>
+              <div className="p-3.5 rounded-[8px] rv-glass-tile">
+                <span className="ios-label block">Avg Possession</span>
+                <strong className="mt-1 block text-[20px] font-extrabold text-[var(--accent)] tabular">
+                  2027–28
+                </strong>
+                <span className="text-[11px] text-[var(--text-secondary)]">
+                  25 walkthroughs live
+                </span>
+              </div>
+            </div>
+
+            <div className="space-y-2.5">
+              {PRIMARY_MAP_MARKERS.map((marker, idx) => {
+                const active = selectedCorridor === marker.area;
+                const pct = Math.min(100, Math.round((Number(marker.count) / 14) * 100));
+                return (
+                  <button
+                    key={marker.area}
+                    type="button"
+                    onClick={() => setSelectedCorridor(active ? "All" : marker.area)}
+                    className={`w-full p-3.5 rounded-[8px] border text-left transition rv-pressable cursor-pointer ${
+                      active
+                        ? "bg-[var(--accent-soft)] border-[var(--accent)] shadow-[var(--shadow-sm)]"
+                        : "rv-glass-tile hover:border-[var(--accent-border)]"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-2.5">
+                        <span
+                          className={`w-8 h-8 rounded-[4px] grid place-items-center text-[11px] font-extrabold tabular ${
+                            active
+                              ? "rv-accent-fill text-white"
+                              : "bg-[var(--bg-subtle)] text-[var(--accent)]"
+                          }`}
+                        >
+                          0{idx + 1}
+                        </span>
+                        <div>
+                          <strong className="block text-[14px] font-bold text-[var(--text-primary)]">
+                            {marker.area}
+                          </strong>
+                          <span className="block text-[11px] text-[var(--text-secondary)]">
+                            Click to filter cluster projects
+                          </span>
+                        </div>
+                      </span>
+
+                      <span
+                        className={`px-2.5 py-1 rounded-full text-[11px] font-bold tabular ${
+                          active
+                            ? "rv-accent-fill text-white"
+                            : "rv-glass-pill text-[var(--text-primary)]"
+                        }`}
+                      >
+                        {marker.count} projects
+                      </span>
+                    </div>
+
+                    <div className="mt-3 h-1.5 rounded-full bg-[var(--bg-subtle)] overflow-hidden">
+                      <m.div
+                        initial={false}
+                        animate={{ width: `${pct}%` }}
+                        transition={RV_SPRING}
+                        className="h-full rounded-full rv-accent-fill"
+                      />
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="pt-4 border-t border-[var(--border-subtle)] flex items-center justify-between gap-3">
+              <div>
+                <strong className="block text-[13.5px] font-bold text-[var(--text-primary)]">
+                  Need bespoke filters?
+                </strong>
+                <span className="text-[11.5px] text-[var(--text-secondary)]">
+                  Filter by builder, carpet area & handover
+                </span>
               </div>
               <button
                 type="button"
                 onClick={onFilters}
-                className="btn-ios-secondary !min-h-[38px] !px-3.5 !text-[12px] shrink-0"
+                className="btn-ios-primary !min-h-[38px] !px-4 !text-[12px] shrink-0"
               >
-                Refine
+                <Icon name="sliders" size={15} />
+                <span>Refine</span>
               </button>
             </div>
           </div>

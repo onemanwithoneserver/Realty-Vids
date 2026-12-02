@@ -137,7 +137,7 @@ export function DesktopPreviewBar({
       animate={{ opacity: 1, y: 0 }}
       exit={reduceMotion ? undefined : { opacity: 0, y: -6 }}
       transition={{ duration: 0.18, ease: "easeOut" }}
-      className="sticky top-0 z-[95] h-[var(--preview-bar-h)] px-6 ios-glass border-b border-[var(--border-subtle)] flex items-center justify-between gap-4"
+      className="sticky top-0 z-[95] h-[var(--preview-bar-h)] px-6 rv-liquid-bar flex items-center justify-between gap-4"
     >
       <Link
         to={`/${theme}/${viewMode}/feed`}

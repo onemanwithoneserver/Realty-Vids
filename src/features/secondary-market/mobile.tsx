@@ -1,6 +1,9 @@
-import { useState } from "react";
-import { Icon, ResultsHeader } from "../../components/common";
+import { useMemo, useState } from "react";
+import { m } from "framer-motion";
+import { Icon, ResultsHeader, RV_SPRING } from "../../components/common";
 import { SECONDARY_PROPERTIES, type SecondaryResultsProps } from "./data";
+
+const SECONDARY_FILTERS = ["All Homes", "Direct Owner", "Broker Curated", "Available Now"] as const;
 
 export function MobileSecondaryMarket({
   saved,
@@ -11,7 +14,22 @@ export function MobileSecondaryMarket({
   onFilters,
 }: SecondaryResultsProps) {
   const [showAll, setShowAll] = useState(false);
-  const items = showAll ? SECONDARY_PROPERTIES : SECONDARY_PROPERTIES.slice(0, 4);
+  const [quickFilter, setQuickFilter] = useState<(typeof SECONDARY_FILTERS)[number]>("All Homes");
+
+  const filtered = useMemo(() => {
+    if (quickFilter === "Direct Owner") {
+      return SECONDARY_PROPERTIES.filter((p) => p.source === "OWNER");
+    }
+    if (quickFilter === "Broker Curated") {
+      return SECONDARY_PROPERTIES.filter((p) => p.source === "BROKER");
+    }
+    if (quickFilter === "Available Now") {
+      return SECONDARY_PROPERTIES.filter((p) => p.availability === "Available now");
+    }
+    return SECONDARY_PROPERTIES;
+  }, [quickFilter]);
+
+  const items = showAll || quickFilter !== "All Homes" ? filtered : filtered.slice(0, 4);
 
   return (
     <section className="rv-page-mobile">
@@ -22,6 +40,33 @@ export function MobileSecondaryMarket({
         onFilters={onFilters}
       />
 
+      <div className="-mx-3 px-3 py-1 mb-3.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        {SECONDARY_FILTERS.map((tab) => {
+          const active = quickFilter === tab;
+          return (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => setQuickFilter(tab)}
+              className={`relative isolate h-8 px-3.5 rounded-full text-[11.5px] font-semibold shrink-0 transition rv-pressable ${
+                active
+                  ? "text-white font-bold border-0"
+                  : "rv-glass-pill text-[var(--text-secondary)]"
+              }`}
+            >
+              {active && (
+                <m.span
+                  layoutId="secondary-mobile-filter"
+                  transition={RV_SPRING}
+                  className="absolute inset-0 z-0 pointer-events-none rounded-full rv-accent-fill"
+                />
+              )}
+              <span className="relative z-10">{tab}</span>
+            </button>
+          );
+        })}
+      </div>
+
       <div className="space-y-4 rv-stagger">
         {items.map((prop) => {
           const isSaved = saved.has(prop.id);
@@ -29,7 +74,7 @@ export function MobileSecondaryMarket({
             <article
               key={prop.id}
               onClick={onProperty}
-              className="ios-card overflow-hidden cursor-pointer rv-pressable"
+              className="group ios-card overflow-hidden cursor-pointer rv-pressable"
             >
               <div className="relative aspect-[16/10] bg-black">
                 <img src={prop.image} alt="" className="w-full h-full object-cover" />
@@ -56,7 +101,7 @@ export function MobileSecondaryMarket({
                     e.stopPropagation();
                     onVideo();
                   }}
-                  className="absolute bottom-3 left-3 h-8 px-3 rounded-full bg-black/55 backdrop-blur-xl border border-white/30 text-white text-[11px] font-semibold inline-flex items-center gap-1.5"
+                  className="absolute bottom-3 left-3 h-8 px-3 rounded-full bg-black/55 group-hover:bg-[var(--accent-fill)] group-hover:border-transparent group-hover:shadow-[var(--accent-glow)] backdrop-blur-xl border border-white/30 text-white text-[11px] font-semibold inline-flex items-center gap-1.5 transition-all duration-200"
                 >
                   <Icon name="play" size={16} />
                   <span>Walkthrough</span>
@@ -83,7 +128,7 @@ export function MobileSecondaryMarket({
         })}
       </div>
 
-      {!showAll && (
+      {!showAll && quickFilter === "All Homes" && (
         <button
           type="button"
           onClick={() => setShowAll(true)}

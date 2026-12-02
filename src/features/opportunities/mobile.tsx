@@ -93,7 +93,7 @@ export function MobileOpportunities({
             <article
               key={deal.id}
               onClick={onOpportunity}
-              className="ios-card p-4 space-y-3 cursor-pointer"
+              className="group ios-card p-4 space-y-3 cursor-pointer"
             >
               <div className="flex items-center justify-between gap-2">
                 <span
@@ -133,9 +133,15 @@ export function MobileOpportunities({
                   }}
                   className="relative w-24 aspect-[4/3] rounded-[8px] overflow-hidden bg-black shrink-0 border border-white/15 p-0"
                 >
-                  <img src={deal.image} alt="" className="w-full h-full object-cover" />
-                  <span className="absolute inset-0 bg-black/30 grid place-items-center text-white">
-                    <Icon name="play" size={24} />
+                  <img
+                    src={deal.image}
+                    alt=""
+                    className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                  />
+                  <span className="absolute inset-0 bg-black/30 grid place-items-center">
+                    <span className="w-8 h-8 rounded-full bg-white/20 backdrop-blur-md border border-white/40 group-hover:bg-[var(--accent-fill)] group-hover:border-white/75 group-hover:scale-110 group-hover:shadow-[var(--accent-glow)] text-white grid place-items-center transition-all duration-200">
+                      <Icon name="playTriangle" size={16} />
+                    </span>
                   </span>
                 </button>
                 <div className="min-w-0 flex-1">
@@ -179,7 +185,7 @@ export function MobileOpportunities({
                 >
                   Request Dossier
                 </button>
-                <span className="h-8 px-3 rounded-[4px] rv-glass-tile text-[var(--text-primary)] inline-flex items-center gap-1 text-[12px] font-bold">
+                <span className="h-8 px-3 rounded-[4px] rv-glass-tile group-hover:bg-[var(--accent)] group-hover:border-transparent text-[var(--text-primary)] group-hover:text-white group-hover:shadow-[var(--accent-glow)] inline-flex items-center gap-1 text-[12px] font-bold transition-all duration-200">
                   <span>View Deal</span>
                   <Icon name="arrow" size={13} />
                 </span>

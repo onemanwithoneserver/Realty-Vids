@@ -67,7 +67,7 @@ export function DesktopOpportunities({
         </div>
       </div>
 
-      <div className="ios-card overflow-hidden grid grid-cols-1 lg:grid-cols-12 mb-7 border-[var(--accent-border)]">
+      <GlassReveal className="group ios-card overflow-hidden grid grid-cols-1 lg:grid-cols-12 mb-7 border-[var(--accent-border)]">
         <div
           onClick={() =>
             onVideo("opportunity", "landscape", {
@@ -95,7 +95,7 @@ export function DesktopOpportunities({
           </div>
           <button
             type="button"
-            className="btn-ios-primary absolute bottom-5 left-5 !min-h-[42px] h-10 px-4 text-[13px]"
+            className="btn-ios-primary absolute bottom-5 left-5 !min-h-[42px] h-10 px-4 text-[13px] transition-all duration-200 group-hover:scale-[1.03] group-hover:shadow-[var(--accent-glow)]"
           >
             <Icon name="play" size={19} />
             <span>Watch Comp Evidence</span>
@@ -150,14 +150,14 @@ export function DesktopOpportunities({
             <button
               type="button"
               onClick={onOpportunity}
-              className="h-10 px-4 rounded-[4px] rv-glass-tile hover:bg-[var(--accent)] hover:border-transparent text-[var(--text-primary)] hover:text-white text-[13px] font-bold inline-flex items-center gap-2 transition-all duration-200 cursor-pointer"
+              className="h-10 px-4 rounded-[4px] rv-glass-tile group-hover:bg-[var(--accent)] group-hover:border-transparent text-[var(--text-primary)] group-hover:text-white group-hover:shadow-[var(--accent-glow)] text-[13px] font-bold inline-flex items-center gap-2 transition-all duration-200 cursor-pointer"
             >
               <span>Inspect Evidence</span>
               <Icon name="arrow" size={16} />
             </button>
           </div>
         </div>
-      </div>
+      </GlassReveal>
 
       <div className="flex items-center justify-between gap-3 mb-5 flex-wrap">
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 max-w-full">
@@ -244,9 +244,15 @@ export function DesktopOpportunities({
                     }}
                     className="relative w-28 aspect-[4/3] rounded-[8px] overflow-hidden bg-black shrink-0 border border-white/15 p-0 cursor-pointer"
                   >
-                    <img src={deal.image} alt="" className="w-full h-full object-cover" />
-                    <span className="absolute inset-0 bg-black/30 grid place-items-center text-white">
-                      <Icon name="play" size={28} />
+                    <img
+                      src={deal.image}
+                      alt=""
+                      className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                    />
+                    <span className="absolute inset-0 bg-black/30 grid place-items-center">
+                      <span className="w-10 h-10 rounded-full bg-white/20 backdrop-blur-md border border-white/45 group-hover:bg-[var(--accent-fill)] group-hover:border-white/80 group-hover:scale-110 group-hover:shadow-[var(--accent-glow)] text-white grid place-items-center transition-all duration-200">
+                        <Icon name="playTriangle" size={20} />
+                      </span>
                     </span>
                     <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded-[4px] bg-black/70 text-[10px] font-bold text-white tabular">
                       {deal.duration}

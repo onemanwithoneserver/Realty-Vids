@@ -298,7 +298,7 @@ function MobileVerticalCard({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.1 }}
       transition={{ duration: 0.36, ease: RV_EASE }}
-      className="ios-card overflow-hidden"
+      className="group ios-card overflow-hidden"
     >
       <button
         type="button"
@@ -355,7 +355,7 @@ function MobileVerticalCard({
           </span>
         </div>
 
-        <h3 className="mt-3 font-extrabold text-[18px] leading-snug tracking-[-0.024em] text-[var(--text-primary)]">
+        <h3 className="mt-3 font-extrabold text-[18px] leading-snug tracking-[-0.024em] text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">
           {item.title}
         </h3>
 
@@ -429,7 +429,7 @@ function MobileVerticalCard({
               <button
                 type="button"
                 onClick={onDetails}
-                className="h-[34px] px-3.5 rounded-[4px] rv-glass-tile hover:bg-[var(--accent)] hover:border-transparent text-[var(--text-primary)] hover:text-white text-[12px] font-bold inline-flex items-center gap-1.5 transition-all duration-200 shrink-0 cursor-pointer"
+                className="h-[34px] px-3.5 rounded-[4px] rv-glass-tile group-hover:bg-[var(--accent)] group-hover:border-transparent text-[var(--text-primary)] group-hover:text-white group-hover:shadow-[var(--accent-glow)] text-[12px] font-bold inline-flex items-center gap-1.5 transition-all duration-200 shrink-0 cursor-pointer"
               >
                 <span>View Details</span>
                 <SharedIcon name="arrow" size={14} />

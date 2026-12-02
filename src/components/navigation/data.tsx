@@ -15,19 +15,33 @@ export interface NavItem {
   id: Section;
   icon: NavIconId;
   label: string;
+  shortLabel: string;
   subtitle: string;
 }
 
 export const PRIMARY_NAV: readonly NavItem[] = [
-  { id: "feed", icon: "feed", label: "My Feed", subtitle: "Curated stream" },
-  { id: "discover", icon: "discover", label: "Cities", subtitle: "Across India" },
+  { id: "feed", icon: "feed", label: "For You", shortLabel: "For You", subtitle: "Reels & tours" },
+  {
+    id: "discover",
+    icon: "discover",
+    label: "City Guide",
+    shortLabel: "Cities",
+    subtitle: "Across India",
+  },
   {
     id: "search",
     icon: "search",
-    label: "Search",
-    subtitle: "Explore grid",
+    label: "Explore",
+    shortLabel: "Explore",
+    subtitle: "Visual search",
   },
-  { id: "insights", icon: "insights", label: "Insights", subtitle: "Market fluency" },
+  {
+    id: "insights",
+    icon: "insights",
+    label: "Insights",
+    shortLabel: "Insights",
+    subtitle: "Market journal",
+  },
 ] as const;
 
 export const USER_PROFILE = {
@@ -55,9 +69,15 @@ function NormalOutlineBody({ name }: { name: NavIconId }) {
   switch (name) {
     case "feed":
       return (
-        <g fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.7">
-          <path d="M7.88403 3.86687L5.88403 5.10813C3.98695 6.28551 3.0384 6.87421 2.5192 7.82274C2 8.77128 2 9.91549 2 12.2039V13.725C2 17.6258 2 19.5763 3.17157 20.7881C4.34315 22 6.22876 22 10 22H14C17.7712 22 19.6569 22 20.8284 20.7881C22 19.5763 22 17.6258 22 13.725V12.2039C22 9.91549 22 8.77128 21.4808 7.82274C20.9616 6.87421 20.0131 6.28551 18.116 5.10812L16.116 3.86687C14.1106 2.62229 13.1079 2 12 2C10.8921 2 9.88939 2.62229 7.88403 3.86687Z" />
-          <path d="M12 15L12 18" />
+        <g
+          fill="none"
+          stroke="currentColor"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="1.7"
+        >
+          <path d="M10.5 3.5L12.1 8.4L17 10L12.1 11.6L10.5 16.5L8.9 11.6L4 10L8.9 8.4L10.5 3.5Z" />
+          <path d="M17.5 14.5L18.3 16.7L20.5 17.5L18.3 18.3L17.5 20.5L16.7 18.3L14.5 17.5L16.7 16.7L17.5 14.5Z" />
         </g>
       );
     case "discover":
@@ -120,88 +140,39 @@ function ThreeDIconBody({
       return (
         <>
           <defs>
-            <linearGradient id={`${uid}-wall`} x1="0" y1="0" x2="0" y2="1">
+            <linearGradient id={`${uid}-spark-main`} x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stopColor="#ffffff" />
-              <stop offset="100%" stopColor="#f1f5f9" />
+              <stop offset="55%" stopColor="#fef9c3" />
+              <stop offset="100%" stopColor="#fde047" />
             </linearGradient>
-            <linearGradient id={`${uid}-side`} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#e2e8f0" />
-              <stop offset="100%" stopColor="#cbd5e1" />
-            </linearGradient>
-            <linearGradient id={`${uid}-roof`} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#fef9c3" />
-              <stop offset="52%" stopColor="#fde047" />
-              <stop offset="100%" stopColor="#facc15" />
-            </linearGradient>
-            <linearGradient id={`${uid}-roof-side`} x1="0" y1="0" x2="1" y2="1">
+            <linearGradient id={`${uid}-spark-shade`} x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stopColor="#fde047" />
-              <stop offset="100%" stopColor="#eab308" />
-            </linearGradient>
-            <linearGradient id={`${uid}-door`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#fef08a" />
               <stop offset="100%" stopColor="#f59e0b" />
+            </linearGradient>
+            <linearGradient id={`${uid}-spark-mini`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#ffffff" />
+              <stop offset="100%" stopColor="#bae6fd" />
             </linearGradient>
           </defs>
           <path
-            d="M4 10.6L10.2 5.4L16.4 10.6V18.8C16.4 19.75 15.65 20.5 14.7 20.5H5.7C4.75 20.5 4 19.75 4 18.8V10.6Z"
-            fill={`url(#${uid}-wall)`}
+            d="M10.5 3.6L12.4 8.7L17.5 10.6L12.4 12.5L10.5 17.6L8.6 12.5L3.5 10.6L8.6 8.7L10.5 3.6Z"
+            fill="rgba(15,23,42,0.18)"
           />
           <path
-            d="M16.4 10.6L20.2 9.4V17.6C20.2 18.45 19.65 19.2 18.85 19.5L15.6 20.42C16.1 20.1 16.4 19.5 16.4 18.8V10.6Z"
-            fill={`url(#${uid}-side)`}
+            d="M10.5 2.8L12.4 7.9L17.5 9.8L12.4 11.7L10.5 16.8L8.6 11.7L3.5 9.8L8.6 7.9L10.5 2.8Z"
+            fill={`url(#${uid}-spark-main)`}
           />
-          <path d="M17.5 12.2L19.1 11.7V15.2L17.5 15.7V12.2Z" fill="#334155" />
           <path
-            d="M4 11.3L10.2 6.2L16.4 11.3V12.4L10.2 7.3L4 12.4V11.3Z"
-            fill="rgba(15,23,42,0.14)"
+            d="M10.5 2.8L12.4 7.9L17.5 9.8L12.4 11.7L10.5 16.8V9.8V2.8Z"
+            fill={`url(#${uid}-spark-shade)`}
+            opacity="0.45"
           />
-          <m.g
-            style={{ transformOrigin: "10.2px 20.5px", transformBox: "view-box" }}
-            initial={animateParts ? { scaleY: 0.6, opacity: 0.7 } : false}
-            animate={{ scaleY: 1, opacity: 1 }}
-            transition={{ duration: 0.45, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <path
-              d="M8.1 20.5V15.8C8.1 14.55 9.05 13.6 10.2 13.6C11.35 13.6 12.3 14.55 12.3 15.8V20.5H8.1Z"
-              fill="#7f1d1d"
-            />
-            <path
-              d="M8.65 20.5V15.9C8.65 14.95 9.35 14.2 10.2 14.2C11.05 14.2 11.75 14.95 11.75 15.9V20.5H8.65Z"
-              fill={`url(#${uid}-door)`}
-            />
-            <circle cx="11.05" cy="17.4" r="0.42" fill="#ffffff" />
-          </m.g>
-          <circle cx="10.2" cy="10.3" r="1.2" fill="#0284c7" />
+          <circle cx="10.5" cy="9.8" r="1.35" fill="#ffffff" />
           <path
-            d="M9.5 9.8C9.8 9.45 10.35 9.35 10.8 9.6"
-            stroke="#ffffff"
-            strokeWidth="0.65"
-            strokeLinecap="round"
-            fill="none"
+            d="M17.6 14L18.6 16.5L21.1 17.5L18.6 18.5L17.6 21L16.6 18.5L14.1 17.5L16.6 16.5L17.6 14Z"
+            fill={`url(#${uid}-spark-mini)`}
           />
-          <m.g
-            style={{ transformOrigin: "11px 7px", transformBox: "view-box" }}
-            initial={animateParts ? { y: -2.6, scale: 1.06 } : false}
-            animate={{ y: 0, scale: 1 }}
-            transition={{ duration: 0.5, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <path
-              d="M10.2 3.8L13.9 3.6L21.1 8.8C21.6 9.15 21.65 9.85 21.2 10.3C20.8 10.7 20.2 10.75 19.7 10.45L16.9 9.7L10.2 3.8Z"
-              fill={`url(#${uid}-roof-side)`}
-            />
-            <path
-              d="M2.7 10.5C2.25 9.95 2.35 9.15 2.9 8.7L9.45 3.65C9.9 3.3 10.5 3.3 10.95 3.65L17.5 8.7C18.05 9.15 18.15 9.95 17.7 10.5C17.25 11.02 16.5 11.1 15.95 10.68L10.2 6.1L4.45 10.68C3.9 11.1 3.15 11.02 2.7 10.5Z"
-              fill={`url(#${uid}-roof)`}
-            />
-            <path
-              d="M3.6 9.2L10.1 4.15L13.4 3.95"
-              stroke="#ffffff"
-              strokeWidth="0.7"
-              strokeLinecap="round"
-              fill="none"
-              opacity="0.9"
-            />
-          </m.g>
+          <circle cx="17.8" cy="5.2" r="1.05" fill="#fef08a" />
         </>
       );
     case "discover":
@@ -569,41 +540,19 @@ export function NavIcon({
   }
 
   return (
-    <span className="inline-flex items-center justify-center transition-transform duration-200 group-hover/nav:scale-110 group-hover/nav:-rotate-3">
+    <span className="inline-flex items-center justify-center transition-transform duration-200 group-hover/nav:scale-105">
       <m.svg
         key={`${name}-3d`}
         width={size}
         height={size}
         viewBox="0 0 24 24"
         aria-hidden="true"
-        className={`shrink-0 drop-shadow-[0_2px_4px_rgba(24,8,16,0.28)] ${className}`}
-        initial={
-          reduceMotion
-            ? false
-            : {
-                transformPerspective: 260,
-                scale: 0.68,
-                rotateY: -32,
-                rotateX: 12,
-                y: 2,
-                opacity: 0.6,
-              }
-        }
-        animate={
-          reduceMotion
-            ? { opacity: 1 }
-            : {
-                transformPerspective: 260,
-                scale: [0.68, 1.16, 0.97, 1],
-                rotateY: [-32, 12, -4, 0],
-                rotateX: [12, -4, 0],
-                y: [2, -1.5, 0],
-                opacity: [0.6, 1, 1, 1],
-              }
-        }
-        transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
+        className={`shrink-0 drop-shadow-[0_2px_4px_rgba(24,8,16,0.22)] ${className}`}
+        initial={reduceMotion ? false : { scale: 0.9, opacity: 0.8 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
       >
-        <ThreeDIconBody name={name} uid={uid} animateParts={!reduceMotion} />
+        <ThreeDIconBody name={name} uid={uid} animateParts={false} />
       </m.svg>
     </span>
   );

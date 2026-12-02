@@ -186,7 +186,7 @@ export function MobileDiscover({
           const isSaved = saved.has(item.id);
           const detailFn = item.market === "Secondary Market" ? onProperty : onProject;
           return (
-            <article key={item.id} onClick={detailFn} className="ios-card overflow-hidden">
+            <article key={item.id} onClick={detailFn} className="group ios-card overflow-hidden">
               <div className="relative aspect-[16/10] bg-black">
                 <img
                   src={item.image}
@@ -228,7 +228,7 @@ export function MobileDiscover({
                       },
                     );
                   }}
-                  className="absolute bottom-3 left-3 h-8 pl-1.5 pr-3 rounded-full bg-black/55 backdrop-blur-xl border border-white/30 text-white text-[11px] font-semibold inline-flex items-center gap-1.5 tabular"
+                  className="absolute bottom-3 left-3 h-8 pl-1.5 pr-3 rounded-full bg-black/55 group-hover:bg-[var(--accent-fill)] group-hover:border-transparent group-hover:shadow-[var(--accent-glow)] backdrop-blur-xl border border-white/30 text-white text-[11px] font-semibold inline-flex items-center gap-1.5 transition-all duration-200 tabular"
                 >
                   <span className="scale-75 -ml-1">
                     <PlayButton small />
@@ -264,7 +264,7 @@ export function MobileDiscover({
                   >
                     Enquire
                   </button>
-                  <span className="h-8 px-3 rounded-[4px] rv-glass-tile text-[var(--text-primary)] inline-flex items-center gap-1.5 text-[12px] font-bold">
+                  <span className="h-8 px-3 rounded-[4px] rv-glass-tile group-hover:bg-[var(--accent)] group-hover:border-transparent text-[var(--text-primary)] group-hover:text-white group-hover:shadow-[var(--accent-glow)] inline-flex items-center gap-1.5 text-[12px] font-bold transition-all duration-200">
                     <span>View Details</span>
                     <Icon name="arrow" size={14} />
                   </span>

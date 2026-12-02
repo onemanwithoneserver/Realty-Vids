@@ -1,7 +1,7 @@
-import { useRef } from "react";
-import { m } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, m } from "framer-motion";
 import { useViewport } from "../../lib/viewport";
-import { DetailHeader, Icon, PlayButton, RV_SPRING } from "../../components/common";
+import { DetailHeader, Icon, PlayButton, RV_EASE, RV_SPRING } from "../../components/common";
 import {
   SAMPLE_STUDIO_CLIPS,
   STUDIO_HASHTAGS,
@@ -12,6 +12,98 @@ import {
   useUploadStudio,
   type SavedListsProps,
 } from "./data";
+
+function MobileGlassSelect({
+  ariaLabel,
+  icon,
+  value,
+  options,
+  onChange,
+}: {
+  ariaLabel: string;
+  icon: "pin" | "building";
+  value: string;
+  options: readonly string[];
+  onChange: (next: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    window.addEventListener("mousedown", onPointerDown);
+    return () => window.removeEventListener("mousedown", onPointerDown);
+  }, [open]);
+
+  return (
+    <div ref={wrapRef} className="relative">
+      <button
+        type="button"
+        aria-label={ariaLabel}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen((prev) => !prev)}
+        className={`w-full h-10 px-3 rounded-[8px] rv-glass-tile flex items-center justify-between gap-2 text-left transition ${
+          open ? "border-[var(--accent)]" : "border-[var(--border-strong)]"
+        }`}
+      >
+        <span className="inline-flex items-center gap-2 min-w-0">
+          <Icon name={icon} size={14} className="text-[var(--accent)] shrink-0" />
+          <span className="text-[12.5px] font-semibold text-[var(--text-primary)] truncate">
+            {value}
+          </span>
+        </span>
+        <Icon
+          name="chevron"
+          size={15}
+          className={`text-[var(--text-tertiary)] shrink-0 transition-transform ${
+            open ? "-rotate-90 text-[var(--accent)]" : "rotate-90"
+          }`}
+        />
+      </button>
+
+      <AnimatePresence>
+        {open && (
+          <m.div
+            role="listbox"
+            initial={{ opacity: 0, y: -4, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -4, scale: 0.98 }}
+            transition={{ duration: 0.14, ease: RV_EASE }}
+            className="absolute left-0 right-0 top-[calc(100%+5px)] z-30 p-1 rounded-[8px] ios-glass-heavy border border-[var(--border-strong)] shadow-[var(--shadow-lg)] max-h-[190px] overflow-y-auto space-y-0.5"
+          >
+            {options.map((opt) => {
+              const active = opt === value;
+              return (
+                <button
+                  key={opt}
+                  type="button"
+                  role="option"
+                  aria-selected={active}
+                  onClick={() => {
+                    onChange(opt);
+                    setOpen(false);
+                  }}
+                  className={`w-full px-2.5 py-2 rounded-[4px] text-[12px] flex items-center justify-between gap-2 text-left ${
+                    active
+                      ? "bg-[var(--accent-soft)] text-[var(--accent)] font-bold"
+                      : "text-[var(--text-primary)] font-medium"
+                  }`}
+                >
+                  <span className="truncate">{opt}</span>
+                  {active && <Icon name="check" size={13} className="shrink-0" />}
+                </button>
+              );
+            })}
+          </m.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
 
 export function MobileSavedLists({ onBack, onProject, onVideo }: SavedListsProps) {
   const { onShareFeedback } = useViewport();
@@ -65,7 +157,7 @@ export function MobileSavedLists({ onBack, onProject, onVideo }: SavedListsProps
       {studio.studioTab === "library" ? (
         <div className="space-y-3.5">
           {studio.uploads.map((item) => (
-            <article key={item.id} className="ios-card overflow-hidden">
+            <article key={item.id} className="group ios-card overflow-hidden">
               <div onClick={onVideo} className="relative aspect-video bg-black cursor-pointer">
                 <img src={item.poster} alt={item.title} className="w-full h-full object-cover" />
                 <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-black/60 text-white text-[10px] font-bold">
@@ -80,7 +172,7 @@ export function MobileSavedLists({ onBack, onProject, onVideo }: SavedListsProps
               </div>
               <div className="p-3.5">
                 <span className="ios-eyebrow">{item.location}</span>
-                <strong className="block mt-0.5 font-bold text-[15px] text-[var(--text-primary)]">
+                <strong className="block mt-0.5 font-bold text-[15px] text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">
                   {item.title}
                 </strong>
                 <p className="mt-1 text-[12px] text-[var(--text-secondary)] line-clamp-2">
@@ -91,9 +183,10 @@ export function MobileSavedLists({ onBack, onProject, onVideo }: SavedListsProps
                   <button
                     type="button"
                     onClick={onProject}
-                    className="font-bold text-[var(--accent)] bg-transparent border-0 p-0"
+                    className="h-7 px-2.5 rounded-[4px] rv-glass-tile group-hover:bg-[var(--accent)] group-hover:border-transparent text-[var(--text-primary)] group-hover:text-white group-hover:shadow-[var(--accent-glow)] text-[11px] font-bold inline-flex items-center gap-1 transition-all duration-200"
                   >
-                    Linked Project
+                    <span>Linked Project</span>
+                    <Icon name="arrow" size={12} />
                   </button>
                 </div>
               </div>
@@ -144,17 +237,33 @@ export function MobileSavedLists({ onBack, onProject, onVideo }: SavedListsProps
             })}
           </div>
 
-          <div className="ios-card p-3 space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <strong className="text-[12.5px] font-bold text-[var(--text-primary)] truncate">
-                {studio.customFileName || "Pick video or sample clip"}
-              </strong>
+          <div className="ios-card p-3.5 space-y-3">
+            <div
+              onClick={() => fileInputRef.current?.click()}
+              className="p-3 rounded-[8px] border border-dashed border-[var(--accent-border)] rv-glass-surface flex items-center justify-between gap-2.5 cursor-pointer"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="w-9 h-9 rounded-[8px] bg-gradient-to-br from-[#fde047]/20 via-[#f43f5e]/20 to-[#9333ea]/20 border border-[var(--accent-border)] text-[var(--accent)] grid place-items-center shrink-0">
+                  <Icon name="plus" size={18} />
+                </span>
+                <div className="min-w-0">
+                  <strong className="block text-[12.5px] font-extrabold text-[var(--text-primary)] truncate">
+                    {studio.customFileName || "Tap to upload video"}
+                  </strong>
+                  <span className="block text-[10.5px] text-[var(--text-tertiary)] truncate">
+                    MP4 · MOV · Instant preview
+                  </span>
+                </div>
+              </div>
               <button
                 type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="h-8 px-3 rounded-[4px] rv-accent-fill text-white text-[11.5px] font-bold border-0 shrink-0"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  fileInputRef.current?.click();
+                }}
+                className="h-8 px-3 rounded-full rv-accent-fill text-white text-[11px] font-bold border-0 shrink-0"
               >
-                Choose File
+                Browse
               </button>
               <input
                 ref={fileInputRef}
@@ -251,31 +360,21 @@ export function MobileSavedLists({ onBack, onProject, onVideo }: SavedListsProps
             </div>
 
             <div className="space-y-2.5">
-              <select
+              <MobileGlassSelect
+                ariaLabel="Location"
+                icon="pin"
                 value={studio.location}
-                onChange={(e) => studio.setLocation(e.target.value)}
-                aria-label="Location"
-                className="w-full h-10 px-3 rounded-[8px] bg-[var(--bg-subtle)] border border-[var(--border-strong)] text-[12.5px] font-semibold text-[var(--text-primary)]"
-              >
-                {STUDIO_LOCATIONS.map((loc) => (
-                  <option key={loc} value={loc}>
-                    {loc}
-                  </option>
-                ))}
-              </select>
+                options={STUDIO_LOCATIONS}
+                onChange={studio.setLocation}
+              />
 
-              <select
+              <MobileGlassSelect
+                ariaLabel="Tagged Project"
+                icon="building"
                 value={studio.propertyTag}
-                onChange={(e) => studio.setPropertyTag(e.target.value)}
-                aria-label="Tagged Project"
-                className="w-full h-10 px-3 rounded-[8px] bg-[var(--bg-subtle)] border border-[var(--border-strong)] text-[12.5px] font-semibold text-[var(--text-primary)]"
-              >
-                {STUDIO_PROJECTS.map((proj) => (
-                  <option key={proj} value={proj}>
-                    {proj}
-                  </option>
-                ))}
-              </select>
+                options={STUDIO_PROJECTS}
+                onChange={studio.setPropertyTag}
+              />
             </div>
 
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">

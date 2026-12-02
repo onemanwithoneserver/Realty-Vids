@@ -177,21 +177,54 @@ export function DesktopPropertyDetail({
           </GlassReveal>
 
           <GlassReveal className="ios-card p-7">
-            <span className="ios-eyebrow">Location & Commute</span>
-            <div className="rv-radar-map h-52 mt-4 p-5 flex items-center justify-center">
-              <span className="rv-radar-ring w-36 h-36" />
-              <div className="relative z-10 px-4 py-2 rounded-full ios-glass-heavy border border-[var(--accent-border)] shadow-md inline-flex items-center gap-2 font-bold text-[14px] text-[var(--text-primary)]">
-                <Icon name="pin" size={19} className="text-[var(--accent)]" />
-                <span>Altamount Road, South Mumbai</span>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span className="ios-eyebrow">Location & Commute</span>
+                <h2 className="ios-section-title text-[22px] mt-0.5">
+                  Altamount Road · South Mumbai Core
+                </h2>
               </div>
+              <span className="px-3 py-1 rounded-full rv-glass-pill text-[11.5px] font-bold text-[var(--emerald)] inline-flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--emerald)] animate-pulse" />
+                Coastal Road Ready
+              </span>
             </div>
+
+            <div className="mt-4 p-4 rounded-[8px] rv-glass-surface border border-[var(--border-strong)] flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <span className="w-11 h-11 rounded-[8px] rv-accent-fill text-white grid place-items-center shadow-[var(--accent-glow)] shrink-0">
+                  <Icon name="pin" size={20} />
+                </span>
+                <div>
+                  <strong className="block text-[15px] font-extrabold text-[var(--text-primary)]">
+                    Altamount Road, Cumballa Hill
+                  </strong>
+                  <span className="block text-[12px] text-[var(--text-secondary)]">
+                    Quiet tree-lined residential enclave with direct Coastal Road & Sea Link access
+                  </span>
+                </div>
+              </div>
+              <span className="px-3 py-1.5 rounded-[4px] bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent)] text-[11.5px] font-bold">
+                Prime SoBo Zone
+              </span>
+            </div>
+
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 rv-stagger">
-              {PROPERTY_COMMUTES.map(([place, time]) => (
-                <div key={place} className="ios-stat">
-                  <strong className="block text-[13px] font-bold text-[var(--text-primary)]">
+              {PROPERTY_COMMUTES.map(([place, time], idx) => (
+                <div
+                  key={place}
+                  className="ios-stat hover:border-[var(--accent-border)] transition"
+                >
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <span className="text-[10px] font-extrabold text-[var(--text-tertiary)] tabular">
+                      0{idx + 1}
+                    </span>
+                    <span className="w-2 h-2 rounded-full bg-[var(--accent)] shadow-[0_0_8px_var(--accent)]" />
+                  </div>
+                  <strong className="block text-[13px] font-bold text-[var(--text-primary)] truncate">
                     {place}
                   </strong>
-                  <span className="text-[12px] font-semibold text-[var(--accent)] tabular">
+                  <span className="block mt-0.5 text-[12.5px] font-extrabold text-[var(--accent)] tabular">
                     {time}
                   </span>
                 </div>

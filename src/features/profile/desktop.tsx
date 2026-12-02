@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { m } from "framer-motion";
-import { DetailHeader, Icon, RV_SPRING } from "../../components/common";
+import { DetailHeader, GlassReveal, Icon, RV_SPRING } from "../../components/common";
 import { ProfileAccount } from "./account";
 import { ProfileActivity } from "./activity";
 import { PROFILE_SECTIONS, PROFILE_SUMMARY_STATS, type ProfilePageProps } from "./data";
@@ -23,7 +23,7 @@ export function DesktopProfile({
 
       <div className="ios-card p-7 flex flex-wrap items-center justify-between gap-6">
         <div className="flex items-center gap-5 flex-wrap">
-          <div className="w-20 h-20 rounded-full rv-accent-fill text-white font-extrabold text-[26px] grid place-items-center shrink-0">
+          <div className="w-20 h-20 rounded-full rv-accent-fill text-white font-extrabold text-[26px] grid place-items-center shrink-0 ring-4 ring-[var(--accent-soft)] shadow-[var(--accent-glow)]">
             AK
           </div>
           <div>
@@ -92,7 +92,7 @@ export function DesktopProfile({
         })}
       </div>
 
-      <div className="space-y-6">
+      <GlassReveal className="space-y-6">
         {(tab === "All" || tab === "Account") && <ProfileAccount onEditLocation={onEditLocation} />}
         {(tab === "All" || tab === "Activity") && (
           <ProfileActivity
@@ -103,7 +103,7 @@ export function DesktopProfile({
           />
         )}
         {(tab === "All" || tab === "Preferences") && <ProfilePreferences />}
-      </div>
+      </GlassReveal>
     </section>
   );
 }

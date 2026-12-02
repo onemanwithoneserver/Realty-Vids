@@ -5,6 +5,7 @@ import {
   deleteFeedTab,
   LINKEDIN_VIDEO_POSTS,
   loadFeedTabs,
+  useInfiniteFeedPosts,
   useLikedPosts,
   type FeedProps,
 } from "./data";
@@ -53,10 +54,12 @@ export function MobileFeed({ saved, toggle, onVideo, onProject, onCreateFeed }: 
     return exact.length > 0 ? exact : LINKEDIN_VIDEO_POSTS;
   }, [feed]);
 
+  const { feedEntries, loading, sentinelRef } = useInfiniteFeedPosts(posts, feed, 5);
+
   return (
     <section className="rv-page-mobile !px-3 !pt-0">
       <div
-        className="sticky top-0 z-20 -mx-3 px-3 scroll-px-3 py-2 bg-[var(--bg-app)]/90 backdrop-blur-xl border-b border-[var(--border-subtle)] flex items-center gap-2 overflow-x-auto no-scrollbar"
+        className="sticky top-0 z-20 -mx-3 px-3 scroll-px-3 py-2 rv-liquid-bar flex items-center gap-2 overflow-x-auto no-scrollbar mb-3"
         role="tablist"
         aria-label="Feed topics"
       >
@@ -125,12 +128,12 @@ export function MobileFeed({ saved, toggle, onVideo, onProject, onCreateFeed }: 
       />
 
       <div className="space-y-4">
-        {posts.map((post, idx) => (
+        {feedEntries.map(({ post, sourceIndex, renderKey }) => (
           <FeedPostCard
-            key={post.id}
+            key={renderKey}
             post={post}
             isPlaying={false}
-            onStartPlay={() => setSliderIndex(idx)}
+            onStartPlay={() => setSliderIndex(sourceIndex)}
             onStopPlay={() => setSliderIndex(null)}
             liked={likedIds.has(post.id)}
             onToggleLike={() => toggleLike(post.id)}
@@ -141,6 +144,21 @@ export function MobileFeed({ saved, toggle, onVideo, onProject, onCreateFeed }: 
             compact
           />
         ))}
+
+        {loading && (
+          <div className="ios-card p-3 space-y-2.5" aria-label="Loading more videos" role="status">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-full rv-skeleton shrink-0" />
+              <div className="flex-1 space-y-1.5">
+                <div className="h-3 w-32 rounded-[4px] rv-skeleton" />
+                <div className="h-2.5 w-16 rounded-[4px] rv-skeleton" />
+              </div>
+            </div>
+            <div className="aspect-video w-full rounded-[8px] rv-skeleton" />
+          </div>
+        )}
+
+        <div ref={sentinelRef} className="h-8" aria-hidden="true" />
       </div>
 
       {sliderIndex !== null && (

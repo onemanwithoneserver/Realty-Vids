@@ -178,23 +178,14 @@ function ShellLayout({
   };
 
   const mainRoutes = (
-    <AnimatePresence mode="wait" initial={false}>
-      <m.main
-        key={location.pathname}
-        initial={reduceMotion ? false : { opacity: 0, y: 12, scale: 0.992 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={reduceMotion ? undefined : { opacity: 0, y: -6, scale: 0.996 }}
-        transition={{ duration: reduceMotion ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
-        className="flex-1 min-w-0"
-      >
-        <Suspense
-          fallback={
-            <div className="p-8 space-y-4" aria-label="Loading view">
-              <div className="h-12 w-56 rv-skeleton" />
-              <div className="h-80 w-full rv-skeleton" />
-            </div>
-          }
-        >
+    <m.main
+      key={location.pathname}
+      initial={reduceMotion ? false : { opacity: 0, y: 4 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: reduceMotion ? 0 : 0.14, ease: [0.22, 1, 0.36, 1] }}
+      className="flex-1 min-w-0"
+    >
+      <Suspense fallback={<div className="rv-page min-h-[55vh]" aria-label="Loading view" />}>
           {inlineVideo && (
             <div ref={inlinePlayerRef}>
               <InlineExpandedPlayer
@@ -345,7 +336,6 @@ function ShellLayout({
           )}
         </Suspense>
       </m.main>
-    </AnimatePresence>
   );
 
   return (

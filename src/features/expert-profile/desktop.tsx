@@ -42,7 +42,7 @@ export function DesktopExpertProfile({
 
       <div className="ios-card p-8 flex flex-wrap items-center justify-between gap-8">
         <div className="flex items-center gap-6 flex-wrap">
-          <div className="w-24 h-24 rounded-[var(--radius-xl)] rv-accent-fill text-white font-extrabold text-[30px] grid place-items-center shrink-0">
+          <div className="w-24 h-24 rounded-[var(--radius-xl)] rv-accent-fill text-white font-extrabold text-[30px] grid place-items-center shrink-0 ring-4 ring-[var(--accent-soft)] shadow-[var(--accent-glow)]">
             RM
           </div>
           <div>

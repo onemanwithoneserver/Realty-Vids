@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
-import { Icon, PlayButton, RV_EASE, RV_SPRING } from "../../components/common";
+import { GlassReveal, Icon, PlayButton, RV_EASE, RV_SPRING } from "../../components/common";
 import {
   DISCOVER_CATALOGUE,
   DISCOVER_CATEGORIES,
@@ -187,7 +187,7 @@ export function DesktopDiscover({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 mb-7 items-stretch">
+      <GlassReveal className="grid grid-cols-1 xl:grid-cols-12 gap-6 mb-7 items-stretch">
         <div
           onClick={() =>
             onVideo(isResale ? "property" : "project", "landscape", {
@@ -240,7 +240,7 @@ export function DesktopDiscover({
                   e.stopPropagation();
                   isResale ? onProperty() : onProject();
                 }}
-                className="btn-ios-glass !min-h-[40px] h-10 px-4 text-[13px]"
+                className="btn-ios-glass !min-h-[40px] h-10 px-4 text-[13px] transition-all duration-200 group-hover:bg-[var(--accent-fill)] group-hover:border-transparent group-hover:text-white group-hover:shadow-[var(--accent-glow)]"
               >
                 <span>{isResale ? "Inspect Home" : "Inspect Project"}</span>
                 <Icon name="arrow" size={16} />
@@ -310,7 +310,7 @@ export function DesktopDiscover({
             </div>
           </div>
         </div>
-      </div>
+      </GlassReveal>
 
       <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
         <nav
@@ -360,7 +360,7 @@ export function DesktopDiscover({
         </span>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <GlassReveal className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 rv-stagger">
         {filteredInventory.map((item) => {
           const isSaved = saved.has(item.id);
           const detailFn = item.market === "Secondary Market" ? onProperty : onProject;
@@ -418,7 +418,7 @@ export function DesktopDiscover({
                         },
                       );
                     }}
-                    className="absolute bottom-3 left-3 h-9 pl-1.5 pr-3.5 rounded-full bg-black/55 hover:bg-[var(--accent-fill)] backdrop-blur-xl border border-white/30 text-white text-[12px] font-semibold inline-flex items-center gap-2 transition tabular cursor-pointer"
+                    className="absolute bottom-3 left-3 h-9 pl-1.5 pr-3.5 rounded-full bg-black/55 group-hover:bg-[var(--accent-fill)] group-hover:border-transparent group-hover:shadow-[var(--accent-glow)] backdrop-blur-xl border border-white/30 text-white text-[12px] font-semibold inline-flex items-center gap-2 transition-all duration-200 tabular cursor-pointer"
                   >
                     <span className="scale-75 -ml-1">
                       <PlayButton small />
@@ -480,7 +480,7 @@ export function DesktopDiscover({
             </m.article>
           );
         })}
-      </div>
+      </GlassReveal>
     </section>
   );
 }
