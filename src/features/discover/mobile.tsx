@@ -1,11 +1,10 @@
 import { useMemo, useState } from "react";
 import { m } from "framer-motion";
-import { useViewport } from "../../lib/viewport";
-import { formatRadiusKm, Icon, PlayButton, RV_SPRING } from "../../components/common";
+import { Icon, PlayButton, RV_SPRING } from "../../components/common";
 import {
   DISCOVER_CATALOGUE,
   DISCOVER_CATEGORIES,
-  DISCOVER_CORRIDORS,
+  DISCOVER_CITIES,
   DISCOVER_MARKETS,
   type DiscoverProps,
 } from "./data";
@@ -20,38 +19,38 @@ export function MobileDiscover({
   onSecondary,
   onEnquire,
 }: DiscoverProps) {
-  const { locationLabel, radiusKm } = useViewport();
   const [category, setCategory] = useState("All Properties");
   const [market, setMarket] = useState("Primary Market");
-  const [corridorId, setCorridorId] = useState("All");
+  const [cityId, setCityId] = useState("All");
   const isResale = market === "Secondary Market";
+  const activeCity = DISCOVER_CITIES.find((c) => c.id === cityId) ?? DISCOVER_CITIES[0];
 
   const filtered = useMemo(() => {
     const exact = DISCOVER_CATALOGUE.filter((item) => {
       const mMatch = item.market === market;
       const cMatch = category === "All Properties" || item.category === category;
-      const rMatch = corridorId === "All" || item.corridor === corridorId;
-      return mMatch && cMatch && rMatch;
+      const cityMatch = cityId === "All" || item.city === cityId;
+      return mMatch && cMatch && cityMatch;
     });
-    return exact.length > 0 ? exact : DISCOVER_CATALOGUE.filter((item) => item.market === market);
-  }, [category, corridorId, market]);
+    if (exact.length > 0) return exact;
+    const byCity = DISCOVER_CATALOGUE.filter((item) => cityId === "All" || item.city === cityId);
+    return byCity.length > 0 ? byCity : DISCOVER_CATALOGUE;
+  }, [category, cityId, market]);
 
   return (
     <section className="rv-page-mobile">
       <div className="ios-card p-4 mb-3.5">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <span className="ios-eyebrow">
-              {locationLabel} · {formatRadiusKm(radiusKm)}
-            </span>
-            <h1 className="ios-large-title text-[30px] mt-0.5">Discover Atlas</h1>
+            <span className="ios-eyebrow">Across India · 6 Major Cities</span>
+            <h1 className="ios-large-title text-[28px] mt-0.5">Explore Cities</h1>
           </div>
           <button
             type="button"
             onClick={isResale ? onSecondary : onPrimary}
             className="h-9 px-3 rounded-full rv-glass-pill text-[12px] font-bold text-[var(--accent)] inline-flex items-center gap-1 shrink-0 rv-pressable"
           >
-            <span>{isResale ? "186 Homes" : "42 Projects"}</span>
+            <span>{isResale ? "Resale" : "Projects"}</span>
             <Icon name="arrow" size={14} />
           </button>
         </div>
@@ -94,30 +93,56 @@ export function MobileDiscover({
         </div>
       </div>
 
-      <div className="-mx-5 px-5 py-1 flex items-center gap-2 overflow-x-auto no-scrollbar">
-        {DISCOVER_CORRIDORS.map((pin) => {
-          const active = corridorId === pin.id;
+      <div className="-mx-3 px-3 py-1 flex items-center gap-2.5 overflow-x-auto no-scrollbar">
+        {DISCOVER_CITIES.map((city) => {
+          const active = cityId === city.id;
           return (
             <button
-              key={pin.id}
+              key={city.id}
               type="button"
-              onClick={() => setCorridorId(pin.id)}
-              className={`min-h-[34px] px-3.5 rounded-full inline-flex items-center gap-1.5 text-[12px] font-semibold shrink-0 border transition rv-pressable ${
+              onClick={() => setCityId(city.id)}
+              className={`relative w-[112px] h-[68px] rounded-[8px] overflow-hidden shrink-0 text-left border transition rv-pressable ${
                 active
-                  ? "rv-accent-fill border-transparent text-white font-bold"
-                  : "rv-glass-pill text-[var(--text-secondary)]"
+                  ? "border-[var(--accent)] ring-2 ring-[var(--accent)]/35"
+                  : "border-[var(--border-subtle)]"
               }`}
             >
-              <Icon name="pin" size={14} />
-              <span>{pin.label}</span>
+              <img src={city.image} alt={city.label} className="w-full h-full object-cover" />
+              <div
+                className={`absolute inset-0 ${
+                  active
+                    ? "bg-gradient-to-t from-[#881326]/90 via-black/45 to-black/20"
+                    : "bg-gradient-to-t from-black/85 via-black/40 to-black/15"
+                }`}
+              />
+              <div className="absolute inset-x-2 bottom-1.5">
+                <strong className="block text-[12px] font-extrabold text-white leading-tight truncate">
+                  {city.label}
+                </strong>
+                <span className="block text-[9.5px] text-white/80 tabular">{city.avgPrice}</span>
+              </div>
             </button>
           );
         })}
       </div>
 
+      <div className="mt-3 p-3 rounded-[8px] ios-card flex items-center justify-between gap-2">
+        <div className="min-w-0">
+          <strong className="block text-[13px] font-bold text-[var(--text-primary)] truncate">
+            {activeCity.label} · {activeCity.inventory}
+          </strong>
+          <span className="block text-[11px] text-[var(--text-secondary)] truncate">
+            {activeCity.tagline}
+          </span>
+        </div>
+        <span className="px-2 py-0.5 rounded-full bg-[var(--emerald-soft)] text-[var(--emerald)] text-[10px] font-bold shrink-0 tabular">
+          {activeCity.yoyGrowth}
+        </span>
+      </div>
+
       <nav
         aria-label="Property categories"
-        className="-mx-5 px-5 py-1 my-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar"
+        className="-mx-3 px-3 py-1 my-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar"
       >
         {DISCOVER_CATEGORIES.map((item) => {
           const active = category === item.label;
@@ -156,7 +181,7 @@ export function MobileDiscover({
         })}
       </nav>
 
-      <div className="space-y-4 mt-3">
+      <div className="space-y-4 mt-2.5">
         {filtered.map((item) => {
           const isSaved = saved.has(item.id);
           const detailFn = item.market === "Secondary Market" ? onProperty : onProject;
@@ -196,9 +221,9 @@ export function MobileDiscover({
                       {
                         title: item.title,
                         creator: item.builderOrSource,
-                        creatorMeta: `${item.corridor} · ${item.config}`,
+                        creatorMeta: `${item.city} · ${item.corridor} · ${item.config}`,
                         poster: item.image,
-                        eyebrow: `${item.category.toUpperCase()} · ${item.duration}`,
+                        eyebrow: `${item.city.toUpperCase()} · ${item.category.toUpperCase()} · ${item.duration}`,
                         videoSrc: item.videoSrc,
                       },
                     );
@@ -214,7 +239,9 @@ export function MobileDiscover({
 
               <div className="p-4">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="ios-eyebrow">{item.corridor}</span>
+                  <span className="ios-eyebrow">
+                    {item.city} · {item.corridor}
+                  </span>
                   <span className="text-[11px] font-bold text-[var(--accent)] tabular">
                     {item.price}
                   </span>

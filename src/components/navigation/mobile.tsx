@@ -3,7 +3,12 @@ import { useViewport } from "../../lib/viewport";
 import { Brand, Icon, RV_SPRING } from "../common";
 import { NavIcon, PRIMARY_NAV, USER_PROFILE, type NavigationProps } from "./data";
 
-export function MobileTopBar({ headerVisible, onOpenLocation }: NavigationProps) {
+export function MobileTopBar({
+  headerVisible,
+  currentView,
+  onOpenLocation,
+  onOpenLists,
+}: NavigationProps) {
   const { locationLabel } = useViewport();
 
   return (
@@ -14,24 +19,40 @@ export function MobileTopBar({ headerVisible, onOpenLocation }: NavigationProps)
     >
       <Brand className="[&_.rv-brand-logo]:h-8" />
 
-      <button
-        type="button"
-        onClick={onOpenLocation}
-        className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full rv-glass-pill text-[12px] font-extrabold text-[var(--text-primary)] max-w-[150px] rv-pressable group"
-        aria-label={`Current location: ${locationLabel}. Click to change location.`}
-      >
-        <Icon
-          name="pin"
-          size={16}
-          className="text-[var(--accent)] shrink-0 group-hover:scale-110 transition-transform"
-        />
-        <span className="truncate">{locationLabel}</span>
-        <Icon
-          name="expand"
-          size={14}
-          className="text-[var(--accent)] shrink-0 group-hover:translate-y-0.5 transition-transform"
-        />
-      </button>
+      <div className="flex items-center gap-2 shrink-0">
+        <button
+          type="button"
+          onClick={onOpenLists}
+          aria-label="Upload Video"
+          title="Upload Video"
+          className={`group/nav w-9 h-9 rounded-full grid place-items-center transition rv-pressable ${
+            currentView === "lists"
+              ? "rv-accent-fill text-white border-0"
+              : "rv-glass-pill text-[var(--text-primary)]"
+          }`}
+        >
+          <NavIcon name="lists" active={currentView === "lists"} size={19} />
+        </button>
+
+        <button
+          type="button"
+          onClick={onOpenLocation}
+          className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full rv-glass-pill text-[12px] font-extrabold text-[var(--text-primary)] max-w-[140px] rv-pressable group"
+          aria-label={`Current location: ${locationLabel}. Click to change location.`}
+        >
+          <Icon
+            name="pin"
+            size={16}
+            className="text-[var(--accent)] shrink-0 group-hover:scale-110 transition-transform"
+          />
+          <span className="truncate">{locationLabel}</span>
+          <Icon
+            name="expand"
+            size={14}
+            className="text-[var(--accent)] shrink-0 group-hover:translate-y-0.5 transition-transform"
+          />
+        </button>
+      </div>
     </header>
   );
 }

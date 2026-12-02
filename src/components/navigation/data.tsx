@@ -20,7 +20,7 @@ export interface NavItem {
 
 export const PRIMARY_NAV: readonly NavItem[] = [
   { id: "feed", icon: "feed", label: "My Feed", subtitle: "Curated stream" },
-  { id: "discover", icon: "discover", label: "Discover", subtitle: "Primary & resale" },
+  { id: "discover", icon: "discover", label: "Cities", subtitle: "Across India" },
   {
     id: "search",
     icon: "search",
@@ -84,11 +84,9 @@ function NormalOutlineBody({ name }: { name: NavIconId }) {
     case "lists":
       return (
         <g fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.7">
-          <path d="M12 22C7.28595 22 4.92893 22 3.46447 20.5355C2 19.0711 2 16.714 2 12C2 7.28595 2 4.92893 3.46447 3.46447C4.92893 2 7.28595 2 12 2C16.714 2 19.0711 2 20.5355 3.46447C22 4.92893 22 7.28595 22 12C22 16.714 22 19.0711 20.5355 20.5355C19.0711 22 16.714 22 12 22Z" />
-          <path strokeLinejoin="round" d="M6 15.8L7.14286 17L10 14" />
-          <path strokeLinejoin="round" d="M6 8.8L7.14286 10L10 7" />
-          <path d="M13 9L18 9" />
-          <path d="M13 16L18 16" />
+          <rect x="3" y="3" width="18" height="18" rx="5" />
+          <path d="M12 8V16" />
+          <path d="M8 12H16" />
         </g>
       );
     case "notifications":
@@ -403,55 +401,32 @@ function ThreeDIconBody({
       return (
         <>
           <defs>
-            <linearGradient id={`${uid}-backcard`} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#e0f2fe" />
-              <stop offset="100%" stopColor="#bae6fd" />
+            <linearGradient id={`${uid}-ig-bg`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#fde047" />
+              <stop offset="42%" stopColor="#f43f5e" />
+              <stop offset="100%" stopColor="#9333ea" />
             </linearGradient>
-            <linearGradient id={`${uid}-card`} x1="0" y1="0" x2="1" y2="1">
+            <linearGradient id={`${uid}-ig-card`} x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stopColor="#ffffff" />
               <stop offset="100%" stopColor="#f8fafc" />
             </linearGradient>
           </defs>
-          <m.rect
-            x="5.4"
-            y="2.4"
-            width="15.8"
-            height="15.8"
-            rx="4"
-            fill={`url(#${uid}-backcard)`}
-            style={{ transformOrigin: "12px 12px", transformBox: "view-box" }}
-            initial={animateParts ? { x: -2.2, y: 1.8, rotate: -6 } : false}
-            animate={{ x: 0, y: 0, rotate: 0 }}
-            transition={{ duration: 0.48, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
-          />
-          <rect x="2.8" y="5.5" width="16" height="16" rx="4" fill="#cbd5e1" />
-          <rect x="2.8" y="4.7" width="16" height="16" rx="4" fill={`url(#${uid}-card)`} />
-          <m.path
-            d="M5.6 10.1L6.9 11.4L9.5 8.5"
-            stroke="#047857"
-            strokeWidth="2.1"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            fill="none"
-            style={{ transformOrigin: "7.5px 10px", transformBox: "view-box" }}
-            initial={animateParts ? { scale: 0.35, opacity: 0 } : false}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 0.34, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
-          />
-          <rect x="11.2" y="9.1" width="5.2" height="2" rx="1" fill="#334155" />
-          <m.path
-            d="M5.6 15.3L6.9 16.6L9.5 13.7"
-            stroke="#047857"
-            strokeWidth="2.1"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            fill="none"
-            style={{ transformOrigin: "7.5px 15.2px", transformBox: "view-box" }}
-            initial={animateParts ? { scale: 0.35, opacity: 0 } : false}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 0.34, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
-          />
-          <rect x="11.2" y="14.3" width="4.4" height="2" rx="1" fill="#475569" />
+          <rect x="2.8" y="3.5" width="18.4" height="18.4" rx="5.4" fill="rgba(15,23,42,0.22)" />
+          <rect x="2.8" y="2.6" width="18.4" height="18.4" rx="5.4" fill={`url(#${uid}-ig-bg)`} />
+          <rect x="4.5" y="4.3" width="15" height="15" rx="4" fill={`url(#${uid}-ig-card)`} />
+          <m.g
+            style={{ transformOrigin: "12px 11.8px", transformBox: "view-box" }}
+            initial={animateParts ? { scale: 0.45, rotate: -45 } : false}
+            animate={{ scale: 1, rotate: 0 }}
+            transition={{ duration: 0.45, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <path
+              d="M12 7.8V15.8M8 11.8H16"
+              stroke="#e11d48"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+            />
+          </m.g>
         </>
       );
     case "notifications":

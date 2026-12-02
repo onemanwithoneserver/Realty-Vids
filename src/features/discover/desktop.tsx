@@ -1,19 +1,11 @@
 import { useMemo, useState } from "react";
-import { m, useReducedMotion } from "framer-motion";
-import { useViewport } from "../../lib/viewport";
-import {
-  formatRadiusKm,
-  GlassReveal,
-  Icon,
-  PlayButton,
-  RV_EASE,
-  RV_SPRING,
-} from "../../components/common";
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
+import { Icon, PlayButton, RV_EASE, RV_SPRING } from "../../components/common";
 import {
   DISCOVER_CATALOGUE,
   DISCOVER_CATEGORIES,
-  DISCOVER_CORRIDORS,
-  DISCOVER_HERO_OPTIONS,
+  DISCOVER_CITIES,
+  DISCOVER_CITY_HERO,
   DISCOVER_MARKETS,
   DISCOVER_VIDEO_VIDEOS,
   type DiscoverProps,
@@ -29,40 +21,46 @@ export function DesktopDiscover({
   onSecondary,
   onEnquire,
 }: DiscoverProps) {
-  const { locationLabel, radiusKm } = useViewport();
   const reduceMotion = useReducedMotion();
   const [category, setCategory] = useState("All Properties");
   const [market, setMarket] = useState("Primary Market");
-  const [corridorId, setCorridorId] = useState("All");
+  const [cityId, setCityId] = useState("All");
 
   const isResale = market === "Secondary Market";
-  const hero = DISCOVER_HERO_OPTIONS[category][isResale ? "secondary" : "primary"];
+  const activeCity = DISCOVER_CITIES.find((c) => c.id === cityId) ?? DISCOVER_CITIES[0];
+  const heroSet = DISCOVER_CITY_HERO[cityId] ?? DISCOVER_CITY_HERO.All;
+  const hero = heroSet[isResale ? "secondary" : "primary"];
   const videoSrc = isResale ? DISCOVER_VIDEO_VIDEOS.secondary : DISCOVER_VIDEO_VIDEOS.primary;
-  const activeCorridor =
-    DISCOVER_CORRIDORS.find((c) => c.id === corridorId) ?? DISCOVER_CORRIDORS[0];
 
   const filteredInventory = useMemo(() => {
     const exact = DISCOVER_CATALOGUE.filter((item) => {
       const mMatch = item.market === market;
       const cMatch = category === "All Properties" || item.category === category;
-      const rMatch = corridorId === "All" || item.corridor === corridorId;
-      return mMatch && cMatch && rMatch;
+      const cityMatch = cityId === "All" || item.city === cityId;
+      return mMatch && cMatch && cityMatch;
     });
     if (exact.length > 0) return exact;
-    const byCategoryOrMarket = DISCOVER_CATALOGUE.filter(
-      (item) => item.market === market || item.category === category,
-    );
-    return byCategoryOrMarket.length > 0 ? byCategoryOrMarket : DISCOVER_CATALOGUE;
-  }, [category, corridorId, market]);
+
+    const byCityAndCategory = DISCOVER_CATALOGUE.filter((item) => {
+      const cMatch = category === "All Properties" || item.category === category;
+      const cityMatch = cityId === "All" || item.city === cityId;
+      return cMatch && cityMatch;
+    });
+    if (byCityAndCategory.length > 0) return byCityAndCategory;
+
+    const byCity = DISCOVER_CATALOGUE.filter((item) => cityId === "All" || item.city === cityId);
+    return byCity.length > 0 ? byCity : DISCOVER_CATALOGUE;
+  }, [category, cityId, market]);
 
   return (
     <section className="rv-page">
       <div className="ios-card p-5 lg:p-6 mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <span className="ios-eyebrow">
-            Spatial Property Explorer · {locationLabel} ({formatRadiusKm(radiusKm)})
-          </span>
-          <h1 className="ios-large-title text-[36px] xl:text-[42px] mt-1">Discover</h1>
+          <span className="ios-eyebrow">Across Cities · Pan-India Property Atlas</span>
+          <h1 className="ios-large-title text-[34px] xl:text-[40px] mt-1">Explore Across Cities</h1>
+          <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
+            Compare verified flagship launches and owner homes across 6 major Indian markets.
+          </p>
         </div>
 
         <div className="flex items-center gap-3 flex-wrap">
@@ -101,13 +99,6 @@ export function DesktopDiscover({
                     )}
                     {item.id}
                   </span>
-                  <span
-                    className={`relative z-10 text-[11px] font-bold tabular ${
-                      active ? "text-white/90" : "text-[var(--accent)]"
-                    }`}
-                  >
-                    {item.inventoryBadge.split(" ")[0]}
-                  </span>
                 </button>
               );
             })}
@@ -118,9 +109,81 @@ export function DesktopDiscover({
             onClick={isResale ? onSecondary : onPrimary}
             className="btn-ios-primary !min-h-[42px] h-10 px-4 text-[13px]"
           >
-            <span>{isResale ? "All 186 Homes" : "All 42 Projects"}</span>
+            <span>{isResale ? "All Resale Homes" : "All City Projects"}</span>
             <Icon name="arrow" size={16} />
           </button>
+        </div>
+      </div>
+
+      <div className="mb-6">
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <span className="ios-eyebrow">Select City Destination</span>
+          {cityId !== "All" && (
+            <button
+              type="button"
+              onClick={() => setCityId("All")}
+              className="text-[12px] font-bold text-[var(--accent)] hover:underline bg-transparent border-0 p-0 cursor-pointer"
+            >
+              Show All 6 Cities
+            </button>
+          )}
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+          {DISCOVER_CITIES.map((city) => {
+            const active = cityId === city.id;
+            return (
+              <button
+                key={city.id}
+                type="button"
+                onClick={() => setCityId(city.id)}
+                className={`group relative h-[96px] rounded-[8px] overflow-hidden text-left border transition-all duration-200 rv-pressable cursor-pointer ${
+                  active
+                    ? "border-[var(--accent)] ring-2 ring-[var(--accent)]/35 shadow-[var(--accent-glow)] scale-[1.02]"
+                    : "border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:-translate-y-0.5"
+                }`}
+              >
+                <img
+                  src={city.image}
+                  alt={city.label}
+                  className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition duration-500"
+                />
+                <div
+                  className={`absolute inset-0 transition-colors ${
+                    active
+                      ? "bg-gradient-to-t from-[#881326]/90 via-black/45 to-black/25"
+                      : "bg-gradient-to-t from-black/85 via-black/45 to-black/20"
+                  }`}
+                />
+
+                <div className="relative z-10 h-full p-2.5 flex flex-col justify-between">
+                  <div className="flex items-center justify-between gap-1">
+                    <span
+                      className={`px-1.5 py-0.5 rounded-[4px] text-[9.5px] font-bold tabular backdrop-blur-md ${
+                        active ? "bg-white text-[#b91133]" : "bg-black/50 text-white/90"
+                      }`}
+                    >
+                      {city.yoyGrowth}
+                    </span>
+                    {active && (
+                      <span className="w-4 h-4 rounded-full bg-white text-[#b91133] grid place-items-center">
+                        <Icon name="check" size={11} />
+                      </span>
+                    )}
+                  </div>
+
+                  <div>
+                    <strong className="block text-[13.5px] font-extrabold text-white leading-tight truncate">
+                      {city.label}
+                    </strong>
+                    <span className="block text-[10px] text-white/75 truncate mt-0.5">
+                      {city.avgPrice}
+                    </span>
+                  </div>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -128,32 +191,40 @@ export function DesktopDiscover({
         <div
           onClick={() =>
             onVideo(isResale ? "property" : "project", "landscape", {
-              title: hero.title,
+              title: hero.title.replace("\n", " "),
               creator: isResale ? "Realty Vids Resale Desk" : "Realty Vids Studios",
-              creatorMeta: `${market} · ${category} · ${hero.facts}`,
+              creatorMeta: `${activeCity.label} · ${market} · ${hero.facts}`,
               poster: hero.image,
-              eyebrow: `${isResale ? "HOME TOUR" : "PROJECT EXHIBITION"}`,
+              eyebrow: `${activeCity.label.toUpperCase()} · ${isResale ? "HOME TOUR" : "PROJECT PREMIERE"}`,
               videoSrc,
             })
           }
-          className="xl:col-span-7 relative min-h-[340px] rounded-[var(--radius-xl)] overflow-hidden bg-black border border-white/20 shadow-[var(--shadow-lg)] group cursor-pointer"
+          className="xl:col-span-8 relative min-h-[340px] rounded-[8px] overflow-hidden bg-black border border-white/20 shadow-[var(--shadow-lg)] group cursor-pointer"
         >
-          <img
-            src={hero.image}
-            alt={hero.title}
-            className="w-full h-full object-cover group-hover:scale-105 transition duration-700"
-          />
+          <AnimatePresence mode="wait">
+            <m.img
+              key={`${cityId}-${market}-hero-img`}
+              src={hero.image}
+              alt={hero.title}
+              initial={reduceMotion ? false : { opacity: 0.4, scale: 1.04 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={reduceMotion ? undefined : { opacity: 0.4 }}
+              transition={{ duration: 0.35, ease: RV_EASE }}
+              className="w-full h-full object-cover group-hover:scale-105 transition duration-700"
+            />
+          </AnimatePresence>
           <div className="rv-hero-scrim" />
 
           <div className="absolute top-5 left-5 right-5 flex items-center justify-between gap-2 z-10">
-            <span className="rv-badge-glass">
-              {isResale ? "Verified Resale Spotlight" : "Architectural Premiere"}
+            <span className="rv-badge-glass inline-flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#34d399]" />
+              {isResale ? "Verified Resale Spotlight" : "City Flagship Premiere"}
             </span>
             <span className="rv-badge-glass tabular">{hero.location}</span>
           </div>
 
-          <div className="absolute bottom-5 left-5 right-5 z-10 p-4 rounded-[8px] bg-black/40 backdrop-blur-xl border border-white/20 flex flex-wrap items-end justify-between gap-4">
-            <div className="max-w-md">
+          <div className="absolute bottom-5 left-5 right-5 z-10 p-4 rounded-[8px] bg-black/45 backdrop-blur-xl border border-white/20 flex flex-wrap items-end justify-between gap-4">
+            <div className="max-w-lg">
               <span className="text-[10px] font-bold tracking-[0.12em] uppercase text-[#ffa3aa]">
                 {hero.facts}
               </span>
@@ -178,64 +249,65 @@ export function DesktopDiscover({
           </div>
         </div>
 
-        <div className="xl:col-span-5 ios-card p-4 flex flex-col justify-between gap-3">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <span className="ios-eyebrow">Micro-Market Radar</span>
-              <strong className="block text-[16px] font-extrabold text-[var(--text-primary)]">
-                Select a corridor to filter
-              </strong>
-            </div>
-            <span className="px-2.5 py-1 rounded-[4px] rv-glass-tile text-[11px] font-bold text-[var(--accent)] tabular">
-              {activeCorridor.avgPrice}
-            </span>
-          </div>
-
-          <div className="rv-radar-map relative flex-1 min-h-[190px] rounded-[8px]">
-            <span className="rv-radar-ring w-28 h-28" />
-            <span className="rv-radar-ring w-48 h-48 opacity-65" />
-
-            {DISCOVER_CORRIDORS.filter((c) => c.id !== "All").map((pin) => {
-              const selected = corridorId === pin.id;
-              return (
-                <button
-                  key={pin.id}
-                  type="button"
-                  onClick={() => setCorridorId(selected ? "All" : pin.id)}
-                  style={{ left: `${pin.left}%`, top: `${pin.top}%` }}
-                  className={`absolute -translate-x-1/2 -translate-y-1/2 z-10 px-2.5 py-1 rounded-full text-[11px] font-bold border transition rv-pressable inline-flex items-center gap-1 ${
-                    selected
-                      ? "rv-accent-fill border-transparent text-white scale-105"
-                      : "ios-glass-heavy border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[var(--accent-border)]"
-                  }`}
-                >
-                  <span
-                    className={`w-1.5 h-1.5 rounded-full ${selected ? "bg-white" : "bg-[var(--accent)]"}`}
-                  />
-                  <span>{pin.id}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="p-3 rounded-[8px] rv-glass-tile flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <strong className="block text-[13px] font-bold text-[var(--text-primary)] truncate">
-                {activeCorridor.label} · {activeCorridor.inventory}
-              </strong>
-              <span className="block text-[11px] text-[var(--text-secondary)] truncate">
-                {activeCorridor.note}
+        <div className="xl:col-span-4 ios-card p-5 flex flex-col justify-between gap-4">
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="ios-eyebrow">City Market Snapshot</span>
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[var(--emerald-soft)] text-[var(--emerald)] tabular">
+                {activeCity.yoyGrowth}
               </span>
             </div>
-            {corridorId !== "All" && (
-              <button
-                type="button"
-                onClick={() => setCorridorId("All")}
-                className="px-2.5 py-1 rounded-[4px] rv-glass-pill text-[11px] font-bold text-[var(--accent)] shrink-0"
-              >
-                Reset
-              </button>
-            )}
+            <h3 className="text-[22px] font-extrabold text-[var(--text-primary)] tracking-[-0.02em] mt-1">
+              {activeCity.label}
+            </h3>
+            <p className="mt-1.5 text-[12.5px] text-[var(--text-secondary)] leading-relaxed">
+              {activeCity.note}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5">
+            <div className="p-3 rounded-[8px] rv-glass-tile">
+              <span className="block text-[10px] font-bold tracking-wider uppercase text-[var(--text-tertiary)]">
+                Benchmark Price
+              </span>
+              <strong className="block mt-1 text-[15px] font-extrabold text-[var(--text-primary)] tabular">
+                {activeCity.avgPrice}
+              </strong>
+            </div>
+            <div className="p-3 rounded-[8px] rv-glass-tile">
+              <span className="block text-[10px] font-bold tracking-wider uppercase text-[var(--text-tertiary)]">
+                Active Supply
+              </span>
+              <strong className="block mt-1 text-[15px] font-extrabold text-[var(--accent)] tabular">
+                {activeCity.inventory}
+              </strong>
+            </div>
+          </div>
+
+          <div>
+            <span className="block text-[10px] font-bold tracking-wider uppercase text-[var(--text-tertiary)] mb-2">
+              Key Micro-Markets
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {activeCity.microMarkets.map((hub) => (
+                <button
+                  key={hub}
+                  type="button"
+                  onClick={() => {
+                    if (cityId === "All" && DISCOVER_CITIES.some((c) => c.id === hub)) {
+                      setCityId(hub);
+                    }
+                  }}
+                  className={`px-2.5 py-1 rounded-[4px] rv-glass-tile text-[11px] font-semibold text-[var(--text-primary)] border border-[var(--border-subtle)] ${
+                    cityId === "All"
+                      ? "hover:border-[var(--accent-border)] hover:text-[var(--accent)] cursor-pointer"
+                      : "cursor-default"
+                  }`}
+                >
+                  {hub}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </div>
@@ -253,7 +325,7 @@ export function DesktopDiscover({
                 type="button"
                 aria-pressed={active}
                 onClick={() => setCategory(item.label)}
-                className={`relative isolate h-10 px-4 rounded-full inline-flex items-center gap-2 text-[13px] font-semibold transition shrink-0 rv-pressable ${
+                className={`relative isolate h-10 px-4 rounded-full inline-flex items-center gap-2 text-[13px] font-semibold transition shrink-0 rv-pressable cursor-pointer ${
                   active
                     ? "text-white font-bold border-0"
                     : "rv-glass-pill text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -284,11 +356,11 @@ export function DesktopDiscover({
         </nav>
 
         <span className="text-[12px] font-semibold text-[var(--text-secondary)] px-3 py-1.5 rounded-full rv-glass-pill tabular">
-          {filteredInventory.length} curated matches
+          {filteredInventory.length} matches in {activeCity.label}
         </span>
       </div>
 
-      <GlassReveal className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 rv-stagger">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {filteredInventory.map((item) => {
           const isSaved = saved.has(item.id);
           const detailFn = item.market === "Secondary Market" ? onProperty : onProject;
@@ -319,7 +391,7 @@ export function DesktopDiscover({
                         toggle(item.id);
                       }}
                       aria-label={isSaved ? "Unsave property" : "Save property"}
-                      className={`w-9 h-9 rounded-full grid place-items-center backdrop-blur-xl border transition-all duration-200 ${
+                      className={`w-9 h-9 rounded-full grid place-items-center backdrop-blur-xl border transition-all duration-200 cursor-pointer ${
                         isSaved
                           ? "rv-save-fill border-white/60 shadow-[var(--save-glow)] scale-105"
                           : "bg-black/45 border-white/30 text-white hover:bg-black/75"
@@ -339,14 +411,14 @@ export function DesktopDiscover({
                         {
                           title: item.title,
                           creator: item.builderOrSource,
-                          creatorMeta: `${item.corridor} · ${item.config}`,
+                          creatorMeta: `${item.city} · ${item.corridor} · ${item.config}`,
                           poster: item.image,
-                          eyebrow: `${item.category.toUpperCase()} · ${item.duration}`,
+                          eyebrow: `${item.city.toUpperCase()} · ${item.category.toUpperCase()} · ${item.duration}`,
                           videoSrc: item.videoSrc,
                         },
                       );
                     }}
-                    className="absolute bottom-3 left-3 h-9 pl-1.5 pr-3.5 rounded-full bg-black/55 hover:bg-[var(--accent-fill)] backdrop-blur-xl border border-white/30 text-white text-[12px] font-semibold inline-flex items-center gap-2 transition tabular"
+                    className="absolute bottom-3 left-3 h-9 pl-1.5 pr-3.5 rounded-full bg-black/55 hover:bg-[var(--accent-fill)] backdrop-blur-xl border border-white/30 text-white text-[12px] font-semibold inline-flex items-center gap-2 transition tabular cursor-pointer"
                   >
                     <span className="scale-75 -ml-1">
                       <PlayButton small />
@@ -357,7 +429,9 @@ export function DesktopDiscover({
 
                 <div className="p-5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="ios-eyebrow">{item.corridor}</span>
+                    <span className="ios-eyebrow">
+                      {item.city} · {item.corridor}
+                    </span>
                     <span className="text-[11px] font-bold text-[var(--text-tertiary)] uppercase tracking-wider">
                       {item.category}
                     </span>
@@ -394,7 +468,7 @@ export function DesktopDiscover({
                     e.stopPropagation();
                     onEnquire();
                   }}
-                  className="h-9 px-3.5 rounded-[4px] rv-glass-tile text-[12px] font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition rv-pressable"
+                  className="h-9 px-3.5 rounded-[4px] rv-glass-tile text-[12px] font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition rv-pressable cursor-pointer"
                 >
                   Enquire
                 </button>
@@ -406,7 +480,7 @@ export function DesktopDiscover({
             </m.article>
           );
         })}
-      </GlassReveal>
+      </div>
     </section>
   );
 }

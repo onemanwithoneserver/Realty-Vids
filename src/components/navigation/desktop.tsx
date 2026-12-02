@@ -7,7 +7,6 @@ import { NavIcon, PRIMARY_NAV, USER_PROFILE, type NavigationProps } from "./data
 export function DesktopSidebar({
   active,
   currentView,
-  savedCount,
   headerVisible,
   sidebarPinned = false,
   onToggleSidebarPin,
@@ -124,8 +123,8 @@ export function DesktopSidebar({
           <button
             type="button"
             onClick={onOpenLists}
-            title={!expanded ? `My Lists (${savedCount + 7})` : undefined}
-            aria-label="My Lists"
+            title={!expanded ? "Upload Video" : undefined}
+            aria-label="Upload Video"
             className={`group/nav relative isolate w-full h-12 rounded-[8px] flex items-center border-0 transition-colors ${
               expanded ? "px-3 gap-3.5 justify-start" : "justify-center px-0"
             } ${
@@ -143,27 +142,11 @@ export function DesktopSidebar({
             )}
             <span className="relative z-10 inline-flex items-center justify-center shrink-0">
               <NavIcon name="lists" active={currentView === "lists"} size={24} />
-              {!expanded && savedCount + 7 > 0 && (
-                <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 rounded-full rv-save-fill text-white text-[10px] font-bold grid place-items-center tabular">
-                  {savedCount + 7}
-                </span>
-              )}
             </span>
             {expanded && (
-              <>
-                <span className="relative z-10 flex-1 text-left text-[14px] whitespace-nowrap">
-                  My Lists
-                </span>
-                <span
-                  className={`relative z-10 min-w-[24px] h-6 px-2 rounded-full text-[11px] font-bold grid place-items-center tabular ${
-                    currentView === "lists"
-                      ? "bg-white text-[#b81434]"
-                      : "rv-glass-tile text-[var(--text-primary)]"
-                  }`}
-                >
-                  {savedCount + 7}
-                </span>
-              </>
+              <span className="relative z-10 flex-1 text-left text-[14px] whitespace-nowrap">
+                Upload Video
+              </span>
             )}
           </button>
 
