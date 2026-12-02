@@ -586,15 +586,14 @@ export function FeedReelsSlider({
   const post = posts[index] ?? posts[0];
   const player = useInlinePostPlayer(Boolean(post), post?.id);
 
-  const goTo = useCallback(
-    (nextIndex: number) => {
-      const clamped = Math.max(0, Math.min(nextIndex, posts.length - 1));
-      if (clamped === index) return;
-      setDirection(clamped > index ? 1 : -1);
+  const stepSlide = useCallback(
+    (delta: -1 | 1) => {
+      if (posts.length <= 1) return;
+      setDirection(delta);
       setMenuOpen(false);
-      setIndex(clamped);
+      setIndex((curr) => (curr + delta + posts.length) % posts.length);
     },
-    [index, posts.length],
+    [posts.length],
   );
 
   useEffect(() => {
@@ -603,10 +602,10 @@ export function FeedReelsSlider({
         onClose();
       } else if (e.key === "ArrowDown" || e.key === "PageDown") {
         e.preventDefault();
-        goTo(index + 1);
+        stepSlide(1);
       } else if (e.key === "ArrowUp" || e.key === "PageUp") {
         e.preventDefault();
-        goTo(index - 1);
+        stepSlide(-1);
       } else if (e.key === " ") {
         e.preventDefault();
         player.togglePlayPause();
@@ -614,15 +613,15 @@ export function FeedReelsSlider({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [goTo, index, onClose, player]);
+  }, [onClose, player, stepSlide]);
 
   const handleWheel = (e: React.WheelEvent) => {
     if (Math.abs(e.deltaY) < 28) return;
     const now = Date.now();
     if (now - wheelLockRef.current < 380) return;
     wheelLockRef.current = now;
-    if (e.deltaY > 0) goTo(index + 1);
-    else goTo(index - 1);
+    if (e.deltaY > 0) stepSlide(1);
+    else stepSlide(-1);
   };
 
   if (!post) return null;
@@ -768,8 +767,8 @@ export function FeedReelsSlider({
             touchStartYRef.current = null;
             if (startY == null || endY == null) return;
             const delta = startY - endY;
-            if (delta > 42) goTo(index + 1);
-            else if (delta < -42) goTo(index - 1);
+            if (delta > 42) stepSlide(1);
+            else if (delta < -42) stepSlide(-1);
           }}
         >
           <AnimatePresence mode="wait" initial={false}>
@@ -827,27 +826,22 @@ export function FeedReelsSlider({
               <span className="text-[16px] font-extrabold text-white tracking-tight truncate">
                 {post.topic}
               </span>
-              <span className="px-2 py-0.5 rounded-full bg-white/15 backdrop-blur-md text-[11px] font-bold text-white/90 tabular">
-                {index + 1}/{posts.length}
-              </span>
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
-                onClick={() => goTo(index - 1)}
-                disabled={index === 0}
+                onClick={() => stepSlide(-1)}
                 aria-label="Previous video"
-                className="w-8 h-8 rounded-full bg-black/45 hover:bg-black/70 disabled:opacity-30 backdrop-blur-md border border-white/20 text-white grid place-items-center cursor-pointer"
+                className="w-8 h-8 rounded-full bg-black/45 hover:bg-black/70 backdrop-blur-md border border-white/20 text-white grid place-items-center cursor-pointer"
               >
                 <Icon name="chevron" size={16} className="-rotate-90" />
               </button>
               <button
                 type="button"
-                onClick={() => goTo(index + 1)}
-                disabled={index === posts.length - 1}
+                onClick={() => stepSlide(1)}
                 aria-label="Next video"
-                className="w-8 h-8 rounded-full bg-black/45 hover:bg-black/70 disabled:opacity-30 backdrop-blur-md border border-white/20 text-white grid place-items-center cursor-pointer"
+                className="w-8 h-8 rounded-full bg-black/45 hover:bg-black/70 backdrop-blur-md border border-white/20 text-white grid place-items-center cursor-pointer"
               >
                 <Icon name="chevron" size={16} className="rotate-90" />
               </button>
@@ -922,10 +916,22 @@ export function FeedReelsSlider({
             </aside>
           </div>
 
-          <div className="absolute inset-x-0 bottom-0 z-30 h-[3px] bg-white/20">
-            <div
-              className="h-full bg-[var(--accent)] transition-[width] duration-100"
-              style={{ width: `${player.progress}%` }}
+          <div className="absolute inset-x-0 bottom-0 z-30 h-4 flex items-end group/mseek">
+            <div className="w-full h-[3px] group-hover/mseek:h-[5px] bg-white/25 transition-all">
+              <div
+                className="h-full bg-[var(--accent)] transition-[width] duration-100"
+                style={{ width: `${player.progress}%` }}
+              />
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              step={0.2}
+              value={player.progress}
+              onChange={(e) => player.seekTo(Number(e.target.value))}
+              aria-label="Seek video timeline"
+              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
             />
           </div>
         </div>
@@ -957,22 +963,17 @@ export function FeedReelsSlider({
       >
         <button
           type="button"
-          onClick={() => goTo(index - 1)}
-          disabled={index === 0}
+          onClick={() => stepSlide(-1)}
           aria-label="Previous video"
-          className="w-11 h-11 rounded-full bg-white/12 hover:bg-white/22 disabled:opacity-25 border border-white/15 text-white grid place-items-center transition rv-pressable cursor-pointer"
+          className="w-11 h-11 rounded-full bg-white/12 hover:bg-white/22 border border-white/15 text-white grid place-items-center transition rv-pressable cursor-pointer"
         >
           <Icon name="chevron" size={22} className="-rotate-90" />
         </button>
-        <span className="text-[11px] font-bold text-white/65 tabular">
-          {index + 1} / {posts.length}
-        </span>
         <button
           type="button"
-          onClick={() => goTo(index + 1)}
-          disabled={index === posts.length - 1}
+          onClick={() => stepSlide(1)}
           aria-label="Next video"
-          className="w-11 h-11 rounded-full bg-white/12 hover:bg-white/22 disabled:opacity-25 border border-white/15 text-white grid place-items-center transition rv-pressable cursor-pointer"
+          className="w-11 h-11 rounded-full bg-white/12 hover:bg-white/22 border border-white/15 text-white grid place-items-center transition rv-pressable cursor-pointer"
         >
           <Icon name="chevron" size={22} className="rotate-90" />
         </button>
@@ -980,55 +981,57 @@ export function FeedReelsSlider({
 
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative flex items-end justify-center gap-5 max-w-[1260px] w-full"
+        className="relative grid grid-cols-[auto_auto] md:grid-cols-[1fr_auto_1fr] items-end justify-center gap-4 lg:gap-5 max-w-[1380px] w-full"
       >
-        <div className="hidden md:flex flex-col justify-end w-[250px] lg:w-[290px] pb-3 shrink-0 text-left gap-2.5">
-          <button
-            type="button"
-            onClick={() => {
-              onClose();
-              onProject();
-            }}
-            className="inline-flex items-center gap-2.5 bg-transparent border-0 p-0 text-left cursor-pointer group/creator"
-          >
-            <span
-              style={{ backgroundImage: post.avatarTone }}
-              className="w-9 h-9 rounded-full text-white font-extrabold text-[13px] grid place-items-center shrink-0 ring-1 ring-white/30"
+        <div className="hidden md:flex justify-end pb-3 min-w-0">
+          <div className="w-[230px] lg:w-[270px] flex flex-col text-left gap-2.5">
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onProject();
+              }}
+              className="inline-flex items-center gap-2.5 bg-transparent border-0 p-0 text-left cursor-pointer group/creator"
             >
-              {post.creatorInitials}
-            </span>
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <strong className="text-[14px] font-bold text-white group-hover/creator:text-[#fda4af] transition-colors truncate">
-                  {post.creator}
-                </strong>
-                {post.verified && (
-                  <Icon name="verified" size={14} className="text-[#34d399] shrink-0" />
-                )}
-              </div>
-              <span className="block text-[11px] text-white/60">
-                {post.topic} · {post.postedAgo}
+              <span
+                style={{ backgroundImage: post.avatarTone }}
+                className="w-9 h-9 rounded-full text-white font-extrabold text-[13px] grid place-items-center shrink-0 ring-1 ring-white/30"
+              >
+                {post.creatorInitials}
               </span>
-            </div>
-          </button>
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <strong className="text-[14px] font-bold text-white group-hover/creator:text-[#fda4af] transition-colors truncate">
+                    {post.creator}
+                  </strong>
+                  {post.verified && (
+                    <Icon name="verified" size={14} className="text-[#34d399] shrink-0" />
+                  )}
+                </div>
+                <span className="block text-[11px] text-white/60">
+                  {post.topic} · {post.postedAgo}
+                </span>
+              </div>
+            </button>
 
-          <p className="text-[14px] font-semibold text-white/95 leading-snug">{post.title}</p>
+            <p className="text-[14px] font-semibold text-white/95 leading-snug">{post.title}</p>
 
-          <p className="text-[12px] text-white/65 leading-relaxed">
-            {post.contextTitle} · {post.contextMeta}
-          </p>
+            <p className="text-[12px] text-white/65 leading-relaxed">
+              {post.contextTitle} · {post.contextMeta}
+            </p>
 
-          <button
-            type="button"
-            onClick={() => {
-              onClose();
-              onProject();
-            }}
-            className="self-start inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] bg-white/10 hover:bg-[var(--accent)] border border-white/15 hover:border-transparent text-[12px] font-bold text-white transition cursor-pointer rv-pressable"
-          >
-            <span>View Project</span>
-            <Icon name="arrow" size={14} />
-          </button>
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onProject();
+              }}
+              className="self-start inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] bg-white/10 hover:bg-[var(--accent)] border border-white/15 hover:border-transparent text-[12px] font-bold text-white transition cursor-pointer rv-pressable"
+            >
+              <span>View Project</span>
+              <Icon name="arrow" size={14} />
+            </button>
+          </div>
         </div>
 
         <AnimatePresence mode="wait" initial={false}>
@@ -1038,7 +1041,7 @@ export function FeedReelsSlider({
             animate={{ opacity: 1, y: 0 }}
             exit={reduceMotion ? undefined : { opacity: 0.25, y: direction > 0 ? -36 : 36 }}
             transition={{ duration: 0.24, ease: RV_EASE }}
-            className={`relative shrink-0 overflow-hidden rounded-[8px] bg-black border border-white/15 shadow-[0_28px_80px_rgba(0,0,0,0.8)] ${
+            className={`relative mx-auto shrink-0 overflow-hidden rounded-[8px] bg-black border border-white/15 shadow-[0_28px_80px_rgba(0,0,0,0.8)] ${
               isShort
                 ? "h-[min(86vh,760px)] aspect-[9/16] max-w-[430px]"
                 : "w-[min(54vw,760px)] aspect-video my-auto"
@@ -1070,48 +1073,61 @@ export function FeedReelsSlider({
               </button>
             )}
 
-            <button
-              type="button"
-              onClick={player.toggleMute}
-              aria-label={player.muted ? "Unmute" : "Mute"}
-              className="absolute bottom-4 right-3 z-20 w-8 h-8 rounded-full bg-black/55 hover:bg-black/80 backdrop-blur-md border border-white/20 text-white grid place-items-center transition cursor-pointer"
-            >
-              <Icon name={player.muted ? "mute" : "volume"} size={16} />
-            </button>
-
-            <div className="absolute inset-x-0 bottom-0 z-20 px-3 pb-2 pt-6 bg-gradient-to-t from-black/80 to-transparent flex items-center gap-2 opacity-90">
+            <div className="absolute inset-x-0 bottom-0 z-20 px-3 pb-2.5 pt-8 bg-gradient-to-t from-black/85 via-black/40 to-transparent flex items-center gap-2.5">
               <button
                 type="button"
                 onClick={player.togglePlayPause}
                 aria-label={player.paused ? "Play" : "Pause"}
-                className="w-6 h-6 rounded-[4px] bg-white/15 hover:bg-white/25 text-white grid place-items-center shrink-0 cursor-pointer border-0"
+                className="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md text-white grid place-items-center shrink-0 cursor-pointer border-0 transition"
               >
                 <Icon name={player.paused ? "playTriangle" : "pause"} size={14} />
               </button>
-              <input
-                type="range"
-                min={0}
-                max={100}
-                step={0.5}
-                value={player.progress}
-                onChange={(e) => player.seekTo(Number(e.target.value))}
-                aria-label="Seek video timeline"
-                className="rv-liquid-range flex-1 cursor-pointer !h-1"
-              />
-              <span className="text-[10px] font-bold text-white/85 tabular shrink-0">
+
+              <div className="relative flex-1 h-5 flex items-center cursor-pointer group/seek">
+                <div className="w-full h-[3px] group-hover/seek:h-[5px] rounded-full bg-white/25 overflow-hidden transition-all">
+                  <div
+                    className="h-full bg-[var(--accent)] rounded-full"
+                    style={{ width: `${player.progress}%` }}
+                  />
+                </div>
+                <span
+                  className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-white shadow-md scale-0 group-hover/seek:scale-100 transition-transform pointer-events-none"
+                  style={{ left: `${player.progress}%` }}
+                />
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={0.2}
+                  value={player.progress}
+                  onChange={(e) => player.seekTo(Number(e.target.value))}
+                  aria-label="Seek video timeline"
+                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                />
+              </div>
+
+              <span className="text-[11px] font-semibold text-white/90 tabular shrink-0">
                 {formatVideoClock(player.currentTime)} /{" "}
                 {player.duration > 0 ? formatVideoClock(player.duration) : post.duration}
               </span>
+
+              <button
+                type="button"
+                onClick={player.toggleMute}
+                aria-label={player.muted ? "Unmute" : "Mute"}
+                className="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md text-white grid place-items-center shrink-0 cursor-pointer border-0 transition"
+              >
+                <Icon name={player.muted ? "mute" : "volume"} size={14} />
+              </button>
             </div>
           </m.div>
         </AnimatePresence>
 
-        <aside
-          aria-label="Video actions"
-          className="flex flex-col items-center gap-4 pb-2 shrink-0"
-        >
-          {actionItems}
-        </aside>
+        <div className="flex justify-start pb-2">
+          <aside aria-label="Video actions" className="flex flex-col items-center gap-4 shrink-0">
+            {actionItems}
+          </aside>
+        </div>
       </div>
     </div>
   );
