@@ -12,14 +12,6 @@ export const SHEET_TITLES: Record<Exclude<Sheet, null>, { eyebrow: string; title
   search: { eyebrow: "QUICK SPOTLIGHT", title: "Search Realty Vids" },
 };
 
-export const QUICK_LOCATIONS = [
-  { place: "Mumbai", kind: "Metropolitan region", projects: 148 },
-  { place: "Worli", kind: "South Mumbai seafront", projects: 42 },
-  { place: "Bandra West", kind: "Coastal residential", projects: 31 },
-  { place: "BKC", kind: "Financial district", projects: 19 },
-  { place: "Alibaug", kind: "Coastal villas & plots", projects: 18 },
-] as const;
-
 export const RADIUS_MILESTONES = [
   { value: 1, label: "1 km" },
   { value: 25, label: "25 km" },

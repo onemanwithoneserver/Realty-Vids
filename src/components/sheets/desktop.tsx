@@ -9,7 +9,6 @@ import {
 import { Icon, RV_EASE } from "../common";
 import {
   FILTER_GROUPS,
-  QUICK_LOCATIONS,
   RADIUS_MILESTONES,
   SHEET_TITLES,
   useActionSheetForm,
@@ -640,72 +639,6 @@ export function SheetBodyContent({
               )}
             </div>
           </label>
-
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
-                Popular Markets
-              </span>
-              <span className="text-[11px] font-medium text-[var(--text-tertiary)]">
-                Tap to select centre
-              </span>
-            </div>
-            <ul className="grid grid-cols-2 gap-2 list-none p-0 m-0">
-              {QUICK_LOCATIONS.map(({ place, kind, projects }, index) => {
-                const selected = locationQuery.toLowerCase().startsWith(place.toLowerCase());
-                return (
-                  <li key={place} className={index === 0 ? "col-span-2" : ""}>
-                    <button
-                      type="button"
-                      onClick={() => setLocationQuery(`${place}, Maharashtra`)}
-                      className={`w-full px-3 py-2.5 rounded-[8px] border flex items-center gap-2.5 text-left transition rv-pressable ${
-                        selected
-                          ? "rv-accent-fill border-transparent text-white shadow-[var(--accent-glow)]"
-                          : "bg-[var(--bg-subtle)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-glass-heavy)] hover:text-[var(--text-primary)]"
-                      }`}
-                    >
-                      <span
-                        className={`w-7 h-7 rounded-[4px] grid place-items-center shrink-0 transition ${
-                          selected
-                            ? "bg-white/20 text-white"
-                            : "bg-[var(--accent-soft)] text-[var(--accent)]"
-                        }`}
-                      >
-                        <Icon name={selected ? "check" : "pin"} size={14} />
-                      </span>
-                      <div className="flex-1 min-w-0">
-                        <strong
-                          className={`block text-[13px] leading-tight truncate ${
-                            selected
-                              ? "font-bold text-white"
-                              : "font-semibold text-[var(--text-primary)]"
-                          }`}
-                        >
-                          {place}
-                        </strong>
-                        <small
-                          className={`block text-[11px] leading-tight truncate mt-0.5 ${
-                            selected ? "text-white/80" : "text-[var(--text-tertiary)]"
-                          }`}
-                        >
-                          {kind}
-                        </small>
-                      </div>
-                      <span
-                        className={`text-[11px] px-2 py-0.5 rounded-[4px] font-semibold tabular shrink-0 ${
-                          selected
-                            ? "bg-white/20 text-white"
-                            : "bg-[var(--bg-elevated)] text-[var(--text-tertiary)] border border-[var(--border-subtle)]"
-                        }`}
-                      >
-                        {projects}
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
 
           <RoadRadiusSlider radius={radius} setRadius={setRadius} />
 
