@@ -1333,11 +1333,7 @@ export function DesktopFeed({
         ))}
 
         {loading && (
-          <div
-            className="ios-card p-4 space-y-3"
-            aria-label="Loading more videos"
-            role="status"
-          >
+          <div className="ios-card p-4 space-y-3" aria-label="Loading more videos" role="status">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-full rv-skeleton shrink-0" />
               <div className="flex-1 space-y-1.5">
