@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { useViewport } from "../../lib/viewport";
 import { Icon, PlayButton, RV_EASE, RV_SPRING } from "../../components/common";
@@ -580,6 +581,7 @@ export function FeedReelsSlider({
   );
   const [direction, setDirection] = useState<1 | -1>(1);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [clearView, setClearView] = useState(false);
   const wheelLockRef = useRef(0);
   const touchStartYRef = useRef<number | null>(null);
 
@@ -693,56 +695,70 @@ export function FeedReelsSlider({
         <span className="text-[11px] font-bold text-white/90">Details</span>
       </div>
 
-      <div className="relative flex flex-col items-center">
-        <button
-          type="button"
-          onClick={() => setMenuOpen((v) => !v)}
-          aria-label="More options"
-          className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/15 backdrop-blur-md grid place-items-center transition rv-pressable cursor-pointer"
-        >
-          <Icon name="moreVert" size={19} />
-        </button>
-        <AnimatePresence>
-          {menuOpen && (
-            <m.div
-              initial={{ opacity: 0, scale: 0.95, y: 6 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 6 }}
-              transition={{ duration: 0.15, ease: RV_EASE }}
-              className="absolute right-0 bottom-12 w-44 p-1.5 rounded-[8px] bg-[#161822]/95 backdrop-blur-xl border border-white/15 shadow-2xl z-40 space-y-0.5"
-            >
-              <button
-                type="button"
-                onClick={() => {
-                  setMenuOpen(false);
-                  onClose();
-                  onProject();
-                }}
-                className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2 text-left text-[12px] font-semibold text-white hover:bg-white/10 border-0 cursor-pointer"
+      {isMobile ? (
+        <div className="flex flex-col items-center gap-1">
+          <button
+            type="button"
+            onClick={() => setClearView((v) => !v)}
+            aria-label={clearView ? "Exit clear view" : "Clear view"}
+            className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/15 backdrop-blur-md grid place-items-center transition rv-pressable cursor-pointer"
+          >
+            <Icon name="eye" size={19} />
+          </button>
+          <span className="text-[11px] font-bold text-white/90">Clear</span>
+        </div>
+      ) : (
+        <div className="relative flex flex-col items-center">
+          <button
+            type="button"
+            onClick={() => setMenuOpen((v) => !v)}
+            aria-label="More options"
+            className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/15 backdrop-blur-md grid place-items-center transition rv-pressable cursor-pointer"
+          >
+            <Icon name="moreVert" size={19} />
+          </button>
+          <AnimatePresence>
+            {menuOpen && (
+              <m.div
+                initial={{ opacity: 0, scale: 0.95, y: 6 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95, y: 6 }}
+                transition={{ duration: 0.15, ease: RV_EASE }}
+                className="absolute right-0 bottom-12 w-44 p-1.5 rounded-[8px] bg-[#161822]/95 backdrop-blur-xl border border-white/15 shadow-2xl z-40 space-y-0.5"
               >
-                <Icon name="arrow" size={14} className="text-white/80 shrink-0" />
-                <span>View Project</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMenuOpen(false);
-                  onShareFeedback(`Shared "${post.title}"`);
-                }}
-                className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2 text-left text-[12px] font-semibold text-white hover:bg-white/10 border-0 cursor-pointer"
-              >
-                <Icon name="share" size={14} className="text-white/80 shrink-0" />
-                <span>Copy Share Link</span>
-              </button>
-            </m.div>
-          )}
-        </AnimatePresence>
-      </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onClose();
+                    onProject();
+                  }}
+                  className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2 text-left text-[12px] font-semibold text-white hover:bg-white/10 border-0 cursor-pointer"
+                >
+                  <Icon name="arrow" size={14} className="text-white/80 shrink-0" />
+                  <span>View Project</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onShareFeedback(`Shared "${post.title}"`);
+                  }}
+                  className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2 text-left text-[12px] font-semibold text-white hover:bg-white/10 border-0 cursor-pointer"
+                >
+                  <Icon name="share" size={14} className="text-white/80 shrink-0" />
+                  <span>Copy Share Link</span>
+                </button>
+              </m.div>
+            )}
+          </AnimatePresence>
+        </div>
+      )}
     </>
   );
 
   if (isMobile) {
-    return (
+    return createPortal(
       <div
         role="dialog"
         aria-modal="true"
@@ -796,7 +812,10 @@ export function FeedReelsSlider({
                 poster={post.poster}
                 autoPlay
                 loop
+                muted={player.muted}
+                preload="auto"
                 playsInline
+                onCanPlay={player.ensurePlayback}
                 onClick={player.togglePlayPause}
                 onTimeUpdate={player.onTimeUpdate}
                 onPause={() => player.onPlayStateChange(true)}
@@ -821,7 +840,11 @@ export function FeedReelsSlider({
             </m.div>
           </AnimatePresence>
 
-          <header className="absolute top-0 inset-x-0 z-20 px-4 pt-[max(14px,env(safe-area-inset-top))] pb-8 bg-gradient-to-b from-black/75 via-black/30 to-transparent flex items-center justify-between gap-2">
+          <header
+            className={`absolute top-0 inset-x-0 z-20 px-4 pt-[max(14px,env(safe-area-inset-top))] pb-8 bg-gradient-to-b from-black/75 via-black/30 to-transparent flex items-center justify-between gap-2 transition-opacity duration-200 ${
+              clearView ? "opacity-0 pointer-events-none" : "opacity-100"
+            }`}
+          >
             <div className="flex items-center gap-2 min-w-0">
               <span className="text-[16px] font-extrabold text-white tracking-tight truncate">
                 {post.topic}
@@ -829,22 +852,6 @@ export function FeedReelsSlider({
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => stepSlide(-1)}
-                aria-label="Previous video"
-                className="w-8 h-8 rounded-full bg-black/45 hover:bg-black/70 backdrop-blur-md border border-white/20 text-white grid place-items-center cursor-pointer"
-              >
-                <Icon name="chevron" size={16} className="-rotate-90" />
-              </button>
-              <button
-                type="button"
-                onClick={() => stepSlide(1)}
-                aria-label="Next video"
-                className="w-8 h-8 rounded-full bg-black/45 hover:bg-black/70 backdrop-blur-md border border-white/20 text-white grid place-items-center cursor-pointer"
-              >
-                <Icon name="chevron" size={16} className="rotate-90" />
-              </button>
               <button
                 type="button"
                 onClick={player.toggleMute}
@@ -864,8 +871,16 @@ export function FeedReelsSlider({
             </div>
           </header>
 
-          <div className="absolute inset-x-0 bottom-0 z-20 px-4 pb-[max(20px,env(safe-area-inset-bottom))] pt-20 bg-gradient-to-t from-black/92 via-black/45 to-transparent flex items-end justify-between gap-3 pointer-events-none">
-            <div className="flex-1 min-w-0 pointer-events-auto text-left space-y-2">
+          <div
+            className={`absolute inset-x-0 bottom-0 z-20 px-4 pb-[max(20px,env(safe-area-inset-bottom))] pt-20 bg-gradient-to-t from-black/92 via-black/45 to-transparent flex items-end justify-between gap-3 transition-opacity duration-200 pointer-events-none ${
+              clearView ? "opacity-0" : "opacity-100"
+            }`}
+          >
+            <div
+              className={`flex-1 min-w-0 text-left space-y-2 ${
+                clearView ? "pointer-events-none" : "pointer-events-auto"
+              }`}
+            >
               <button
                 type="button"
                 onClick={() => {
@@ -910,13 +925,30 @@ export function FeedReelsSlider({
 
             <aside
               aria-label="Video actions"
-              className="flex flex-col items-center gap-3.5 shrink-0 pointer-events-auto"
+              className={`flex flex-col items-center gap-3.5 shrink-0 ${
+                clearView ? "pointer-events-none" : "pointer-events-auto"
+              }`}
             >
               {actionItems}
             </aside>
           </div>
 
-          <div className="absolute inset-x-0 bottom-0 z-30 h-4 flex items-end group/mseek">
+          {clearView && (
+            <button
+              type="button"
+              onClick={() => setClearView(false)}
+              aria-label="Exit clear view"
+              className="absolute right-4 bottom-[max(22px,env(safe-area-inset-bottom))] z-30 w-10 h-10 rounded-full bg-black/45 hover:bg-black/70 backdrop-blur-md border border-white/25 text-white grid place-items-center transition rv-pressable cursor-pointer"
+            >
+              <Icon name="eye" size={19} />
+            </button>
+          )}
+
+          <div
+            className={`absolute inset-x-0 bottom-0 z-30 h-4 flex items-end group/mseek transition-opacity duration-200 ${
+              clearView ? "opacity-0 pointer-events-none" : "opacity-100"
+            }`}
+          >
             <div className="w-full h-[3px] group-hover/mseek:h-[5px] bg-white/25 transition-all">
               <div
                 className="h-full bg-[var(--accent)] transition-[width] duration-100"
@@ -935,11 +967,12 @@ export function FeedReelsSlider({
             />
           </div>
         </div>
-      </div>
+      </div>,
+      document.body,
     );
   }
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
@@ -1041,7 +1074,7 @@ export function FeedReelsSlider({
             animate={{ opacity: 1, y: 0 }}
             exit={reduceMotion ? undefined : { opacity: 0.25, y: direction > 0 ? -36 : 36 }}
             transition={{ duration: 0.24, ease: RV_EASE }}
-            className={`relative mx-auto shrink-0 overflow-hidden rounded-[8px] bg-black border border-white/15 shadow-[0_28px_80px_rgba(0,0,0,0.8)] ${
+            className={`group/player relative mx-auto shrink-0 overflow-hidden rounded-[8px] bg-black border border-white/15 shadow-[0_28px_80px_rgba(0,0,0,0.8)] ${
               isShort
                 ? "h-[min(86vh,760px)] aspect-[9/16] max-w-[430px]"
                 : "w-[min(54vw,760px)] aspect-video my-auto"
@@ -1054,7 +1087,10 @@ export function FeedReelsSlider({
               poster={post.poster}
               autoPlay
               loop
+              muted={player.muted}
+              preload="auto"
               playsInline
+              onCanPlay={player.ensurePlayback}
               onClick={player.togglePlayPause}
               onTimeUpdate={player.onTimeUpdate}
               onPause={() => player.onPlayStateChange(true)}
@@ -1073,7 +1109,7 @@ export function FeedReelsSlider({
               </button>
             )}
 
-            <div className="absolute inset-x-0 bottom-0 z-20 px-3 pb-2.5 pt-8 bg-gradient-to-t from-black/85 via-black/40 to-transparent flex items-center gap-2.5">
+            <div className="absolute inset-x-0 bottom-0 z-20 px-3 pb-2.5 pt-8 bg-gradient-to-t from-black/85 via-black/40 to-transparent flex items-center gap-2.5 opacity-0 group-hover/player:opacity-100 group-focus-within/player:opacity-100 transition-opacity duration-200">
               <button
                 type="button"
                 onClick={player.togglePlayPause}
@@ -1129,7 +1165,8 @@ export function FeedReelsSlider({
           </aside>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

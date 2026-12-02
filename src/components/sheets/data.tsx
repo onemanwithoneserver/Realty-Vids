@@ -4,7 +4,7 @@ import type { IconName } from "../common/data";
 import type { Sheet } from "../../lib/types";
 
 export const SHEET_TITLES: Record<Exclude<Sheet, null>, { eyebrow: string; title: string }> = {
-  location: { eyebrow: "LOCATION & RANGE", title: "Choose your search area" },
+  location: { eyebrow: "", title: "Choose your search area" },
   filters: { eyebrow: "PRECISION DISCOVERY", title: "Refine your discovery" },
   feed: { eyebrow: "", title: "Create a custom feed" },
   list: { eyebrow: "RESEARCH COLLECTION", title: "Create a custom list" },

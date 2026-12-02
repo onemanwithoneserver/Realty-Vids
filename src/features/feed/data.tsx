@@ -237,6 +237,16 @@ export function useInlinePostPlayer(isActive: boolean, activeKey?: string) {
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
 
+  const ensurePlayback = useCallback(() => {
+    const vid = videoRef.current;
+    if (!vid || paused) return;
+    vid.play().catch(() => {
+      vid.muted = true;
+      setMuted(true);
+      vid.play().catch(() => {});
+    });
+  }, [paused]);
+
   useEffect(() => {
     setPaused(false);
     setProgress(0);
@@ -296,6 +306,7 @@ export function useInlinePostPlayer(isActive: boolean, activeKey?: string) {
     progress,
     currentTime,
     duration,
+    ensurePlayback,
     togglePlayPause,
     toggleMute,
     seekTo,

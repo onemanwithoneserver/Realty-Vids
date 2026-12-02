@@ -275,14 +275,6 @@ function RoadRadiusSlider({
           <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
             Search Radius
           </span>
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--bg-elevated)] text-[var(--text-secondary)] border border-[var(--border-subtle)] truncate">
-            <span
-              className={`w-1.5 h-1.5 rounded-full bg-[var(--accent)] ${
-                isDriving ? "animate-ping" : ""
-              }`}
-            />
-            {getDriveSummary(radius)}
-          </span>
         </div>
         <span className="px-2.5 py-1 rounded-[4px] text-[12px] font-bold tabular rv-accent-fill text-white shadow-[var(--accent-glow)]">
           {radius >= 100 ? "100+ km" : `${radius} km`}
