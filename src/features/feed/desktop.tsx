@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { useViewport } from "../../lib/viewport";
 import { Icon, PlayButton, RV_EASE, RV_SPRING } from "../../components/common";
@@ -8,6 +8,7 @@ import {
   LINKEDIN_VIDEO_POSTS,
   loadFeedTabs,
   useInlinePostPlayer,
+  useLikedPosts,
   type FeedProps,
   type LinkedInVideoPost,
 } from "./data";
@@ -17,9 +18,10 @@ export function FeedPostCard({
   isPlaying,
   onStartPlay,
   onStopPlay,
+  liked: likedProp,
+  onToggleLike,
   saved,
   toggle,
-  onVideo,
   onProject,
   compact = false,
 }: {
@@ -27,6 +29,8 @@ export function FeedPostCard({
   isPlaying: boolean;
   onStartPlay: () => void;
   onStopPlay: () => void;
+  liked?: boolean;
+  onToggleLike?: () => void;
   saved: Set<string>;
   toggle: (id: string) => void;
   onVideo: FeedProps["onVideo"];
@@ -34,7 +38,9 @@ export function FeedPostCard({
   compact?: boolean;
 }) {
   const { onShareFeedback } = useViewport();
-  const [liked, setLiked] = useState(false);
+  const [localLiked, setLocalLiked] = useState(false);
+  const liked = likedProp ?? localLiked;
+  const toggleLike = onToggleLike ?? (() => setLocalLiked((v) => !v));
   const [menuOpen, setMenuOpen] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -42,7 +48,7 @@ export function FeedPostCard({
   const isSaved = saved.has(post.id);
   const isShort = post.format === "portrait";
   const horizontalMobileOverlay = compact && !isShort;
-  const player = useInlinePostPlayer(isPlaying);
+  const player = useInlinePostPlayer(isPlaying, post.id);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -156,14 +162,7 @@ export function FeedPostCard({
                   role="menuitem"
                   onClick={() => {
                     setMenuOpen(false);
-                    onVideo(post.kind, post.format, {
-                      title: post.title,
-                      creator: post.creator,
-                      creatorMeta: `${post.contextTitle} · ${post.duration}`,
-                      poster: post.poster,
-                      eyebrow: `${post.topic.toUpperCase()} · ${post.duration}`,
-                      videoSrc: post.videoSrc,
-                    });
+                    onStartPlay();
                   }}
                   className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2 text-left text-[12px] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-glass-tile)] border-0 transition cursor-pointer"
                 >
@@ -223,18 +222,9 @@ export function FeedPostCard({
               <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5 z-10">
                 <button
                   type="button"
-                  onClick={() =>
-                    onVideo(post.kind, post.format, {
-                      title: post.title,
-                      creator: post.creator,
-                      creatorMeta: `${post.contextTitle} · ${post.duration}`,
-                      poster: post.poster,
-                      eyebrow: `${post.topic.toUpperCase()} · ${post.duration}`,
-                      videoSrc: post.videoSrc,
-                    })
-                  }
+                  onClick={onStartPlay}
                   aria-label="Expand player"
-                  title="Expand to full stage"
+                  title="Expand to slider"
                   className="w-8 h-8 rounded-[4px] bg-black/60 hover:bg-black/85 backdrop-blur-xl border border-white/25 text-white grid place-items-center cursor-pointer transition"
                 >
                   <Icon name="expandFull" size={15} />
@@ -349,7 +339,7 @@ export function FeedPostCard({
             <div className={`${compact ? "w-7" : "w-8"} flex flex-col items-center gap-0.5`}>
               <button
                 type="button"
-                onClick={() => setLiked((v) => !v)}
+                onClick={toggleLike}
                 aria-label={liked ? "Unlike" : "Like"}
                 className={`${btnSize} rounded-full grid place-items-center transition rv-pressable cursor-pointer ${
                   liked
@@ -564,6 +554,569 @@ export function ManageFeedTabsDialog({
   );
 }
 
+export function FeedReelsSlider({
+  posts,
+  initialIndex,
+  likedIds,
+  onToggleLike,
+  saved,
+  toggle,
+  onProject,
+  onClose,
+}: {
+  posts: readonly LinkedInVideoPost[];
+  initialIndex: number;
+  likedIds: Set<string>;
+  onToggleLike: (id: string) => void;
+  saved: Set<string>;
+  toggle: (id: string) => void;
+  onProject: () => void;
+  onClose: () => void;
+}) {
+  const { isMobile, isPreviewFrame, onShareFeedback } = useViewport();
+  const reduceMotion = Boolean(useReducedMotion());
+  const [index, setIndex] = useState(() =>
+    Math.max(0, Math.min(initialIndex, Math.max(0, posts.length - 1))),
+  );
+  const [direction, setDirection] = useState<1 | -1>(1);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const wheelLockRef = useRef(0);
+  const touchStartYRef = useRef<number | null>(null);
+
+  const post = posts[index] ?? posts[0];
+  const player = useInlinePostPlayer(Boolean(post), post?.id);
+
+  const goTo = useCallback(
+    (nextIndex: number) => {
+      const clamped = Math.max(0, Math.min(nextIndex, posts.length - 1));
+      if (clamped === index) return;
+      setDirection(clamped > index ? 1 : -1);
+      setMenuOpen(false);
+      setIndex(clamped);
+    },
+    [index, posts.length],
+  );
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        onClose();
+      } else if (e.key === "ArrowDown" || e.key === "PageDown") {
+        e.preventDefault();
+        goTo(index + 1);
+      } else if (e.key === "ArrowUp" || e.key === "PageUp") {
+        e.preventDefault();
+        goTo(index - 1);
+      } else if (e.key === " ") {
+        e.preventDefault();
+        player.togglePlayPause();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [goTo, index, onClose, player]);
+
+  const handleWheel = (e: React.WheelEvent) => {
+    if (Math.abs(e.deltaY) < 28) return;
+    const now = Date.now();
+    if (now - wheelLockRef.current < 380) return;
+    wheelLockRef.current = now;
+    if (e.deltaY > 0) goTo(index + 1);
+    else goTo(index - 1);
+  };
+
+  if (!post) return null;
+
+  const isLiked = likedIds.has(post.id);
+  const isSaved = saved.has(post.id);
+  const isShort = post.format === "portrait";
+
+  const actionItems = (
+    <>
+      <div className="flex flex-col items-center gap-1">
+        <button
+          type="button"
+          onClick={() => onToggleLike(post.id)}
+          aria-label={isLiked ? "Unlike" : "Like"}
+          className={`w-10 h-10 rounded-full grid place-items-center transition rv-pressable cursor-pointer ${
+            isLiked
+              ? "rv-pink-fill text-white border border-transparent"
+              : "bg-white/10 hover:bg-white/20 text-white border border-white/15 backdrop-blur-md"
+          }`}
+        >
+          <Icon name={isLiked ? "heartFilled" : "heart"} size={20} />
+        </button>
+        <span className="text-[11px] font-bold text-white/90 tabular">
+          {isLiked ? "Liked" : post.likesCount}
+        </span>
+      </div>
+
+      <div className="flex flex-col items-center gap-1">
+        <button
+          type="button"
+          onClick={() => toggle(post.id)}
+          aria-label={isSaved ? "Remove saved video" : "Save video"}
+          className={`w-10 h-10 rounded-full grid place-items-center transition rv-pressable cursor-pointer ${
+            isSaved
+              ? "rv-save-fill text-white border border-transparent"
+              : "bg-white/10 hover:bg-white/20 text-white border border-white/15 backdrop-blur-md"
+          }`}
+        >
+          <Icon name={isSaved ? "bookmarkFilled" : "bookmark"} size={20} />
+        </button>
+        <span className="text-[11px] font-bold text-white/90">{isSaved ? "Saved" : "Save"}</span>
+      </div>
+
+      <div className="flex flex-col items-center gap-1">
+        <button
+          type="button"
+          onClick={() => onShareFeedback(`Shared "${post.title}"`)}
+          aria-label="Share video"
+          className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/15 backdrop-blur-md grid place-items-center transition rv-pressable cursor-pointer"
+        >
+          <Icon name="share" size={19} />
+        </button>
+        <span className="text-[11px] font-bold text-white/90">Share</span>
+      </div>
+
+      <div className="flex flex-col items-center gap-1">
+        <button
+          type="button"
+          onClick={() => {
+            onClose();
+            onProject();
+          }}
+          aria-label="View Details"
+          className="w-10 h-10 rounded-full bg-white/10 hover:bg-[var(--accent)] text-white border border-white/15 hover:border-transparent backdrop-blur-md grid place-items-center transition rv-pressable cursor-pointer"
+        >
+          <Icon name="arrow" size={19} />
+        </button>
+        <span className="text-[11px] font-bold text-white/90">Details</span>
+      </div>
+
+      <div className="relative flex flex-col items-center">
+        <button
+          type="button"
+          onClick={() => setMenuOpen((v) => !v)}
+          aria-label="More options"
+          className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/15 backdrop-blur-md grid place-items-center transition rv-pressable cursor-pointer"
+        >
+          <Icon name="moreVert" size={19} />
+        </button>
+        <AnimatePresence>
+          {menuOpen && (
+            <m.div
+              initial={{ opacity: 0, scale: 0.95, y: 6 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 6 }}
+              transition={{ duration: 0.15, ease: RV_EASE }}
+              className="absolute right-0 bottom-12 w-44 p-1.5 rounded-[8px] bg-[#161822]/95 backdrop-blur-xl border border-white/15 shadow-2xl z-40 space-y-0.5"
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onClose();
+                  onProject();
+                }}
+                className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2 text-left text-[12px] font-semibold text-white hover:bg-white/10 border-0 cursor-pointer"
+              >
+                <Icon name="arrow" size={14} className="text-white/80 shrink-0" />
+                <span>View Project</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onShareFeedback(`Shared "${post.title}"`);
+                }}
+                className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2 text-left text-[12px] font-semibold text-white hover:bg-white/10 border-0 cursor-pointer"
+              >
+                <Icon name="share" size={14} className="text-white/80 shrink-0" />
+                <span>Copy Share Link</span>
+              </button>
+            </m.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </>
+  );
+
+  if (isMobile) {
+    return (
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={post.title}
+        onWheel={handleWheel}
+        className={`fixed inset-0 z-[140] flex items-center justify-center ${
+          isPreviewFrame ? "bg-black/85 backdrop-blur-xl p-2" : "bg-black"
+        }`}
+      >
+        <div
+          className={`relative w-full overflow-hidden bg-black ${
+            isPreviewFrame
+              ? "max-w-[430px] h-[min(92dvh,860px)] rounded-[8px] border border-white/20 shadow-2xl"
+              : "h-full"
+          }`}
+          onTouchStart={(e) => {
+            touchStartYRef.current = e.touches[0]?.clientY ?? null;
+          }}
+          onTouchEnd={(e) => {
+            const startY = touchStartYRef.current;
+            const endY = e.changedTouches[0]?.clientY;
+            touchStartYRef.current = null;
+            if (startY == null || endY == null) return;
+            const delta = startY - endY;
+            if (delta > 42) goTo(index + 1);
+            else if (delta < -42) goTo(index - 1);
+          }}
+        >
+          <AnimatePresence mode="wait" initial={false}>
+            <m.div
+              key={post.id}
+              initial={reduceMotion ? false : { opacity: 0.4, y: direction > 0 ? 50 : -50 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduceMotion ? undefined : { opacity: 0.2, y: direction > 0 ? -40 : 40 }}
+              transition={{ duration: 0.24, ease: RV_EASE }}
+              className="relative w-full h-full flex items-center justify-center bg-black"
+            >
+              {!isShort && (
+                <img
+                  src={post.poster}
+                  alt=""
+                  aria-hidden="true"
+                  className="absolute inset-0 w-full h-full object-cover blur-2xl opacity-45 scale-110 pointer-events-none"
+                />
+              )}
+
+              <video
+                key={post.id}
+                ref={player.videoRef}
+                src={post.videoSrc}
+                poster={post.poster}
+                autoPlay
+                loop
+                playsInline
+                onClick={player.togglePlayPause}
+                onTimeUpdate={player.onTimeUpdate}
+                onPause={() => player.onPlayStateChange(true)}
+                onPlay={() => player.onPlayStateChange(false)}
+                className={
+                  isShort
+                    ? "relative z-10 w-full h-full object-cover cursor-pointer"
+                    : "relative z-10 w-full aspect-video object-cover cursor-pointer shadow-2xl"
+                }
+              />
+
+              {player.paused && (
+                <button
+                  type="button"
+                  onClick={player.togglePlayPause}
+                  aria-label="Resume playback"
+                  className="absolute inset-0 m-auto z-20 w-14 h-14 rounded-full bg-black/55 backdrop-blur-xl border border-white/30 text-white grid place-items-center cursor-pointer"
+                >
+                  <Icon name="playTriangle" size={30} />
+                </button>
+              )}
+            </m.div>
+          </AnimatePresence>
+
+          <header className="absolute top-0 inset-x-0 z-20 px-4 pt-[max(14px,env(safe-area-inset-top))] pb-8 bg-gradient-to-b from-black/75 via-black/30 to-transparent flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="text-[16px] font-extrabold text-white tracking-tight truncate">
+                {post.topic}
+              </span>
+              <span className="px-2 py-0.5 rounded-full bg-white/15 backdrop-blur-md text-[11px] font-bold text-white/90 tabular">
+                {index + 1}/{posts.length}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => goTo(index - 1)}
+                disabled={index === 0}
+                aria-label="Previous video"
+                className="w-8 h-8 rounded-full bg-black/45 hover:bg-black/70 disabled:opacity-30 backdrop-blur-md border border-white/20 text-white grid place-items-center cursor-pointer"
+              >
+                <Icon name="chevron" size={16} className="-rotate-90" />
+              </button>
+              <button
+                type="button"
+                onClick={() => goTo(index + 1)}
+                disabled={index === posts.length - 1}
+                aria-label="Next video"
+                className="w-8 h-8 rounded-full bg-black/45 hover:bg-black/70 disabled:opacity-30 backdrop-blur-md border border-white/20 text-white grid place-items-center cursor-pointer"
+              >
+                <Icon name="chevron" size={16} className="rotate-90" />
+              </button>
+              <button
+                type="button"
+                onClick={player.toggleMute}
+                aria-label={player.muted ? "Unmute" : "Mute"}
+                className="w-8 h-8 rounded-full bg-black/45 hover:bg-black/70 backdrop-blur-md border border-white/20 text-white grid place-items-center cursor-pointer"
+              >
+                <Icon name={player.muted ? "mute" : "volume"} size={16} />
+              </button>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close slider"
+                className="w-8 h-8 rounded-full bg-black/45 hover:bg-black/70 backdrop-blur-md border border-white/20 text-white grid place-items-center cursor-pointer"
+              >
+                <Icon name="close" size={17} />
+              </button>
+            </div>
+          </header>
+
+          <div className="absolute inset-x-0 bottom-0 z-20 px-4 pb-[max(20px,env(safe-area-inset-bottom))] pt-20 bg-gradient-to-t from-black/92 via-black/45 to-transparent flex items-end justify-between gap-3 pointer-events-none">
+            <div className="flex-1 min-w-0 pointer-events-auto text-left space-y-2">
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onProject();
+                }}
+                className="inline-flex items-center gap-2 bg-transparent border-0 p-0 text-left cursor-pointer max-w-full"
+              >
+                <span
+                  style={{ backgroundImage: post.avatarTone }}
+                  className="w-8 h-8 rounded-full text-white font-extrabold text-[12px] grid place-items-center shrink-0 ring-1 ring-white/40"
+                >
+                  {post.creatorInitials}
+                </span>
+                <span className="flex items-center gap-1.5 min-w-0">
+                  <strong className="text-[13px] font-bold text-white truncate">
+                    {post.creator}
+                  </strong>
+                  {post.verified && (
+                    <Icon name="verified" size={13} className="text-[#34d399] shrink-0" />
+                  )}
+                  <span className="text-[11px] text-white/65 shrink-0">· {post.postedAgo}</span>
+                </span>
+              </button>
+
+              <p className="text-[14px] font-bold text-white leading-snug line-clamp-2">
+                {post.title}
+              </p>
+
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onProject();
+                }}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/15 text-[11px] font-semibold text-white/95 cursor-pointer max-w-full"
+              >
+                <span className="truncate">{post.contextTitle}</span>
+                <Icon name="arrow" size={12} className="shrink-0" />
+              </button>
+            </div>
+
+            <aside
+              aria-label="Video actions"
+              className="flex flex-col items-center gap-3.5 shrink-0 pointer-events-auto"
+            >
+              {actionItems}
+            </aside>
+          </div>
+
+          <div className="absolute inset-x-0 bottom-0 z-30 h-[3px] bg-white/20">
+            <div
+              className="h-full bg-[var(--accent)] transition-[width] duration-100"
+              style={{ width: `${player.progress}%` }}
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={post.title}
+      onClick={onClose}
+      onWheel={handleWheel}
+      className="fixed inset-0 z-[140] bg-[#0a0b10]/96 backdrop-blur-2xl flex items-center justify-center px-6"
+    >
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Close video slider"
+        className="fixed top-5 right-5 z-30 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white grid place-items-center transition rv-pressable cursor-pointer"
+      >
+        <Icon name="close" size={20} />
+      </button>
+
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="fixed right-5 top-1/2 -translate-y-1/2 z-30 flex flex-col items-center gap-3"
+      >
+        <button
+          type="button"
+          onClick={() => goTo(index - 1)}
+          disabled={index === 0}
+          aria-label="Previous video"
+          className="w-11 h-11 rounded-full bg-white/12 hover:bg-white/22 disabled:opacity-25 border border-white/15 text-white grid place-items-center transition rv-pressable cursor-pointer"
+        >
+          <Icon name="chevron" size={22} className="-rotate-90" />
+        </button>
+        <span className="text-[11px] font-bold text-white/65 tabular">
+          {index + 1} / {posts.length}
+        </span>
+        <button
+          type="button"
+          onClick={() => goTo(index + 1)}
+          disabled={index === posts.length - 1}
+          aria-label="Next video"
+          className="w-11 h-11 rounded-full bg-white/12 hover:bg-white/22 disabled:opacity-25 border border-white/15 text-white grid place-items-center transition rv-pressable cursor-pointer"
+        >
+          <Icon name="chevron" size={22} className="rotate-90" />
+        </button>
+      </div>
+
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="relative flex items-end justify-center gap-5 max-w-[1260px] w-full"
+      >
+        <div className="hidden md:flex flex-col justify-end w-[250px] lg:w-[290px] pb-3 shrink-0 text-left gap-2.5">
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              onProject();
+            }}
+            className="inline-flex items-center gap-2.5 bg-transparent border-0 p-0 text-left cursor-pointer group/creator"
+          >
+            <span
+              style={{ backgroundImage: post.avatarTone }}
+              className="w-9 h-9 rounded-full text-white font-extrabold text-[13px] grid place-items-center shrink-0 ring-1 ring-white/30"
+            >
+              {post.creatorInitials}
+            </span>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <strong className="text-[14px] font-bold text-white group-hover/creator:text-[#fda4af] transition-colors truncate">
+                  {post.creator}
+                </strong>
+                {post.verified && (
+                  <Icon name="verified" size={14} className="text-[#34d399] shrink-0" />
+                )}
+              </div>
+              <span className="block text-[11px] text-white/60">
+                {post.topic} · {post.postedAgo}
+              </span>
+            </div>
+          </button>
+
+          <p className="text-[14px] font-semibold text-white/95 leading-snug">{post.title}</p>
+
+          <p className="text-[12px] text-white/65 leading-relaxed">
+            {post.contextTitle} · {post.contextMeta}
+          </p>
+
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              onProject();
+            }}
+            className="self-start inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] bg-white/10 hover:bg-[var(--accent)] border border-white/15 hover:border-transparent text-[12px] font-bold text-white transition cursor-pointer rv-pressable"
+          >
+            <span>View Project</span>
+            <Icon name="arrow" size={14} />
+          </button>
+        </div>
+
+        <AnimatePresence mode="wait" initial={false}>
+          <m.div
+            key={post.id}
+            initial={reduceMotion ? false : { opacity: 0.4, y: direction > 0 ? 48 : -48 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduceMotion ? undefined : { opacity: 0.25, y: direction > 0 ? -36 : 36 }}
+            transition={{ duration: 0.24, ease: RV_EASE }}
+            className={`relative shrink-0 overflow-hidden rounded-[8px] bg-black border border-white/15 shadow-[0_28px_80px_rgba(0,0,0,0.8)] ${
+              isShort
+                ? "h-[min(86vh,760px)] aspect-[9/16] max-w-[430px]"
+                : "w-[min(54vw,760px)] aspect-video my-auto"
+            }`}
+          >
+            <video
+              key={post.id}
+              ref={player.videoRef}
+              src={post.videoSrc}
+              poster={post.poster}
+              autoPlay
+              loop
+              playsInline
+              onClick={player.togglePlayPause}
+              onTimeUpdate={player.onTimeUpdate}
+              onPause={() => player.onPlayStateChange(true)}
+              onPlay={() => player.onPlayStateChange(false)}
+              className="w-full h-full object-cover cursor-pointer"
+            />
+
+            {player.paused && (
+              <button
+                type="button"
+                onClick={player.togglePlayPause}
+                aria-label="Resume playback"
+                className="absolute inset-0 m-auto z-20 w-14 h-14 rounded-full bg-black/55 backdrop-blur-xl border border-white/35 text-white grid place-items-center cursor-pointer"
+              >
+                <Icon name="playTriangle" size={30} />
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={player.toggleMute}
+              aria-label={player.muted ? "Unmute" : "Mute"}
+              className="absolute bottom-4 right-3 z-20 w-8 h-8 rounded-full bg-black/55 hover:bg-black/80 backdrop-blur-md border border-white/20 text-white grid place-items-center transition cursor-pointer"
+            >
+              <Icon name={player.muted ? "mute" : "volume"} size={16} />
+            </button>
+
+            <div className="absolute inset-x-0 bottom-0 z-20 px-3 pb-2 pt-6 bg-gradient-to-t from-black/80 to-transparent flex items-center gap-2 opacity-90">
+              <button
+                type="button"
+                onClick={player.togglePlayPause}
+                aria-label={player.paused ? "Play" : "Pause"}
+                className="w-6 h-6 rounded-[4px] bg-white/15 hover:bg-white/25 text-white grid place-items-center shrink-0 cursor-pointer border-0"
+              >
+                <Icon name={player.paused ? "playTriangle" : "pause"} size={14} />
+              </button>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                step={0.5}
+                value={player.progress}
+                onChange={(e) => player.seekTo(Number(e.target.value))}
+                aria-label="Seek video timeline"
+                className="rv-liquid-range flex-1 cursor-pointer !h-1"
+              />
+              <span className="text-[10px] font-bold text-white/85 tabular shrink-0">
+                {formatVideoClock(player.currentTime)} /{" "}
+                {player.duration > 0 ? formatVideoClock(player.duration) : post.duration}
+              </span>
+            </div>
+          </m.div>
+        </AnimatePresence>
+
+        <aside
+          aria-label="Video actions"
+          className="flex flex-col items-center gap-4 pb-2 shrink-0"
+        >
+          {actionItems}
+        </aside>
+      </div>
+    </div>
+  );
+}
+
 export function DesktopFeed({
   saved,
   toggle,
@@ -575,8 +1128,9 @@ export function DesktopFeed({
   const { locationLabel } = useViewport();
   const [tabs, setTabs] = useState<string[]>(() => loadFeedTabs());
   const [feed, setFeed] = useState<string>("All");
-  const [playingPostId, setPlayingPostId] = useState<string | null>(null);
+  const [sliderIndex, setSliderIndex] = useState<number | null>(null);
   const [manageOpen, setManageOpen] = useState(false);
+  const { likedIds, toggleLike } = useLikedPosts();
 
   useEffect(() => {
     const onCreated = (e: Event) => {
@@ -604,7 +1158,7 @@ export function DesktopFeed({
     setTabs((prev) => prev.filter((t) => t !== tabToDelete));
     if (feed === tabToDelete) {
       setFeed("All");
-      setPlayingPostId(null);
+      setSliderIndex(null);
     }
   };
 
@@ -655,7 +1209,7 @@ export function DesktopFeed({
                 aria-selected={active}
                 onClick={() => {
                   setFeed(item);
-                  setPlayingPostId(null);
+                  setSliderIndex(null);
                 }}
                 className={`relative isolate h-9 px-4 rounded-full text-[13px] font-semibold inline-flex items-center gap-1.5 transition shrink-0 rv-pressable cursor-pointer ${
                   active
@@ -680,10 +1234,11 @@ export function DesktopFeed({
           <button
             type="button"
             onClick={onCreateFeed}
-            className="h-9 px-3.5 rounded-full rv-glass-pill text-[var(--text-primary)] hover:border-[var(--accent-border)] hover:text-[var(--accent)] inline-flex items-center gap-1.5 text-[12px] font-bold transition rv-pressable shrink-0 cursor-pointer"
+            aria-label="Create custom feed"
+            title="Create custom feed"
+            className="w-9 h-9 rounded-full rv-glass-pill text-[var(--accent)] hover:border-[var(--accent-border)] grid place-items-center transition shrink-0 rv-pressable cursor-pointer"
           >
-            <Icon name="plus" size={15} className="text-[var(--accent)]" />
-            <span>New Custom Feed</span>
+            <Icon name="plus" size={18} />
           </button>
 
           <button
@@ -699,13 +1254,15 @@ export function DesktopFeed({
       </header>
 
       <div className="max-w-[580px] mx-auto pt-4 px-4 space-y-4">
-        {posts.map((post) => (
+        {posts.map((post, idx) => (
           <FeedPostCard
             key={post.id}
             post={post}
-            isPlaying={playingPostId === post.id}
-            onStartPlay={() => setPlayingPostId(post.id)}
-            onStopPlay={() => setPlayingPostId(null)}
+            isPlaying={false}
+            onStartPlay={() => setSliderIndex(idx)}
+            onStopPlay={() => setSliderIndex(null)}
+            liked={likedIds.has(post.id)}
+            onToggleLike={() => toggleLike(post.id)}
             saved={saved}
             toggle={toggle}
             onVideo={onVideo}
@@ -714,13 +1271,26 @@ export function DesktopFeed({
         ))}
       </div>
 
+      {sliderIndex !== null && (
+        <FeedReelsSlider
+          posts={posts}
+          initialIndex={sliderIndex}
+          likedIds={likedIds}
+          onToggleLike={toggleLike}
+          saved={saved}
+          toggle={toggle}
+          onProject={onProject}
+          onClose={() => setSliderIndex(null)}
+        />
+      )}
+
       <ManageFeedTabsDialog
         isOpen={manageOpen}
         tabs={tabs}
         activeFeed={feed}
         onSelectFeed={(selected) => {
           setFeed(selected);
-          setPlayingPostId(null);
+          setSliderIndex(null);
         }}
         onDeleteTab={handleDeleteTab}
         onCreateNew={onCreateFeed}

@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { IMAGES, VIDEOS } from "../../lib/assets";
 import { buildVerticalPool } from "../../lib/feed-utils";
 import { discoverVideoRails } from "../discover/data";
@@ -214,13 +214,44 @@ export function formatVideoClock(seconds: number): string {
   return `${mins}:${String(secs).padStart(2, "0")}`;
 }
 
-export function useInlinePostPlayer(isActive: boolean) {
+export function useLikedPosts() {
+  const [likedIds, setLikedIds] = useState<Set<string>>(() => new Set());
+
+  const toggleLike = useCallback((id: string) => {
+    setLikedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }, []);
+
+  return { likedIds, toggleLike };
+}
+
+export function useInlinePostPlayer(isActive: boolean, activeKey?: string) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [paused, setPaused] = useState(false);
   const [muted, setMuted] = useState(false);
   const [progress, setProgress] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
+
+  useEffect(() => {
+    setPaused(false);
+    setProgress(0);
+    setCurrentTime(0);
+    setDuration(0);
+    const vid = videoRef.current;
+    if (vid) {
+      vid.muted = muted;
+      vid.play().catch(() => {
+        vid.muted = true;
+        setMuted(true);
+        vid.play().catch(() => {});
+      });
+    }
+  }, [activeKey]);
 
   const togglePlayPause = useCallback(() => {
     const vid = videoRef.current;

@@ -1,14 +1,21 @@
 import { useEffect, useMemo, useState } from "react";
 import { m } from "framer-motion";
 import { Icon, RV_SPRING } from "../../components/common";
-import { deleteFeedTab, LINKEDIN_VIDEO_POSTS, loadFeedTabs, type FeedProps } from "./data";
-import { FeedPostCard, ManageFeedTabsDialog } from "./desktop";
+import {
+  deleteFeedTab,
+  LINKEDIN_VIDEO_POSTS,
+  loadFeedTabs,
+  useLikedPosts,
+  type FeedProps,
+} from "./data";
+import { FeedPostCard, FeedReelsSlider, ManageFeedTabsDialog } from "./desktop";
 
 export function MobileFeed({ saved, toggle, onVideo, onProject, onCreateFeed }: FeedProps) {
   const [tabs, setTabs] = useState<string[]>(() => loadFeedTabs());
   const [feed, setFeed] = useState<string>("All");
-  const [playingPostId, setPlayingPostId] = useState<string | null>(null);
+  const [sliderIndex, setSliderIndex] = useState<number | null>(null);
   const [manageOpen, setManageOpen] = useState(false);
+  const { likedIds, toggleLike } = useLikedPosts();
 
   useEffect(() => {
     const onCreated = (e: Event) => {
@@ -36,7 +43,7 @@ export function MobileFeed({ saved, toggle, onVideo, onProject, onCreateFeed }: 
     setTabs((prev) => prev.filter((t) => t !== tabToDelete));
     if (feed === tabToDelete) {
       setFeed("All");
-      setPlayingPostId(null);
+      setSliderIndex(null);
     }
   };
 
@@ -63,7 +70,7 @@ export function MobileFeed({ saved, toggle, onVideo, onProject, onCreateFeed }: 
               aria-selected={active}
               onClick={() => {
                 setFeed(item);
-                setPlayingPostId(null);
+                setSliderIndex(null);
               }}
               className={`relative isolate min-h-[34px] px-3.5 rounded-full text-[12px] font-semibold shrink-0 transition rv-pressable ${
                 active
@@ -110,7 +117,7 @@ export function MobileFeed({ saved, toggle, onVideo, onProject, onCreateFeed }: 
         activeFeed={feed}
         onSelectFeed={(selected) => {
           setFeed(selected);
-          setPlayingPostId(null);
+          setSliderIndex(null);
         }}
         onDeleteTab={handleDeleteTab}
         onCreateNew={onCreateFeed}
@@ -118,13 +125,15 @@ export function MobileFeed({ saved, toggle, onVideo, onProject, onCreateFeed }: 
       />
 
       <div className="space-y-4">
-        {posts.map((post) => (
+        {posts.map((post, idx) => (
           <FeedPostCard
             key={post.id}
             post={post}
-            isPlaying={playingPostId === post.id}
-            onStartPlay={() => setPlayingPostId(post.id)}
-            onStopPlay={() => setPlayingPostId(null)}
+            isPlaying={false}
+            onStartPlay={() => setSliderIndex(idx)}
+            onStopPlay={() => setSliderIndex(null)}
+            liked={likedIds.has(post.id)}
+            onToggleLike={() => toggleLike(post.id)}
             saved={saved}
             toggle={toggle}
             onVideo={onVideo}
@@ -133,6 +142,19 @@ export function MobileFeed({ saved, toggle, onVideo, onProject, onCreateFeed }: 
           />
         ))}
       </div>
+
+      {sliderIndex !== null && (
+        <FeedReelsSlider
+          posts={posts}
+          initialIndex={sliderIndex}
+          likedIds={likedIds}
+          onToggleLike={toggleLike}
+          saved={saved}
+          toggle={toggle}
+          onProject={onProject}
+          onClose={() => setSliderIndex(null)}
+        />
+      )}
     </section>
   );
 }
