@@ -445,7 +445,7 @@ export function DesktopSavedLists({ onBack, onProject, onVideo }: SavedListsProp
 
                 <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
                   <span className="px-2.5 py-0.5 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-white text-[10px] font-bold inline-flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#34d399] animate-pulse" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#34d399]" />
                     Live {studio.format === "walkthrough" ? "16:9" : "9:16"}
                   </span>
                   <button

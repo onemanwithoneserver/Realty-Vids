@@ -631,10 +631,8 @@
   .rv-ambient-orb {
     position: absolute;
     border-radius: 9999px;
-    filter: blur(80px);
-    opacity: 0.6;
-    animation: rv-orb-float 26s ease-in-out infinite alternate;
-    will-change: transform;
+    filter: blur(84px);
+    opacity: 0.55;
   }
 
   .rv-ambient-orb-1 {
@@ -1466,10 +1464,9 @@
   .rv-play-orb::before {
     content: "";
     position: absolute;
-    inset: 0;
+    inset: -1px;
     border-radius: 50%;
-    border: 1.5px solid rgba(255, 255, 255, 0.55);
-    animation: rv-radar-ping 2.4s ease-out infinite;
+    border: 1px solid rgba(255, 255, 255, 0.25);
     pointer-events: none;
   }
 
@@ -2028,46 +2025,27 @@
   }
 
   .rv-rise {
-    animation: rv-rise 520ms var(--ease-out) both;
+    animation: rv-rise 220ms var(--ease-out) both;
   }
 
   .rv-fade {
-    animation: rv-fade 480ms ease both;
+    animation: rv-fade 200ms ease both;
   }
 
   .rv-scale-in {
-    animation: rv-scale-in 460ms var(--ease-spring) both;
+    animation: rv-scale-in 220ms var(--ease-out) both;
   }
 
   .rv-slide-left {
-    animation: rv-slide-left 520ms var(--ease-out) both;
+    animation: rv-slide-left 240ms var(--ease-out) both;
   }
 
   .rv-slide-right {
-    animation: rv-slide-right 520ms var(--ease-out) both;
+    animation: rv-slide-right 240ms var(--ease-out) both;
   }
 
   .rv-stagger > * {
-    animation: rv-rise 520ms var(--ease-out) both;
-  }
-
-  .rv-stagger > *:nth-child(2) {
-    animation-delay: 50ms;
-  }
-  .rv-stagger > *:nth-child(3) {
-    animation-delay: 100ms;
-  }
-  .rv-stagger > *:nth-child(4) {
-    animation-delay: 150ms;
-  }
-  .rv-stagger > *:nth-child(5) {
-    animation-delay: 200ms;
-  }
-  .rv-stagger > *:nth-child(6) {
-    animation-delay: 250ms;
-  }
-  .rv-stagger > *:nth-child(n + 7) {
-    animation-delay: 300ms;
+    animation: none;
   }
 
   @media (max-width: 1100px) {

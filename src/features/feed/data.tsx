@@ -314,7 +314,7 @@ export function useInfiniteFeedPosts(
         timer = window.setTimeout(() => {
           setVisibleCount((current) => current + batchSize);
           setLoading(false);
-        }, 260);
+        }, 60);
       },
       { rootMargin: "640px 0px" },
     );
