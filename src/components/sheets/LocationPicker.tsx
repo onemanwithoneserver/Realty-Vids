@@ -230,9 +230,9 @@ function InteractiveLocationMap({
             type="button"
             onClick={handleUseCurrentGps}
             aria-label="Center on current location"
-            className="h-9 px-3 rounded-full bg-[#0f172a]/85 backdrop-blur-xl border border-white/20 text-white text-[11.5px] font-semibold inline-flex items-center gap-1.5 hover:border-[#fb7185] transition cursor-pointer"
+            className="h-9 px-3 rounded-full bg-[#0f172a]/85 backdrop-blur-xl border border-white/20 text-white text-[11.5px] font-semibold inline-flex items-center gap-1.5 hover:border-[#c81e32] transition cursor-pointer"
           >
-            <Icon name="compass" size={14} className="text-[#fb7185]" />
+            <Icon name="compass" size={14} className="text-[#c81e32]" />
             <span className="hidden sm:inline">My Location</span>
           </button>
 

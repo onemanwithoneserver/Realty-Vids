@@ -555,9 +555,13 @@ export function DesktopDiscover({
                         },
                       );
                     }}
-                    className="absolute bottom-1.5 left-1.5 h-7 px-2.5 rounded-full bg-black/60 hover:bg-[var(--accent-fill)] backdrop-blur-md border border-white/20 text-white text-[11px] font-semibold inline-flex items-center gap-1.5 transition tabular cursor-pointer"
+                    className="group/tour absolute bottom-1.5 left-1.5 h-7 px-2.5 rounded-full bg-black/60 hover:bg-[var(--accent-fill)] backdrop-blur-md border border-white/20 text-white text-[11px] font-semibold inline-flex items-center gap-1.5 transition tabular cursor-pointer"
                   >
-                    <Icon name="playTriangle" size={11} />
+                    <Icon
+                      name="playTriangle"
+                      size={11}
+                      className="text-[#c81e32] group-hover/tour:text-white transition-colors"
+                    />
                     <span>Tour · {item.duration}</span>
                   </button>
                 </div>

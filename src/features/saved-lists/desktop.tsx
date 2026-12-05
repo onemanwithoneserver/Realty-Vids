@@ -1,37 +1,46 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, m } from "framer-motion";
 import { useViewport } from "../../lib/viewport";
+import { Icon, RV_EASE } from "../../components/common";
 import {
-  DetailHeader,
-  GlassReveal,
-  Icon,
-  PlayButton,
-  RV_EASE,
-  RV_SPRING,
-} from "../../components/common";
-import {
-  SAMPLE_STUDIO_CLIPS,
+  ADDRESS_PRESETS,
+  formatDuration,
+  formatFileSize,
+  RELEASE_MODES,
   STUDIO_HASHTAGS,
-  STUDIO_LOCATIONS,
-  STUDIO_PROJECTS,
-  STUDIO_TOPICS,
   UPLOAD_FORMATS,
-  useUploadStudio,
+  UPLOAD_STEPS,
+  useVideoUploadFlow,
   type SavedListsProps,
 } from "./data";
+import { UploadFlightStage } from "./UploadFlightStage";
 
-function StudioGlassSelect({
-  label,
-  icon,
+function UploadFilmGlyph({ size = 28 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M12 15.5V4.5M12 4.5L7.75 8.75M12 4.5L16.25 8.75"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M4.5 14.5V17.5C4.5 18.6046 5.39543 19.5 6.5 19.5H17.5C18.6046 19.5 19.5 18.6046 19.5 17.5V14.5"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function AtelierPresetSelect({
   value,
-  options,
-  onChange,
+  onSelect,
 }: {
-  label: string;
-  icon: "pin" | "building";
   value: string;
-  options: readonly string[];
-  onChange: (next: string) => void;
+  onSelect: (presetId: string) => void;
 }) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -52,10 +61,12 @@ function StudioGlassSelect({
     };
   }, [open]);
 
+  const activePreset = ADDRESS_PRESETS.find((p) => p.id === value);
+
   return (
     <div ref={wrapRef} className="relative">
-      <span className="block text-[11px] font-bold uppercase tracking-wider text-[var(--text-tertiary)] mb-1.5">
-        {label}
+      <span className="block text-[10.5px] font-bold uppercase tracking-[0.14em] text-[var(--text-tertiary)] mb-2">
+        Quick-Fill Verified Residence (Optional)
       </span>
       <button
         type="button"
@@ -68,15 +79,15 @@ function StudioGlassSelect({
             : "border-[var(--border-strong)] hover:border-[var(--accent-border)]"
         }`}
       >
-        <span className="inline-flex items-center gap-2 min-w-0">
-          <Icon name={icon} size={15} className="text-[var(--accent)] shrink-0" />
+        <span className="inline-flex items-center gap-2.5 min-w-0">
+          <Icon name="building" size={15} className="text-[var(--accent)] shrink-0" />
           <span className="text-[13px] font-semibold text-[var(--text-primary)] truncate">
-            {value}
+            {activePreset ? activePreset.label : "Custom Residence Address"}
           </span>
         </span>
         <Icon
           name="chevron"
-          size={16}
+          size={15}
           className={`text-[var(--text-tertiary)] shrink-0 transition-transform duration-200 ${
             open ? "-rotate-90 text-[var(--accent)]" : "rotate-90"
           }`}
@@ -91,18 +102,18 @@ function StudioGlassSelect({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: 0.16, ease: RV_EASE }}
-            className="absolute left-0 right-0 top-[calc(100%+6px)] z-30 p-1.5 rounded-[4px] ios-glass-heavy border border-[var(--border-strong)] shadow-[var(--shadow-lg)] max-h-[220px] overflow-y-auto space-y-0.5"
+            className="absolute left-0 right-0 top-[calc(100%+6px)] z-30 p-1.5 rounded-[4px] bg-[var(--bg-glass-heavy)] backdrop-blur-2xl border border-[var(--border-strong)] shadow-[var(--shadow-xl)] max-h-[220px] overflow-y-auto space-y-0.5"
           >
-            {options.map((opt) => {
-              const active = opt === value;
+            {ADDRESS_PRESETS.map((preset) => {
+              const active = preset.id === value;
               return (
                 <button
-                  key={opt}
+                  key={preset.id}
                   type="button"
                   role="option"
                   aria-selected={active}
                   onClick={() => {
-                    onChange(opt);
+                    onSelect(preset.id);
                     setOpen(false);
                   }}
                   className={`w-full px-3 py-2 rounded-[4px] text-[12.5px] flex items-center justify-between gap-2 text-left transition cursor-pointer ${
@@ -111,7 +122,7 @@ function StudioGlassSelect({
                       : "text-[var(--text-primary)] hover:bg-[var(--bg-chip-hover)] font-medium"
                   }`}
                 >
-                  <span className="truncate">{opt}</span>
+                  <span className="truncate">{preset.label}</span>
                   {active && <Icon name="check" size={14} className="shrink-0" />}
                 </button>
               );
@@ -123,7 +134,7 @@ function StudioGlassSelect({
   );
 }
 
-function StudioSwitchRow({
+function AtelierSwitch({
   label,
   hint,
   checked,
@@ -140,11 +151,11 @@ function StudioSwitchRow({
       role="switch"
       aria-checked={checked}
       onClick={onToggle}
-      className="w-full p-3 rounded-[4px] rv-glass-tile hover:border-[var(--border-strong)] flex items-center justify-between gap-3 text-left transition cursor-pointer"
+      className="w-full px-4 py-3 rounded-[4px] rv-glass-tile hover:border-[var(--border-strong)] flex items-center justify-between gap-4 text-left transition cursor-pointer"
     >
       <div className="min-w-0">
         <strong className="block text-[13px] font-bold text-[var(--text-primary)]">{label}</strong>
-        <span className="block text-[11px] text-[var(--text-secondary)] truncate">{hint}</span>
+        <span className="block text-[11.5px] text-[var(--text-secondary)] mt-0.5">{hint}</span>
       </div>
       <span
         className={`w-10 h-6 rounded-full p-0.5 transition-colors shrink-0 flex items-center ${
@@ -157,558 +168,1279 @@ function StudioSwitchRow({
   );
 }
 
-export function DesktopSavedLists({ onBack, onProject, onVideo }: SavedListsProps) {
+export function DesktopSavedLists({ onBack }: SavedListsProps) {
   const { onShareFeedback } = useViewport();
-  const studio = useUploadStudio(onShareFeedback);
+  const flow = useVideoUploadFlow(onShareFeedback);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const previewVideoRef = useRef<HTMLVideoElement>(null);
   const [dragging, setDragging] = useState(false);
-  const isVertical = studio.format !== "walkthrough";
+  const [paused, setPaused] = useState(false);
+  const [addingChannel, setAddingChannel] = useState(false);
+  const [newChannelName, setNewChannelName] = useState("");
+
+  const isVertical = flow.format === "short";
+  const activeFormatMeta =
+    UPLOAD_FORMATS.find((f) => f.id === flow.format) ?? UPLOAD_FORMATS[0];
+  const activeReleaseMeta =
+    RELEASE_MODES.find((r) => r.id === flow.releaseMode) ?? RELEASE_MODES[0];
+
+  const togglePreviewPlay = () => {
+    const vid = previewVideoRef.current;
+    if (!vid) return;
+    if (vid.paused) {
+      vid.play().catch(() => {});
+      setPaused(false);
+    } else {
+      vid.pause();
+      setPaused(true);
+    }
+  };
+
+  const seekCoverFrame = (sec: number) => {
+    flow.setCoverTime(sec);
+    const vid = previewVideoRef.current;
+    if (vid && Number.isFinite(sec)) {
+      try {
+        vid.currentTime = sec;
+      } catch {}
+    }
+  };
+
+  const submitNewChannel = () => {
+    if (flow.addCustomChannel(newChannelName)) {
+      setNewChannelName("");
+      setAddingChannel(false);
+    }
+  };
 
   return (
     <section className="rv-page">
-      <DetailHeader label="CREATOR STUDIO" onBack={onBack} />
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="video/*"
+        className="hidden"
+        onChange={(e) => {
+          flow.handleVideoPick(e.target.files?.[0]);
+          e.target.value = "";
+        }}
+      />
 
-      <div className="ios-card p-5 lg:p-6 mb-6 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-[4px] rv-accent-fill text-white grid place-items-center shadow-[var(--accent-glow)] shrink-0">
-            <Icon name="plus" size={24} />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="ios-eyebrow">Creator Studio</span>
-              <span className="px-2 py-0.5 rounded-full bg-[var(--emerald-soft)] text-[var(--emerald)] text-[10px] font-bold">
-                4K HDR Ready
+      <AnimatePresence mode="wait">
+        {!flow.video ? (
+          <m.div
+            key="dropzone-stage"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.28, ease: RV_EASE }}
+            className="max-w-[920px] mx-auto pt-4 lg:pt-8 pb-16 space-y-8"
+          >
+            <header className="text-center space-y-2.5 max-w-[580px] mx-auto">
+              <span className="inline-flex items-center gap-2 text-[10.5px] font-bold uppercase tracking-[0.22em] text-[var(--accent)]">
+                <span className="w-5 h-px bg-[var(--accent)]/60" />
+                Realty Vids Atelier
+                <span className="w-5 h-px bg-[var(--accent)]/60" />
               </span>
-            </div>
-            <h1 className="ios-large-title text-[32px] xl:text-[38px] mt-0.5">Upload Video</h1>
-            <p className="mt-0.5 text-[13px] text-[var(--text-secondary)]">
-              Publish reels, property walkthroughs & stories with live framing, captions, tags and
-              location pins.
-            </p>
-          </div>
-        </div>
-
-        <div className="inline-flex items-center p-1 rounded-full rv-glass-tile border border-[var(--border-subtle)] gap-1">
-          {(
-            [
-              { id: "create", label: "Create New" },
-              { id: "library", label: `Studio Library (${studio.uploads.length})` },
-            ] as const
-          ).map((tab) => {
-            const active = studio.studioTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => studio.setStudioTab(tab.id)}
-                className={`relative isolate h-9 px-4 rounded-full text-[12.5px] font-semibold transition cursor-pointer ${
-                  active
-                    ? "text-white font-bold"
-                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                }`}
-              >
-                {active && (
-                  <m.span
-                    layoutId="upload-studio-tab"
-                    transition={RV_SPRING}
-                    className="absolute inset-0 z-0 rounded-full rv-accent-fill"
-                  />
-                )}
-                <span className="relative z-10">{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {studio.studioTab === "library" ? (
-        <div className="ios-card p-6 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--border-subtle)]">
-            <div>
-              <span className="ios-eyebrow">Your Creator Feed</span>
-              <h2 className="ios-section-title text-[22px] mt-0.5">Uploaded Videos & Drafts</h2>
-            </div>
-            <button
-              type="button"
-              onClick={() => studio.setStudioTab("create")}
-              className="btn-ios-primary !min-h-[38px] px-4 text-[13px]"
-            >
-              <Icon name="plus" size={16} />
-              <span>Upload Another</span>
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {studio.uploads.map((item) => (
-              <article
-                key={item.id}
-                className="ios-card overflow-hidden flex flex-col justify-between group"
-              >
-                <div>
-                  <div
-                    onClick={onVideo}
-                    className="relative aspect-[16/10] bg-black overflow-hidden cursor-pointer"
-                  >
-                    <img
-                      src={item.poster}
-                      alt={item.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/25" />
-                    <span
-                      className={`absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-bold backdrop-blur-md border ${
-                        item.status === "Published"
-                          ? "bg-[var(--emerald-soft)] border-[var(--emerald)]/40 text-white"
-                          : "bg-black/55 border-white/25 text-white/90"
-                      }`}
-                    >
-                      {item.status}
-                    </span>
-                    <span className="absolute top-3 right-3 px-2 py-0.5 rounded-[4px] bg-black/55 text-white text-[10px] font-bold uppercase">
-                      {item.format}
-                    </span>
-                    <span className="absolute inset-0 grid place-items-center">
-                      <PlayButton small />
-                    </span>
-                    <span className="absolute bottom-2.5 right-3 px-2 py-0.5 rounded-full bg-black/60 text-white text-[10.5px] font-bold tabular">
-                      {item.duration}
-                    </span>
-                  </div>
-
-                  <div className="p-4">
-                    <span className="ios-eyebrow">{item.location}</span>
-                    <h3 className="mt-1 font-bold text-[16px] text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors line-clamp-1">
-                      {item.title}
-                    </h3>
-                    <p className="mt-1 text-[12px] text-[var(--text-secondary)] line-clamp-2">
-                      {item.caption}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="px-4 py-3 border-t border-[var(--border-subtle)] flex items-center justify-between text-[11px] text-[var(--text-tertiary)]">
-                  <span className="tabular font-semibold">
-                    {item.status === "Published" ? `${item.views} views` : "Draft"} ·{" "}
-                    {item.createdAt}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={onProject}
-                    className="h-7 px-2.5 rounded-[4px] rv-glass-tile group-hover:bg-[var(--accent)] group-hover:border-transparent text-[var(--text-primary)] group-hover:text-white group-hover:shadow-[var(--accent-glow)] text-[11px] font-bold inline-flex items-center gap-1 transition-all duration-200 cursor-pointer"
-                  >
-                    <span>Linked Project</span>
-                    <Icon name="arrow" size={12} />
-                  </button>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      ) : (
-        <GlassReveal className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-          <div className="xl:col-span-5 ios-card p-5 space-y-4">
-            <div className="grid grid-cols-3 gap-2 p-1 rounded-[4px] rv-glass-tile border border-[var(--border-subtle)]">
-              {UPLOAD_FORMATS.map((fmt) => {
-                const active = studio.format === fmt.id;
-                return (
-                  <button
-                    key={fmt.id}
-                    type="button"
-                    onClick={() => studio.setFormat(fmt.id)}
-                    className={`relative isolate p-2.5 rounded-[4px] text-left transition rv-pressable cursor-pointer ${
-                      active
-                        ? "text-white"
-                        : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                    }`}
-                  >
-                    {active && (
-                      <m.span
-                        layoutId="upload-format-card"
-                        transition={RV_SPRING}
-                        className="absolute inset-0 z-0 rounded-[4px] rv-accent-fill shadow-[var(--accent-glow)]"
-                      />
-                    )}
-                    <div className="relative z-10">
-                      <Icon name={fmt.icon} size={17} />
-                      <strong className="block text-[12px] font-bold mt-1 leading-tight truncate">
-                        {fmt.label}
-                      </strong>
-                      <span
-                        className={`block text-[10px] mt-0.5 ${
-                          active ? "text-white/85" : "text-[var(--text-tertiary)]"
-                        }`}
-                      >
-                        {fmt.aspectLabel}
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
+              <h1 className="text-[34px] lg:text-[42px] font-extrabold tracking-[-0.03em] text-[var(--text-primary)] leading-[1.08]">
+                Upload a Property Film
+              </h1>
+              <p className="text-[14px] text-[var(--text-secondary)] leading-relaxed">
+                Drop a vertical reel or widescreen architectural walkthrough. Details, full property
+                address, and release controls unfold step by step.
+              </p>
+            </header>
 
             <div
+              role="button"
+              tabIndex={0}
+              aria-label="Drag and drop a video file or click to select from your device"
+              onClick={() => fileInputRef.current?.click()}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  fileInputRef.current?.click();
+                }
+              }}
+              onDragEnter={(e) => {
+                e.preventDefault();
+                setDragging(true);
+              }}
               onDragOver={(e) => {
                 e.preventDefault();
                 setDragging(true);
               }}
-              onDragLeave={() => setDragging(false)}
+              onDragLeave={(e) => {
+                e.preventDefault();
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                  setDragging(false);
+                }
+              }}
               onDrop={(e) => {
                 e.preventDefault();
                 setDragging(false);
-                studio.handleFilePick(e.dataTransfer.files?.[0]);
+                flow.handleVideoPick(e.dataTransfer.files?.[0]);
               }}
-              onClick={() => fileInputRef.current?.click()}
-              className={`group p-4 rounded-[4px] border border-dashed transition-all duration-200 flex items-center justify-between gap-3 cursor-pointer ${
+              className={`group relative overflow-hidden rounded-[4px] ios-card min-h-[410px] p-8 lg:p-12 flex flex-col items-center justify-center text-center cursor-pointer transition-all duration-300 ${
                 dragging
-                  ? "border-[var(--accent)] bg-[var(--accent-soft)] scale-[1.01] shadow-[var(--accent-glow)]"
-                  : "border-[var(--accent-border)] rv-glass-surface hover:border-[var(--accent)] hover:shadow-[var(--shadow-sm)]"
+                  ? "border-[var(--accent)] shadow-[0_0_0_4px_var(--accent-soft),var(--shadow-xl)] scale-[1.005]"
+                  : "border-[var(--border-strong)] hover:border-[var(--accent-border)] hover:shadow-[var(--shadow-xl)]"
               }`}
             >
-              <div className="flex items-center gap-3 min-w-0">
-                <span className="w-10 h-10 rounded-[4px] bg-gradient-to-br from-[#fde047]/20 via-[#f43f5e]/20 to-[#9333ea]/20 border border-[var(--accent-border)] text-[var(--accent)] grid place-items-center shrink-0 group-hover:scale-105 transition-transform">
-                  <Icon name="plus" size={20} />
+              <div
+                aria-hidden="true"
+                className={`pointer-events-none absolute inset-0 transition-opacity duration-500 bg-[radial-gradient(circle_at_50%_0%,var(--accent-soft),transparent_62%)] ${
+                  dragging ? "opacity-100" : "opacity-45 group-hover:opacity-80"
+                }`}
+              />
+
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute top-4 left-4 w-5 h-5 border-t-2 border-l-2 rounded-tl-[2px] transition-colors ${
+                  dragging
+                    ? "border-[var(--accent)]"
+                    : "border-[var(--border-strong)] group-hover:border-[var(--accent)]"
+                }`}
+              />
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute top-4 right-4 w-5 h-5 border-t-2 border-r-2 rounded-tr-[2px] transition-colors ${
+                  dragging
+                    ? "border-[var(--accent)]"
+                    : "border-[var(--border-strong)] group-hover:border-[var(--accent)]"
+                }`}
+              />
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute bottom-4 left-4 w-5 h-5 border-b-2 border-l-2 rounded-bl-[2px] transition-colors ${
+                  dragging
+                    ? "border-[var(--accent)]"
+                    : "border-[var(--border-strong)] group-hover:border-[var(--accent)]"
+                }`}
+              />
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute bottom-4 right-4 w-5 h-5 border-b-2 border-r-2 rounded-br-[2px] transition-colors ${
+                  dragging
+                    ? "border-[var(--accent)]"
+                    : "border-[var(--border-strong)] group-hover:border-[var(--accent)]"
+                }`}
+              />
+
+              <div className="relative z-10 flex flex-col items-center max-w-[440px]">
+                <m.div
+                  animate={dragging ? { y: -6, scale: 1.06 } : { y: 0, scale: 1 }}
+                  transition={{ duration: 0.22, ease: RV_EASE }}
+                  className={`w-20 h-20 rounded-full grid place-items-center mb-6 border transition-all duration-300 ${
+                    dragging
+                      ? "rv-accent-fill text-white border-transparent shadow-[var(--accent-glow)]"
+                      : "rv-glass-tile border-[var(--border-strong)] text-[var(--text-primary)] group-hover:border-[var(--accent-border)] group-hover:text-[var(--accent)] shadow-[var(--shadow-md)]"
+                  }`}
+                >
+                  <UploadFilmGlyph size={30} />
+                </m.div>
+
+                <h2 className="text-[22px] font-extrabold tracking-[-0.02em] text-[var(--text-primary)]">
+                  {dragging ? "Release to stage your film" : "Drag & drop your video here"}
+                </h2>
+                <p className="text-[13.5px] text-[var(--text-secondary)] mt-2 leading-relaxed">
+                  Your video stays private until you complete the guided steps and publish.
+                </p>
+
+                <span className="mt-7 h-11 px-7 rounded-full rv-accent-fill text-white text-[13.5px] font-bold inline-flex items-center gap-2 shadow-[var(--accent-glow)] rv-pressable">
+                  <span>Select Video File</span>
+                  <Icon name="arrow" size={15} />
                 </span>
-                <div className="min-w-0">
-                  <strong className="block text-[13px] font-extrabold text-[var(--text-primary)] truncate">
-                    {studio.customFileName || "Drop video or click to upload"}
-                  </strong>
-                  <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                    <span className="px-1.5 py-0.5 rounded-[4px] bg-[var(--bg-subtle)] text-[9.5px] font-bold text-[var(--text-secondary)]">
-                      MP4
-                    </span>
-                    <span className="px-1.5 py-0.5 rounded-[4px] bg-[var(--bg-subtle)] text-[9.5px] font-bold text-[var(--text-secondary)]">
-                      MOV
-                    </span>
-                    <span className="text-[10.5px] text-[var(--text-tertiary)] truncate">
-                      Instant live preview
-                    </span>
-                  </div>
+
+                {flow.fileError && (
+                  <p
+                    role="alert"
+                    className="mt-4 px-3.5 py-1.5 rounded-[4px] bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[12px] font-semibold text-[var(--accent)]"
+                  >
+                    {flow.fileError}
+                  </p>
+                )}
+
+                <div className="mt-8 pt-6 border-t border-[var(--border-subtle)] w-full flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] font-semibold tracking-[0.06em] uppercase text-[var(--text-tertiary)]">
+                  <span>MP4 · MOV · WebM</span>
+                  <span aria-hidden="true">·</span>
+                  <span>9:16 Short &amp; 16:9 Cinema</span>
+                  <span aria-hidden="true">·</span>
+                  <span>Up to 4K HDR</span>
                 </div>
               </div>
-              <div
-                className="flex items-center gap-1.5 shrink-0"
-                onClick={(e) => e.stopPropagation()}
-              >
-                {studio.customFileName && (
-                  <button
-                    type="button"
-                    onClick={studio.clearCustomFile}
-                    aria-label="Remove uploaded file"
-                    className="w-8 h-8 rounded-full rv-glass-tile grid place-items-center text-[var(--text-secondary)] hover:text-[var(--accent)] cursor-pointer"
-                  >
-                    <Icon name="close" size={14} />
-                  </button>
-                )}
+            </div>
+
+            <div className="grid grid-cols-4 gap-3 pt-1">
+              {UPLOAD_STEPS.map((item) => (
+                <div
+                  key={item.code}
+                  className="px-4 py-3 rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-glass-tile)]/50 flex items-center gap-2.5 opacity-75"
+                >
+                  <span className="text-[10.5px] font-extrabold tracking-[0.14em] text-[var(--text-tertiary)] tabular">
+                    {item.code}
+                  </span>
+                  <span className="text-[12px] font-semibold text-[var(--text-secondary)] truncate">
+                    {item.label}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </m.div>
+        ) : flow.publishState === "uploading" || flow.publishState === "blast" ? (
+          <div key="flight-stage-wrap" className="max-w-[840px] mx-auto pt-10 pb-16">
+            <UploadFlightStage
+              phase={flow.publishState}
+              progress={flow.uploadProgress}
+              fileName={flow.video.name}
+              fileSize={flow.video.sizeBytes}
+              title={flow.title.trim()}
+            />
+          </div>
+        ) : flow.publishState === "done" ? (
+          <m.div
+            key="published-stage"
+            initial={{ opacity: 0, y: 14, scale: 0.985 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.3, ease: RV_EASE }}
+            className="max-w-[800px] mx-auto pt-8 pb-16"
+          >
+            <div className="ios-card p-8 lg:p-10 rounded-[4px] text-center space-y-6">
+              <div className="w-14 h-14 rounded-full bg-[var(--emerald-soft)] text-[var(--emerald)] grid place-items-center mx-auto border border-[var(--emerald)]/25">
+                <Icon name="check" size={26} />
+              </div>
+
+              <div className="space-y-1.5">
+                <span className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-[var(--emerald)]">
+                  {activeReleaseMeta.label} · {flow.topic}
+                </span>
+                <h1 className="text-[28px] font-extrabold tracking-[-0.025em] text-[var(--text-primary)]">
+                  {flow.title.trim() || flow.video.name}
+                </h1>
+                <p className="text-[13px] text-[var(--text-secondary)] max-w-[540px] mx-auto">
+                  {flow.completeAddress}
+                </p>
+              </div>
+
+              <div className="mx-auto max-w-[440px] rounded-[4px] overflow-hidden bg-[#090a0f] border border-[var(--border-strong)] shadow-[var(--shadow-lg)]">
+                <video
+                  src={flow.video.url}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  className={`w-full object-cover ${
+                    isVertical ? "aspect-[9/16] max-h-[360px]" : "aspect-video"
+                  }`}
+                />
+              </div>
+
+              <div className="flex items-center justify-center gap-3 pt-2">
                 <button
                   type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="h-8 px-3.5 rounded-full rv-accent-fill text-white text-[11.5px] font-bold border-0 cursor-pointer rv-pressable shadow-xs"
+                  onClick={flow.resetUpload}
+                  className="h-11 px-6 rounded-full rv-accent-fill text-white text-[13px] font-bold inline-flex items-center gap-2 cursor-pointer rv-pressable"
                 >
-                  Browse
+                  <Icon name="plus" size={16} />
+                  <span>Upload Another Video</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={onBack}
+                  className="h-11 px-6 rounded-full rv-glass-pill text-[var(--text-primary)] text-[13px] font-bold cursor-pointer rv-pressable"
+                >
+                  Back to Feed
                 </button>
               </div>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="video/*,image/*"
-                onChange={(e) => studio.handleFilePick(e.target.files?.[0])}
-                className="hidden"
-              />
             </div>
-
-            <div className="relative p-3 rounded-[4px] bg-gradient-to-b from-black/92 via-black/95 to-black border border-white/15 shadow-xl">
-              <div
-                className={`relative mx-auto rounded-[4px] overflow-hidden bg-black ring-1 ring-white/15 ${
-                  isVertical ? "aspect-[9/16] max-w-[265px]" : "aspect-video w-full"
-                }`}
-              >
-                {studio.isImageFile && studio.customFileUrl ? (
-                  <img
-                    src={studio.customFileUrl}
-                    alt="Upload preview"
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <video
-                    key={studio.activeVideoSrc}
-                    src={studio.activeVideoSrc}
-                    poster={studio.activePoster}
-                    autoPlay
-                    loop
-                    muted={studio.mutedPreview}
-                    playsInline
-                    className="w-full h-full object-cover"
-                  />
-                )}
-
-                <div className="absolute inset-0 bg-gradient-to-t from-black/88 via-transparent to-black/35 pointer-events-none" />
-
-                <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-                  <span className="px-2.5 py-0.5 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-white text-[10px] font-bold inline-flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#34d399] animate-pulse" />
-                    Live {studio.format === "walkthrough" ? "16:9" : "9:16"}
+          </m.div>
+        ) : (
+          <m.div
+            key="progressive-studio"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.28, ease: RV_EASE }}
+            className="max-w-[1160px] mx-auto pt-2 pb-16 space-y-6"
+          >
+            {/* Top Step Header */}
+            <header className="ios-card px-6 py-5 rounded-[4px] space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="min-w-0">
+                  <span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--accent)]">
+                    Realty Vids Atelier · Step {String(flow.activeStep).padStart(2, "0")} of 04
                   </span>
+                  <h1 className="text-[21px] font-extrabold tracking-[-0.02em] text-[var(--text-primary)] truncate mt-0.5">
+                    {flow.title.trim() || flow.video.name}
+                  </h1>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
                   <button
                     type="button"
-                    onClick={() => studio.setMutedPreview((m) => !m)}
-                    aria-label={studio.mutedPreview ? "Unmute preview" : "Mute preview"}
-                    className="w-7 h-7 rounded-full bg-black/55 backdrop-blur-md border border-white/20 text-white grid place-items-center cursor-pointer"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="h-9 px-4 rounded-full rv-glass-pill text-[12px] font-bold text-[var(--text-primary)] hover:border-[var(--accent-border)] cursor-pointer transition"
                   >
-                    <Icon name={studio.mutedPreview ? "mute" : "volume"} size={14} />
+                    Replace Video
+                  </button>
+                  <button
+                    type="button"
+                    onClick={flow.resetUpload}
+                    aria-label="Discard uploaded video"
+                    title="Start over"
+                    className="w-9 h-9 rounded-full rv-glass-pill text-[var(--text-secondary)] hover:text-[var(--accent)] grid place-items-center cursor-pointer transition"
+                  >
+                    <Icon name="close" size={16} />
                   </button>
                 </div>
-
-                {isVertical && (
-                  <div
-                    aria-hidden="true"
-                    className="absolute right-2.5 bottom-16 flex flex-col items-center gap-2.5 pointer-events-none"
-                  >
-                    <span className="w-7 h-7 rounded-full bg-black/45 backdrop-blur-md border border-white/20 text-white grid place-items-center">
-                      <Icon name="heart" size={14} />
-                    </span>
-                    <span className="w-7 h-7 rounded-full bg-black/45 backdrop-blur-md border border-white/20 text-white grid place-items-center">
-                      <Icon name="bookmark" size={14} />
-                    </span>
-                    <span className="w-7 h-7 rounded-full bg-black/45 backdrop-blur-md border border-white/20 text-white grid place-items-center">
-                      <Icon name="share" size={13} />
-                    </span>
-                  </div>
-                )}
-
-                <div className="absolute inset-x-3 bottom-3 pr-9 space-y-1.5 text-left">
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-6 h-6 rounded-full rv-accent-fill text-white text-[9px] font-extrabold grid place-items-center">
-                      AK
-                    </span>
-                    <strong className="text-[11.5px] font-bold text-white">Arjun Kapoor</strong>
-                    <Icon name="verified" size={12} className="text-[#34d399]" />
-                  </div>
-                  <p className="text-[11.5px] font-medium text-white/90 line-clamp-2 leading-snug">
-                    {studio.caption || "Write a caption for your tour..."}
-                  </p>
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="px-2 py-0.5 rounded-[4px] bg-white/15 backdrop-blur-md text-[10px] font-semibold text-white">
-                      {studio.location}
-                    </span>
-                    {studio.showPricePill && (
-                      <span className="px-2 py-0.5 rounded-[4px] bg-[var(--accent)] text-[10px] font-bold text-white">
-                        {studio.propertyTag.split("·")[0]?.trim()}
-                      </span>
-                    )}
-                  </div>
-                </div>
               </div>
-            </div>
 
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
-                  Cover & Sample Clips
-                </span>
-                <span className="text-[11px] font-bold text-[var(--accent)] tabular">
-                  Trim: 0:00 – 0:{String(studio.trimEnd).padStart(2, "0")}
-                </span>
-              </div>
-              <div className="grid grid-cols-4 gap-2">
-                {SAMPLE_STUDIO_CLIPS.map((clip, idx) => {
-                  const active = !studio.customFileUrl && studio.selectedClipIndex === idx;
+              <nav
+                aria-label="Upload step progress"
+                className="relative grid grid-cols-4 gap-3 pt-1"
+              >
+                {UPLOAD_STEPS.map((item, idx) => {
+                  const unlocked = item.step <= flow.unlockedStep;
+                  const active = item.step === flow.activeStep;
+                  const done = item.step < flow.unlockedStep && !active;
                   return (
                     <button
-                      key={clip.id}
+                      key={item.code}
                       type="button"
-                      onClick={() => {
-                        studio.clearCustomFile();
-                        studio.setSelectedClipIndex(idx);
-                        studio.setCoverIndex(idx);
-                      }}
-                      className={`relative aspect-video rounded-[4px] overflow-hidden border transition cursor-pointer ${
+                      disabled={!unlocked}
+                      onClick={() => flow.selectStep(item.step)}
+                      className={`group relative px-3.5 py-2.5 rounded-[4px] border text-left transition flex items-center gap-3 ${
                         active
-                          ? "border-[var(--accent)] ring-2 ring-[var(--accent)]/35"
-                          : "border-[var(--border-subtle)] opacity-80 hover:opacity-100"
+                          ? "bg-[var(--accent-soft)] border-[var(--accent)] cursor-pointer"
+                          : done
+                            ? "rv-glass-tile border-[var(--border-strong)] hover:border-[var(--accent-border)] cursor-pointer"
+                            : unlocked
+                              ? "rv-glass-tile border-[var(--border-subtle)] hover:border-[var(--border-strong)] cursor-pointer"
+                              : "bg-transparent border-[var(--border-subtle)] opacity-45 cursor-not-allowed"
                       }`}
                     >
-                      <img
-                        src={clip.poster}
-                        alt={clip.label}
-                        className="w-full h-full object-cover"
-                      />
-                      <span className="absolute inset-x-0 bottom-0 px-1 py-0.5 bg-black/65 text-[9px] font-semibold text-white truncate">
-                        {clip.label}
+                      <span
+                        className={`w-7 h-7 rounded-full text-[11px] font-extrabold grid place-items-center shrink-0 tabular ${
+                          active
+                            ? "rv-accent-fill text-white"
+                            : done
+                              ? "bg-[var(--emerald-soft)] text-[var(--emerald)]"
+                              : "bg-[var(--bg-chip)] text-[var(--text-secondary)]"
+                        }`}
+                      >
+                        {done ? <Icon name="check" size={13} /> : item.code}
                       </span>
+                      <div className="min-w-0 flex-1">
+                        <span
+                          className={`block text-[9.5px] font-bold uppercase tracking-[0.14em] ${
+                            active ? "text-[var(--accent)]" : "text-[var(--text-tertiary)]"
+                          }`}
+                        >
+                          Step {idx + 1}
+                        </span>
+                        <span className="block text-[12.5px] font-bold text-[var(--text-primary)] truncate">
+                          {item.label}
+                        </span>
+                      </div>
                     </button>
                   );
                 })}
-              </div>
-              <input
-                type="range"
-                min={15}
-                max={60}
-                step={1}
-                value={studio.trimEnd}
-                onChange={(e) => studio.setTrimEnd(Number(e.target.value))}
-                aria-label="Trim clip duration"
-                className="rv-liquid-range w-full cursor-pointer"
-              />
-            </div>
-          </div>
+              </nav>
+            </header>
 
-          <div className="xl:col-span-7 ios-card p-5 lg:p-6 space-y-5">
-            {studio.publishState === "done" ? (
-              <div className="py-16 text-center space-y-3">
-                <div className="w-16 h-16 mx-auto rounded-full bg-[var(--emerald-soft)] text-[var(--emerald)] grid place-items-center">
-                  <Icon name="checkCircle" size={34} />
-                </div>
-                <h2 className="ios-section-title text-[22px]">Your video has been shared</h2>
-                <p className="text-[13px] text-[var(--text-secondary)]">
-                  Opening your Studio Library…
-                </p>
-              </div>
-            ) : studio.publishState === "uploading" ? (
-              <div className="py-20 text-center space-y-3">
-                <div className="inline-flex gap-2">
-                  <span className="w-3 h-3 rounded-full bg-[var(--accent)] animate-bounce" />
-                  <span className="w-3 h-3 rounded-full bg-[var(--accent)] animate-bounce [animation-delay:120ms]" />
-                  <span className="w-3 h-3 rounded-full bg-[var(--accent)] animate-bounce [animation-delay:240ms]" />
-                </div>
-                <p className="text-[14px] font-semibold text-[var(--text-primary)]">
-                  Processing HD stream & publishing reel…
-                </p>
-              </div>
-            ) : (
-              <>
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
-                      Caption & Tour Story
-                    </span>
-                    <span className="text-[11px] text-[var(--text-tertiary)] tabular">
-                      {studio.caption.length} / 2,200
-                    </span>
-                  </div>
-                  <textarea
-                    rows={4}
-                    maxLength={2200}
-                    value={studio.caption}
-                    onChange={(e) => studio.setCaption(e.target.value)}
-                    placeholder="Write a caption, highlight architectural details, pricing context or neighbourhood notes…"
-                    className="w-full p-3.5 rounded-[4px] bg-[var(--bg-subtle)] border border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none text-[13.5px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] resize-none"
-                  />
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    {STUDIO_HASHTAGS.map((tag) => (
+            {/* Split Workspace: LEFT = Updated Info (Live Preview + Dossier), RIGHT = Working Info (Active Step) */}
+            <div className="grid grid-cols-1 lg:grid-cols-[380px_minmax(0,1fr)] gap-6 items-start">
+              {/* LEFT SIDE: Updated Info */}
+              <aside aria-label="Updated film info" className="lg:sticky lg:top-6 space-y-4">
+                <div className="ios-card p-3 rounded-[4px] space-y-3">
+                  <div className="relative rounded-[4px] overflow-hidden bg-[#08090d] border border-white/10 shadow-[var(--shadow-lg)]">
+                    <video
+                      ref={previewVideoRef}
+                      key={flow.video.url}
+                      src={flow.video.url}
+                      autoPlay
+                      loop
+                      muted={flow.mutedPreview}
+                      playsInline
+                      onClick={togglePreviewPlay}
+                      onLoadedMetadata={(e) => {
+                        const v = e.currentTarget;
+                        flow.handleVideoMetadata(v.duration, v.videoWidth, v.videoHeight);
+                      }}
+                      className={`w-full object-cover cursor-pointer transition-all duration-300 ${
+                        isVertical ? "aspect-[9/16] max-h-[420px]" : "aspect-video"
+                      }`}
+                    />
+
+                    <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 pointer-events-none">
+                      <span className="px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-[10px] font-bold tracking-wider uppercase text-white inline-flex items-center gap-1.5">
+                        <Icon name={activeFormatMeta.icon} size={11} className="text-[#c81e32]" />
+                        <span>{activeFormatMeta.aspectLabel}</span>
+                      </span>
+
                       <button
-                        key={tag}
                         type="button"
-                        onClick={() => studio.appendHashtag(tag)}
-                        className="px-2.5 py-1 rounded-full rv-glass-pill text-[11px] font-semibold text-[var(--text-secondary)] hover:text-[var(--accent)] hover:border-[var(--accent-border)] transition cursor-pointer"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          flow.setMutedPreview((m) => !m);
+                        }}
+                        aria-label={flow.mutedPreview ? "Unmute preview" : "Mute preview"}
+                        className="pointer-events-auto w-8 h-8 rounded-full bg-black/55 hover:bg-black/80 backdrop-blur-md border border-white/20 text-white grid place-items-center cursor-pointer transition"
                       >
-                        {tag}
+                        <Icon name={flow.mutedPreview ? "mute" : "volume"} size={15} />
                       </button>
-                    ))}
+                    </div>
+
+                    {paused && (
+                      <button
+                        type="button"
+                        onClick={togglePreviewPlay}
+                        aria-label="Play preview"
+                        className="absolute inset-0 m-auto w-13 h-13 rounded-full bg-black/55 backdrop-blur-xl border border-white/30 text-white grid place-items-center cursor-pointer"
+                      >
+                        <Icon name="playTriangle" size={26} />
+                      </button>
+                    )}
+
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 p-3.5 pt-10 bg-gradient-to-t from-black/88 via-black/40 to-transparent">
+                      <span className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-white/75 truncate">
+                        {flow.topic} · {flow.shortAddress}
+                      </span>
+                      <p className="text-[13.5px] font-bold text-white leading-snug line-clamp-2 mt-0.5">
+                        {flow.title.trim() || flow.video.name}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-3 divide-x divide-[var(--border-subtle)] text-center pt-0.5">
+                    <div className="px-2">
+                      <span className="block text-[9.5px] font-bold uppercase tracking-[0.12em] text-[var(--text-tertiary)]">
+                        Length
+                      </span>
+                      <strong className="block text-[12px] font-extrabold text-[var(--text-primary)] tabular mt-0.5">
+                        {formatDuration(flow.video.durationSec || flow.trimEnd)}
+                      </strong>
+                    </div>
+                    <div className="px-2">
+                      <span className="block text-[9.5px] font-bold uppercase tracking-[0.12em] text-[var(--text-tertiary)]">
+                        Quality
+                      </span>
+                      <strong className="block text-[12px] font-extrabold text-[var(--text-primary)] tabular mt-0.5">
+                        {flow.video.width && flow.video.height
+                          ? `${flow.video.width}×${flow.video.height}`
+                          : "HD Ready"}
+                      </strong>
+                    </div>
+                    <div className="px-2">
+                      <span className="block text-[9.5px] font-bold uppercase tracking-[0.12em] text-[var(--text-tertiary)]">
+                        Size
+                      </span>
+                      <strong className="block text-[12px] font-extrabold text-[var(--text-primary)] tabular mt-0.5">
+                        {formatFileSize(flow.video.sizeBytes)}
+                      </strong>
+                    </div>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <StudioGlassSelect
-                    label="Add Location"
-                    icon="pin"
-                    value={studio.location}
-                    options={STUDIO_LOCATIONS}
-                    onChange={studio.setLocation}
-                  />
+                {/* Live Updated Info Dossier */}
+                <div className="ios-card p-4 rounded-[4px] space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-tertiary)]">
+                      Updated Info
+                    </span>
+                    <span className="text-[10.5px] font-bold text-[var(--emerald)] tabular">
+                      {flow.unlockedStep} / 4 Ready
+                    </span>
+                  </div>
 
-                  <StudioGlassSelect
-                    label="Tag Property / Project"
-                    icon="building"
-                    value={studio.propertyTag}
-                    options={STUDIO_PROJECTS}
-                    onChange={studio.setPropertyTag}
-                  />
+                  <div className="space-y-2">
+                    <button
+                      type="button"
+                      onClick={() => flow.selectStep(1)}
+                      className={`w-full p-3 rounded-[4px] border text-left transition cursor-pointer ${
+                        flow.activeStep === 1
+                          ? "bg-[var(--accent-soft)] border-[var(--accent-border)]"
+                          : "rv-glass-tile border-[var(--border-subtle)] hover:border-[var(--border-strong)]"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--text-tertiary)]">
+                          01 · Format &amp; Cut
+                        </span>
+                        <span className="text-[10.5px] font-bold text-[var(--accent)]">
+                          {flow.activeStep === 1 ? "Editing" : "Edit"}
+                        </span>
+                      </div>
+                      <p className="text-[12.5px] font-bold text-[var(--text-primary)] mt-1">
+                        {activeFormatMeta.label} ({activeFormatMeta.aspectLabel})
+                      </p>
+                      <p className="text-[11px] text-[var(--text-secondary)] mt-0.5 tabular">
+                        Clip {formatDuration(flow.trimEnd)} · Cover at{" "}
+                        {formatDuration(flow.coverTime)}
+                      </p>
+                    </button>
+
+                    {flow.unlockedStep >= 2 && (
+                      <m.button
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.22, ease: RV_EASE }}
+                        type="button"
+                        onClick={() => flow.selectStep(2)}
+                        className={`w-full p-3 rounded-[4px] border text-left transition cursor-pointer ${
+                          flow.activeStep === 2
+                            ? "bg-[var(--accent-soft)] border-[var(--accent-border)]"
+                            : "rv-glass-tile border-[var(--border-subtle)] hover:border-[var(--border-strong)]"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--text-tertiary)]">
+                            02 · Title &amp; Channel
+                          </span>
+                          <span className="text-[10.5px] font-bold text-[var(--accent)]">
+                            {flow.activeStep === 2 ? "Editing" : "Edit"}
+                          </span>
+                        </div>
+                        <p className="text-[12.5px] font-bold text-[var(--text-primary)] truncate mt-1">
+                          {flow.title.trim() || "Untitled film"}
+                        </p>
+                        <p className="text-[11px] text-[var(--text-secondary)] truncate mt-0.5">
+                          Channel: <strong className="text-[var(--text-primary)]">{flow.topic}</strong>
+                        </p>
+                      </m.button>
+                    )}
+
+                    {flow.unlockedStep >= 3 && (
+                      <m.button
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.22, ease: RV_EASE }}
+                        type="button"
+                        onClick={() => flow.selectStep(3)}
+                        className={`w-full p-3 rounded-[4px] border text-left transition cursor-pointer ${
+                          flow.activeStep === 3
+                            ? "bg-[var(--accent-soft)] border-[var(--accent-border)]"
+                            : "rv-glass-tile border-[var(--border-subtle)] hover:border-[var(--border-strong)]"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--text-tertiary)]">
+                            03 · Complete Address
+                          </span>
+                          <span className="text-[10.5px] font-bold text-[var(--accent)]">
+                            {flow.activeStep === 3 ? "Editing" : "Edit"}
+                          </span>
+                        </div>
+                        <p className="text-[12px] font-semibold text-[var(--text-primary)] leading-snug mt-1">
+                          {flow.completeAddress || "Add complete property address"}
+                        </p>
+                      </m.button>
+                    )}
+
+                    {flow.unlockedStep >= 4 && (
+                      <m.button
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.22, ease: RV_EASE }}
+                        type="button"
+                        onClick={() => flow.selectStep(4)}
+                        className={`w-full p-3 rounded-[4px] border text-left transition cursor-pointer ${
+                          flow.activeStep === 4
+                            ? "bg-[var(--accent-soft)] border-[var(--accent-border)]"
+                            : "rv-glass-tile border-[var(--border-subtle)] hover:border-[var(--border-strong)]"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--text-tertiary)]">
+                            04 · Final Release
+                          </span>
+                          <span className="text-[10.5px] font-bold text-[var(--accent)]">
+                            {flow.activeStep === 4 ? "Editing" : "Edit"}
+                          </span>
+                        </div>
+                        <p className="text-[12.5px] font-bold text-[var(--text-primary)] mt-1">
+                          {activeReleaseMeta.label}
+                          {flow.releaseMode === "scheduled"
+                            ? ` · ${flow.scheduleDate} ${flow.scheduleTime}`
+                            : ""}
+                        </p>
+                        <p className="text-[11px] text-[var(--text-secondary)] mt-0.5">
+                          {[
+                            flow.allowEnquiries && "Buyer Enquiries",
+                            flow.shareToCities && "City Discovery",
+                            flow.enableHdr && "4K HDR",
+                          ]
+                            .filter(Boolean)
+                            .join(" · ") || "Standard distribution"}
+                        </p>
+                      </m.button>
+                    )}
+                  </div>
                 </div>
+              </aside>
 
-                <div>
-                  <span className="block text-[11px] font-bold uppercase tracking-wider text-[var(--text-tertiary)] mb-2">
-                    Feed Topic Channel
-                  </span>
-                  <div className="flex flex-wrap gap-2">
-                    {STUDIO_TOPICS.map((t) => {
-                      const active = studio.topic === t;
-                      return (
+              {/* RIGHT SIDE: Active Working Info Workspace */}
+              <div aria-label="Current step workspace" className="min-w-0">
+                <AnimatePresence mode="wait">
+                  {flow.activeStep === 1 && (
+                    <m.div
+                      key="work-step-1"
+                      initial={{ opacity: 0, x: 14 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -12 }}
+                      transition={{ duration: 0.24, ease: RV_EASE }}
+                      className="ios-card p-7 rounded-[4px] space-y-6"
+                    >
+                      <div className="pb-4 border-b border-[var(--border-subtle)]">
+                        <span className="text-[10.5px] font-bold uppercase tracking-[0.18em] text-[var(--accent)] tabular">
+                          Working Step 01 · Format &amp; Cut
+                        </span>
+                        <h2 className="text-[24px] font-extrabold tracking-[-0.025em] text-[var(--text-primary)] mt-1">
+                          Frame your property film
+                        </h2>
+                        <p className="text-[13px] text-[var(--text-secondary)] mt-1">
+                          Confirm aspect ratio, trim duration, and select the opening cover frame.
+                        </p>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-3.5">
+                        {UPLOAD_FORMATS.map((fmt) => {
+                          const active = flow.format === fmt.id;
+                          return (
+                            <button
+                              key={fmt.id}
+                              type="button"
+                              onClick={() => flow.setFormat(fmt.id)}
+                              className={`p-4 rounded-[4px] border text-left transition cursor-pointer ${
+                                active
+                                  ? "bg-[var(--accent-soft)] border-[var(--accent)] shadow-[0_0_0_2px_var(--accent-soft)]"
+                                  : "rv-glass-tile border-[var(--border-subtle)] hover:border-[var(--border-strong)]"
+                              }`}
+                            >
+                              <div className="flex items-center justify-between gap-2 mb-2.5">
+                                <span
+                                  className={`w-9 h-9 rounded-[4px] grid place-items-center ${
+                                    active
+                                      ? "rv-accent-fill text-white"
+                                      : "bg-[var(--bg-chip)] text-[var(--text-primary)]"
+                                  }`}
+                                >
+                                  <Icon name={fmt.icon} size={18} />
+                                </span>
+                                <span className="text-[10.5px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+                                  {fmt.aspectLabel}
+                                </span>
+                              </div>
+                              <strong className="block text-[14.5px] font-extrabold text-[var(--text-primary)]">
+                                {fmt.label}
+                              </strong>
+                              <span className="block text-[12px] text-[var(--text-secondary)] mt-0.5">
+                                {fmt.hint}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div className="p-4 rounded-[4px] rv-glass-tile space-y-3">
+                          <div className="flex items-center justify-between text-[12px] font-bold">
+                            <span className="text-[var(--text-secondary)]">Clip Length</span>
+                            <span className="text-[var(--accent)] tabular">
+                              {formatDuration(flow.trimEnd)}
+                            </span>
+                          </div>
+                          <input
+                            type="range"
+                            min={5}
+                            max={flow.maxTrim}
+                            value={Math.min(flow.trimEnd, flow.maxTrim)}
+                            onChange={(e) => flow.setTrimEnd(Number(e.target.value))}
+                            aria-label="Clip duration"
+                            className="w-full h-1.5 accent-[var(--accent)] cursor-pointer"
+                          />
+                        </div>
+
+                        <div className="p-4 rounded-[4px] rv-glass-tile space-y-3">
+                          <div className="flex items-center justify-between text-[12px] font-bold">
+                            <span className="text-[var(--text-secondary)]">Cover Frame</span>
+                            <span className="text-[var(--accent)] tabular">
+                              {formatDuration(flow.coverTime)}
+                            </span>
+                          </div>
+                          <input
+                            type="range"
+                            min={0}
+                            max={Math.max(1, flow.maxTrim)}
+                            value={Math.min(flow.coverTime, flow.maxTrim)}
+                            onChange={(e) => seekCoverFrame(Number(e.target.value))}
+                            aria-label="Cover frame timestamp"
+                            className="w-full h-1.5 accent-[var(--accent)] cursor-pointer"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex justify-end pt-3 border-t border-[var(--border-subtle)]">
                         <button
-                          key={t}
                           type="button"
-                          onClick={() => studio.setTopic(t)}
-                          className={`h-9 px-3.5 rounded-full text-[12px] font-semibold border transition rv-pressable cursor-pointer ${
-                            active
-                              ? "rv-accent-fill border-transparent text-white font-bold"
-                              : "rv-glass-pill text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                          }`}
+                          onClick={() => flow.advanceToStep(2)}
+                          className="h-11 px-6 rounded-full rv-accent-fill text-white text-[13px] font-bold inline-flex items-center gap-2 cursor-pointer rv-pressable shadow-[var(--accent-glow)]"
                         >
-                          {t}
+                          <span>Continue to Title &amp; Story</span>
+                          <Icon name="arrow" size={15} />
                         </button>
-                      );
-                    })}
-                  </div>
-                </div>
+                      </div>
+                    </m.div>
+                  )}
 
-                <div className="space-y-2">
-                  <span className="block text-[11px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
-                    Post & Audience Settings
-                  </span>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                    <StudioSwitchRow
-                      label="Show Property Tag Pill"
-                      hint="Link project card directly on video"
-                      checked={studio.showPricePill}
-                      onToggle={() => studio.setShowPricePill((v) => !v)}
-                    />
-                    <StudioSwitchRow
-                      label="Direct Buyer Enquiries"
-                      hint="Allow viewers to request visits"
-                      checked={studio.allowEnquiries}
-                      onToggle={() => studio.setAllowEnquiries((v) => !v)}
-                    />
-                    <StudioSwitchRow
-                      label="Cross-Post to Cities"
-                      hint="Feature in Across Cities explorer"
-                      checked={studio.shareToCities}
-                      onToggle={() => studio.setShareToCities((v) => !v)}
-                    />
-                    <StudioSwitchRow
-                      label="Hide Like & View Counts"
-                      hint="Display clean viewer stats later"
-                      checked={studio.hideCounts}
-                      onToggle={() => studio.setHideCounts((v) => !v)}
-                    />
-                  </div>
-                </div>
+                  {flow.activeStep === 2 && (
+                    <m.div
+                      key="work-step-2"
+                      initial={{ opacity: 0, x: 14 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -12 }}
+                      transition={{ duration: 0.24, ease: RV_EASE }}
+                      className="ios-card p-7 rounded-[4px] space-y-6"
+                    >
+                      <div className="pb-4 border-b border-[var(--border-subtle)]">
+                        <span className="text-[10.5px] font-bold uppercase tracking-[0.18em] text-[var(--accent)] tabular">
+                          Working Step 02 · Title &amp; Story
+                        </span>
+                        <h2 className="text-[24px] font-extrabold tracking-[-0.025em] text-[var(--text-primary)] mt-1">
+                          Craft the editorial narrative
+                        </h2>
+                        <p className="text-[13px] text-[var(--text-secondary)] mt-1">
+                          Title your film, highlight architectural notes, and choose or create an
+                          Editorial Channel.
+                        </p>
+                      </div>
 
-                <div className="pt-4 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3">
-                  <span className="text-[12px] text-[var(--text-secondary)]">
-                    Posting to <strong>{studio.topic}</strong> · {studio.location}
-                  </span>
-                  <div className="flex items-center gap-2.5 ml-auto">
-                    <button
-                      type="button"
-                      onClick={studio.saveDraft}
-                      className="btn-ios-secondary !min-h-[40px] px-4 text-[13px]"
+                      <div className="space-y-5">
+                        <div>
+                          <label
+                            htmlFor="atelier-film-title"
+                            className="block text-[10.5px] font-bold uppercase tracking-[0.14em] text-[var(--text-tertiary)] mb-2"
+                          >
+                            Film Title
+                          </label>
+                          <input
+                            id="atelier-film-title"
+                            type="text"
+                            value={flow.title}
+                            onChange={(e) => flow.setTitle(e.target.value)}
+                            placeholder="e.g. Golden Hour Across the 42nd Floor Sky Deck"
+                            className="w-full h-11 px-3.5 rounded-[4px] rv-glass-tile border border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none text-[13.5px] font-semibold text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)]"
+                          />
+                        </div>
+
+                        <div>
+                          <div className="flex items-center justify-between mb-2">
+                            <label
+                              htmlFor="atelier-film-caption"
+                              className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[var(--text-tertiary)]"
+                            >
+                              Description &amp; Highlights
+                            </label>
+                            <span className="text-[11px] font-semibold text-[var(--text-tertiary)] tabular">
+                              {flow.caption.length} / 280
+                            </span>
+                          </div>
+                          <textarea
+                            id="atelier-film-caption"
+                            rows={3}
+                            maxLength={280}
+                            value={flow.caption}
+                            onChange={(e) => flow.setCaption(e.target.value)}
+                            placeholder="Highlight architectural details, natural light, carpet area, or views…"
+                            className="w-full p-3.5 rounded-[4px] rv-glass-tile border border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] resize-none leading-relaxed"
+                          />
+                          <div className="flex flex-wrap gap-1.5 mt-2.5">
+                            {STUDIO_HASHTAGS.map((tag) => (
+                              <button
+                                key={tag}
+                                type="button"
+                                onClick={() => flow.appendHashtag(tag)}
+                                className="h-7 px-2.5 rounded-full rv-glass-pill text-[11px] font-semibold text-[var(--text-secondary)] hover:text-[var(--accent)] hover:border-[var(--accent-border)] cursor-pointer transition"
+                              >
+                                {tag}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="space-y-2.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[var(--text-tertiary)]">
+                              Editorial Channel
+                            </span>
+                            <span className="text-[11px] text-[var(--text-tertiary)]">
+                              Select or create your own
+                            </span>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-2">
+                            {flow.channels.map((ch) => {
+                              const active = flow.topic === ch;
+                              const isCustom = flow.customChannels.includes(ch);
+                              return (
+                                <div key={ch} className="inline-flex items-center">
+                                  <button
+                                    type="button"
+                                    onClick={() => flow.setTopic(ch)}
+                                    className={`h-9 px-4 text-[12.5px] font-bold transition cursor-pointer inline-flex items-center gap-1.5 ${
+                                      isCustom ? "rounded-l-full pr-2.5" : "rounded-full"
+                                    } ${
+                                      active
+                                        ? "rv-accent-fill text-white border-0"
+                                        : "rv-glass-pill text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                                    }`}
+                                  >
+                                    <span>{ch}</span>
+                                  </button>
+                                  {isCustom && (
+                                    <button
+                                      type="button"
+                                      onClick={() => flow.removeCustomChannel(ch)}
+                                      aria-label={`Remove custom channel ${ch}`}
+                                      className={`h-9 pr-2.5 pl-1 rounded-r-full transition cursor-pointer grid place-items-center ${
+                                        active
+                                          ? "rv-accent-fill text-white/85 hover:text-white border-0"
+                                          : "rv-glass-pill border-l-0 text-[var(--text-tertiary)] hover:text-[var(--accent)]"
+                                      }`}
+                                    >
+                                      <Icon name="close" size={12} />
+                                    </button>
+                                  )}
+                                </div>
+                              );
+                            })}
+
+                            {!addingChannel ? (
+                              <button
+                                type="button"
+                                onClick={() => setAddingChannel(true)}
+                                className="h-9 px-3.5 rounded-full border border-dashed border-[var(--accent-border)] text-[12px] font-bold text-[var(--accent)] hover:bg-[var(--accent-soft)] inline-flex items-center gap-1.5 cursor-pointer transition"
+                              >
+                                <Icon name="plus" size={14} />
+                                <span>Create Channel</span>
+                              </button>
+                            ) : (
+                              <div className="inline-flex items-center gap-1.5 p-1 pl-3 rounded-full rv-glass-tile border border-[var(--accent)] shadow-[0_0_0_3px_var(--accent-soft)]">
+                                <input
+                                  type="text"
+                                  autoFocus
+                                  maxLength={28}
+                                  value={newChannelName}
+                                  onChange={(e) => setNewChannelName(e.target.value)}
+                                  onKeyDown={(e) => {
+                                    if (e.key === "Enter") {
+                                      e.preventDefault();
+                                      submitNewChannel();
+                                    } else if (e.key === "Escape") {
+                                      setAddingChannel(false);
+                                      setNewChannelName("");
+                                    }
+                                  }}
+                                  placeholder="Channel name…"
+                                  className="w-36 bg-transparent border-0 focus:outline-none text-[12.5px] font-semibold text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)]"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={submitNewChannel}
+                                  disabled={!newChannelName.trim()}
+                                  className="h-7 px-3 rounded-full rv-accent-fill text-white text-[11.5px] font-bold cursor-pointer disabled:opacity-45"
+                                >
+                                  Add
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setAddingChannel(false);
+                                    setNewChannelName("");
+                                  }}
+                                  aria-label="Cancel new channel"
+                                  className="w-7 h-7 rounded-full hover:bg-[var(--bg-chip)] text-[var(--text-tertiary)] grid place-items-center cursor-pointer"
+                                >
+                                  <Icon name="close" size={13} />
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between pt-3 border-t border-[var(--border-subtle)]">
+                        <button
+                          type="button"
+                          onClick={() => flow.selectStep(1)}
+                          className="h-10 px-4 rounded-full rv-glass-pill text-[12.5px] font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer transition"
+                        >
+                          <Icon name="back" size={13} />
+                          <span>Back</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => flow.advanceToStep(3)}
+                          className="h-11 px-6 rounded-full rv-accent-fill text-white text-[13px] font-bold inline-flex items-center gap-2 cursor-pointer rv-pressable shadow-[var(--accent-glow)]"
+                        >
+                          <span>Continue to Property &amp; Address</span>
+                          <Icon name="arrow" size={15} />
+                        </button>
+                      </div>
+                    </m.div>
+                  )}
+
+                  {flow.activeStep === 3 && (
+                    <m.div
+                      key="work-step-3"
+                      initial={{ opacity: 0, x: 14 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -12 }}
+                      transition={{ duration: 0.24, ease: RV_EASE }}
+                      className="ios-card p-7 rounded-[4px] space-y-6"
                     >
-                      Save Draft
-                    </button>
-                    <button
-                      type="button"
-                      onClick={studio.publishVideo}
-                      className="btn-ios-primary !min-h-[40px] px-5 text-[13px]"
+                      <div className="pb-4 border-b border-[var(--border-subtle)]">
+                        <span className="text-[10.5px] font-bold uppercase tracking-[0.18em] text-[var(--accent)] tabular">
+                          Working Step 03 · Property &amp; Address
+                        </span>
+                        <h2 className="text-[24px] font-extrabold tracking-[-0.025em] text-[var(--text-primary)] mt-1">
+                          Connect this film to a listing
+                        </h2>
+                        <p className="text-[13px] text-[var(--text-secondary)] mt-1">
+                          Pick a saved residence to prefill, or customise every line of the
+                          complete property address below.
+                        </p>
+                      </div>
+
+                      <AtelierPresetSelect
+                        value={flow.selectedPresetId}
+                        onSelect={flow.applyAddressPreset}
+                      />
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div className="sm:col-span-2">
+                          <label
+                            htmlFor="addr-building"
+                            className="block text-[10.5px] font-bold uppercase tracking-[0.14em] text-[var(--text-tertiary)] mb-1.5"
+                          >
+                            Property / Building Name
+                          </label>
+                          <input
+                            id="addr-building"
+                            type="text"
+                            value={flow.address.building}
+                            onChange={(e) => flow.updateAddressField("building", e.target.value)}
+                            placeholder="e.g. Aurelia Residences, Tower B"
+                            className="w-full h-11 px-3.5 rounded-[4px] rv-glass-tile border border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none text-[13px] font-semibold text-[var(--text-primary)]"
+                          />
+                        </div>
+
+                        <div className="sm:col-span-2">
+                          <label
+                            htmlFor="addr-street"
+                            className="block text-[10.5px] font-bold uppercase tracking-[0.14em] text-[var(--text-tertiary)] mb-1.5"
+                          >
+                            Street Address &amp; Landmark
+                          </label>
+                          <input
+                            id="addr-street"
+                            type="text"
+                            value={flow.address.street}
+                            onChange={(e) => flow.updateAddressField("street", e.target.value)}
+                            placeholder="e.g. Dr. Annie Besant Road, Sea Face Frontage"
+                            className="w-full h-11 px-3.5 rounded-[4px] rv-glass-tile border border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none text-[13px] font-semibold text-[var(--text-primary)]"
+                          />
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor="addr-locality"
+                            className="block text-[10.5px] font-bold uppercase tracking-[0.14em] text-[var(--text-tertiary)] mb-1.5"
+                          >
+                            Locality / Micro-Market
+                          </label>
+                          <input
+                            id="addr-locality"
+                            type="text"
+                            value={flow.address.locality}
+                            onChange={(e) => flow.updateAddressField("locality", e.target.value)}
+                            placeholder="e.g. Worli"
+                            className="w-full h-11 px-3.5 rounded-[4px] rv-glass-tile border border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none text-[13px] font-semibold text-[var(--text-primary)]"
+                          />
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor="addr-city"
+                            className="block text-[10.5px] font-bold uppercase tracking-[0.14em] text-[var(--text-tertiary)] mb-1.5"
+                          >
+                            City
+                          </label>
+                          <input
+                            id="addr-city"
+                            type="text"
+                            value={flow.address.city}
+                            onChange={(e) => flow.updateAddressField("city", e.target.value)}
+                            placeholder="e.g. Mumbai"
+                            className="w-full h-11 px-3.5 rounded-[4px] rv-glass-tile border border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none text-[13px] font-semibold text-[var(--text-primary)]"
+                          />
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor="addr-state"
+                            className="block text-[10.5px] font-bold uppercase tracking-[0.14em] text-[var(--text-tertiary)] mb-1.5"
+                          >
+                            State / Region
+                          </label>
+                          <input
+                            id="addr-state"
+                            type="text"
+                            value={flow.address.state}
+                            onChange={(e) => flow.updateAddressField("state", e.target.value)}
+                            placeholder="e.g. Maharashtra"
+                            className="w-full h-11 px-3.5 rounded-[4px] rv-glass-tile border border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none text-[13px] font-semibold text-[var(--text-primary)]"
+                          />
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor="addr-pin"
+                            className="block text-[10.5px] font-bold uppercase tracking-[0.14em] text-[var(--text-tertiary)] mb-1.5"
+                          >
+                            PIN / Postal Code
+                          </label>
+                          <input
+                            id="addr-pin"
+                            type="text"
+                            value={flow.address.postalCode}
+                            onChange={(e) => flow.updateAddressField("postalCode", e.target.value)}
+                            placeholder="e.g. 400018"
+                            className="w-full h-11 px-3.5 rounded-[4px] rv-glass-tile border border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none text-[13px] font-semibold text-[var(--text-primary)] tabular"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="p-4 rounded-[4px] border border-[var(--accent-border)] bg-[var(--accent-soft)]/50 flex items-start gap-3">
+                        <span className="w-8 h-8 rounded-full rv-accent-fill text-white grid place-items-center shrink-0 mt-0.5">
+                          <Icon name="pin" size={15} />
+                        </span>
+                        <div className="min-w-0">
+                          <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
+                            Complete Listing Address Preview
+                          </span>
+                          <p className="text-[13px] font-bold text-[var(--text-primary)] leading-snug mt-0.5">
+                            {flow.completeAddress || "Enter property address details above"}
+                          </p>
+                        </div>
+                      </div>
+
+                      <AtelierSwitch
+                        label="Display Verified Price Badge"
+                        hint="Pin the RERA starting price cleanly on the video overlay"
+                        checked={flow.showPricePill}
+                        onToggle={() => flow.setShowPricePill((v) => !v)}
+                      />
+
+                      <div className="flex items-center justify-between pt-3 border-t border-[var(--border-subtle)]">
+                        <button
+                          type="button"
+                          onClick={() => flow.selectStep(2)}
+                          className="h-10 px-4 rounded-full rv-glass-pill text-[12.5px] font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer transition"
+                        >
+                          <Icon name="back" size={13} />
+                          <span>Back</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => flow.advanceToStep(4)}
+                          className="h-11 px-6 rounded-full rv-accent-fill text-white text-[13px] font-bold inline-flex items-center gap-2 cursor-pointer rv-pressable shadow-[var(--accent-glow)]"
+                        >
+                          <span>Continue to Final Release</span>
+                          <Icon name="arrow" size={15} />
+                        </button>
+                      </div>
+                    </m.div>
+                  )}
+
+                  {flow.activeStep === 4 && (
+                    <m.div
+                      key="work-step-4"
+                      initial={{ opacity: 0, x: 14 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -12 }}
+                      transition={{ duration: 0.24, ease: RV_EASE }}
+                      className="ios-card p-7 rounded-[4px] space-y-6"
                     >
-                      <span>Share Video</span>
-                      <Icon name="arrow" size={16} />
-                    </button>
-                  </div>
-                </div>
-              </>
-            )}
-          </div>
-        </GlassReveal>
-      )}
+                      <div className="pb-4 border-b border-[var(--border-subtle)]">
+                        <span className="text-[10.5px] font-bold uppercase tracking-[0.18em] text-[var(--accent)] tabular">
+                          Working Step 04 · Final Preferences &amp; Release
+                        </span>
+                        <h2 className="text-[24px] font-extrabold tracking-[-0.025em] text-[var(--text-primary)] mt-1">
+                          Audience, quality &amp; premiere
+                        </h2>
+                        <p className="text-[13px] text-[var(--text-secondary)] mt-1">
+                          Choose who sees this property film and confirm your pre-release manifest.
+                        </p>
+                      </div>
+
+                      <div className="space-y-3">
+                        <span className="block text-[10.5px] font-bold uppercase tracking-[0.14em] text-[var(--text-tertiary)]">
+                          Release Mode
+                        </span>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                          {RELEASE_MODES.map((mode) => {
+                            const active = flow.releaseMode === mode.id;
+                            return (
+                              <button
+                                key={mode.id}
+                                type="button"
+                                onClick={() => flow.setReleaseMode(mode.id)}
+                                className={`p-4 rounded-[4px] border text-left transition cursor-pointer ${
+                                  active
+                                    ? "bg-[var(--accent-soft)] border-[var(--accent)] shadow-[0_0_0_2px_var(--accent-soft)]"
+                                    : "rv-glass-tile border-[var(--border-subtle)] hover:border-[var(--border-strong)]"
+                                }`}
+                              >
+                                <span
+                                  className={`inline-block px-2 py-0.5 rounded-full text-[9.5px] font-bold uppercase tracking-wider mb-2 ${
+                                    active
+                                      ? "rv-accent-fill text-white"
+                                      : "bg-[var(--bg-chip)] text-[var(--text-tertiary)]"
+                                  }`}
+                                >
+                                  {mode.badge}
+                                </span>
+                                <strong className="block text-[13.5px] font-extrabold text-[var(--text-primary)]">
+                                  {mode.label}
+                                </strong>
+                                <span className="block text-[11px] text-[var(--text-secondary)] mt-1 leading-snug">
+                                  {mode.hint}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        {flow.releaseMode === "scheduled" && (
+                          <div className="grid grid-cols-2 gap-3 p-4 rounded-[4px] rv-glass-tile border border-[var(--accent-border)]">
+                            <div>
+                              <label
+                                htmlFor="release-date"
+                                className="block text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--text-tertiary)] mb-1.5"
+                              >
+                                Premiere Date
+                              </label>
+                              <input
+                                id="release-date"
+                                type="date"
+                                value={flow.scheduleDate}
+                                onChange={(e) => flow.setScheduleDate(e.target.value)}
+                                className="w-full h-10 px-3 rounded-[4px] bg-[var(--bg-page)] border border-[var(--border-strong)] text-[12.5px] font-semibold text-[var(--text-primary)]"
+                              />
+                            </div>
+                            <div>
+                              <label
+                                htmlFor="release-time"
+                                className="block text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--text-tertiary)] mb-1.5"
+                              >
+                                Premiere Time
+                              </label>
+                              <input
+                                id="release-time"
+                                type="time"
+                                value={flow.scheduleTime}
+                                onChange={(e) => flow.setScheduleTime(e.target.value)}
+                                className="w-full h-10 px-3 rounded-[4px] bg-[var(--bg-page)] border border-[var(--border-strong)] text-[12.5px] font-semibold text-[var(--text-primary)]"
+                              />
+                            </div>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="space-y-2.5">
+                        <span className="block text-[10.5px] font-bold uppercase tracking-[0.14em] text-[var(--text-tertiary)]">
+                          Distribution &amp; Playback Controls
+                        </span>
+                        <AtelierSwitch
+                          label="Allow Direct Buyer Enquiries"
+                          hint="Show instant enquiry CTA alongside the residence details"
+                          checked={flow.allowEnquiries}
+                          onToggle={() => flow.setAllowEnquiries((v) => !v)}
+                        />
+                        <AtelierSwitch
+                          label="Feature in City Discovery"
+                          hint={`Eligible for ${flow.shortAddress} curated feed and visual search`}
+                          checked={flow.shareToCities}
+                          onToggle={() => flow.setShareToCities((v) => !v)}
+                        />
+                        <AtelierSwitch
+                          label="4K HDR Adaptive Streaming"
+                          hint="Deliver lossless architectural color fidelity across devices"
+                          checked={flow.enableHdr}
+                          onToggle={() => flow.setEnableHdr((v) => !v)}
+                        />
+                        <AtelierSwitch
+                          label="Hide Public View Counter"
+                          hint="Keep engagement metrics visible only in your private studio"
+                          checked={flow.hideCounts}
+                          onToggle={() => flow.setHideCounts((v) => !v)}
+                        />
+                      </div>
+
+                      <div className="p-4 rounded-[4px] border border-[var(--border-strong)] bg-[var(--bg-glass-tile)] space-y-2.5">
+                        <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--text-tertiary)]">
+                          Pre-Release Manifest
+                        </span>
+                        <div className="grid grid-cols-2 gap-x-6 gap-y-2 text-[12px]">
+                          <div>
+                            <span className="text-[var(--text-tertiary)]">Film: </span>
+                            <strong className="text-[var(--text-primary)]">
+                              {flow.title.trim() || flow.video.name}
+                            </strong>
+                          </div>
+                          <div>
+                            <span className="text-[var(--text-tertiary)]">Channel: </span>
+                            <strong className="text-[var(--text-primary)]">{flow.topic}</strong>
+                          </div>
+                          <div className="col-span-2">
+                            <span className="text-[var(--text-tertiary)]">Address: </span>
+                            <strong className="text-[var(--text-primary)]">
+                              {flow.completeAddress}
+                            </strong>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between pt-3 border-t border-[var(--border-subtle)]">
+                        <button
+                          type="button"
+                          onClick={() => flow.selectStep(3)}
+                          className="h-10 px-4 rounded-full rv-glass-pill text-[12.5px] font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer transition"
+                        >
+                          <Icon name="back" size={13} />
+                          <span>Back</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={flow.publishVideo}
+                          className="h-11 px-8 rounded-full rv-accent-fill text-white text-[13.5px] font-extrabold inline-flex items-center gap-2 shadow-[var(--accent-glow)] cursor-pointer rv-pressable"
+                        >
+                          <span>
+                            {flow.releaseMode === "scheduled" ? "Schedule & Upload Film" : "Publish Film"}
+                          </span>
+                          <Icon name="arrow" size={16} />
+                        </button>
+                      </div>
+                    </m.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            </div>
+          </m.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

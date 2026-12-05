@@ -402,7 +402,7 @@ export function MobileDiscover({
                   }}
                   className="absolute bottom-1.5 left-1.5 h-7 px-2.5 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-white text-[10.5px] font-semibold inline-flex items-center gap-1 tabular"
                 >
-                  <Icon name="playTriangle" size={10} />
+                  <Icon name="playTriangle" size={10} className="text-[#c81e32]" />
                   <span>Tour · {item.duration}</span>
                 </button>
               </div>

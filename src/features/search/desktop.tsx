@@ -122,7 +122,7 @@ export function DesktopSearch({
 
                     <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 z-10">
                       <span className="px-2 py-0.5 rounded-full bg-black/45 backdrop-blur-md border border-white/15 text-[9.5px] font-bold tracking-wider uppercase text-white inline-flex items-center gap-1">
-                        <Icon name="play" size={10} className="text-[#ffa3aa]" />
+                        <Icon name="play" size={10} className="text-[#c81e32]" />
                         <span>{item.duration}</span>
                       </span>
 

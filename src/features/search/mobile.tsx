@@ -118,7 +118,7 @@ export function MobileSearch({
 
                   <div className="absolute top-2 left-2 right-2 flex items-center justify-between gap-1.5 z-10">
                     <span className="px-1.5 py-0.5 rounded-full bg-black/45 backdrop-blur-md border border-white/15 text-[8.5px] font-bold tracking-wider uppercase text-white inline-flex items-center gap-1">
-                      <Icon name="play" size={8} className="text-[#ffa3aa]" />
+                      <Icon name="play" size={8} className="text-[#c81e32]" />
                       <span>{item.duration}</span>
                     </span>
 
