@@ -1,12 +1,12 @@
-import { useMemo, useState } from "react";
-import { m } from "framer-motion";
-import { Icon, RV_SPRING } from "../../components/common";
+import { useState } from "react";
+import { Icon } from "../../components/common";
+import { SearchPopup } from "./SearchPopup";
 import {
-  SEARCH_CATEGORIES,
   SEARCH_EXPLORE_GRID,
   useInfiniteExploreFeed,
   type SearchExploreItem,
   type SearchPageProps,
+  type SearchProfileItem,
 } from "./data";
 
 export function MobileSearch({
@@ -16,33 +16,23 @@ export function MobileSearch({
   onProject,
   onProperty,
   onLocation,
+  onExpert,
 }: SearchPageProps) {
   const [query, setQuery] = useState("");
-  const [activeCategory, setActiveCategory] = useState<string>("All");
+  const [isPopupOpen, setIsPopupOpen] = useState(false);
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return SEARCH_EXPLORE_GRID.filter((item) => {
-      const catMatch = activeCategory === "All" || item.category === activeCategory;
-      if (!catMatch) return false;
-      if (!q) return true;
-      return (
-        item.title.toLowerCase().includes(q) ||
-        item.meta.toLowerCase().includes(q) ||
-        item.type.toLowerCase().includes(q) ||
-        item.metric.toLowerCase().includes(q) ||
-        item.creator.toLowerCase().includes(q)
-      );
-    });
-  }, [activeCategory, query]);
+  const isShowingResults = isPopupOpen && query.trim().length > 0;
 
-  const filterKey =
-    query.trim().length > 0 || activeCategory !== "All" ? `${query}::${activeCategory}` : "";
   const { feedItems, loading, sentinelRef, isInfinite } = useInfiniteExploreFeed(
-    filtered,
-    filterKey,
+    SEARCH_EXPLORE_GRID,
+    "",
     6,
   );
+
+  const openProfile = (profile: SearchProfileItem) => {
+    if (profile.target === "expert" && onExpert) onExpert();
+    else onProject();
+  };
 
   const openItem = (item: SearchExploreItem) => {
     if (item.target === "video" && onVideo) {
@@ -63,83 +53,37 @@ export function MobileSearch({
 
   return (
     <section className="rv-page-mobile !pt-1.5 !px-2.5 !pb-[calc(var(--mobile-tabbar-h)+16px)] space-y-2.5">
-      <div className="ios-card p-2.5 space-y-2">
-        <div className="h-10 px-3 rounded-full rv-glass-tile border-[var(--border-strong)] focus-within:border-[var(--accent)] focus-within:shadow-[0_0_0_3px_var(--accent-soft)] flex items-center gap-2 transition">
-          <Icon name="search" size={17} className="text-[var(--accent)] shrink-0" />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Projects, reels, homes, localities…"
-            className="flex-1 bg-transparent border-0 focus:outline-none text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)]"
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => setQuery("")}
-              aria-label="Clear query"
-              className="w-6 h-6 rounded-full rv-glass-pill text-[var(--text-secondary)] grid place-items-center"
-            >
-              <Icon name="close" size={13} />
-            </button>
-          )}
-        </div>
-
-        <div
-          className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"
-          role="tablist"
-          aria-label="Filter explore results"
+      <div className="w-full">
+        <button
+          type="button"
+          onClick={() => setIsPopupOpen(true)}
+          aria-label="Open search"
+          className="w-full h-10 px-3.5 rounded-full rv-glass-pill border-[var(--border-strong)] flex items-center gap-2 text-left rv-pressable"
         >
-          {SEARCH_CATEGORIES.map((cat) => {
-            const active = activeCategory === cat;
-            return (
-              <button
-                key={cat}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setActiveCategory(cat)}
-                className={`relative isolate h-8 px-3 rounded-full text-[11.5px] font-semibold shrink-0 transition rv-pressable ${
-                  active
-                    ? "text-white font-bold border-0"
-                    : "rv-glass-pill text-[var(--text-secondary)]"
-                }`}
-              >
-                {active && (
-                  <m.span
-                    layoutId="search-mobile-cat"
-                    transition={RV_SPRING}
-                    className="absolute inset-0 z-0 pointer-events-none rounded-full rv-accent-fill"
-                  />
-                )}
-                <span className="relative z-10">{cat}</span>
-              </button>
-            );
-          })}
-        </div>
+          <Icon name="search" size={16} className="text-[var(--accent)] shrink-0" />
+          <span
+            className={`flex-1 text-[13px] truncate ${
+              query ? "text-[var(--text-primary)]" : "text-[var(--text-tertiary)]"
+            }`}
+          >
+            {query || "Search profiles or places…"}
+          </span>
+        </button>
       </div>
 
-      {feedItems.length === 0 ? (
-        <div className="ios-card p-5 text-center space-y-2">
-          <span className="w-9 h-9 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] grid place-items-center mx-auto">
-            <Icon name="search" size={18} />
-          </span>
-          <h2 className="font-bold text-[15px] text-[var(--text-primary)]">
-            No matching listings or reels
-          </h2>
-          <button
-            type="button"
-            onClick={() => {
-              setQuery("");
-              setActiveCategory("All");
-            }}
-            className="btn-ios-primary !min-h-[34px] px-3.5 text-[12px] mx-auto"
-          >
-            Reset Search
-          </button>
-        </div>
-      ) : (
+      <SearchPopup
+        isOpen={isPopupOpen}
+        query={query}
+        setQuery={setQuery}
+        onClose={() => setIsPopupOpen(false)}
+        onProfile={openProfile}
+        onPlace={onLocation}
+        compact
+      />
+
+      {!isShowingResults && feedItems.length > 0 && (
         <div className="space-y-2.5">
-          <div className="grid grid-cols-2 auto-rows-[168px] gap-2.5 grid-flow-dense">
+          <div className="grid grid-cols-2 auto-rows-[184px] gap-2 grid-flow-dense">
             {feedItems.map(({ item, renderKey }, idx) => {
               const useTall = feedItems.length >= 4 && (idx % 6 === 0 || idx % 6 === 4);
               const isSaved = saved?.has(item.id) ?? false;
@@ -167,11 +111,11 @@ export function MobileSearch({
                     loading="lazy"
                     className="w-full h-full object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/88 via-black/18 to-black/28 pointer-events-none" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-black/15 pointer-events-none" />
 
                   <div className="absolute top-2 left-2 right-2 flex items-center justify-between gap-1.5 z-10">
-                    <span className="px-2 py-0.5 rounded-full bg-black/50 backdrop-blur-md border border-white/20 text-[9px] font-bold tracking-wider uppercase text-white inline-flex items-center gap-1">
-                      {item.isReel && <Icon name="play" size={9} className="text-[#ffa3aa]" />}
+                    <span className="px-1.5 py-0.5 rounded-full bg-black/45 backdrop-blur-md border border-white/15 text-[8.5px] font-bold tracking-wider uppercase text-white inline-flex items-center gap-1">
+                      {item.isReel && <Icon name="play" size={8} className="text-[#ffa3aa]" />}
                       <span>{item.isReel ? item.duration : item.type}</span>
                     </span>
 
@@ -183,32 +127,32 @@ export function MobileSearch({
                           toggle(item.id);
                         }}
                         aria-label={isSaved ? "Remove from saved" : "Save item"}
-                        className={`w-7 h-7 rounded-full grid place-items-center backdrop-blur-xl border transition rv-pressable ${
+                        className={`w-6 h-6 rounded-full grid place-items-center backdrop-blur-md border transition rv-pressable ${
                           isSaved
                             ? "rv-save-fill border-white/60 text-white"
-                            : "bg-black/45 border-white/25 text-white"
+                            : "bg-black/40 border-white/20 text-white"
                         }`}
                       >
-                        <Icon name={isSaved ? "bookmarkFilled" : "bookmark"} size={13} />
+                        <Icon name={isSaved ? "bookmarkFilled" : "bookmark"} size={12} />
                       </button>
                     )}
                   </div>
 
-                  <div className="absolute inset-x-2 bottom-2 p-2 rounded-[8px] bg-black/45 backdrop-blur-xl border border-white/20 flex items-center justify-between gap-1.5 z-10">
+                  <div className="absolute inset-x-2 bottom-2 flex items-end justify-between gap-1.5 z-10">
                     <div className="min-w-0 flex-1">
-                      <span className="block text-[9.5px] font-bold text-[#ffa3aa] tabular truncate">
+                      <span className="block text-[9px] font-bold text-[#ffa3aa] tabular truncate drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]">
                         {item.metric}
                       </span>
-                      <h2 className="font-bold text-[11.5px] text-white leading-tight truncate">
+                      <h2 className="font-bold text-[11px] text-white leading-tight truncate drop-shadow-[0_1px_2px_rgba(0,0,0,0.7)]">
                         {item.title}
                       </h2>
                     </div>
 
                     <span
                       aria-hidden="true"
-                      className="w-6 h-6 rounded-full bg-white/20 backdrop-blur-xl border border-white/35 text-white grid place-items-center shrink-0"
+                      className="w-5 h-5 rounded-full bg-black/40 backdrop-blur-md border border-white/25 text-white grid place-items-center shrink-0"
                     >
-                      <Icon name="chevron" size={14} />
+                      <Icon name="chevron" size={12} />
                     </span>
                   </div>
                 </article>
@@ -217,9 +161,9 @@ export function MobileSearch({
           </div>
 
           {loading && (
-            <div className="grid grid-cols-2 gap-2.5" aria-label="Loading more explore items">
-              <div className="h-[168px] rv-skeleton rounded-[8px]" />
-              <div className="h-[168px] rv-skeleton rounded-[8px]" />
+            <div className="grid grid-cols-2 gap-2" aria-label="Loading more explore items">
+              <div className="h-[184px] rv-skeleton rounded-[8px]" />
+              <div className="h-[184px] rv-skeleton rounded-[8px]" />
             </div>
           )}
 

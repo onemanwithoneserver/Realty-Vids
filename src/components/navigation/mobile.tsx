@@ -1,7 +1,14 @@
 import { m } from "framer-motion";
 import { useViewport } from "../../lib/viewport";
-import { Brand, Icon, RV_SPRING } from "../common";
+import { Brand, Icon } from "../common";
 import { NavIcon, PRIMARY_NAV, USER_PROFILE, type NavigationProps } from "./data";
+
+const FOOTER_SLIDER_TRANSITION = {
+  type: "spring",
+  stiffness: 155,
+  damping: 24,
+  mass: 1.1,
+} as const;
 
 export function MobileTopBar({
   headerVisible,
@@ -85,7 +92,7 @@ export function MobileTabBar({
         aria-label={feedItem.label}
         title={feedItem.label}
         aria-current={isFeedActive ? "page" : undefined}
-        className={`group/nav pointer-events-auto w-[48px] h-[48px] rounded-full shrink-0 grid place-items-center transition-all duration-200 ${
+        className={`group/nav pointer-events-auto w-[48px] h-[48px] rounded-full shrink-0 grid place-items-center transition-all duration-500 ${
           isFeedActive
             ? "rv-accent-fill border border-white/35 scale-[1.03]"
             : "rv-liquid-dock text-[var(--text-primary)] hover:scale-[1.03]"
@@ -112,7 +119,7 @@ export function MobileTabBar({
               {isActive && (
                 <m.span
                   layoutId="ios-floating-tab-pill"
-                  transition={RV_SPRING}
+                  transition={FOOTER_SLIDER_TRANSITION}
                   className="absolute inset-0 z-0 pointer-events-none rounded-full rv-accent-fill"
                 />
               )}
@@ -140,7 +147,7 @@ export function MobileTabBar({
           {isNotificationsActive && (
             <m.span
               layoutId="ios-floating-tab-pill"
-              transition={RV_SPRING}
+              transition={FOOTER_SLIDER_TRANSITION}
               className="absolute inset-0 z-0 pointer-events-none rounded-full rv-accent-fill"
             />
           )}
@@ -169,7 +176,7 @@ export function MobileTabBar({
           {isProfileActive && (
             <m.span
               layoutId="ios-floating-tab-pill"
-              transition={RV_SPRING}
+              transition={FOOTER_SLIDER_TRANSITION}
               className="absolute inset-0 z-0 pointer-events-none rounded-full rv-accent-fill"
             />
           )}

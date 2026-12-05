@@ -167,15 +167,7 @@ export function MobileDiscover({
               <span className="relative z-10 inline-flex items-center">
                 <Icon name={item.icon} size={16} />
               </span>
-              <span className="relative z-10 inline-flex items-center gap-1.5">
-                {active && (
-                  <span
-                    className="w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_6px_rgba(255,255,255,0.85)]"
-                    aria-hidden="true"
-                  />
-                )}
-                {item.label}
-              </span>
+              <span className="relative z-10">{item.label}</span>
             </button>
           );
         })}

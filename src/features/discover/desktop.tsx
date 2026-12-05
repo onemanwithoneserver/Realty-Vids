@@ -90,15 +90,7 @@ export function DesktopDiscover({
                       className="absolute inset-0 z-0 pointer-events-none rounded-full rv-accent-fill"
                     />
                   )}
-                  <span className="relative z-10 inline-flex items-center gap-1.5">
-                    {active && (
-                      <span
-                        className="w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_6px_rgba(255,255,255,0.85)]"
-                        aria-hidden="true"
-                      />
-                    )}
-                    {item.id}
-                  </span>
+                  <span className="relative z-10">{item.id}</span>
                 </button>
               );
             })}
@@ -341,15 +333,7 @@ export function DesktopDiscover({
                 <span className="relative z-10 inline-flex items-center justify-center shrink-0">
                   <Icon name={item.icon} size={18} />
                 </span>
-                <span className="relative z-10 inline-flex items-center gap-1.5">
-                  {active && (
-                    <span
-                      className="w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_6px_rgba(255,255,255,0.85)]"
-                      aria-hidden="true"
-                    />
-                  )}
-                  {item.label}
-                </span>
+                <span className="relative z-10">{item.label}</span>
               </button>
             );
           })}

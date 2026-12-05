@@ -98,15 +98,7 @@ export function MobileInsights({ saved, toggle, onVideo, onExpert }: InsightsPro
                   className="absolute inset-0 z-0 pointer-events-none rounded-full rv-accent-fill"
                 />
               )}
-              <span className="relative z-10 inline-flex items-center gap-1.5">
-                {active && (
-                  <span
-                    className="w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_6px_rgba(255,255,255,0.85)]"
-                    aria-hidden="true"
-                  />
-                )}
-                {tab}
-              </span>
+              <span className="relative z-10">{tab}</span>
             </button>
           );
         })}

@@ -392,6 +392,205 @@ export const FEATURED_SEARCH_RESULTS = [
   },
 ] as const;
 
+export interface SearchProfileItem {
+  id: string;
+  handle: string;
+  name: string;
+  subtitle: string;
+  avatar: string;
+  verified?: boolean;
+  keywords: string;
+  target: "expert" | "project";
+}
+
+export interface SearchPlaceItem {
+  id: string;
+  name: string;
+  subtitle: string;
+  metric: string;
+  keywords: string;
+}
+
+export const SEARCH_PROFILES: readonly SearchProfileItem[] = [
+  {
+    id: "prof-kraheja",
+    handle: "krahejacorp",
+    name: "K Raheja Corp",
+    subtitle: "Builder · Aurelia Residences, Worli · 142K followers",
+    avatar: IMAGES.tower,
+    verified: true,
+    keywords: "worli aurelia residences builder developer luxury 3 bhk seafront",
+    target: "project",
+  },
+  {
+    id: "prof-lodha",
+    handle: "lodhaluxury",
+    name: "Lodha Luxury",
+    subtitle: "Builder · 18 verified RERA towers · Mumbai & Alibaug",
+    avatar: IMAGES.discover07,
+    verified: true,
+    keywords: "lodha reserve coastal villas alibaug worli lower parel builder",
+    target: "project",
+  },
+  {
+    id: "prof-realtyvids",
+    handle: "realtyvids.studios",
+    name: "Realty Vids Studios",
+    subtitle: "Architectural Films · 186 video tours · 28K followers",
+    avatar: IMAGES.discover01,
+    verified: true,
+    keywords: "reel video tour sky-deck penthouse worli architectural film",
+    target: "expert",
+  },
+  {
+    id: "prof-bandra",
+    handle: "bandraadvisory",
+    name: "Bandra Advisory",
+    subtitle: "Property Desk · Bandra West, Pali Hill & Carter Rd",
+    avatar: IMAGES.lounge,
+    verified: true,
+    keywords: "bandra west pali hill carter road maison 77 duplex 4 bhk",
+    target: "expert",
+  },
+  {
+    id: "prof-oberoi",
+    handle: "oberoirealty",
+    name: "Oberoi Advisory",
+    subtitle: "Builder · Marina Crest Sky Suites · Marine Drive",
+    avatar: IMAGES.discover02,
+    verified: true,
+    keywords: "oberoi marine drive marina crest sky suites south mumbai",
+    target: "project",
+  },
+  {
+    id: "prof-southmumbai",
+    handle: "southmumbaidesk",
+    name: "South Mumbai Desk",
+    subtitle: "Luxury Resale · Altamount Rd & Malabar Hill",
+    avatar: IMAGES.interior,
+    verified: false,
+    keywords: "altamount road malabar hill walkeshwar 3 bhk 4 bhk sea-facing",
+    target: "expert",
+  },
+  {
+    id: "prof-primeinfra",
+    handle: "primeinfra",
+    name: "Prime Infra",
+    subtitle: "Coastal & Villa Tours · Mandwa Jetty & Alibaug",
+    avatar: IMAGES.discover05,
+    verified: true,
+    keywords: "mandwa jetty alibaug coastal villa pool tour reel",
+    target: "expert",
+  },
+  {
+    id: "prof-coastal",
+    handle: "coastalestates",
+    name: "Coastal Estates",
+    subtitle: "Bungalows & Villas · Juhu Tara & Alibaug",
+    avatar: IMAGES.discover08,
+    verified: false,
+    keywords: "juhu tara beachfront villa bungalow pool",
+    target: "expert",
+  },
+] as const;
+
+export const SEARCH_PLACES: readonly SearchPlaceItem[] = [
+  {
+    id: "place-worli",
+    name: "Worli, Mumbai",
+    subtitle: "42 projects · 186 video tours",
+    metric: "₹82K / sq ft",
+    keywords: "worli seafront sea face sky-deck aurelia penthouse 3 bhk",
+  },
+  {
+    id: "place-bandra",
+    name: "Bandra West, Mumbai",
+    subtitle: "31 projects · Pali Hill & Carter Road",
+    metric: "₹94K / sq ft",
+    keywords: "bandra west pali hill carter road maison 77 duplex",
+  },
+  {
+    id: "place-alibaug",
+    name: "Alibaug & Mandwa Jetty",
+    subtitle: "18 coastal villa projects · 18 mins from SoBo",
+    metric: "From ₹4.25 Cr",
+    keywords: "alibaug mandwa jetty coastal villas reserve pool",
+  },
+  {
+    id: "place-altamount",
+    name: "Altamount Road, South Mumbai",
+    subtitle: "14 heritage & sea-facing residences",
+    metric: "₹1.15L / sq ft",
+    keywords: "altamount road south mumbai malabar hill walkeshwar cuffe parade",
+  },
+  {
+    id: "place-bkc",
+    name: "Bandra Kurla Complex (BKC)",
+    subtitle: "19 Grade-A mixed-use & corner residences",
+    metric: "From ₹7.5 Cr",
+    keywords: "bkc bandra kurla complex corner residences",
+  },
+  {
+    id: "place-lower-parel",
+    name: "Lower Parel & Prabhadevi",
+    subtitle: "26 towers · Parkside & Bayview corridors",
+    metric: "From ₹5.4 Cr",
+    keywords: "lower parel prabhadevi parkside bayview sovereign",
+  },
+  {
+    id: "place-juhu",
+    name: "Juhu Tara Road, Mumbai",
+    subtitle: "11 beachfront villas & low-rise estates",
+    metric: "₹24.0 Cr avg",
+    keywords: "juhu tara beachfront villa bungalow",
+  },
+  {
+    id: "place-sewri",
+    name: "Sewri–Wadala (MTHL Corridor)",
+    subtitle: "Eastern waterfront growth node",
+    metric: "+18% YoY",
+    keywords: "sewri wadala mthl eastern waterfront growth",
+  },
+] as const;
+
+export function getInstagramSearchResults(query: string) {
+  const q = query.trim().toLowerCase();
+  if (!q) {
+    return {
+      profiles: [] as SearchProfileItem[],
+      places: [] as SearchPlaceItem[],
+      posts: SEARCH_EXPLORE_GRID as readonly SearchExploreItem[],
+    };
+  }
+
+  const profiles = SEARCH_PROFILES.filter(
+    (p) =>
+      p.handle.toLowerCase().includes(q) ||
+      p.name.toLowerCase().includes(q) ||
+      p.subtitle.toLowerCase().includes(q) ||
+      p.keywords.toLowerCase().includes(q),
+  );
+
+  const places = SEARCH_PLACES.filter(
+    (pl) =>
+      pl.name.toLowerCase().includes(q) ||
+      pl.subtitle.toLowerCase().includes(q) ||
+      pl.metric.toLowerCase().includes(q) ||
+      pl.keywords.toLowerCase().includes(q),
+  );
+
+  const posts = SEARCH_EXPLORE_GRID.filter(
+    (item) =>
+      item.title.toLowerCase().includes(q) ||
+      item.meta.toLowerCase().includes(q) ||
+      item.type.toLowerCase().includes(q) ||
+      item.metric.toLowerCase().includes(q) ||
+      item.creator.toLowerCase().includes(q),
+  );
+
+  return { profiles, places, posts };
+}
+
 export interface SearchPageProps {
   saved?: Set<string>;
   toggle?: (id: string) => void;

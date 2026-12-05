@@ -39,32 +39,27 @@ export const REASON_META: Record<
     label: string;
     icon: IconName;
     pillClass: string;
-    dotClass: string;
   }
 > = {
   opportunity: {
     label: "Deals",
     icon: "spark",
     pillClass: "bg-[var(--emerald-soft)] text-[var(--emerald)] border border-[var(--emerald)]/25",
-    dotClass: "bg-[var(--emerald)]",
   },
   insight: {
     label: "Insights",
     icon: "play",
     pillClass: "bg-[var(--save-soft)] text-[var(--save)] border border-[var(--save)]/25",
-    dotClass: "bg-[var(--save)]",
   },
   property: {
     label: "Resale",
     icon: "verified",
     pillClass: "bg-[var(--amber-soft)] text-[var(--amber)] border border-[var(--amber)]/25",
-    dotClass: "bg-[var(--amber)]",
   },
   project: {
     label: "Projects",
     icon: "apartment",
     pillClass: "bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent-border)]",
-    dotClass: "bg-[var(--accent)]",
   },
 };
 

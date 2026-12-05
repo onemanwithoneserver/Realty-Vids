@@ -264,7 +264,7 @@ export function DesktopSidebar({
   );
 }
 
-export function DesktopTopbar({ headerVisible, onOpenLocation, onSelectSection }: NavigationProps) {
+export function DesktopTopbar({ headerVisible, onOpenLocation }: NavigationProps) {
   const { locationLabel } = useViewport();
 
   return (
@@ -291,19 +291,6 @@ export function DesktopTopbar({ headerVisible, onOpenLocation, onSelectSection }
           size={15}
           className="text-[var(--accent)] shrink-0 group-hover:translate-y-0.5 transition-transform"
         />
-      </button>
-
-      <button
-        type="button"
-        onClick={() => onSelectSection("search")}
-        aria-label="Quick search"
-        className="hidden sm:inline-flex items-center gap-2.5 h-9 px-3.5 rounded-full rv-glass-pill hover:border-[var(--accent-border)] text-[12.5px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition rv-pressable cursor-pointer"
-      >
-        <Icon name="search" size={15} className="text-[var(--accent)] shrink-0" />
-        <span>Search reels, cities & projects…</span>
-        <kbd className="px-1.5 py-0.5 rounded-[4px] bg-[var(--bg-chip)] text-[10px] font-bold text-[var(--text-tertiary)]">
-          ⌘K
-        </kbd>
       </button>
     </header>
   );

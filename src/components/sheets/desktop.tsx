@@ -6,7 +6,8 @@ import {
   RECENT_SEARCHES,
   SEARCH_CATEGORIES,
 } from "../../features/search/data";
-import { Icon, RV_EASE } from "../common";
+import { Icon, RV_EASE, RV_SPRING } from "../common";
+import { LocationPicker } from "./LocationPicker";
 import {
   FILTER_GROUPS,
   RADIUS_MILESTONES,
@@ -30,215 +31,262 @@ function ThreeDCarIcon({
   const uid = useId().replace(/:/g, "");
 
   return (
-    <svg
-      width="68"
-      height="36"
-      viewBox="0 0 68 36"
-      fill="none"
-      className="overflow-visible drop-shadow-[0_4px_8px_rgba(0,0,0,0.45)]"
-      aria-hidden="true"
+    <m.div
+      animate={reducedMotion ? undefined : { scaleX: direction }}
+      transition={{ duration: 0.22, ease: RV_EASE }}
+      className="origin-center"
     >
-      <defs>
-        <linearGradient
-          id={`${uid}-body`}
-          x1="12"
-          y1="6"
-          x2="54"
-          y2="27"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop offset="0%" stopColor="#ff7a8f" />
-          <stop offset="32%" stopColor="#e11d48" />
-          <stop offset="72%" stopColor="#b91133" />
-          <stop offset="100%" stopColor="#7f0d24" />
-        </linearGradient>
-        <linearGradient
-          id={`${uid}-roof`}
-          x1="16"
-          y1="6"
-          x2="42"
-          y2="15"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop offset="0%" stopColor="#ffc2cc" />
-          <stop offset="45%" stopColor="#fb4c6c" />
-          <stop offset="100%" stopColor="#be123c" />
-        </linearGradient>
-        <linearGradient
-          id={`${uid}-glass`}
-          x1="20"
-          y1="8"
-          x2="46"
-          y2="16"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop offset="0%" stopColor="#475569" />
-          <stop offset="55%" stopColor="#1e293b" />
-          <stop offset="100%" stopColor="#0f172a" />
-        </linearGradient>
-        <linearGradient
-          id={`${uid}-beam`}
-          x1="57"
-          y1="21"
-          x2="76"
-          y2="21"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop offset="0%" stopColor="#fef9c3" stopOpacity="0.85" />
-          <stop offset="45%" stopColor="#fde047" stopOpacity="0.32" />
-          <stop offset="100%" stopColor="#fde047" stopOpacity="0" />
-        </linearGradient>
-        <linearGradient id={`${uid}-rim`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#f8fafc" />
-          <stop offset="55%" stopColor="#cbd5e1" />
-          <stop offset="100%" stopColor="#64748b" />
-        </linearGradient>
-        <linearGradient id={`${uid}-streak`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="0" />
-          <stop offset="100%" stopColor="#fda4af" stopOpacity="0.85" />
-        </linearGradient>
-      </defs>
-
-      <m.ellipse
-        cx="33"
-        cy="31.5"
-        rx="23"
-        ry="2.5"
-        fill="rgba(0,0,0,0.52)"
-        animate={
-          reducedMotion
-            ? undefined
-            : {
-                rx: isDriving ? [23, 21.5, 23] : 23,
-                opacity: isDriving ? [0.55, 0.42, 0.55] : 0.52,
-              }
-        }
-        transition={{ duration: 0.32, repeat: isDriving ? Infinity : 0, ease: "easeInOut" }}
-      />
-
-      {!reducedMotion && isDriving && (
-        <m.g
-          initial={{ opacity: 0, x: 4 }}
-          animate={{ opacity: [0.2, 0.95, 0], x: [-2, -10] }}
-          transition={{ duration: 0.36, repeat: Infinity, ease: "easeOut" }}
-        >
-          <rect x="0" y="15" width="9" height="1.5" rx="0.75" fill={`url(#${uid}-streak)`} />
-          <rect x="2" y="20" width="7" height="1.3" rx="0.65" fill={`url(#${uid}-streak)`} />
-          <rect x="1" y="24.5" width="8" height="1.2" rx="0.6" fill={`url(#${uid}-streak)`} />
-        </m.g>
-      )}
-
-      <m.g
-        style={{ transformOrigin: "34px 25px", transformBox: "view-box" }}
-        animate={
-          reducedMotion
-            ? undefined
-            : {
-                y: isDriving ? [0, -1.4, -0.4, -1.2, 0] : [0, -0.45, 0],
-                rotate: isDriving ? (direction > 0 ? -2.4 : 2.2) : 0,
-              }
-        }
-        transition={
-          isDriving
-            ? { duration: 0.36, ease: RV_EASE }
-            : { duration: 2.4, repeat: Infinity, ease: "easeInOut" }
-        }
+      <svg
+        width="82"
+        height="44"
+        viewBox="0 0 82 44"
+        fill="none"
+        className="overflow-visible drop-shadow-[0_6px_12px_rgba(0,0,0,0.55)]"
+        aria-hidden="true"
       >
-        <m.path
-          d="M57.5 18.8L77 14.8V28.4L57.5 23.4Z"
-          fill={`url(#${uid}-beam)`}
-          animate={{ opacity: isDriving ? 0.95 : 0.48 }}
-          transition={{ duration: 0.25 }}
-        />
-
-        <path
-          d="M11.5 22.8C11.5 20.4 12.2 17.5 14.5 15.6L19.4 9.7C21 7.8 23.4 6.8 26.1 6.8H37.2C40.1 6.8 42.8 8 44.8 10.2L49.4 15.1L56.2 16.5C58.6 17 60.2 19.1 60.2 21.5V24.2C60.2 25.5 59.1 26.5 57.8 26.5H13.4C12.3 26.5 11.5 25.7 11.5 24.6V22.8Z"
-          fill={`url(#${uid}-body)`}
-        />
-
-        <path
-          d="M18.4 10.2C20.3 7.9 23.1 6.7 26.1 6.7H37.2C40.1 6.7 42.8 7.9 44.8 10.2L46.4 12H16.9L18.4 10.2Z"
-          fill={`url(#${uid}-roof)`}
-        />
-
-        <path
-          d="M19.8 14.6L22.5 10.1C23.3 9 24.6 8.4 26 8.4H36.6C38.2 8.4 39.7 9.1 40.8 10.4L44.6 14.6H19.8Z"
-          fill={`url(#${uid}-glass)`}
-        />
-
-        <rect x="31.2" y="8.4" width="2" height="6.2" fill="#9f1239" />
-
-        <path
-          d="M22.8 10.2L25.4 9.1H28.8L25.3 14.2H21.2L22.8 10.2Z"
-          fill="#ffffff"
-          opacity="0.22"
-        />
-        <path d="M35.5 9.1H38L41.8 14.2H37.5L35.5 9.1Z" fill="#ffffff" opacity="0.14" />
-
-        <path
-          d="M21 8.1C23.5 7.2 26.2 7.1 37.8 7.3"
-          stroke="#ffffff"
-          strokeWidth="0.95"
-          strokeLinecap="round"
-          opacity="0.72"
-        />
-        <path
-          d="M49.2 15.8L56.5 17.3"
-          stroke="#ffe4e6"
-          strokeWidth="0.9"
-          strokeLinecap="round"
-          opacity="0.7"
-        />
-
-        <rect x="27.2" y="16.4" width="3.8" height="1.2" rx="0.6" fill="#fecdd3" opacity="0.85" />
-        <path d="M15.2 19.6H53.5" stroke="#881337" strokeWidth="0.75" opacity="0.45" />
-
-        <path d="M11.7 19.3C11.7 18.6 12.3 18.1 13 18.1H14.1V21.1H11.7V19.3Z" fill="#fb7185" />
-        <rect x="11.8" y="18.6" width="1.8" height="1.8" rx="0.5" fill="#fff1f2" opacity="0.8" />
-
-        <path
-          d="M56.2 18.7H58.9C59.6 18.7 60.1 19.3 60.1 20V21.7H56.9C56.4 21.7 56.2 21.3 56.2 20.8V18.7Z"
-          fill="#fef08a"
-        />
-        <circle cx="58.4" cy="20.1" r="1.15" fill="#ffffff" />
-
-        <rect x="10.4" y="24.5" width="2.2" height="1.4" rx="0.6" fill="#cbd5e1" />
-
-        <path d="M15 26.5C15 22.9 17.9 20 21.5 20C25.1 20 28 22.9 28 26.5H15Z" fill="#0f172a" />
-        <path d="M41 26.5C41 22.9 43.9 20 47.5 20C51.1 20 54 22.9 54 26.5H41Z" fill="#0f172a" />
-      </m.g>
-
-      {[21.5, 47.5].map((cx) => (
-        <g key={cx}>
-          <circle cx={cx} cy="26.2" r="5.3" fill="#090d16" />
-          <circle cx={cx} cy="26.2" r="4.6" fill="#1e293b" />
-          <circle cx={cx} cy="26.2" r="3.4" fill={`url(#${uid}-rim)`} />
-          <m.g
-            style={{ transformOrigin: `${cx}px 26.2px`, transformBox: "view-box" }}
-            animate={{ rotate: wheelAngle }}
-            transition={{ type: "spring", stiffness: 240, damping: 24, mass: 0.75 }}
+        <defs>
+          <linearGradient
+            id={`${uid}-body`}
+            x1="14"
+            y1="8"
+            x2="66"
+            y2="32"
+            gradientUnits="userSpaceOnUse"
           >
-            <path
-              d={`M${cx} 23.1V29.3M${cx - 3.1} 26.2H${cx + 3.1}M${cx - 2.2} 24L${cx + 2.2} 28.4M${cx - 2.2} 28.4L${cx + 2.2} 24`}
-              stroke="#334155"
-              strokeWidth="0.95"
-              strokeLinecap="round"
-            />
-          </m.g>
-          <circle cx={cx} cy="26.2" r="1.25" fill="#e11d48" />
-          <circle cx={cx - 0.35} cy="25.85" r="0.45" fill="#ffffff" opacity="0.85" />
-        </g>
-      ))}
-    </svg>
-  );
-}
+            <stop offset="0%" stopColor="#ff8da1" />
+            <stop offset="28%" stopColor="#f43f5e" />
+            <stop offset="68%" stopColor="#be123c" />
+            <stop offset="100%" stopColor="#7f0d24" />
+          </linearGradient>
+          <linearGradient
+            id={`${uid}-side`}
+            x1="14"
+            y1="22"
+            x2="66"
+            y2="31"
+            gradientUnits="userSpaceOnUse"
+          >
+            <stop offset="0%" stopColor="#9f1239" />
+            <stop offset="55%" stopColor="#be123c" />
+            <stop offset="100%" stopColor="#65091d" />
+          </linearGradient>
+          <linearGradient
+            id={`${uid}-roof`}
+            x1="20"
+            y1="6"
+            x2="50"
+            y2="17"
+            gradientUnits="userSpaceOnUse"
+          >
+            <stop offset="0%" stopColor="#ffd6de" />
+            <stop offset="45%" stopColor="#fb7185" />
+            <stop offset="100%" stopColor="#be123c" />
+          </linearGradient>
+          <linearGradient
+            id={`${uid}-glass`}
+            x1="22"
+            y1="9"
+            x2="54"
+            y2="19"
+            gradientUnits="userSpaceOnUse"
+          >
+            <stop offset="0%" stopColor="#64748b" />
+            <stop offset="45%" stopColor="#1e293b" />
+            <stop offset="100%" stopColor="#090d16" />
+          </linearGradient>
+          <linearGradient
+            id={`${uid}-beam`}
+            x1="68"
+            y1="25"
+            x2="96"
+            y2="25"
+            gradientUnits="userSpaceOnUse"
+          >
+            <stop offset="0%" stopColor="#fef9c3" stopOpacity="0.92" />
+            <stop offset="45%" stopColor="#fde047" stopOpacity="0.34" />
+            <stop offset="100%" stopColor="#fde047" stopOpacity="0" />
+          </linearGradient>
+          <linearGradient id={`${uid}-rim`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#ffffff" />
+            <stop offset="50%" stopColor="#cbd5e1" />
+            <stop offset="100%" stopColor="#475569" />
+          </linearGradient>
+          <linearGradient id={`${uid}-streak`} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0" />
+            <stop offset="100%" stopColor="#fda4af" stopOpacity="0.9" />
+          </linearGradient>
+        </defs>
 
-function getDriveSummary(radius: number): string {
-  if (radius <= 5) return "Neighborhood · ~10 min";
-  if (radius <= 25) return "Local commute · ~25 min";
-  if (radius <= 50) return "City-wide · ~45 min";
-  if (radius <= 75) return "Extended metro · ~70 min";
-  return "Full MMR corridor";
+        {/* Ground contact shadow */}
+        <m.ellipse
+          cx="40"
+          cy="37.5"
+          rx="27"
+          ry="3.2"
+          fill="rgba(0,0,0,0.62)"
+          animate={
+            reducedMotion
+              ? undefined
+              : {
+                  rx: isDriving ? [27, 25, 27] : 27,
+                  opacity: isDriving ? [0.65, 0.48, 0.65] : 0.6,
+                }
+          }
+          transition={{ duration: 0.3, repeat: isDriving ? Infinity : 0, ease: "easeInOut" }}
+        />
+
+        {/* Speed wind streaks & exhaust sparks while driving */}
+        {!reducedMotion && isDriving && (
+          <m.g
+            initial={{ opacity: 0, x: 4 }}
+            animate={{ opacity: [0.25, 0.95, 0], x: [-2, -14] }}
+            transition={{ duration: 0.34, repeat: Infinity, ease: "easeOut" }}
+          >
+            <rect x="0" y="16" width="11" height="1.6" rx="0.8" fill={`url(#${uid}-streak)`} />
+            <rect x="2" y="21.5" width="9" height="1.4" rx="0.7" fill={`url(#${uid}-streak)`} />
+            <rect x="1" y="27" width="10" height="1.3" rx="0.65" fill={`url(#${uid}-streak)`} />
+          </m.g>
+        )}
+
+        <m.g
+          style={{ transformOrigin: "41px 30px", transformBox: "view-box" }}
+          animate={
+            reducedMotion
+              ? undefined
+              : {
+                  y: isDriving ? [0, -1.7, -0.3, -1.4, 0] : [0, -0.45, 0],
+                  rotate: isDriving ? -2.2 : 0,
+                }
+          }
+          transition={
+            isDriving
+              ? { duration: 0.34, ease: RV_EASE }
+              : { duration: 2.6, repeat: Infinity, ease: "easeInOut" }
+          }
+        >
+          {/* Volumetric headlight cone */}
+          <m.path
+            d="M68.5 22.5L96 17.5V34.5L68.5 28.2Z"
+            fill={`url(#${uid}-beam)`}
+            animate={{ opacity: isDriving ? 0.96 : 0.52 }}
+            transition={{ duration: 0.25 }}
+          />
+
+          {/* 3D rear spoiler lip */}
+          <path d="M12.5 19.2L15.2 17.6H19.4L17.4 20.4H12.5Z" fill="#9f1239" />
+
+          {/* Main sculpted 3D chassis */}
+          <path
+            d="M13 26.8C13 24 14 20.6 16.8 18.4L22.8 11.2C24.8 8.8 27.6 7.6 30.9 7.6H44.4C47.8 7.6 51.1 9.1 53.5 11.7L59 17.6L67.4 19.3C70.3 19.9 72.2 22.4 72.2 25.3V28.5C72.2 30.1 70.9 31.3 69.3 31.3H15.4C14.1 31.3 13 30.2 13 28.9V26.8Z"
+            fill={`url(#${uid}-body)`}
+          />
+
+          {/* Lower 3D side skirt shading */}
+          <path
+            d="M14.5 25.5H71.2V28.6C71.2 29.8 70.2 30.8 69 30.8H16C15.1 30.8 14.5 30.1 14.5 29.2V25.5Z"
+            fill={`url(#${uid}-side)`}
+            opacity="0.72"
+          />
+
+          {/* 3D roof crown */}
+          <path
+            d="M21.8 11.6C24 8.9 27.3 7.5 30.9 7.5H44.4C47.8 7.5 51.1 8.9 53.5 11.6L55.5 13.8H19.9L21.8 11.6Z"
+            fill={`url(#${uid}-roof)`}
+          />
+
+          {/* Panoramic tinted cabin glass */}
+          <path
+            d="M23.2 17.1L26.6 11.5C27.5 10.2 29.1 9.5 30.8 9.5H43.6C45.6 9.5 47.4 10.4 48.7 11.9L53.4 17.1H23.2Z"
+            fill={`url(#${uid}-glass)`}
+          />
+
+          {/* B-pillar & window glare */}
+          <rect x="37.2" y="9.5" width="2.3" height="7.6" fill="#881337" />
+          <path
+            d="M26.8 11.7L29.9 10.3H34.2L29.8 16.6H24.9L26.8 11.7Z"
+            fill="#ffffff"
+            opacity="0.24"
+          />
+          <path d="M42.2 10.3H45.4L50 16.6H44.7L42.2 10.3Z" fill="#ffffff" opacity="0.16" />
+
+          {/* 3D side wing mirror */}
+          <path
+            d="M49.5 16.5C49.5 15.6 50.3 15 51.2 15H53.5C54 15 54.4 15.4 54.4 15.9V17.1H49.5V16.5Z"
+            fill="#fb7185"
+          />
+
+          {/* Specular chrome/paint edge highlights */}
+          <path
+            d="M24.8 9.1C27.8 8.1 31.2 8 45 8.2"
+            stroke="#ffffff"
+            strokeWidth="1.05"
+            strokeLinecap="round"
+            opacity="0.78"
+          />
+          <path
+            d="M58.8 18.4L67.6 20.2"
+            stroke="#ffe4e6"
+            strokeWidth="1"
+            strokeLinecap="round"
+            opacity="0.78"
+          />
+          <path d="M18 22.8H64" stroke="#ffe4e6" strokeWidth="0.75" opacity="0.35" />
+
+          {/* Flush door handle */}
+          <rect x="32.4" y="19.3" width="4.6" height="1.3" rx="0.65" fill="#fecdd3" opacity="0.9" />
+
+          {/* LED tail light + brake glow */}
+          <path d="M13.2 22.7C13.2 21.9 13.9 21.3 14.7 21.3H16.2V24.9H13.2V22.7Z" fill="#fb7185" />
+          <rect
+            x="13.4"
+            y="21.9"
+            width="2.2"
+            height="2.2"
+            rx="0.6"
+            fill={isDriving ? "#fff1f2" : "#fda4af"}
+            opacity={isDriving ? 0.95 : 0.7}
+          />
+
+          {/* LED DRL headlight */}
+          <path
+            d="M67.4 22H70.7C71.5 22 72.1 22.7 72.1 23.5V25.5H68.2C67.7 25.5 67.4 25 67.4 24.4V22Z"
+            fill="#fef08a"
+          />
+          <circle cx="70" cy="23.7" r="1.35" fill="#ffffff" />
+
+          {/* Dual exhaust tip */}
+          <rect x="11.6" y="29" width="2.8" height="1.6" rx="0.7" fill="#cbd5e1" />
+
+          {/* Wheel arches */}
+          <path d="M17.5 31.3C17.5 27 21 23.5 25.3 23.5C29.6 23.5 33.1 27 33.1 31.3H17.5Z" fill="#090d16" />
+          <path d="M49 31.3C49 27 52.5 23.5 56.8 23.5C61.1 23.5 64.6 27 64.6 31.3H49Z" fill="#090d16" />
+        </m.g>
+
+        {/* Spinning 3D alloy wheels */}
+        {[25.3, 56.8].map((cx) => (
+          <g key={cx}>
+            <circle cx={cx} cy="31" r="6.2" fill="#090d16" />
+            <circle cx={cx} cy="31" r="5.3" fill="#1e293b" />
+            <circle cx={cx} cy="31" r="3.9" fill={`url(#${uid}-rim)`} />
+            <m.g
+              style={{ transformOrigin: `${cx}px 31px`, transformBox: "view-box" }}
+              animate={{ rotate: wheelAngle }}
+              transition={{ type: "spring", stiffness: 250, damping: 24, mass: 0.72 }}
+            >
+              <path
+                d={`M${cx} 27.3V34.7M${cx - 3.7} 31H${cx + 3.7}M${cx - 2.6} 28.4L${cx + 2.6} 33.6M${cx - 2.6} 33.6L${cx + 2.6} 28.4`}
+                stroke="#334155"
+                strokeWidth="1.05"
+                strokeLinecap="round"
+              />
+            </m.g>
+            <circle cx={cx} cy="31" r="1.4" fill="#e11d48" />
+            <circle cx={cx - 0.4} cy="30.6" r="0.5" fill="#ffffff" opacity="0.88" />
+          </g>
+        ))}
+      </svg>
+    </m.div>
+  );
 }
 
 function RoadRadiusSlider({
@@ -252,99 +300,121 @@ function RoadRadiusSlider({
   const prevRadiusRef = useRef(radius);
   const [isDriving, setIsDriving] = useState(false);
   const [direction, setDirection] = useState<1 | -1>(1);
+  const [driveDuration, setDriveDuration] = useState(0.55);
 
   useEffect(() => {
-    if (prevRadiusRef.current === radius) return;
-    setDirection(radius >= prevRadiusRef.current ? 1 : -1);
+    const prev = prevRadiusRef.current;
+    if (prev === radius) return;
+    const delta = Math.abs(radius - prev);
+    const nextDuration = delta <= 3 ? 0.22 : Math.min(1.45, Math.max(0.55, delta * 0.013));
+    setDirection(radius >= prev ? 1 : -1);
+    setDriveDuration(nextDuration);
     prevRadiusRef.current = radius;
     setIsDriving(true);
-    const timer = window.setTimeout(() => setIsDriving(false), 380);
+    const timer = window.setTimeout(() => setIsDriving(false), Math.round(nextDuration * 1000));
     return () => window.clearTimeout(timer);
   }, [radius]);
 
   const pct = Math.max(0, Math.min(100, ((radius - 1) / (105 - 1)) * 100));
-  const wheelAngle = (radius - 1) * 24;
+  const wheelAngle = (radius - 1) * 28;
+  const facing: 1 | -1 = radius <= 1 && !isDriving ? 1 : direction;
   const trackTransition = reduceMotion
     ? { duration: 0 }
-    : { type: "spring" as const, stiffness: 280, damping: 25, mass: 0.72 };
+    : { duration: driveDuration, ease: RV_EASE };
 
   return (
-    <div className="space-y-3 rounded-[8px] p-3.5 bg-[var(--bg-subtle)] border border-[var(--border-subtle)] shadow-[inset_0_1px_0_var(--glass-edge-soft)]">
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
-            Search Radius
-          </span>
-        </div>
-        <span className="px-2.5 py-1 rounded-[4px] text-[12px] font-bold tabular rv-accent-fill text-white shadow-[var(--accent-glow)]">
-          {radius >= 100 ? "100+ km" : `${radius} km`}
+    <div className="space-y-3 rounded-[12px] p-3.5 bg-[var(--bg-subtle)] border border-[var(--border-subtle)] shadow-[inset_0_1px_0_var(--glass-edge-soft)]">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+          Search Radius
         </span>
+        <m.span
+          key={radius >= 100 ? "100+" : radius}
+          initial={reduceMotion ? false : { scale: 0.92 }}
+          animate={{ scale: 1 }}
+          transition={{ duration: 0.16, ease: RV_EASE }}
+          className="px-2.5 py-1 rounded-full text-[12px] font-bold tabular rv-accent-fill text-white shadow-[var(--accent-glow)]"
+        >
+          {radius >= 100 ? "100+ km" : `${radius} km`}
+        </m.span>
       </div>
 
-      <div className="relative h-[74px] rounded-[8px] overflow-hidden border border-[var(--border-strong)] bg-gradient-to-b from-[#2b3246] via-[#1c2231] to-[#131722] shadow-[inset_0_3px_10px_rgba(0,0,0,0.48),0_4px_14px_rgba(15,20,36,0.1)] select-none">
-        <div className="absolute inset-x-0 top-0 h-3 bg-gradient-to-b from-[#3b455e]/70 to-transparent border-b border-white/10" />
-        <div className="absolute inset-x-0 bottom-0 h-2 bg-gradient-to-t from-black/45 to-transparent border-t border-white/10" />
-
-        <div
-          className="absolute inset-y-0 left-0 w-[34px] pointer-events-none"
+      {/* 3D Perspective Highway Stage */}
+      <div className="relative h-[112px] rounded-[12px] overflow-hidden border border-[var(--border-strong)] bg-gradient-to-b from-[#11172a] via-[#1c233a] to-[#0f1320] shadow-[inset_0_4px_16px_rgba(0,0,0,0.55),0_8px_24px_rgba(15,20,36,0.16)] select-none">
+        {/* Ambient expanding horizon glow */}
+        <m.div
+          className="absolute -top-6 left-0 w-44 h-28 rounded-full pointer-events-none blur-2xl"
+          animate={{
+            opacity: 0.25 + (pct / 100) * 0.4,
+            scale: 0.8 + (pct / 100) * 0.8,
+          }}
+          transition={trackTransition}
           style={{
             background:
-              "linear-gradient(90deg, rgba(200,30,50,0.06) 0%, rgba(200,30,50,0.14) 100%)",
+              "radial-gradient(circle, rgba(244,63,94,0.55), rgba(147,51,234,0.15) 60%, transparent)",
           }}
         />
+
+        {/* Parallax City Skyline Silhouette */}
+        <m.div
+          className="absolute inset-x-[-24px] top-[16px] h-[34px] pointer-events-none flex items-end gap-1.5 opacity-45"
+          animate={{ x: -(pct * 0.22) }}
+          transition={trackTransition}
+        >
+          {[14, 24, 18, 30, 16, 26, 20, 32, 18, 22, 28, 15, 25, 19, 29, 17, 23, 27, 16].map(
+            (h, i) => (
+              <span
+                key={i}
+                className="flex-1 rounded-t-[2px] bg-gradient-to-b from-[#33415e] to-[#1a2236] border-t border-white/10"
+                style={{ height: `${h}px` }}
+              />
+            ),
+          )}
+        </m.div>
+
+        {/* 3D Perspective Asphalt Deck */}
         <div
-          className="absolute left-0 top-1/2 -translate-y-1/2 w-[34px] h-[3px] pointer-events-none"
-          style={{ background: "linear-gradient(90deg, rgba(190,18,60,0.35) 0%, #be123c 100%)" }}
-        />
+          className="absolute inset-x-0 top-[48px] bottom-0 bg-gradient-to-b from-[#232a3d] via-[#171c2b] to-[#0d1019] border-t border-white/15"
+          style={{
+            boxShadow: "inset 0 6px 14px rgba(0,0,0,0.45)",
+          }}
+        >
+          <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-[1px] bg-white/12 pointer-events-none" />
+          <div className="absolute inset-x-0 bottom-0 h-2 bg-gradient-to-t from-black/55 to-transparent border-t border-white/10 pointer-events-none" />
+        </div>
 
-        <div className="absolute inset-x-4 top-1/2 -translate-y-1/2 h-[2px] border-t-2 border-dashed border-white/25 pointer-events-none" />
-
-        <div className="absolute inset-y-0 left-[34px] right-[34px] pointer-events-none">
+        {/* Active Track Area */}
+        <div className="absolute inset-y-0 left-[40px] right-[40px] pointer-events-none">
+          {/* Glowing swept coverage area on asphalt */}
           <m.div
-            className="absolute inset-y-0 left-0"
+            className="absolute top-[49px] bottom-0 left-0"
             animate={{ width: `${pct}%` }}
             transition={trackTransition}
             style={{
               background:
-                "linear-gradient(90deg, rgba(200,30,50,0.14) 0%, rgba(225,29,72,0.32) 78%, rgba(251,113,133,0.45) 100%)",
+                "linear-gradient(90deg, rgba(190,18,60,0.12) 0%, rgba(225,29,72,0.28) 72%, rgba(251,113,133,0.42) 100%)",
             }}
           />
 
+          {/* Glowing 3D route ribbon */}
           <m.div
-            className="absolute left-0 top-1/2 -translate-y-1/2 h-[3px] rounded-r-full shadow-[0_0_12px_rgba(244,63,94,0.8)]"
+            className="absolute left-0 top-[79px] -translate-y-1/2 h-[3.5px] rounded-r-full shadow-[0_0_14px_rgba(244,63,94,0.85)]"
             animate={{ width: `${pct}%` }}
             transition={trackTransition}
             style={{
-              background: "linear-gradient(90deg, #be123c 0%, #fb7185 100%)",
+              background: "linear-gradient(90deg, #be123c 0%, #f43f5e 60%, #fda4af 100%)",
             }}
           />
 
-          {RADIUS_MILESTONES.map((step) => {
-            const stepPct = ((step.value - 1) / (105 - 1)) * 100;
-            const reached = radius >= step.value;
-            return (
-              <span
-                key={step.value}
-                className="absolute bottom-1.5 -translate-x-1/2 flex flex-col items-center"
-                style={{ left: `${stepPct}%` }}
-              >
-                <span
-                  className={`w-1.5 h-1.5 rounded-full transition-colors duration-200 ${
-                    reached ? "bg-[#fda4af] shadow-[0_0_6px_rgba(253,164,175,0.9)]" : "bg-white/25"
-                  }`}
-                />
-              </span>
-            );
-          })}
-
+          {/* 3D Animated Car */}
           <m.div
-            className="absolute top-[16px] -translate-x-1/2 z-10"
+            className="absolute top-[42px] -translate-x-1/2 z-10"
             animate={{ left: `${pct}%` }}
             transition={trackTransition}
           >
             <ThreeDCarIcon
               isDriving={isDriving}
-              direction={direction}
+              direction={facing}
               wheelAngle={wheelAngle}
               reducedMotion={reduceMotion}
             />
@@ -358,33 +428,70 @@ function RoadRadiusSlider({
           step="1"
           value={radius}
           onChange={(e) => setRadius(Number(e.target.value))}
-          className="absolute inset-0 w-full h-full opacity-0 cursor-grab active:cursor-grabbing z-20"
+          className="absolute inset-0 w-full h-full opacity-0 cursor-grab active:cursor-grabbing z-20 touch-none"
           aria-label="Search Radius"
         />
       </div>
 
-      <div className="flex items-center justify-between gap-1.5">
-        {RADIUS_MILESTONES.map((step) => {
-          const isCurrent =
-            step.value === 105
-              ? radius >= 100
-              : Math.abs(radius - step.value) <= (step.value === 1 ? 8 : 11) &&
-                !(radius >= 100 && step.value === 75);
-          return (
-            <button
-              key={step.value}
-              type="button"
-              onClick={() => setRadius(step.value)}
-              className={`flex-1 h-7 px-1.5 rounded-[4px] text-[11px] font-semibold tabular border transition rv-pressable ${
-                isCurrent
-                  ? "bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent)] font-bold"
-                  : "bg-[var(--bg-elevated)] border-[var(--border-subtle)] text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]"
-              }`}
-            >
-              {step.label}
-            </button>
-          );
-        })}
+      {/* Precision Distance Ruler Scale (replaces tab buttons) */}
+      <div className="pt-1 pb-0.5 px-2 select-none">
+        <div className="relative h-2.5 flex items-end justify-between">
+          <div className="absolute inset-x-0 bottom-0 h-[1.5px] bg-[var(--border-subtle)] rounded-full overflow-hidden">
+            <m.div
+              className="h-full rounded-full"
+              animate={{ width: `${pct}%` }}
+              transition={trackTransition}
+              style={{
+                background: "linear-gradient(90deg, #be123c 0%, #fb7185 100%)",
+              }}
+            />
+          </div>
+
+          {Array.from({ length: 21 }, (_, idx) => {
+            const isMajor = idx % 5 === 0;
+            const tickPct = (idx / 20) * 100;
+            const passed = pct >= tickPct - 0.5;
+            return (
+              <span
+                key={idx}
+                className={`w-[1.5px] rounded-full transition-colors duration-200 ${
+                  isMajor ? "h-2.5" : "h-1.5"
+                } ${passed ? "bg-[var(--accent)]" : "bg-[var(--border-strong)]"}`}
+              />
+            );
+          })}
+        </div>
+
+        <div className="mt-1.5 flex items-center justify-between gap-1">
+          {RADIUS_MILESTONES.map((step) => {
+            const isCurrent =
+              step.value === 105
+                ? radius >= 100
+                : Math.abs(radius - step.value) <= (step.value === 1 ? 8 : 11) &&
+                  !(radius >= 100 && step.value === 75);
+            return (
+              <button
+                key={step.value}
+                type="button"
+                onClick={() => setRadius(step.value)}
+                className={`relative px-1.5 py-0.5 text-[11px] tabular transition cursor-pointer ${
+                  isCurrent
+                    ? "font-bold text-[var(--accent)]"
+                    : "font-medium text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                <span>{step.label}</span>
+                {isCurrent && (
+                  <m.span
+                    layoutId="radius-scale-underline"
+                    transition={RV_SPRING}
+                    className="absolute inset-x-1.5 -bottom-0.5 h-[2px] rounded-full bg-[var(--accent)]"
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
@@ -606,63 +713,14 @@ export function SheetBodyContent({
       {type === "search" && <SearchDialogContent onSelect={onSearchNavigate} />}
 
       {type === "location" && (
-        <div className="space-y-4">
-          <label className="block">
-            <span className="block text-[11px] font-bold uppercase tracking-wider text-[var(--text-tertiary)] mb-1.5">
-              City, Locality or Landmark
-            </span>
-            <div className="h-11 px-3.5 rounded-[8px] bg-[var(--bg-subtle)] border border-[var(--border-strong)] focus-within:border-[var(--accent)] focus-within:ring-2 focus-within:ring-[var(--accent)]/15 flex items-center gap-2.5 transition shadow-[inset_0_1px_0_var(--glass-edge-soft)]">
-              <Icon name="pin" size={18} className="text-[var(--accent)] shrink-0" />
-              <input
-                value={locationQuery}
-                onChange={(e) => setLocationQuery(e.target.value)}
-                placeholder="Search Mumbai, Worli, BKC or a landmark"
-                className="flex-1 bg-transparent border-0 focus:outline-none text-[14px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)]"
-              />
-              {locationQuery && (
-                <button
-                  type="button"
-                  onClick={() => setLocationQuery("")}
-                  aria-label="Clear location"
-                  className="w-6 h-6 rounded-full bg-[var(--bg-chip)] hover:bg-[var(--bg-chip-hover)] grid place-items-center border-0 text-[var(--text-secondary)] transition"
-                >
-                  <Icon name="close" size={12} />
-                </button>
-              )}
-            </div>
-          </label>
-
-          <RoadRadiusSlider radius={radius} setRadius={setRadius} />
-
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[var(--border-subtle)]">
-            <div className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--text-secondary)] min-w-0">
-              <Icon name="pin" size={14} className="text-[var(--accent)] shrink-0" />
-              <span className="truncate font-semibold text-[var(--text-primary)]">
-                {locationQuery.split(",")[0]?.trim() || "Mumbai"}
-              </span>
-              <span className="text-[var(--text-tertiary)]">·</span>
-              <span className="tabular shrink-0">
-                {radius >= 100 ? "100+ km" : `${radius} km`} radius
-              </span>
-            </div>
-            <div className="flex items-center gap-2 ml-auto">
-              <button
-                type="button"
-                onClick={close}
-                className="btn-ios-secondary !w-auto !min-h-[38px] px-4 text-[13px] font-semibold rounded-[8px]"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={submit}
-                className="btn-ios-primary !w-auto !min-h-[38px] px-5 text-[13px] font-bold rounded-[8px]"
-              >
-                Apply Location
-              </button>
-            </div>
-          </div>
-        </div>
+        <LocationPicker
+          locationQuery={locationQuery}
+          setLocationQuery={setLocationQuery}
+          radius={radius}
+          close={close}
+          submit={submit}
+          radiusControl={<RoadRadiusSlider radius={radius} setRadius={setRadius} />}
+        />
       )}
 
       {type === "filters" && (
@@ -1091,7 +1149,7 @@ export function DesktopActionSheet(props: ActionSheetProps) {
         className={`relative z-10 w-full ${
           type === "location" || type === "search" ? "max-w-xl" : "max-w-lg"
         } ${
-          type === "feed" ? "overflow-hidden p-5" : "max-h-[88vh] overflow-y-auto p-6"
+          type === "feed" ? "overflow-hidden p-5" : "max-h-[88vh] overflow-y-auto no-scrollbar p-6"
         } rounded-[8px] ios-glass-heavy border border-[var(--border-strong)] shadow-[var(--shadow-lg),var(--glass-inner-glow)]`}
       >
         <header

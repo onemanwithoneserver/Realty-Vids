@@ -1,12 +1,11 @@
 import { AnimatePresence, m } from "framer-motion";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Icon, RV_EASE, RV_SPRING } from "../../components/common";
 import {
   CHANNEL_OPTIONS,
   DIGEST_FREQUENCIES,
   REASON_FILTER_OPTIONS,
   REASON_META,
-  SUBSCRIBED_SOURCES,
   useNotificationsInbox,
   type NotificationReason,
   type NotificationsPageProps,
@@ -24,6 +23,20 @@ export function DesktopNotifications(props: NotificationsPageProps) {
   const [newReasonOpen, setNewReasonOpen] = useState(false);
   const [moreMenuId, setMoreMenuId] = useState<string | null>(null);
   const [moreMenuPlacement, setMoreMenuPlacement] = useState<"top" | "bottom">("bottom");
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (moreMenuId) setMoreMenuId(null);
+      else if (newReasonOpen) setNewReasonOpen(false);
+      else if (typeOpen) setTypeOpen(false);
+      else if (sourceOpen) setSourceOpen(false);
+      else if (filterDialogOpen) setFilterDialogOpen(false);
+      else if (state.customiseOpen) state.setCustomiseOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [filterDialogOpen, moreMenuId, newReasonOpen, sourceOpen, state, typeOpen]);
 
   const activeTypeLabel =
     state.reasonFilter === "all"
@@ -262,19 +275,19 @@ export function DesktopNotifications(props: NotificationsPageProps) {
               >
                 <div className="flex items-center justify-between p-5 border-b border-[var(--border-subtle)]">
                   <div>
-                    <span className="ios-eyebrow text-[10px]">Preferences</span>
-                    <h2 className="ios-section-title text-[17px] mt-0.5">Notification Settings</h2>
+                    <h2 className="ios-section-title text-[17px]">Notification Settings</h2>
                   </div>
                   <button
                     type="button"
                     onClick={() => state.setCustomiseOpen(false)}
-                    className="w-8 h-8 rounded-full rv-glass-tile grid place-items-center border-0 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition"
+                    aria-label="Close"
+                    className="w-8 h-8 rounded-full rv-glass-tile grid place-items-center border-0 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition cursor-pointer rv-pressable"
                   >
                     <Icon name="close" size={15} />
                   </button>
                 </div>
 
-                <div className="p-5 space-y-5 max-h-[75vh] overflow-y-auto">
+                <div className="p-5 space-y-5 max-h-[75vh] overflow-y-auto no-scrollbar">
                   <div className="flex items-center justify-between gap-4 flex-wrap">
                     <div>
                       <span className="block ios-label">Digest Frequency</span>
@@ -332,7 +345,11 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                                   : "bg-[var(--border-strong)] justify-start"
                               }`}
                             >
-                              <span className="w-5 h-5 rounded-full bg-white shadow-xs" />
+                              <m.span
+                                layout
+                                transition={RV_SPRING}
+                                className="w-5 h-5 rounded-full bg-white shadow-xs"
+                              />
                             </span>
                           </button>
                         );
@@ -375,13 +392,14 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                   <button
                     type="button"
                     onClick={() => setFilterDialogOpen(false)}
-                    className="w-8 h-8 rounded-full rv-glass-tile grid place-items-center border-0 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition"
+                    aria-label="Close"
+                    className="w-8 h-8 rounded-full rv-glass-tile grid place-items-center border-0 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition cursor-pointer rv-pressable"
                   >
                     <Icon name="close" size={15} />
                   </button>
                 </div>
 
-                <div className="p-4 space-y-1 max-h-64 overflow-y-auto">
+                <div className="p-4 space-y-1 max-h-64 overflow-y-auto no-scrollbar">
                   {state.customFilters.length === 0 ? (
                     <p className="ios-caption text-center py-6">No custom filters yet.</p>
                   ) : (
@@ -547,30 +565,40 @@ export function DesktopNotifications(props: NotificationsPageProps) {
               </span>
             </label>
 
-            {state.selectedIds.size > 0 && (
+            {state.selectedIds.size > 0 ? (
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => state.applyBulk("read")}
-                  className="h-8 px-3 rounded-full rv-glass-pill text-[12px] font-semibold text-[var(--text-primary)]"
+                  className="h-8 px-3 rounded-full rv-glass-pill text-[12px] font-semibold text-[var(--text-primary)] cursor-pointer rv-pressable"
                 >
                   Mark Read
                 </button>
                 <button
                   type="button"
                   onClick={() => state.applyBulk("save")}
-                  className="h-8 px-3 rounded-full rv-save-fill text-white text-[12px] font-semibold border-0"
+                  className="h-8 px-3 rounded-full rv-save-fill text-white text-[12px] font-semibold border-0 cursor-pointer rv-pressable"
                 >
                   Save
                 </button>
                 <button
                   type="button"
                   onClick={() => state.applyBulk("done")}
-                  className="h-8 px-3 rounded-full bg-[var(--emerald-soft)] text-[var(--emerald)] text-[12px] font-bold border border-[var(--emerald)]/30"
+                  className="h-8 px-3 rounded-full bg-[var(--emerald-soft)] text-[var(--emerald)] text-[12px] font-bold border border-[var(--emerald)]/30 cursor-pointer rv-pressable"
                 >
                   Done
                 </button>
               </div>
+            ) : (
+              state.counts.unread > 0 && (
+                <button
+                  type="button"
+                  onClick={state.markAllRead}
+                  className="h-8 px-3 rounded-full rv-glass-pill text-[12px] font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer rv-pressable transition"
+                >
+                  Mark all read
+                </button>
+              )
             )}
           </div>
 
@@ -597,20 +625,29 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                       state.setBox(item.id);
                       state.setActiveFilterId(null);
                     }}
-                    className={`h-7 px-2.5 rounded-[4px] flex items-center gap-1.5 text-[12px] font-semibold border-0 transition rv-pressable ${
+                    className={`relative isolate h-7 px-2.5 rounded-[4px] flex items-center gap-1.5 text-[12px] font-semibold border-0 transition rv-pressable cursor-pointer ${
                       active
-                        ? item.id === "saved"
-                          ? "rv-save-fill text-white shadow-xs"
-                          : item.id === "done"
-                            ? "rv-emerald-fill text-white shadow-xs"
-                            : "rv-accent-fill text-white shadow-xs"
+                        ? "text-white"
                         : "bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-glass-heavy)] hover:text-[var(--text-primary)]"
                     }`}
                   >
-                    <Icon name={item.icon} size={13} />
-                    <span>{item.label}</span>
+                    {active && (
+                      <m.span
+                        layoutId="notif-desktop-box"
+                        transition={RV_SPRING}
+                        className={`absolute inset-0 z-0 rounded-[4px] shadow-xs ${
+                          item.id === "saved"
+                            ? "rv-save-fill"
+                            : item.id === "done"
+                              ? "rv-emerald-fill"
+                              : "rv-accent-fill"
+                        }`}
+                      />
+                    )}
+                    <Icon name={item.icon} size={13} className="relative z-10" />
+                    <span className="relative z-10">{item.label}</span>
                     <span
-                      className={`min-w-[16px] h-4 px-1 rounded-full text-[10px] font-bold grid place-items-center tabular ${
+                      className={`relative z-10 min-w-[16px] h-4 px-1 rounded-full text-[10px] font-bold grid place-items-center tabular ${
                         active
                           ? "bg-white/30 text-white"
                           : "rv-glass-tile text-[var(--text-secondary)]"
@@ -718,7 +755,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                         <button
                           type="button"
                           onClick={() => state.openNotificationTarget(item)}
-                          className="flex-1 min-w-0 text-left bg-transparent border-0 p-0 group/btn"
+                          className="flex-1 min-w-0 text-left bg-transparent border-0 p-0 group/btn cursor-pointer"
                         >
                           <div className="flex items-center gap-2 flex-wrap mb-0.5">
                             <span className="text-[12px] font-bold text-[var(--text-secondary)]">

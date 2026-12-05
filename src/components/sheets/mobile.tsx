@@ -39,7 +39,7 @@ export function MobileActionSheet(props: ActionSheetProps) {
         exit={{ y: "100%" }}
         transition={{ type: "spring", stiffness: 380, damping: 36 }}
         className={`relative z-10 w-full ${isPreviewFrame ? "max-w-[430px]" : ""} rounded-t-[8px] ${
-          type === "feed" ? "overflow-hidden pb-5" : "max-h-[86vh] overflow-y-auto pb-7"
+          type === "feed" ? "overflow-hidden pb-5" : "max-h-[86vh] overflow-y-auto no-scrollbar pb-7"
         } ios-glass-heavy border-t border-[var(--border-strong)] px-5 pt-3 shadow-[var(--shadow-lg),var(--glass-inner-glow)]`}
       >
         <div className="w-10 h-1.5 rounded-full bg-[var(--border-strong)] mx-auto mb-4" />

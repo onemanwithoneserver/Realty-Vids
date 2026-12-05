@@ -1,5 +1,5 @@
 import { AnimatePresence, m } from "framer-motion";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Icon, RV_EASE, RV_SPRING } from "../../components/common";
 import {
   CHANNEL_OPTIONS,
@@ -16,10 +16,34 @@ export function MobileNotifications(props: NotificationsPageProps) {
   const state = useNotificationsInbox(props);
   const [moreMenuId, setMoreMenuId] = useState<string | null>(null);
   const [moreMenuPlacement, setMoreMenuPlacement] = useState<"top" | "bottom">("top");
+  const [filterDropdownOpen, setFilterDropdownOpen] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (moreMenuId) setMoreMenuId(null);
+      else if (filterDropdownOpen) setFilterDropdownOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [filterDropdownOpen, moreMenuId]);
+
+  const activeFilterCount =
+    (state.onlyUnread ? 1 : 0) +
+    (state.reasonFilter !== "all" ? 1 : 0) +
+    (state.activeFilterId ? 1 : 0);
+
+  const activeFilterLabel = state.activeFilterId
+    ? (state.customFilters.find((f) => f.id === state.activeFilterId)?.label ?? "Filtered")
+    : state.reasonFilter !== "all"
+      ? (REASON_META[state.reasonFilter]?.label ?? "Filter")
+      : state.onlyUnread
+        ? `Unread (${state.counts.unread})`
+        : "Filter";
 
   return (
-    <section className="rv-page-mobile">
-      <div className="flex items-center justify-between gap-2 mb-4">
+    <section className="rv-page-mobile !px-1.5">
+      <div className="px-1.5 flex items-center justify-between gap-2 mb-4">
         <div>
           <h1 className="ios-large-title text-[26px] mt-0.5">Notifications</h1>
         </div>
@@ -98,7 +122,11 @@ export function MobileNotifications(props: NotificationsPageProps) {
                           : "bg-[var(--border-strong)] justify-start"
                       }`}
                     >
-                      <span className="w-5 h-5 rounded-full bg-white shadow-xs" />
+                      <m.span
+                        layout
+                        transition={RV_SPRING}
+                        className="w-5 h-5 rounded-full bg-white shadow-xs"
+                      />
                     </span>
                   </button>
                 );
@@ -125,139 +153,229 @@ export function MobileNotifications(props: NotificationsPageProps) {
         )}
       </AnimatePresence>
 
-      <div className="relative grid grid-cols-3 p-1 rounded-[8px] rv-glass-tile gap-1 mb-3.5">
-        {(
-          [
-            { id: "inbox", label: "Inbox", count: state.counts.inbox },
-            { id: "saved", label: "Saved", count: state.counts.saved },
-            { id: "done", label: "Done", count: state.counts.done },
-          ] as const
-        ).map((item) => {
-          const active = state.box === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => {
-                state.setBox(item.id);
-                state.setActiveFilterId(null);
-              }}
-              className={`relative h-9 rounded-[4px] text-[12px] font-bold border-0 transition tabular rv-pressable ${
-                active
-                  ? item.id === "saved"
-                    ? "rv-save-fill text-white shadow-xs"
-                    : item.id === "done"
-                      ? "rv-emerald-fill text-white shadow-xs"
-                      : "rv-accent-fill text-white shadow-xs"
-                  : "bg-transparent text-[var(--text-secondary)]"
-              }`}
-            >
-              {item.label}
-              {item.count > 0 && (
-                <span
-                  className={`ml-1 inline-flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full text-[10px] font-bold tabular ${
-                    active ? "bg-white/30 text-white" : "rv-glass-tile text-[var(--text-tertiary)]"
-                  }`}
-                >
-                  {item.count}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="-mx-3 px-3 scroll-px-3 flex items-center gap-2 overflow-x-auto no-scrollbar mb-3 py-1">
-        <button
-          type="button"
-          onClick={() => state.setOnlyUnread((v) => !v)}
-          className={`h-8 px-3 rounded-full text-[12px] font-semibold border shrink-0 tabular rv-pressable transition ${
-            state.onlyUnread
-              ? "rv-accent-fill border-transparent text-white"
-              : "rv-glass-pill text-[var(--text-secondary)]"
-          }`}
-        >
-          Unread ({state.counts.unread})
-        </button>
-        {REASON_FILTER_OPTIONS.filter((o) => o.id !== "all").map((opt) => {
-          const active = state.reasonFilter === opt.id;
-          const meta = REASON_META[opt.id as NotificationReason];
-          return (
-            <button
-              key={opt.id}
-              type="button"
-              onClick={() => state.setReasonFilter(active ? "all" : (opt.id as NotificationReason))}
-              className={`h-8 px-3 rounded-full text-[12px] font-semibold border shrink-0 rv-pressable transition inline-flex items-center gap-1.5 ${
-                active
-                  ? `${meta.pillClass} border-transparent`
-                  : "rv-glass-pill text-[var(--text-secondary)]"
-              }`}
-            >
-              <Icon name={meta.icon} size={12} />
-              {opt.label}
-            </button>
-          );
-        })}
-        {state.customFilters.map((filter) => {
-          const active = state.activeFilterId === filter.id;
-          return (
-            <button
-              key={filter.id}
-              type="button"
-              onClick={() => {
-                state.setBox("inbox");
-                state.setActiveFilterId(active ? null : filter.id);
-              }}
-              className={`h-8 px-3 rounded-full text-[12px] font-semibold border shrink-0 rv-pressable transition ${
-                active
-                  ? "rv-accent-fill border-transparent text-white"
-                  : "rv-glass-pill text-[var(--text-secondary)]"
-              }`}
-            >
-              {filter.label}
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="flex items-center gap-2 mb-4">
-        <div className="flex-1 h-10 px-3.5 rounded-full rv-glass-pill flex items-center gap-2">
-          <Icon name="search" size={16} className="text-[var(--text-tertiary)] shrink-0" />
-          <input
-            value={state.search}
-            onChange={(e) => state.setSearch(e.target.value)}
-            placeholder="Filter inbox…"
-            className="flex-1 bg-transparent border-0 focus:outline-none text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)]"
-          />
-          {state.search && (
-            <button
-              type="button"
-              onClick={() => state.setSearch("")}
-              aria-label="Clear"
-              className="bg-transparent border-0 text-[var(--text-tertiary)] p-0"
-            >
-              <Icon name="close" size={13} />
-            </button>
-          )}
+      <div className="px-1.5">
+        <div className="relative grid grid-cols-3 p-1 rounded-[8px] rv-glass-tile gap-1 mb-3">
+          {(
+            [
+              { id: "inbox", label: "Inbox", count: state.counts.inbox },
+              { id: "saved", label: "Saved", count: state.counts.saved },
+              { id: "done", label: "Done", count: state.counts.done },
+            ] as const
+          ).map((item) => {
+            const active = state.box === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  state.setBox(item.id);
+                  state.setActiveFilterId(null);
+                }}
+                className={`relative isolate h-9 rounded-[4px] text-[12px] font-bold border-0 transition tabular rv-pressable ${
+                  active ? "text-white" : "bg-transparent text-[var(--text-secondary)]"
+                }`}
+              >
+                {active && (
+                  <m.span
+                    layoutId="notif-mobile-box"
+                    transition={RV_SPRING}
+                    className={`absolute inset-0 z-0 rounded-[4px] shadow-xs ${
+                      item.id === "saved"
+                        ? "rv-save-fill"
+                        : item.id === "done"
+                          ? "rv-emerald-fill"
+                          : "rv-accent-fill"
+                    }`}
+                  />
+                )}
+                <span className="relative z-10">{item.label}</span>
+                {item.count > 0 && (
+                  <span
+                    className={`relative z-10 ml-1 inline-flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full text-[10px] font-bold tabular ${
+                      active ? "bg-white/30 text-white" : "rv-glass-tile text-[var(--text-tertiary)]"
+                    }`}
+                  >
+                    {item.count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
-        <button
-          type="button"
-          onClick={state.markAllRead}
-          className="h-10 px-3.5 rounded-full rv-glass-pill text-[12px] font-bold text-[var(--text-primary)] shrink-0 rv-pressable"
-        >
-          Read All
-        </button>
-      </div>
 
-      {state.hasActiveFilters && (
-        <button
-          type="button"
-          onClick={state.resetAllFilters}
-          className="mb-3 w-full h-8 rounded-full text-[12px] font-semibold text-[var(--accent)] border border-[var(--accent-border)] bg-[var(--accent-soft)] rv-pressable"
-        >
-          Clear all filters
-        </button>
-      )}
+        <div className="flex items-center gap-2 mb-3.5">
+          <div className="flex-1 h-10 px-3.5 rounded-full rv-glass-pill flex items-center gap-2">
+            <Icon name="search" size={16} className="text-[var(--text-tertiary)] shrink-0" />
+            <input
+              value={state.search}
+              onChange={(e) => state.setSearch(e.target.value)}
+              placeholder="Filter inbox…"
+              className="flex-1 bg-transparent border-0 focus:outline-none text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)]"
+            />
+            {state.search && (
+              <button
+                type="button"
+                onClick={() => state.setSearch("")}
+                aria-label="Clear"
+                className="bg-transparent border-0 text-[var(--text-tertiary)] p-0"
+              >
+                <Icon name="close" size={13} />
+              </button>
+            )}
+          </div>
+
+          <div className="relative shrink-0">
+            <button
+              type="button"
+              onClick={() => setFilterDropdownOpen((v) => !v)}
+              aria-expanded={filterDropdownOpen}
+              aria-label="Filter notifications"
+              className={`h-10 px-3 rounded-full text-[12px] font-bold inline-flex items-center gap-1.5 border transition rv-pressable ${
+                activeFilterCount > 0
+                  ? "rv-accent-fill text-white border-transparent shadow-[var(--accent-glow)]"
+                  : "rv-glass-pill text-[var(--text-primary)]"
+              }`}
+            >
+              <Icon name="filter" size={14} />
+              <span className="max-w-[84px] truncate">{activeFilterLabel}</span>
+              <Icon
+                name="expand"
+                size={13}
+                className={`transition-transform ${filterDropdownOpen ? "rotate-180" : ""}`}
+              />
+            </button>
+
+            <AnimatePresence>
+              {filterDropdownOpen && (
+                <>
+                  <div
+                    className="fixed inset-0 z-20"
+                    onClick={() => setFilterDropdownOpen(false)}
+                  />
+                  <m.div
+                    initial={{ opacity: 0, y: -6, scale: 0.97 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -4, scale: 0.97 }}
+                    transition={{ duration: 0.15, ease: RV_EASE }}
+                    className="absolute right-0 top-full mt-1.5 z-30 w-60 ios-card p-1.5 shadow-xl border border-[var(--border-subtle)] space-y-1 max-h-[65vh] overflow-y-auto no-scrollbar"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => state.setOnlyUnread((v) => !v)}
+                      className="w-full h-9 px-2.5 rounded-[8px] flex items-center gap-2.5 text-[12.5px] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-glass-tile)] transition"
+                    >
+                      <span
+                        className={`w-4 h-4 rounded-[4px] border-2 grid place-items-center shrink-0 transition ${
+                          state.onlyUnread
+                            ? "rv-accent-fill border-transparent"
+                            : "border-[var(--border-strong)] bg-transparent"
+                        }`}
+                      >
+                        {state.onlyUnread && <Icon name="check" size={10} className="text-white" />}
+                      </span>
+                      <span className="flex-1 text-left">Unread only</span>
+                      <span className="ios-caption tabular">{state.counts.unread}</span>
+                    </button>
+
+                    <div className="h-px bg-[var(--border-subtle)] mx-1.5" />
+
+                    <span className="block px-2.5 pt-1 text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+                      Type
+                    </span>
+                    {REASON_FILTER_OPTIONS.map((opt) => {
+                      const checked = state.reasonFilter === opt.id;
+                      const meta =
+                        opt.id !== "all" ? REASON_META[opt.id as NotificationReason] : null;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => {
+                            state.setReasonFilter(opt.id);
+                            setFilterDropdownOpen(false);
+                          }}
+                          className="w-full h-9 px-2.5 rounded-[8px] flex items-center gap-2.5 text-[12.5px] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-glass-tile)] transition"
+                        >
+                          <span
+                            className={`w-4 h-4 rounded-[4px] border-2 grid place-items-center shrink-0 transition ${
+                              checked
+                                ? "rv-accent-fill border-transparent"
+                                : "border-[var(--border-strong)] bg-transparent"
+                            }`}
+                          >
+                            {checked && <Icon name="check" size={10} className="text-white" />}
+                          </span>
+                          {meta && (
+                            <Icon
+                              name={meta.icon}
+                              size={13}
+                              className="text-[var(--text-secondary)]"
+                            />
+                          )}
+                          <span className="flex-1 text-left">{opt.label}</span>
+                        </button>
+                      );
+                    })}
+
+                    {state.customFilters.length > 0 && (
+                      <>
+                        <div className="h-px bg-[var(--border-subtle)] mx-1.5" />
+                        <span className="block px-2.5 pt-1 text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+                          Custom Filters
+                        </span>
+                        {state.customFilters.map((filter) => {
+                          const checked = state.activeFilterId === filter.id;
+                          return (
+                            <button
+                              key={filter.id}
+                              type="button"
+                              onClick={() => {
+                                state.setBox("inbox");
+                                state.setActiveFilterId(checked ? null : filter.id);
+                                setFilterDropdownOpen(false);
+                              }}
+                              className="w-full h-9 px-2.5 rounded-[8px] flex items-center gap-2.5 text-[12.5px] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-glass-tile)] transition"
+                            >
+                              <span
+                                className={`w-4 h-4 rounded-[4px] border-2 grid place-items-center shrink-0 transition ${
+                                  checked
+                                    ? "rv-accent-fill border-transparent"
+                                    : "border-[var(--border-strong)] bg-transparent"
+                                }`}
+                              >
+                                {checked && <Icon name="check" size={10} className="text-white" />}
+                              </span>
+                              <span className="flex-1 text-left truncate">{filter.label}</span>
+                            </button>
+                          );
+                        })}
+                      </>
+                    )}
+                  </m.div>
+                </>
+              )}
+            </AnimatePresence>
+          </div>
+
+          <button
+            type="button"
+            onClick={state.markAllRead}
+            className="h-10 px-3 rounded-full rv-glass-pill text-[12px] font-bold text-[var(--text-primary)] shrink-0 rv-pressable"
+          >
+            Read All
+          </button>
+        </div>
+
+        {state.hasActiveFilters && (
+          <button
+            type="button"
+            onClick={state.resetAllFilters}
+            className="mb-3 w-full h-8 rounded-full text-[12px] font-semibold text-[var(--accent)] border border-[var(--accent-border)] bg-[var(--accent-soft)] rv-pressable"
+          >
+            Clear all filters
+          </button>
+        )}
+      </div>
 
       {state.visibleItems.length === 0 ? (
         <div className="ios-card p-10 text-center">
@@ -296,7 +414,7 @@ export function MobileNotifications(props: NotificationsPageProps) {
                         item.unread ? "ring-1 ring-[var(--accent-border)]" : ""
                       }`}
                     >
-                      <div className="relative h-[90px] w-full overflow-hidden rounded-t-[inherit]">
+                      <div className="relative aspect-[16/9] min-h-[156px] w-full overflow-hidden rounded-t-[inherit]">
                         <img
                           src={item.thumbnail}
                           alt={item.source}
@@ -328,11 +446,6 @@ export function MobileNotifications(props: NotificationsPageProps) {
                       <div className="p-3.5">
                         <div className="flex items-center justify-between gap-2 mb-1">
                           <div className="flex items-center gap-1.5 min-w-0">
-                            {item.unread && (
-                              <span
-                                className={`w-2 h-2 rounded-full shrink-0 shadow-[0_0_6px_currentColor] ${meta.dotClass}`}
-                              />
-                            )}
                             <span className="text-[11px] font-bold text-[var(--text-secondary)] truncate">
                               {item.source}
                             </span>

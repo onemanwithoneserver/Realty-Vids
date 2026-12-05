@@ -5,8 +5,6 @@ import {
   LazyMotion,
   m,
   useReducedMotion,
-  useScroll,
-  useSpring,
 } from "framer-motion";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Icon } from "../components/common";
@@ -470,13 +468,6 @@ function ShellOuter({
   onLocationApplied: (city: string, radius: number) => void;
 }) {
   const { isPreviewFrame } = useViewport();
-  const reduceMotion = useReducedMotion();
-  const { scrollYProgress } = useScroll();
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 240,
-    damping: 32,
-    restDelta: 0.001,
-  });
 
   return (
     <div
@@ -485,13 +476,6 @@ function ShellOuter({
         !headerVisible ? "header-hidden" : ""
       }`}
     >
-      {!reduceMotion && (
-        <m.div
-          className="rv-scroll-progress"
-          style={{ scaleX: smoothProgress }}
-          aria-hidden="true"
-        />
-      )}
 
       <div className="rv-ambient-canvas" aria-hidden="true">
         <span className="rv-ambient-orb rv-ambient-orb-1" />
