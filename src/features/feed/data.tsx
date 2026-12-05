@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { IMAGES, VIDEOS } from "../../lib/assets";
 import { buildVerticalPool } from "../../lib/feed-utils";
 import type { PublishedUserFilm } from "../../lib/upload-store";
-import { discoverVideoRails } from "../discover/data";
+import { discoverVideoRails } from "../across-the-india/data";
 import type { SelectedVideo, VideoFormat, VideoKind } from "../../lib/types";
 
 export const page = { path: "/feed", label: "My Feed" } as const;

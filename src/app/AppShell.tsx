@@ -26,7 +26,7 @@ import { ViewportProvider, useViewport } from "../lib/viewport";
 import { isSection, pageRoutes, PATH_VIEWS, VIEW_PATHS } from "./routes";
 
 import VideoFeedHome from "../features/feed";
-import VideoDiscoverHome from "../features/discover";
+import AcrossTheIndiaHome from "../features/across-the-india";
 import VideoInsightsHome from "../features/insights";
 import MyLists from "../features/saved-lists";
 import NotificationsPage from "../features/notifications";
@@ -307,8 +307,8 @@ function ShellLayout({
             previewPaused={Boolean(inlineVideo)}
           />
         )}
-        {!view && active === "discover" && (
-          <VideoDiscoverHome
+        {!view && active === "across-the-india" && (
+          <AcrossTheIndiaHome
             saved={saved}
             toggle={toggle}
             onVideo={openVideo}

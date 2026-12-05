@@ -7,7 +7,7 @@ import type {
   VideoKind,
 } from "../../lib/types";
 
-export const page = { path: "/discover", label: "Discover" } as const;
+export const page = { path: "/across-the-india", label: "Across the India" } as const;
 
 export type MarketId = "Primary Market" | "Secondary Market";
 export type CityTier = "Tier 1" | "Tier 2" | "Tier 3";

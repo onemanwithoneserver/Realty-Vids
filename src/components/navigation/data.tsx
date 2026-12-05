@@ -4,7 +4,7 @@ import type { Section, View } from "../../lib/types";
 
 export type NavIconId =
   | "feed"
-  | "discover"
+  | "across-the-india"
   | "search"
   | "insights"
   | "lists"
@@ -22,11 +22,11 @@ export interface NavItem {
 export const PRIMARY_NAV: readonly NavItem[] = [
   { id: "feed", icon: "feed", label: "For You", shortLabel: "For You", subtitle: "Reels & tours" },
   {
-    id: "discover",
-    icon: "discover",
-    label: "Discover",
-    shortLabel: "Discover",
-    subtitle: "Across India",
+    id: "across-the-india",
+    icon: "across-the-india",
+    label: "Across the India",
+    shortLabel: "Across India",
+    subtitle: "Cities & states",
   },
   {
     id: "search",
@@ -74,11 +74,13 @@ function NormalOutlineBody({ name }: { name: NavIconId }) {
           <path d="M12 15L12 18" />
         </g>
       );
-    case "discover":
+    case "across-the-india":
       return (
-        <g fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.7">
-          <circle cx="12" cy="12" r="10" />
-          <path d="M13.024 14.5601C13.5166 14.363 13.763 14.2645 13.9562 14.095C14.0055 14.0518 14.0518 14.0055 14.095 13.9562C14.2645 13.763 14.363 13.5166 14.5601 13.024C15.484 10.7142 15.946 9.5593 15.4977 8.89964C15.3914 8.74324 15.2565 8.60834 15.1001 8.50206C14.4405 8.0538 13.2856 8.51575 10.9758 9.43966C10.4831 9.63673 10.2368 9.73527 10.0435 9.90474C9.99429 9.94792 9.94792 9.99429 9.90474 10.0435C9.73527 10.2368 9.63673 10.4831 9.43967 10.9758C8.51575 13.2856 8.0538 14.4405 8.50206 15.1001C8.60834 15.2565 8.74324 15.3914 8.89964 15.4977C9.5593 15.946 10.7142 15.484 13.024 14.5601Z" />
+        <g fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7">
+          <path d="M3 6.5L8.5 4L15.5 7L21 4.5V17.5L15.5 20L8.5 17L3 19.5V6.5Z" />
+          <path d="M8.5 4V17" />
+          <path d="M15.5 7V20" />
+          <circle cx="12" cy="11.5" r="2" />
         </g>
       );
     case "search":
@@ -218,49 +220,40 @@ function ThreeDIconBody({
           </m.g>
         </>
       );
-    case "discover":
+    case "across-the-india":
       return (
         <>
           <defs>
-            <linearGradient id={`${uid}-bezel`} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#ffffff" />
-              <stop offset="55%" stopColor="#f1f5f9" />
-              <stop offset="100%" stopColor="#e2e8f0" />
+            <linearGradient id={`${uid}-map-l`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#e0f2fe" />
+              <stop offset="100%" stopColor="#bae6fd" />
             </linearGradient>
-            <linearGradient id={`${uid}-bowl`} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#cbd5e1" />
-              <stop offset="48%" stopColor="#f8fafc" />
-              <stop offset="100%" stopColor="#ffffff" />
+            <linearGradient id={`${uid}-map-m`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#dcfce7" />
+              <stop offset="100%" stopColor="#86efac" />
+            </linearGradient>
+            <linearGradient id={`${uid}-map-r`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#fef9c3" />
+              <stop offset="100%" stopColor="#fde68a" />
+            </linearGradient>
+            <linearGradient id={`${uid}-pin`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#ff4d6a" />
+              <stop offset="100%" stopColor="#c81e32" />
             </linearGradient>
           </defs>
-          <circle cx="12" cy="12.8" r="9.4" fill="#cbd5e1" />
-          <circle cx="12" cy="12" r="9.4" fill={`url(#${uid}-bezel)`} />
-          <path
-            d="M6.2 6.8C8 5 10.8 4.3 13.4 4.8"
-            stroke="#ffffff"
-            strokeWidth="1.2"
-            strokeLinecap="round"
-            fill="none"
-          />
-          <circle cx="12" cy="12" r="6.9" fill={`url(#${uid}-bowl)`} />
-          <path
-            d="M12 6.2V7.1M12 16.9V17.8M6.2 12H7.1M16.9 12H17.8"
-            stroke="#475569"
-            strokeWidth="1.15"
-            strokeLinecap="round"
-          />
+          <path d="M3 7.2L8.8 4.8V17.4L3 19.8V7.2Z" fill={`url(#${uid}-map-l)`} />
+          <path d="M8.8 4.8L15.2 7.2V19.8L8.8 17.4V4.8Z" fill={`url(#${uid}-map-m)`} />
+          <path d="M15.2 7.2L21 4.8V17.4L15.2 19.8V7.2Z" fill={`url(#${uid}-map-r)`} />
           <m.g
-            style={{ transformOrigin: "12px 12px", transformBox: "view-box" }}
-            initial={animateParts ? { rotate: -72 } : false}
-            animate={animateParts ? { rotate: [-72, 22, -9, 3, 0] } : { rotate: 0 }}
-            transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
+            initial={animateParts ? { y: -3.5, scale: 0.85 } : false}
+            animate={animateParts ? { y: [ -3.5, 0.5, 0 ], scale: 1 } : { y: 0, scale: 1 }}
+            transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
           >
-            <path d="M16.2 7.8L12 12L10.6 10.6L16.2 7.8Z" fill="#fb7185" />
-            <path d="M16.2 7.8L13.4 13.4L12 12L16.2 7.8Z" fill="#be123c" />
-            <path d="M7.8 16.2L10.6 10.6L12 12L7.8 16.2Z" fill="#475569" />
-            <path d="M7.8 16.2L12 12L13.4 13.4L7.8 16.2Z" fill="#0f172a" />
-            <circle cx="12" cy="12" r="1.55" fill="#ffffff" />
-            <circle cx="12" cy="12" r="0.95" fill="#f59e0b" />
+            <path
+              d="M12 4.5C9.93 4.5 8.25 6.18 8.25 8.25C8.25 11.05 12 15.2 12 15.2C12 15.2 15.75 11.05 15.75 8.25C15.75 6.18 14.07 4.5 12 4.5Z"
+              fill={`url(#${uid}-pin)`}
+            />
+            <circle cx="12" cy="8.25" r="1.45" fill="#ffffff" />
           </m.g>
         </>
       );

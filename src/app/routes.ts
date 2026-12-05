@@ -1,5 +1,5 @@
 import { page as feed } from "../features/feed/data";
-import { page as discover } from "../features/discover/data";
+import { page as acrossTheIndia } from "../features/across-the-india/data";
 import { page as search } from "../features/search/data";
 import { page as insights } from "../features/insights/data";
 import { page as lists } from "../features/saved-lists/data";
@@ -15,7 +15,7 @@ import type { Section, View } from "../lib/types";
 
 export const pageRoutes = [
   feed,
-  discover,
+  acrossTheIndia,
   search,
   insights,
   lists,
@@ -45,7 +45,7 @@ export const PATH_VIEWS: Record<string, Exclude<View, null>> = Object.fromEntrie
   Object.entries(VIEW_PATHS).map(([view, path]) => [path, view]),
 ) as Record<string, Exclude<View, null>>;
 
-export const SECTIONS = ["feed", "discover", "search", "insights"] as const;
+export const SECTIONS = ["feed", "across-the-india", "search", "insights"] as const;
 
 export function isSection(value: unknown): value is Section {
   return typeof value === "string" && SECTIONS.includes(value as Section);
