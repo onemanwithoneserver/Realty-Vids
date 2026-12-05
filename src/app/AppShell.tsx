@@ -27,6 +27,8 @@ import { isSection, pageRoutes, PATH_VIEWS, VIEW_PATHS } from "./routes";
 
 import VideoFeedHome from "../features/feed";
 import AcrossTheIndiaHome from "../features/across-the-india";
+import DiscoverHome from "../features/discover";
+import VideoOpportunitiesHome from "../features/opportunities";
 import VideoInsightsHome from "../features/insights";
 import MyLists from "../features/saved-lists";
 import NotificationsPage from "../features/notifications";
@@ -315,6 +317,27 @@ function ShellLayout({
             onProject={() => setView("project")}
             onProperty={() => setView("property")}
             onLocation={() => setSheet("location")}
+            onEnquire={() => setSheet("enquiry")}
+            previewPaused={Boolean(inlineVideo)}
+          />
+        )}
+        {!view && active === "discover" && (
+          <DiscoverHome
+            saved={saved}
+            toggle={toggle}
+            onVideo={openVideo}
+            onProject={() => setView("project")}
+            onProperty={() => setView("property")}
+            onEnquire={() => setSheet("enquiry")}
+            previewPaused={Boolean(inlineVideo)}
+          />
+        )}
+        {!view && active === "opportunities" && (
+          <VideoOpportunitiesHome
+            saved={saved}
+            toggle={toggle}
+            onVideo={openVideo}
+            onOpportunity={() => setView("opportunity")}
             onEnquire={() => setSheet("enquiry")}
             previewPaused={Boolean(inlineVideo)}
           />

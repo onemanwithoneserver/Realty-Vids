@@ -5,6 +5,8 @@ import type { Section, View } from "../../lib/types";
 export type NavIconId =
   | "feed"
   | "across-the-india"
+  | "discover"
+  | "opportunities"
   | "search"
   | "insights"
   | "lists"
@@ -25,8 +27,22 @@ export const PRIMARY_NAV: readonly NavItem[] = [
     id: "across-the-india",
     icon: "across-the-india",
     label: "Across the India",
-    shortLabel: "Across India",
+    shortLabel: "India",
     subtitle: "Cities & states",
+  },
+  {
+    id: "discover",
+    icon: "discover",
+    label: "Discover",
+    shortLabel: "Discover",
+    subtitle: "Primary & resale",
+  },
+  {
+    id: "opportunities",
+    icon: "opportunities",
+    label: "Opportunities",
+    shortLabel: "Deals",
+    subtitle: "Verified returns",
   },
   {
     id: "search",
@@ -40,7 +56,7 @@ export const PRIMARY_NAV: readonly NavItem[] = [
     icon: "insights",
     label: "Insights",
     shortLabel: "Insights",
-    subtitle: "Market journal",
+    subtitle: "Knowledge bank",
   },
 ] as const;
 
@@ -81,6 +97,19 @@ function NormalOutlineBody({ name }: { name: NavIconId }) {
           <path d="M8.5 4V17" />
           <path d="M15.5 7V20" />
           <circle cx="12" cy="11.5" r="2" />
+        </g>
+      );
+    case "discover":
+      return (
+        <g fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7">
+          <circle cx="12" cy="12" r="9.5" />
+          <polygon points="15.8 8.2 13.7 13.7 8.2 15.8 10.3 10.3 15.8 8.2" />
+        </g>
+      );
+    case "opportunities":
+      return (
+        <g fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7">
+          <path d="M12 2.5L14.4 9.6L21.5 12L14.4 14.4L12 21.5L9.6 14.4L2.5 12L9.6 9.6L12 2.5Z" />
         </g>
       );
     case "search":
@@ -254,6 +283,70 @@ function ThreeDIconBody({
               fill={`url(#${uid}-pin)`}
             />
             <circle cx="12" cy="8.25" r="1.45" fill="#ffffff" />
+          </m.g>
+        </>
+      );
+    case "discover":
+      return (
+        <>
+          <defs>
+            <linearGradient id={`${uid}-comp-ring`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#ffffff" />
+              <stop offset="100%" stopColor="#e2e8f0" />
+            </linearGradient>
+            <radialGradient id={`${uid}-comp-face`} cx="35%" cy="30%" r="72%">
+              <stop offset="0%" stopColor="#fff1f2" />
+              <stop offset="100%" stopColor="#fecdd3" />
+            </radialGradient>
+            <linearGradient id={`${uid}-needle-n`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#f43f5e" />
+              <stop offset="100%" stopColor="#9f1239" />
+            </linearGradient>
+          </defs>
+          <circle cx="12" cy="12.7" r="9.4" fill="#cbd5e1" />
+          <circle cx="12" cy="12" r="9.4" fill={`url(#${uid}-comp-ring)`} />
+          <circle cx="12" cy="12" r="7.2" fill={`url(#${uid}-comp-face)`} />
+          <m.g
+            style={{ transformOrigin: "12px 12px", transformBox: "view-box" }}
+            initial={animateParts ? { rotate: -38 } : false}
+            animate={animateParts ? { rotate: [-38, 12, -4, 0] } : { rotate: 0 }}
+            transition={{ duration: 0.56, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <polygon points="16.4 7.6 13.7 13.7 10.3 10.3" fill={`url(#${uid}-needle-n)`} />
+            <polygon points="7.6 16.4 10.3 10.3 13.7 13.7" fill="#334155" />
+            <circle cx="12" cy="12" r="1.2" fill="#ffffff" />
+          </m.g>
+        </>
+      );
+    case "opportunities":
+      return (
+        <>
+          <defs>
+            <linearGradient id={`${uid}-spark-hi`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#fef08a" />
+              <stop offset="48%" stopColor="#fb7185" />
+              <stop offset="100%" stopColor="#c81e32" />
+            </linearGradient>
+            <linearGradient id={`${uid}-spark-lo`} x1="1" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#f43f5e" />
+              <stop offset="100%" stopColor="#881337" />
+            </linearGradient>
+          </defs>
+          <m.g
+            style={{ transformOrigin: "12px 12px", transformBox: "view-box" }}
+            initial={animateParts ? { scale: 0.72, rotate: -18 } : false}
+            animate={animateParts ? { scale: [0.72, 1.12, 1], rotate: [-18, 6, 0] } : { scale: 1, rotate: 0 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <path
+              d="M12 2.4L14.8 9.2L21.6 12L14.8 14.8L12 21.6L9.2 14.8L2.4 12L9.2 9.2L12 2.4Z"
+              fill={`url(#${uid}-spark-lo)`}
+            />
+            <path
+              d="M12 2.4L14.8 9.2L21.6 12L12 12V2.4Z"
+              fill={`url(#${uid}-spark-hi)`}
+            />
+            <circle cx="12" cy="12" r="1.5" fill="#ffffff" />
           </m.g>
         </>
       );

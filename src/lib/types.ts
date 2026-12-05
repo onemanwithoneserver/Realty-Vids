@@ -1,7 +1,13 @@
 export type AppTheme = "light" | "dark";
 export type ViewMode = "desktop" | "mobile";
 
-export type Section = "feed" | "across-the-india" | "search" | "insights";
+export type Section =
+  | "feed"
+  | "across-the-india"
+  | "discover"
+  | "opportunities"
+  | "search"
+  | "insights";
 
 export type View =
   | "lists"

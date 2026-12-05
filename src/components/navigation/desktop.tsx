@@ -24,8 +24,8 @@ export function DesktopSidebar({
   const expanded = sidebarPinned || hovered;
   const yardStackLogo = YARDSTACK_ASSETS[theme];
 
-  const rowBaseClass = `group/nav relative isolate w-full h-12 rounded-[4px] flex items-center border-0 transition-colors cursor-pointer ${
-    expanded ? "px-3 gap-4 justify-start" : "justify-center px-0"
+  const rowBaseClass = `group/nav relative isolate w-full h-11 rounded-[4px] flex items-center border-0 transition-colors cursor-pointer ${
+    expanded ? "px-3 gap-3.5 justify-start" : "justify-center px-0"
   }`;
 
   const rowIdleClass =
@@ -74,7 +74,7 @@ export function DesktopSidebar({
         )}
       </div>
 
-      <nav aria-label="Primary navigation" className="my-auto py-4 space-y-1.5">
+      <nav aria-label="Primary navigation" className="my-auto py-3 space-y-1">
           {PRIMARY_NAV.map((item) => {
             const isActive = !currentView && active === item.id;
             return (
