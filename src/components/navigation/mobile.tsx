@@ -1,6 +1,7 @@
 import { m } from "framer-motion";
+import { useUploadStore } from "../../lib/upload-store";
 import { useViewport } from "../../lib/viewport";
-import { Brand, Icon } from "../common";
+import { Brand, Icon, PerimeterRedProgress } from "../common";
 import { NavIcon, PRIMARY_NAV, USER_PROFILE, type NavigationProps } from "./data";
 
 const FOOTER_SLIDER_TRANSITION = {
@@ -18,6 +19,7 @@ export function MobileTopBar({
   onOpenLists,
 }: NavigationProps) {
   const { locationLabel } = useViewport();
+  const { activeJob } = useUploadStore();
   const showLocation = active === "feed" && !currentView;
 
   return (
@@ -34,14 +36,22 @@ export function MobileTopBar({
           onClick={onOpenLists}
           aria-label="Upload Video"
           title="Upload Video"
-          className={`group/nav h-9 px-3 rounded-full inline-flex items-center gap-1.5 text-[12px] font-bold transition rv-pressable ${
+          className={`group/nav relative h-9 px-3 rounded-full inline-flex items-center gap-1.5 text-[12px] font-bold transition rv-pressable ${
             currentView === "lists"
               ? "rv-accent-fill text-white border-0 shadow-[var(--accent-glow)]"
               : "rv-glass-pill border-[var(--accent-border)] text-[var(--text-primary)]"
           }`}
         >
+          {activeJob && (
+            <PerimeterRedProgress
+              progress={activeJob.progress}
+              active
+              rounded="full"
+              strokeWidth={2}
+            />
+          )}
           <NavIcon name="lists" active size={18} />
-          <span>Upload</span>
+          <span className="tabular">{activeJob ? `${activeJob.progress}%` : "Upload"}</span>
         </button>
 
         {showLocation && (

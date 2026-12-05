@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { IMAGES, VIDEOS } from "../../lib/assets";
 import { buildVerticalPool } from "../../lib/feed-utils";
+import type { PublishedUserFilm } from "../../lib/upload-store";
 import { discoverVideoRails } from "../discover/data";
 import type { SelectedVideo, VideoFormat, VideoKind } from "../../lib/types";
 
@@ -71,7 +72,7 @@ export interface LinkedInVideoPost {
   actionLabel: string;
   postedAgo: string;
   verified: boolean;
-  topic: "Education" | "My Home" | "Investment";
+  topic: string;
   title: string;
   poster: string;
   videoSrc: string;
@@ -82,6 +83,33 @@ export interface LinkedInVideoPost {
   contextMeta: string;
   views: string;
   likesCount: string;
+  isUserUpload?: boolean;
+}
+
+export function mapPublishedFilmsToFeedPosts(
+  films: readonly PublishedUserFilm[],
+): LinkedInVideoPost[] {
+  return films.map((film) => ({
+    id: film.id,
+    creator: "Arjun Kapoor",
+    creatorInitials: "AK",
+    avatarTone: "linear-gradient(135deg, #c81e32 0%, #8f0d1e 100%)",
+    actionLabel: "published a property film",
+    postedAgo: film.createdAt,
+    verified: true,
+    topic: film.topic,
+    title: film.title,
+    poster: film.poster,
+    videoSrc: film.videoSrc,
+    duration: film.duration,
+    format: film.format,
+    kind: "property",
+    contextTitle: film.building,
+    contextMeta: film.completeAddress,
+    views: film.hideCounts ? "Private" : "Just Live",
+    likesCount: "1",
+    isUserUpload: true,
+  }));
 }
 
 export const LINKEDIN_VIDEO_POSTS: readonly LinkedInVideoPost[] = [

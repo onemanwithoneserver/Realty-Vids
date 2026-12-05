@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { useUploadStore } from "../../lib/upload-store";
 import { Icon } from "../../components/common";
 import { useLikedPosts } from "../feed/data";
 import { FeedReelsSlider } from "../feed/desktop";
 import { SearchPopup } from "./SearchPopup";
 import {
-  SEARCH_EXPLORE_GRID,
-  SEARCH_VIDEO_POSTS,
+  buildSearchExploreWithUploads,
   useInfiniteExploreFeed,
   type SearchExploreItem,
   type SearchPageProps,
@@ -23,15 +23,21 @@ export function MobileSearch({
   onLocation,
   onExpert,
 }: SearchPageProps) {
+  const { publishedFilms } = useUploadStore();
   const [query, setQuery] = useState("");
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [sliderIndex, setSliderIndex] = useState<number | null>(null);
   const { likedIds, toggleLike } = useLikedPosts();
 
+  const { gridItems, videoPosts } = useMemo(
+    () => buildSearchExploreWithUploads(publishedFilms),
+    [publishedFilms],
+  );
+
   const isShowingResults = isPopupOpen && query.trim().length > 0;
 
   const { feedItems, loading, sentinelRef, isInfinite } = useInfiniteExploreFeed(
-    SEARCH_EXPLORE_GRID,
+    gridItems,
     "",
     6,
   );
@@ -43,7 +49,7 @@ export function MobileSearch({
 
   const openItem = (item: SearchExploreItem) => {
     if (item.target === "video" || item.isReel) {
-      const idx = SEARCH_VIDEO_POSTS.findIndex((p) => p.id === item.id);
+      const idx = videoPosts.findIndex((p) => p.id === item.id);
       if (idx >= 0) {
         setSliderIndex(idx);
         return;
@@ -185,7 +191,7 @@ export function MobileSearch({
 
       {sliderIndex !== null && (
         <FeedReelsSlider
-          posts={SEARCH_VIDEO_POSTS}
+          posts={videoPosts}
           initialIndex={sliderIndex}
           likedIds={likedIds}
           onToggleLike={toggleLike}

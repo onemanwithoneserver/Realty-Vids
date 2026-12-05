@@ -1,7 +1,23 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, m } from "framer-motion";
 import { useViewport } from "../../lib/viewport";
-import { DetailHeader, Icon, RV_EASE } from "../../components/common";
+import {
+  DetailHeader,
+  Icon,
+  RV_EASE,
+  ShaderUploadButton,
+} from "../../components/common";
+
+function DropzoneFilmIcon({ size = 24 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="2.75" y="4.75" width="18.5" height="14.5" rx="3" stroke="currentColor" strokeWidth="1.75" />
+      <path d="M7.25 4.75V19.25M16.75 4.75V19.25" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M2.75 9.5H7.25M2.75 14.5H7.25M16.75 9.5H21.25M16.75 14.5H21.25" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M10.4 9.6L14.8 12L10.4 14.4V9.6Z" fill="currentColor" />
+    </svg>
+  );
+}
 import {
   ADDRESS_PRESETS,
   formatDuration,
@@ -15,25 +31,11 @@ import {
 } from "./data";
 import { UploadFlightStage } from "./UploadFlightStage";
 
-function UploadFilmGlyph({ size = 24 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M12 15.5V4.5M12 4.5L7.75 8.75M12 4.5L16.25 8.75"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M4.5 14.5V17.5C4.5 18.6046 5.39543 19.5 6.5 19.5H17.5C18.6046 19.5 19.5 18.6046 19.5 17.5V14.5"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
+const MOBILE_INPUT_CLASS =
+  "w-full h-10 px-3 rounded-[4px] bg-[var(--bg-glass-tile)] border border-[var(--border-strong)] focus:border-[#c81e32] focus:shadow-[0_0_0_2px_rgba(200,30,50,0.14)] focus:outline-none text-[12.5px] font-semibold text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] transition-all";
+
+const MOBILE_CTA_CLASS =
+  "h-10 rounded-full bg-gradient-to-r from-[#8f0d1e] via-[#c81e32] to-[#e11d48] text-white text-[12.5px] font-bold inline-flex items-center justify-center gap-1.5 shadow-[0_8px_22px_rgba(200,30,50,0.28)]";
 
 function MobilePresetSelect({
   value,
@@ -142,7 +144,11 @@ function MobileSwitch({
       role="switch"
       aria-checked={checked}
       onClick={onToggle}
-      className="w-full px-3.5 py-3 rounded-[4px] rv-glass-tile flex items-center justify-between gap-3 text-left"
+      className={`w-full px-3.5 py-3 rounded-[4px] border flex items-center justify-between gap-3 text-left transition ${
+        checked
+          ? "bg-gradient-to-r from-[#c81e32]/10 via-[#c81e32]/5 to-transparent border-[#c81e32]/40"
+          : "rv-glass-tile border-[var(--border-subtle)]"
+      }`}
     >
       <div className="min-w-0">
         <strong className="block text-[12.5px] font-bold text-[var(--text-primary)]">
@@ -153,8 +159,10 @@ function MobileSwitch({
         </span>
       </div>
       <span
-        className={`w-9 h-5 rounded-full p-0.5 transition-colors shrink-0 flex items-center ${
-          checked ? "rv-accent-fill justify-end" : "bg-[var(--bg-chip-hover)] justify-start"
+        className={`w-9 h-5 rounded-full p-0.5 transition-all shrink-0 flex items-center ${
+          checked
+            ? "bg-gradient-to-r from-[#8f0d1e] via-[#c81e32] to-[#e11d48] justify-end shadow-[0_3px_10px_rgba(200,30,50,0.3)]"
+            : "bg-[var(--bg-chip-hover)] justify-start"
         }`}
       >
         <span className="w-4 h-4 rounded-full bg-white shadow-xs" />
@@ -184,6 +192,7 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
     if (vid && Number.isFinite(sec)) {
       try {
         vid.currentTime = sec;
+        window.setTimeout(() => flow.updateCapturedPoster(vid), 180);
       } catch {}
     }
   };
@@ -253,8 +262,8 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
                 setDragging(false);
                 flow.handleVideoPick(e.dataTransfer.files?.[0]);
               }}
-              className={`relative overflow-hidden rounded-[4px] ios-card min-h-[300px] p-6 flex flex-col items-center justify-center text-center transition ${
-                dragging ? "border-[var(--accent)] shadow-[0_0_0_3px_var(--accent-soft)]" : ""
+              className={`relative overflow-hidden rounded-[4px] ios-card min-h-[310px] p-6 flex flex-col items-center justify-center text-center transition ${
+                dragging ? "border-[#c81e32] shadow-[0_0_0_3px_rgba(200,30,50,0.16)]" : ""
               }`}
             >
               <span
@@ -274,8 +283,8 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
                 className="pointer-events-none absolute bottom-3 right-3 w-4 h-4 border-b-2 border-r-2 border-[var(--border-strong)] rounded-br-[2px]"
               />
 
-              <div className="w-15 h-15 rounded-full rv-glass-tile border border-[var(--border-strong)] text-[var(--accent)] grid place-items-center mb-4">
-                <UploadFilmGlyph size={24} />
+              <div className="w-15 h-15 rounded-full grid place-items-center mb-4 border rv-glass-tile border-[var(--border-strong)] text-[#c81e32]">
+                <DropzoneFilmIcon size={24} />
               </div>
 
               <h2 className="text-[17px] font-extrabold text-[var(--text-primary)]">
@@ -285,10 +294,9 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
                 MP4, MOV or WebM · Short 9:16 or Long 16:9
               </p>
 
-              <span className="mt-5 h-10 px-6 rounded-full rv-accent-fill text-white text-[12.5px] font-bold inline-flex items-center gap-1.5 shadow-[var(--accent-glow)]">
-                <span>Select Video File</span>
-                <Icon name="arrow" size={14} />
-              </span>
+              <div className="mt-5">
+                <ShaderUploadButton asSpan size="md" label="Upload Video File" />
+              </div>
 
               {flow.fileError && (
                 <p
@@ -324,6 +332,7 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
               fileName={flow.video.name}
               fileSize={flow.video.sizeBytes}
               title={flow.title.trim()}
+              onBrowseHome={onBack}
               compact
             />
           </div>
@@ -364,19 +373,19 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
             </div>
 
             <div className="grid grid-cols-2 gap-2 pt-1">
+              <ShaderUploadButton
+                size="md"
+                fullWidth
+                label="View on Home"
+                onClick={onBack}
+                icon={<Icon name="home" size={14} />}
+              />
               <button
                 type="button"
                 onClick={flow.resetUpload}
-                className="h-10 rounded-full rv-accent-fill text-white text-[12px] font-bold"
-              >
-                Upload Another
-              </button>
-              <button
-                type="button"
-                onClick={onBack}
                 className="h-10 rounded-full rv-glass-pill text-[var(--text-primary)] text-[12px] font-bold"
               >
-                Back to Feed
+                Upload Another
               </button>
             </div>
           </m.div>
@@ -390,32 +399,71 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
           >
             {/* Mobile Step Header + Live Preview */}
             <div className="ios-card p-3 rounded-[4px] space-y-2.5">
-              <div className="grid grid-cols-4 gap-1">
-                {UPLOAD_STEPS.map((item) => {
-                  const unlocked = item.step <= flow.unlockedStep;
-                  const active = item.step === flow.activeStep;
-                  const done = item.step < flow.unlockedStep && !active;
-                  return (
-                    <button
-                      key={item.code}
-                      type="button"
-                      disabled={!unlocked}
-                      onClick={() => flow.selectStep(item.step)}
-                      className={`h-7 rounded-[4px] text-[10.5px] font-bold tabular transition inline-flex items-center justify-center gap-1 ${
-                        active
-                          ? "rv-accent-fill text-white"
-                          : done
-                            ? "bg-[var(--emerald-soft)] text-[var(--emerald)]"
-                            : unlocked
-                              ? "rv-glass-pill text-[var(--text-primary)]"
-                              : "border border-[var(--border-subtle)] text-[var(--text-tertiary)] opacity-45"
-                      }`}
-                    >
-                      {done ? <Icon name="check" size={11} /> : item.code}
-                    </button>
-                  );
-                })}
-              </div>
+              <nav aria-label="Upload step progress" className="px-1 pt-1 pb-0.5">
+                <ol className="flex items-start justify-between">
+                  {UPLOAD_STEPS.map((item, idx) => {
+                    const unlocked = item.step <= flow.unlockedStep;
+                    const active = item.step === flow.activeStep;
+                    const done = item.step < flow.unlockedStep && !active;
+                    const connectorCompleted = item.step < flow.unlockedStep;
+                    return (
+                      <li
+                        key={item.code}
+                        className={`flex items-start ${
+                          idx < UPLOAD_STEPS.length - 1 ? "flex-1" : "shrink-0"
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          disabled={!unlocked}
+                          onClick={() => flow.selectStep(item.step)}
+                          className="flex flex-col items-center gap-1 shrink-0 bg-transparent border-0 p-0"
+                        >
+                          <span
+                            className={`w-8 h-8 rounded-full text-[11px] font-extrabold grid place-items-center tabular transition-all ${
+                              done
+                                ? "bg-[#10b981] text-white shadow-[0_4px_12px_rgba(16,185,129,0.34)] ring-2 ring-[#10b981]/20"
+                                : active
+                                  ? "bg-[#c81e32] text-white shadow-[0_4px_14px_rgba(200,30,50,0.36)] ring-3 ring-[#c81e32]/20"
+                                  : "bg-[#e2e8f0] dark:bg-white/10 text-[#64748b] dark:text-[#94a3b8] border border-[#cbd5e1] dark:border-white/15"
+                            }`}
+                          >
+                            {done ? <Icon name="check" size={14} /> : item.code}
+                          </span>
+                          <span
+                            className={`text-[9.5px] font-bold leading-none ${
+                              done
+                                ? "text-[#0d7a3e] dark:text-[#34d399]"
+                                : active
+                                  ? "text-[#c81e32] dark:text-[#ff7a85]"
+                                  : "text-[var(--text-tertiary)]"
+                            }`}
+                          >
+                            {item.label.split(" ")[0]}
+                          </span>
+                        </button>
+
+                        {idx < UPLOAD_STEPS.length - 1 && (
+                          <div
+                            aria-hidden="true"
+                            className="flex-1 h-[2px] mt-4 mx-1.5 rounded-full bg-[#e2e8f0] dark:bg-white/10 overflow-hidden"
+                          >
+                            <div
+                              className={`h-full rounded-full transition-all duration-300 ${
+                                connectorCompleted
+                                  ? "w-full bg-[#10b981]"
+                                  : active
+                                    ? "w-1/2 bg-[#c81e32]/55"
+                                    : "w-0"
+                              }`}
+                            />
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ol>
+              </nav>
 
               <div className="relative rounded-[4px] overflow-hidden bg-[#08090d]">
                 <video
@@ -428,7 +476,7 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
                   playsInline
                   onLoadedMetadata={(e) => {
                     const v = e.currentTarget;
-                    flow.handleVideoMetadata(v.duration, v.videoWidth, v.videoHeight);
+                    flow.handleVideoMetadata(v.duration, v.videoWidth, v.videoHeight, v);
                   }}
                   className={`w-full object-cover ${
                     isVertical ? "aspect-[9/16] max-h-[260px]" : "aspect-video"
@@ -487,9 +535,9 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
                           key={fmt.id}
                           type="button"
                           onClick={() => flow.setFormat(fmt.id)}
-                          className={`p-3 rounded-[4px] border text-left ${
+                          className={`p-3 rounded-[4px] border text-left transition ${
                             active
-                              ? "bg-[var(--accent-soft)] border-[var(--accent)]"
+                              ? "bg-gradient-to-br from-[#c81e32]/14 via-[#c81e32]/6 to-transparent border-[#c81e32] shadow-[0_6px_18px_rgba(200,30,50,0.14)]"
                               : "rv-glass-tile border-[var(--border-subtle)]"
                           }`}
                         >
@@ -497,7 +545,7 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
                             name={fmt.icon}
                             size={16}
                             className={
-                              active ? "text-[var(--accent)]" : "text-[var(--text-secondary)]"
+                              active ? "text-[#c81e32] dark:text-[#ff7a85]" : "text-[var(--text-secondary)]"
                             }
                           />
                           <strong className="block text-[12.5px] font-bold text-[var(--text-primary)] mt-1.5">
@@ -512,10 +560,10 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
                   </div>
 
                   <div className="space-y-2.5">
-                    <div className="p-3 rounded-[4px] rv-glass-tile space-y-1.5">
+                    <div className="p-3 rounded-[4px] rv-glass-tile border border-[var(--border-strong)] space-y-1.5">
                       <div className="flex justify-between text-[11px] font-bold">
                         <span className="text-[var(--text-secondary)]">Clip Length</span>
-                        <span className="text-[var(--accent)] tabular">
+                        <span className="px-2 py-0.5 rounded-full bg-[#c81e32]/12 border border-[#c81e32]/25 text-[#c81e32] dark:text-[#ff7a85] tabular">
                           {formatDuration(flow.trimEnd)}
                         </span>
                       </div>
@@ -525,14 +573,21 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
                         max={flow.maxTrim}
                         value={Math.min(flow.trimEnd, flow.maxTrim)}
                         onChange={(e) => flow.setTrimEnd(Number(e.target.value))}
-                        className="w-full h-1.5 accent-[var(--accent)]"
+                        style={{
+                          background: `linear-gradient(90deg, #c81e32 ${Math.round(
+                            ((Math.min(flow.trimEnd, flow.maxTrim) - 5) /
+                              Math.max(1, flow.maxTrim - 5)) *
+                              100,
+                          )}%, rgba(148,163,184,0.22) 0%)`,
+                        }}
+                        className="w-full h-1.5 rounded-full appearance-none accent-[#c81e32]"
                       />
                     </div>
 
-                    <div className="p-3 rounded-[4px] rv-glass-tile space-y-1.5">
+                    <div className="p-3 rounded-[4px] rv-glass-tile border border-[var(--border-strong)] space-y-1.5">
                       <div className="flex justify-between text-[11px] font-bold">
                         <span className="text-[var(--text-secondary)]">Cover Frame</span>
-                        <span className="text-[var(--accent)] tabular">
+                        <span className="px-2 py-0.5 rounded-full bg-[#c81e32]/12 border border-[#c81e32]/25 text-[#c81e32] dark:text-[#ff7a85] tabular">
                           {formatDuration(flow.coverTime)}
                         </span>
                       </div>
@@ -542,7 +597,13 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
                         max={Math.max(1, flow.maxTrim)}
                         value={Math.min(flow.coverTime, flow.maxTrim)}
                         onChange={(e) => seekCoverFrame(Number(e.target.value))}
-                        className="w-full h-1.5 accent-[var(--accent)]"
+                        style={{
+                          background: `linear-gradient(90deg, #c81e32 ${Math.round(
+                            (Math.min(flow.coverTime, flow.maxTrim) / Math.max(1, flow.maxTrim)) *
+                              100,
+                          )}%, rgba(148,163,184,0.22) 0%)`,
+                        }}
+                        className="w-full h-1.5 rounded-full appearance-none accent-[#c81e32]"
                       />
                     </div>
                   </div>
@@ -550,7 +611,7 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
                   <button
                     type="button"
                     onClick={() => flow.advanceToStep(2)}
-                    className="w-full h-10 rounded-full rv-accent-fill text-white text-[12.5px] font-bold inline-flex items-center justify-center gap-1.5"
+                    className={`w-full ${MOBILE_CTA_CLASS}`}
                   >
                     <span>Continue to Title &amp; Story</span>
                     <Icon name="arrow" size={14} />
@@ -581,7 +642,7 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
                     value={flow.title}
                     onChange={(e) => flow.setTitle(e.target.value)}
                     placeholder="Film title…"
-                    className="w-full h-10 px-3 rounded-[4px] rv-glass-tile border border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none text-[13px] font-semibold text-[var(--text-primary)]"
+                    className={`${MOBILE_INPUT_CLASS} text-[13px]`}
                   />
 
                   <textarea
@@ -590,7 +651,7 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
                     value={flow.caption}
                     onChange={(e) => flow.setCaption(e.target.value)}
                     placeholder="Highlight architectural details or views…"
-                    className="w-full p-3 rounded-[4px] rv-glass-tile border border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none text-[12.5px] text-[var(--text-primary)] resize-none"
+                    className="w-full p-3 rounded-[4px] bg-[var(--bg-glass-tile)] border border-[var(--border-strong)] focus:border-[#c81e32] focus:shadow-[0_0_0_2px_rgba(200,30,50,0.14)] focus:outline-none text-[12.5px] text-[var(--text-primary)] resize-none transition-all"
                   />
 
                   <div className="flex flex-wrap gap-1.5">
@@ -623,7 +684,7 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
                                 isCustom ? "rounded-l-full pr-2" : "rounded-full"
                               } ${
                                 active
-                                  ? "rv-accent-fill text-white"
+                                  ? "bg-gradient-to-r from-[#8f0d1e] via-[#c81e32] to-[#e11d48] text-white"
                                   : "rv-glass-pill text-[var(--text-secondary)]"
                               }`}
                             >
@@ -636,7 +697,7 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
                                 aria-label={`Remove ${ch}`}
                                 className={`h-8 pr-2 pl-1 rounded-r-full grid place-items-center ${
                                   active
-                                    ? "rv-accent-fill text-white/85"
+                                    ? "bg-[#e11d48] text-white/85"
                                     : "rv-glass-pill border-l-0 text-[var(--text-tertiary)]"
                                 }`}
                               >
@@ -709,7 +770,7 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
                     <button
                       type="button"
                       onClick={() => flow.advanceToStep(3)}
-                      className="flex-1 h-10 rounded-full rv-accent-fill text-white text-[12.5px] font-bold inline-flex items-center justify-center gap-1.5"
+                      className={`flex-1 ${MOBILE_CTA_CLASS}`}
                     >
                       <span>Property &amp; Address</span>
                       <Icon name="arrow" size={14} />
@@ -747,14 +808,14 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
                       value={flow.address.building}
                       onChange={(e) => flow.updateAddressField("building", e.target.value)}
                       placeholder="Property / Building name"
-                      className="w-full h-10 px-3 rounded-[4px] rv-glass-tile border border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none text-[12.5px] font-semibold text-[var(--text-primary)]"
+                      className={MOBILE_INPUT_CLASS}
                     />
                     <input
                       type="text"
                       value={flow.address.street}
                       onChange={(e) => flow.updateAddressField("street", e.target.value)}
                       placeholder="Street address & landmark"
-                      className="w-full h-10 px-3 rounded-[4px] rv-glass-tile border border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none text-[12.5px] font-semibold text-[var(--text-primary)]"
+                      className={MOBILE_INPUT_CLASS}
                     />
                     <div className="grid grid-cols-2 gap-2">
                       <input
@@ -762,34 +823,34 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
                         value={flow.address.locality}
                         onChange={(e) => flow.updateAddressField("locality", e.target.value)}
                         placeholder="Locality"
-                        className="w-full h-10 px-3 rounded-[4px] rv-glass-tile border border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none text-[12.5px] font-semibold text-[var(--text-primary)]"
+                        className={MOBILE_INPUT_CLASS}
                       />
                       <input
                         type="text"
                         value={flow.address.city}
                         onChange={(e) => flow.updateAddressField("city", e.target.value)}
                         placeholder="City"
-                        className="w-full h-10 px-3 rounded-[4px] rv-glass-tile border border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none text-[12.5px] font-semibold text-[var(--text-primary)]"
+                        className={MOBILE_INPUT_CLASS}
                       />
                       <input
                         type="text"
                         value={flow.address.state}
                         onChange={(e) => flow.updateAddressField("state", e.target.value)}
                         placeholder="State"
-                        className="w-full h-10 px-3 rounded-[4px] rv-glass-tile border border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none text-[12.5px] font-semibold text-[var(--text-primary)]"
+                        className={MOBILE_INPUT_CLASS}
                       />
                       <input
                         type="text"
                         value={flow.address.postalCode}
                         onChange={(e) => flow.updateAddressField("postalCode", e.target.value)}
                         placeholder="PIN code"
-                        className="w-full h-10 px-3 rounded-[4px] rv-glass-tile border border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none text-[12.5px] font-semibold text-[var(--text-primary)] tabular"
+                        className={`${MOBILE_INPUT_CLASS} tabular`}
                       />
                     </div>
                   </div>
 
-                  <div className="p-3 rounded-[4px] border border-[var(--accent-border)] bg-[var(--accent-soft)]/50 flex items-start gap-2.5">
-                    <Icon name="pin" size={15} className="text-[var(--accent)] shrink-0 mt-0.5" />
+                  <div className="p-3 rounded-[4px] border border-[#c81e32]/30 bg-gradient-to-r from-[#c81e32]/10 via-[#c81e32]/5 to-transparent flex items-start gap-2.5">
+                    <Icon name="pin" size={15} className="text-[#c81e32] shrink-0 mt-0.5" />
                     <p className="text-[11.5px] font-bold text-[var(--text-primary)] leading-snug">
                       {flow.completeAddress || "Enter property address above"}
                     </p>
@@ -814,7 +875,7 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
                     <button
                       type="button"
                       onClick={() => flow.advanceToStep(4)}
-                      className="flex-1 h-10 rounded-full rv-accent-fill text-white text-[12.5px] font-bold inline-flex items-center justify-center gap-1.5"
+                      className={`flex-1 ${MOBILE_CTA_CLASS}`}
                     >
                       <span>Final Release</span>
                       <Icon name="arrow" size={14} />
@@ -849,9 +910,9 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
                           key={mode.id}
                           type="button"
                           onClick={() => flow.setReleaseMode(mode.id)}
-                          className={`w-full p-3 rounded-[4px] border text-left ${
+                          className={`w-full p-3 rounded-[4px] border text-left transition ${
                             active
-                              ? "bg-[var(--accent-soft)] border-[var(--accent)]"
+                              ? "bg-gradient-to-br from-[#c81e32]/14 via-[#c81e32]/6 to-transparent border-[#c81e32]"
                               : "rv-glass-tile border-[var(--border-subtle)]"
                           }`}
                         >
@@ -859,7 +920,11 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
                             <strong className="text-[12.5px] font-bold text-[var(--text-primary)]">
                               {mode.label}
                             </strong>
-                            <span className="text-[9.5px] font-bold uppercase text-[var(--accent)]">
+                            <span
+                              className={`text-[9.5px] font-bold uppercase ${
+                                active ? "text-[#c81e32] dark:text-[#ff7a85]" : "text-[var(--text-tertiary)]"
+                              }`}
+                            >
                               {mode.badge}
                             </span>
                           </div>
@@ -924,16 +989,16 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
                       <Icon name="back" size={12} />
                       <span>Back</span>
                     </button>
-                    <button
-                      type="button"
-                      onClick={flow.publishVideo}
-                      className="flex-1 h-11 rounded-full rv-accent-fill text-white text-[13px] font-extrabold inline-flex items-center justify-center gap-2 shadow-[var(--accent-glow)]"
-                    >
-                      <span>
-                        {flow.releaseMode === "scheduled" ? "Schedule & Upload" : "Publish Film"}
-                      </span>
-                      <Icon name="arrow" size={15} />
-                    </button>
+                    <div className="flex-1 min-w-0">
+                      <ShaderUploadButton
+                        size="md"
+                        fullWidth
+                        label={
+                          flow.releaseMode === "scheduled" ? "Schedule & Upload" : "Publish Film"
+                        }
+                        onClick={() => flow.publishVideo(previewVideoRef.current)}
+                      />
+                    </div>
                   </div>
                 </m.div>
               )}

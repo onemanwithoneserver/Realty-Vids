@@ -26,6 +26,7 @@ import {
 } from "./mobile";
 
 export { formatRadiusKm, RV_EASE, RV_SPRING } from "./data";
+export { CloudUploadGlyph, PerimeterRedProgress, ShaderUploadButton } from "./ShaderUploadButton";
 export {
   BrandLogo as Brand,
   GlassReveal,

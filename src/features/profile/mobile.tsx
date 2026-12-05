@@ -1,4 +1,6 @@
+import { useMemo } from "react";
 import { m } from "framer-motion";
+import { useUploadStore } from "../../lib/upload-store";
 import { useViewport } from "../../lib/viewport";
 import { Icon, RV_SPRING } from "../../components/common";
 import {
@@ -56,8 +58,24 @@ export function MobileProfile({
   onEnquire,
 }: ProfilePageProps) {
   const { locationLabel, radiusKm, onShareFeedback } = useViewport();
+  const { publishedFilms } = useUploadStore();
   const profile = useInstagramProfile(onShareFeedback);
   const totalSavedCount = profile.savedItems.length + saved.size;
+
+  const allProfileReels = useMemo(() => {
+    const uploadedReels = publishedFilms.map((film) => ({
+      id: film.id,
+      title: film.title,
+      location: film.shortAddress,
+      image: film.poster,
+      views: film.hideCounts ? "Private" : "Just Live",
+      likes: "1",
+      duration: film.duration,
+      tag: film.topic,
+      pinned: true,
+    }));
+    return [...uploadedReels, ...PROFILE_REELS];
+  }, [publishedFilms]);
 
   return (
     <section className="rv-page-mobile !pt-1.5">
@@ -111,7 +129,7 @@ export function MobileProfile({
               className="p-1.5 rounded-[4px] bg-transparent border-0"
             >
               <strong className="block text-[16px] font-extrabold text-[var(--text-primary)] tabular">
-                {PROFILE_REELS.length}
+                {allProfileReels.length}
               </strong>
               <span className="block text-[11px] text-[var(--text-secondary)]">Reels</span>
             </button>
@@ -243,7 +261,7 @@ export function MobileProfile({
 
       {profile.activeTab === "reels" && (
         <div className="grid grid-cols-3 gap-1.5">
-          {PROFILE_REELS.map((reel) => (
+          {allProfileReels.map((reel) => (
             <article
               key={reel.id}
               onClick={onPlayVideo}

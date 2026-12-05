@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { IMAGES, VIDEOS } from "../../lib/assets";
+import type { PublishedUserFilm } from "../../lib/upload-store";
 import type { SelectedVideo, VideoFormat, VideoKind } from "../../lib/types";
-import type { LinkedInVideoPost } from "../feed/data";
+import { mapPublishedFilmsToFeedPosts, type LinkedInVideoPost } from "../feed/data";
 
 export const page = { path: "/search", label: "Search" } as const;
 
@@ -719,3 +720,37 @@ export const SEARCH_VIDEO_POSTS: readonly LinkedInVideoPost[] = SEARCH_EXPLORE_G
     likesCount: SEARCH_LIKE_COUNTS[idx % SEARCH_LIKE_COUNTS.length],
   }),
 );
+
+export function buildSearchExploreWithUploads(
+  films: readonly PublishedUserFilm[],
+): {
+  gridItems: readonly SearchExploreItem[];
+  videoPosts: readonly LinkedInVideoPost[];
+} {
+  if (films.length === 0) {
+    return {
+      gridItems: SEARCH_EXPLORE_GRID,
+      videoPosts: SEARCH_VIDEO_POSTS,
+    };
+  }
+  const uploadedGrid: SearchExploreItem[] = films.map((film) => ({
+    id: film.id,
+    image: film.poster,
+    type: film.format === "portrait" ? "SHORT" : "LONG",
+    category: film.format === "portrait" ? "Short Videos" : "Long Videos",
+    title: film.title,
+    meta: film.shortAddress,
+    metric: film.hideCounts ? "Your Film" : "Just Live",
+    creator: "Arjun Kapoor",
+    target: "video",
+    isReel: film.format === "portrait",
+    duration: film.duration,
+    videoKind: "property",
+    videoFormat: film.format,
+    videoSrc: film.videoSrc,
+  }));
+  return {
+    gridItems: [...uploadedGrid, ...SEARCH_EXPLORE_GRID],
+    videoPosts: [...mapPublishedFilmsToFeedPosts(films), ...SEARCH_VIDEO_POSTS],
+  };
+}

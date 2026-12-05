@@ -1,8 +1,16 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, m } from "framer-motion";
+import { useUploadStore } from "../../lib/upload-store";
 import { useViewport } from "../../lib/viewport";
-import { DetailHeader, Icon, PlayButton, RV_EASE, RV_SPRING } from "../../components/common";
+import {
+  DetailHeader,
+  Icon,
+  PlayButton,
+  RV_EASE,
+  RV_SPRING,
+  ShaderUploadButton,
+} from "../../components/common";
 import {
   BUYING_INTENT_OPTIONS,
   DIGEST_CADENCE_OPTIONS,
@@ -214,8 +222,24 @@ export function DesktopProfile({
   onEnquire,
 }: ProfilePageProps) {
   const { locationLabel, radiusKm, onShareFeedback } = useViewport();
+  const { publishedFilms } = useUploadStore();
   const profile = useInstagramProfile(onShareFeedback);
   const totalSavedCount = profile.savedItems.length + saved.size;
+
+  const allProfileReels = useMemo(() => {
+    const uploadedReels = publishedFilms.map((film) => ({
+      id: film.id,
+      title: film.title,
+      location: film.shortAddress,
+      image: film.poster,
+      views: film.hideCounts ? "Private" : "Just Live",
+      likes: "1",
+      duration: film.duration,
+      tag: film.topic,
+      pinned: true,
+    }));
+    return [...uploadedReels, ...PROFILE_REELS];
+  }, [publishedFilms]);
 
   const historyGroups = (["Today", "This Week"] as const)
     .map((group) => ({
@@ -275,14 +299,11 @@ export function DesktopProfile({
                     <Icon name="share" size={15} />
                     <span>Share</span>
                   </button>
-                  <button
-                    type="button"
+                  <ShaderUploadButton
+                    size="md"
+                    label="Upload"
                     onClick={onOpenLists}
-                    className="btn-ios-primary !min-h-[36px] h-9 px-3.5 text-[12.5px] rounded-[4px]"
-                  >
-                    <Icon name="plus" size={16} />
-                    <span>Upload</span>
-                  </button>
+                  />
                   <button
                     type="button"
                     onClick={() => profile.setActiveTab("settings")}
@@ -306,7 +327,7 @@ export function DesktopProfile({
                   className="bg-transparent border-0 p-0 text-left cursor-pointer group"
                 >
                   <strong className="text-[17px] font-extrabold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors tabular">
-                    {PROFILE_REELS.length}
+                    {allProfileReels.length}
                   </strong>{" "}
                   <span className="text-[13.5px] text-[var(--text-secondary)]">reels</span>
                 </button>
@@ -496,7 +517,7 @@ export function DesktopProfile({
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3.5">
-              {PROFILE_REELS.map((reel) => (
+              {allProfileReels.map((reel) => (
                 <article
                   key={reel.id}
                   onClick={onPlayVideo}

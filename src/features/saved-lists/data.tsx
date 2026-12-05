@@ -1,4 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { IMAGES } from "../../lib/assets";
+import {
+  captureVideoFramePoster,
+  startGlobalFilmUpload,
+  UPLOAD_DURATION_MS,
+  useUploadStore,
+} from "../../lib/upload-store";
+import { saveCustomFeedTab } from "../feed/data";
 import type { IconName } from "../../components/common/data";
 
 export const page = { path: "/lists", label: "Upload Video" } as const;
@@ -223,8 +231,11 @@ function loadCustomChannels(): string[] {
 }
 
 export function useVideoUploadFlow(onShareFeedback: (msg: string) => void) {
+  const store = useUploadStore();
   const [video, setVideo] = useState<UploadedVideoMeta | null>(null);
   const [fileError, setFileError] = useState<string>("");
+
+  const preservedUrlsRef = useRef<Set<string>>(new Set());
 
   // Progressive section reveal: 0 = dropzone only, 1..4 = steps unlocked one by one
   const [unlockedStep, setUnlockedStep] = useState<number>(0);
@@ -234,6 +245,7 @@ export function useVideoUploadFlow(onShareFeedback: (msg: string) => void) {
   const [trimEnd, setTrimEnd] = useState<number>(45);
   const [coverTime, setCoverTime] = useState<number>(2);
   const [mutedPreview, setMutedPreview] = useState<boolean>(true);
+  const [capturedPoster, setCapturedPoster] = useState<string>("");
 
   const [title, setTitle] = useState<string>("");
   const [caption, setCaption] = useState<string>("");
@@ -252,87 +264,93 @@ export function useVideoUploadFlow(onShareFeedback: (msg: string) => void) {
   const [enableHdr, setEnableHdr] = useState<boolean>(true);
   const [hideCounts, setHideCounts] = useState<boolean>(false);
 
-  const [publishState, setPublishState] = useState<"idle" | "uploading" | "blast" | "done">("idle");
-  const [uploadProgress, setUploadProgress] = useState<number>(0);
-  const publishTimersRef = useRef<number[]>([]);
+  const [localDone, setLocalDone] = useState<boolean>(false);
 
   const channels = useMemo(() => {
     const merged = [...STUDIO_TOPICS, ...customChannels];
     return [...new Set(merged)];
   }, [customChannels]);
 
-  const clearPublishTimers = useCallback(() => {
-    publishTimersRef.current.forEach((id) => window.clearTimeout(id));
-    publishTimersRef.current = [];
-  }, []);
-
   useEffect(() => {
     return () => {
-      clearPublishTimers();
-      if (video?.url) URL.revokeObjectURL(video.url);
-    };
-  }, [clearPublishTimers, video?.url]);
-
-  const handleVideoPick = useCallback(
-    (file: File | undefined | null) => {
-      if (!file) return;
-      if (!file.type.startsWith("video/")) {
-        setFileError("Please upload a valid video file (MP4, MOV, or WebM).");
-        return;
+      if (video?.url && !preservedUrlsRef.current.has(video.url)) {
+        URL.revokeObjectURL(video.url);
       }
-      clearPublishTimers();
-      setFileError("");
-      const url = URL.createObjectURL(file);
+    };
+  }, [video?.url]);
+
+  const handleVideoPick = useCallback((file: File | undefined | null) => {
+    if (!file) return;
+    if (!file.type.startsWith("video/")) {
+      setFileError("Please upload a valid video file (MP4, MOV, or WebM).");
+      return;
+    }
+    setFileError("");
+    setCapturedPoster("");
+    setLocalDone(false);
+
+    const url = URL.createObjectURL(file);
+    setVideo((prev) => {
+      if (prev?.url && !preservedUrlsRef.current.has(prev.url)) {
+        URL.revokeObjectURL(prev.url);
+      }
+      return {
+        url,
+        name: file.name,
+        sizeBytes: file.size,
+        mimeType: file.type,
+        durationSec: 0,
+        width: 0,
+        height: 0,
+      };
+    });
+    setTitle(cleanFileNameToTitle(file.name));
+    setUnlockedStep(1);
+    setActiveStep(1);
+  }, []);
+
+  const handleVideoMetadata = useCallback(
+    (durationSec: number, width: number, height: number, videoEl?: HTMLVideoElement | null) => {
       setVideo((prev) => {
-        if (prev?.url) URL.revokeObjectURL(prev.url);
-        return {
-          url,
-          name: file.name,
-          sizeBytes: file.size,
-          mimeType: file.type,
-          durationSec: 0,
-          width: 0,
-          height: 0,
-        };
+        if (!prev) return prev;
+        return { ...prev, durationSec, width, height };
       });
-      setTitle((prev) => prev || cleanFileNameToTitle(file.name));
-      setPublishState("idle");
-      setUploadProgress(0);
-      setUnlockedStep(1);
-      setActiveStep(1);
+      if (width > 0 && height > 0) {
+        setFormat(height >= width ? "short" : "long");
+      }
+      if (durationSec > 0) {
+        const clampedEnd = Math.max(5, Math.min(Math.round(durationSec), 180));
+        setTrimEnd(clampedEnd);
+        setCoverTime(Math.min(2, Math.floor(durationSec / 2)));
+      }
+      if (videoEl) {
+        const snap = captureVideoFramePoster(videoEl, "");
+        if (snap) setCapturedPoster(snap);
+      }
     },
-    [clearPublishTimers],
+    [],
   );
 
-  const handleVideoMetadata = useCallback((durationSec: number, width: number, height: number) => {
-    setVideo((prev) => {
-      if (!prev) return prev;
-      return { ...prev, durationSec, width, height };
-    });
-    if (width > 0 && height > 0) {
-      setFormat(height >= width ? "short" : "long");
-    }
-    if (durationSec > 0) {
-      const clampedEnd = Math.max(5, Math.min(Math.round(durationSec), 180));
-      setTrimEnd(clampedEnd);
-      setCoverTime(Math.min(2, Math.floor(durationSec / 2)));
-    }
+  const updateCapturedPoster = useCallback((videoEl: HTMLVideoElement | null) => {
+    const snap = captureVideoFramePoster(videoEl, "");
+    if (snap) setCapturedPoster(snap);
   }, []);
 
   const resetUpload = useCallback(() => {
-    clearPublishTimers();
     setVideo((prev) => {
-      if (prev?.url) URL.revokeObjectURL(prev.url);
+      if (prev?.url && !preservedUrlsRef.current.has(prev.url)) {
+        URL.revokeObjectURL(prev.url);
+      }
       return null;
     });
+    setCapturedPoster("");
     setFileError("");
     setUnlockedStep(0);
     setActiveStep(0);
     setTitle("");
     setCaption("");
-    setPublishState("idle");
-    setUploadProgress(0);
-  }, [clearPublishTimers]);
+    setLocalDone(false);
+  }, []);
 
   const advanceToStep = useCallback((nextStep: number) => {
     const clamped = Math.max(1, Math.min(4, nextStep));
@@ -363,6 +381,7 @@ export function useVideoUploadFlow(onShareFeedback: (msg: string) => void) {
         } catch {}
         return next;
       });
+      saveCustomFeedTab(trimmed);
       setTopic(trimmed);
       onShareFeedback(`Created Editorial Channel "${trimmed}"`);
       return true;
@@ -400,47 +419,85 @@ export function useVideoUploadFlow(onShareFeedback: (msg: string) => void) {
     });
   }, []);
 
-  const publishVideo = useCallback(() => {
-    if (!video || publishState === "uploading" || publishState === "blast") return;
-    clearPublishTimers();
-    setPublishState("uploading");
-    setUploadProgress(4);
-
-    // Smooth continuous progression from start (0%) to finish (100%)
-    const checkpoints: [number, number][] = [
-      [140, 14],
-      [340, 28],
-      [580, 46],
-      [840, 65],
-      [1120, 82],
-      [1400, 95],
-      [1620, 100],
-    ];
-
-    checkpoints.forEach(([delay, pct]) => {
-      const id = window.setTimeout(() => setUploadProgress(pct), delay);
-      publishTimersRef.current.push(id);
-    });
-
-    // Trigger celebratory blast burst right as the file symbol reaches 100%
-    const blastId = window.setTimeout(() => {
-      setPublishState("blast");
-    }, 1780);
-    publishTimersRef.current.push(blastId);
-
-    // Transition smoothly to the published confirmation card after the blast blooms
-    const doneId = window.setTimeout(() => {
-      setPublishState("done");
-      onShareFeedback(
-        `Published "${title.trim() || cleanFileNameToTitle(video.name) || "Property Film"}"`,
-      );
-    }, 2850);
-    publishTimersRef.current.push(doneId);
-  }, [clearPublishTimers, onShareFeedback, publishState, title, video]);
-
-  const maxTrim = video && video.durationSec > 0 ? Math.max(5, Math.round(video.durationSec)) : 90;
   const completeAddress = useMemo(() => formatCompleteAddress(address), [address]);
   const shortAddress = useMemo(() => formatShortAddress(address), [address]);
+
+  const publishVideo = useCallback(
+    (previewEl?: HTMLVideoElement | null) => {
+      if (!video || store.activeJob) return;
+      // Preserve blob URL for session-wide playback on Home, Search & Profile
+      preservedUrlsRef.current.add(video.url);
+
+      // Sync custom channel to Home Screen feed tabs
+      if (!["Education", "My Home", "Investment"].includes(topic)) {
+        saveCustomFeedTab(topic);
+      }
+
+      const freshPoster =
+        captureVideoFramePoster(previewEl ?? null, "") || capturedPoster || IMAGES.tower;
+      const activeMode =
+        RELEASE_MODES.find((m) => m.id === releaseMode) ?? RELEASE_MODES[0];
+      const finalTitle = title.trim() || cleanFileNameToTitle(video.name) || "Property Film";
+
+      startGlobalFilmUpload(
+        {
+          title: finalTitle,
+          caption: caption.trim() || completeAddress,
+          topic,
+          format: format === "short" ? "portrait" : "landscape",
+          duration: formatDuration(trimEnd || video.durationSec || 45),
+          videoSrc: video.url,
+          poster: freshPoster,
+          building: address.building.trim() || "Verified Residence",
+          shortAddress,
+          completeAddress,
+          releaseModeLabel:
+            releaseMode === "scheduled"
+              ? `Scheduled · ${scheduleDate} ${scheduleTime}`
+              : activeMode.label,
+          allowEnquiries,
+          showPricePill,
+          hideCounts,
+        },
+        {
+          fileName: video.name,
+          fileSizeLabel: formatFileSize(video.sizeBytes),
+        },
+        (published) => {
+          setLocalDone(true);
+          onShareFeedback(`Published "${published.title}" to Home Feed`);
+        },
+      );
+    },
+    [
+      address.building,
+      allowEnquiries,
+      caption,
+      capturedPoster,
+      completeAddress,
+      format,
+      hideCounts,
+      onShareFeedback,
+      releaseMode,
+      scheduleDate,
+      scheduleTime,
+      shortAddress,
+      showPricePill,
+      store.activeJob,
+      title,
+      topic,
+      trimEnd,
+      video,
+    ],
+  );
+
+  const maxTrim = video && video.durationSec > 0 ? Math.max(5, Math.round(video.durationSec)) : 90;
+  const publishState: "idle" | "uploading" | "blast" | "done" = store.activeJob
+    ? store.activeJob.phase
+    : localDone
+      ? "done"
+      : "idle";
+  const uploadProgress = store.activeJob ? store.activeJob.progress : localDone ? 100 : 0;
 
   return {
     video,
@@ -456,6 +513,7 @@ export function useVideoUploadFlow(onShareFeedback: (msg: string) => void) {
     setCoverTime,
     mutedPreview,
     setMutedPreview,
+    updateCapturedPoster,
     title,
     setTitle,
     caption,

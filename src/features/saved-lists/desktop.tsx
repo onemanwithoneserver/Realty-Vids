@@ -1,7 +1,22 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, m } from "framer-motion";
 import { useViewport } from "../../lib/viewport";
-import { Icon, RV_EASE } from "../../components/common";
+import {
+  Icon,
+  RV_EASE,
+  ShaderUploadButton,
+} from "../../components/common";
+
+function DropzoneFilmIcon({ size = 30 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="2.75" y="4.75" width="18.5" height="14.5" rx="3" stroke="currentColor" strokeWidth="1.75" />
+      <path d="M7.25 4.75V19.25M16.75 4.75V19.25" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M2.75 9.5H7.25M2.75 14.5H7.25M16.75 9.5H21.25M16.75 14.5H21.25" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M10.4 9.6L14.8 12L10.4 14.4V9.6Z" fill="currentColor" />
+    </svg>
+  );
+}
 import {
   ADDRESS_PRESETS,
   formatDuration,
@@ -15,25 +30,11 @@ import {
 } from "./data";
 import { UploadFlightStage } from "./UploadFlightStage";
 
-function UploadFilmGlyph({ size = 28 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M12 15.5V4.5M12 4.5L7.75 8.75M12 4.5L16.25 8.75"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M4.5 14.5V17.5C4.5 18.6046 5.39543 19.5 6.5 19.5H17.5C18.6046 19.5 19.5 18.6046 19.5 17.5V14.5"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
+const ATELIER_INPUT_CLASS =
+  "w-full h-11 px-4 rounded-[4px] bg-[var(--bg-glass-tile)] border border-[var(--border-strong)] focus:border-[#c81e32] focus:shadow-[0_0_0_3px_rgba(200,30,50,0.14)] focus:outline-none text-[13px] font-semibold text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] transition-all";
+
+const ATELIER_PRIMARY_CTA_CLASS =
+  "h-11 px-6 rounded-full bg-gradient-to-r from-[#8f0d1e] via-[#c81e32] to-[#e11d48] text-white text-[13px] font-bold inline-flex items-center gap-2 cursor-pointer rv-pressable shadow-[0_10px_26px_rgba(200,30,50,0.3)] hover:shadow-[0_12px_32px_rgba(200,30,50,0.42)] transition-all";
 
 function AtelierPresetSelect({
   value,
@@ -73,14 +74,16 @@ function AtelierPresetSelect({
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
-        className={`w-full h-11 px-3.5 rounded-[4px] rv-glass-tile flex items-center justify-between gap-2.5 text-left transition cursor-pointer ${
+        className={`w-full h-11 px-4 rounded-[4px] bg-[var(--bg-glass-tile)] flex items-center justify-between gap-2.5 text-left transition cursor-pointer ${
           open
-            ? "border-[var(--accent)] shadow-[0_0_0_3px_var(--accent-soft)]"
-            : "border-[var(--border-strong)] hover:border-[var(--accent-border)]"
+            ? "border-[#c81e32] shadow-[0_0_0_3px_rgba(200,30,50,0.14)]"
+            : "border border-[var(--border-strong)] hover:border-[#c81e32]/55"
         }`}
       >
         <span className="inline-flex items-center gap-2.5 min-w-0">
-          <Icon name="building" size={15} className="text-[var(--accent)] shrink-0" />
+          <span className="w-6 h-6 rounded-[4px] bg-[#c81e32]/12 text-[#c81e32] grid place-items-center shrink-0">
+            <Icon name="building" size={14} />
+          </span>
           <span className="text-[13px] font-semibold text-[var(--text-primary)] truncate">
             {activePreset ? activePreset.label : "Custom Residence Address"}
           </span>
@@ -151,15 +154,21 @@ function AtelierSwitch({
       role="switch"
       aria-checked={checked}
       onClick={onToggle}
-      className="w-full px-4 py-3 rounded-[4px] rv-glass-tile hover:border-[var(--border-strong)] flex items-center justify-between gap-4 text-left transition cursor-pointer"
+      className={`w-full px-4 py-3.5 rounded-[4px] border flex items-center justify-between gap-4 text-left transition cursor-pointer ${
+        checked
+          ? "bg-gradient-to-r from-[#c81e32]/10 via-[#c81e32]/5 to-transparent border-[#c81e32]/40 shadow-[0_6px_18px_rgba(200,30,50,0.08)]"
+          : "rv-glass-tile border-[var(--border-subtle)] hover:border-[var(--border-strong)]"
+      }`}
     >
       <div className="min-w-0">
         <strong className="block text-[13px] font-bold text-[var(--text-primary)]">{label}</strong>
         <span className="block text-[11.5px] text-[var(--text-secondary)] mt-0.5">{hint}</span>
       </div>
       <span
-        className={`w-10 h-6 rounded-full p-0.5 transition-colors shrink-0 flex items-center ${
-          checked ? "rv-accent-fill justify-end" : "bg-[var(--bg-chip-hover)] justify-start"
+        className={`w-10 h-6 rounded-full p-0.5 transition-all shrink-0 flex items-center ${
+          checked
+            ? "bg-gradient-to-r from-[#8f0d1e] via-[#c81e32] to-[#e11d48] justify-end shadow-[0_3px_12px_rgba(200,30,50,0.34)]"
+            : "bg-[var(--bg-chip-hover)] justify-start"
         }`}
       >
         <span className="w-5 h-5 rounded-full bg-white shadow-sm" />
@@ -202,6 +211,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
     if (vid && Number.isFinite(sec)) {
       try {
         vid.currentTime = sec;
+        window.setTimeout(() => flow.updateCapturedPoster(vid), 180);
       } catch {}
     }
   };
@@ -281,15 +291,15 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                 setDragging(false);
                 flow.handleVideoPick(e.dataTransfer.files?.[0]);
               }}
-              className={`group relative overflow-hidden rounded-[4px] ios-card min-h-[410px] p-8 lg:p-12 flex flex-col items-center justify-center text-center cursor-pointer transition-all duration-300 ${
+              className={`group relative overflow-hidden rounded-[4px] ios-card min-h-[420px] p-8 lg:p-12 flex flex-col items-center justify-center text-center transition-all duration-300 cursor-pointer ${
                 dragging
-                  ? "border-[var(--accent)] shadow-[0_0_0_4px_var(--accent-soft),var(--shadow-xl)] scale-[1.005]"
+                  ? "border-[#c81e32] shadow-[0_0_0_4px_rgba(200,30,50,0.16),var(--shadow-xl)] scale-[1.005]"
                   : "border-[var(--border-strong)] hover:border-[var(--accent-border)] hover:shadow-[var(--shadow-xl)]"
               }`}
             >
               <div
                 aria-hidden="true"
-                className={`pointer-events-none absolute inset-0 transition-opacity duration-500 bg-[radial-gradient(circle_at_50%_0%,var(--accent-soft),transparent_62%)] ${
+                className={`pointer-events-none absolute inset-0 transition-opacity duration-500 bg-[radial-gradient(circle_at_50%_0%,rgba(200,30,50,0.16),transparent_62%)] ${
                   dragging ? "opacity-100" : "opacity-45 group-hover:opacity-80"
                 }`}
               />
@@ -298,59 +308,58 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                 aria-hidden="true"
                 className={`pointer-events-none absolute top-4 left-4 w-5 h-5 border-t-2 border-l-2 rounded-tl-[2px] transition-colors ${
                   dragging
-                    ? "border-[var(--accent)]"
-                    : "border-[var(--border-strong)] group-hover:border-[var(--accent)]"
+                    ? "border-[#c81e32]"
+                    : "border-[var(--border-strong)] group-hover:border-[#c81e32]"
                 }`}
               />
               <span
                 aria-hidden="true"
                 className={`pointer-events-none absolute top-4 right-4 w-5 h-5 border-t-2 border-r-2 rounded-tr-[2px] transition-colors ${
                   dragging
-                    ? "border-[var(--accent)]"
-                    : "border-[var(--border-strong)] group-hover:border-[var(--accent)]"
+                    ? "border-[#c81e32]"
+                    : "border-[var(--border-strong)] group-hover:border-[#c81e32]"
                 }`}
               />
               <span
                 aria-hidden="true"
                 className={`pointer-events-none absolute bottom-4 left-4 w-5 h-5 border-b-2 border-l-2 rounded-bl-[2px] transition-colors ${
                   dragging
-                    ? "border-[var(--accent)]"
-                    : "border-[var(--border-strong)] group-hover:border-[var(--accent)]"
+                    ? "border-[#c81e32]"
+                    : "border-[var(--border-strong)] group-hover:border-[#c81e32]"
                 }`}
               />
               <span
                 aria-hidden="true"
                 className={`pointer-events-none absolute bottom-4 right-4 w-5 h-5 border-b-2 border-r-2 rounded-br-[2px] transition-colors ${
                   dragging
-                    ? "border-[var(--accent)]"
-                    : "border-[var(--border-strong)] group-hover:border-[var(--accent)]"
+                    ? "border-[#c81e32]"
+                    : "border-[var(--border-strong)] group-hover:border-[#c81e32]"
                 }`}
               />
 
-              <div className="relative z-10 flex flex-col items-center max-w-[440px]">
+              <div className="relative z-10 flex flex-col items-center max-w-[460px]">
                 <m.div
                   animate={dragging ? { y: -6, scale: 1.06 } : { y: 0, scale: 1 }}
                   transition={{ duration: 0.22, ease: RV_EASE }}
                   className={`w-20 h-20 rounded-full grid place-items-center mb-6 border transition-all duration-300 ${
                     dragging
-                      ? "rv-accent-fill text-white border-transparent shadow-[var(--accent-glow)]"
-                      : "rv-glass-tile border-[var(--border-strong)] text-[var(--text-primary)] group-hover:border-[var(--accent-border)] group-hover:text-[var(--accent)] shadow-[var(--shadow-md)]"
+                      ? "bg-gradient-to-br from-[#ff2e4c] via-[#c81e32] to-[#8f0d1e] text-white border-transparent shadow-[0_12px_32px_rgba(200,30,50,0.42)]"
+                      : "rv-glass-tile border-[var(--border-strong)] text-[#c81e32] group-hover:border-[var(--accent-border)] shadow-[var(--shadow-md)]"
                   }`}
                 >
-                  <UploadFilmGlyph size={30} />
+                  <DropzoneFilmIcon size={30} />
                 </m.div>
 
                 <h2 className="text-[22px] font-extrabold tracking-[-0.02em] text-[var(--text-primary)]">
-                  {dragging ? "Release to stage your film" : "Drag & drop your video here"}
+                  {dragging ? "Release to upload your film" : "Drag & drop your video here"}
                 </h2>
                 <p className="text-[13.5px] text-[var(--text-secondary)] mt-2 leading-relaxed">
                   Your video stays private until you complete the guided steps and publish.
                 </p>
 
-                <span className="mt-7 h-11 px-7 rounded-full rv-accent-fill text-white text-[13.5px] font-bold inline-flex items-center gap-2 shadow-[var(--accent-glow)] rv-pressable">
-                  <span>Select Video File</span>
-                  <Icon name="arrow" size={15} />
-                </span>
+                <div className="mt-7">
+                  <ShaderUploadButton asSpan label="Upload Video File" />
+                </div>
 
                 {flow.fileError && (
                   <p
@@ -395,6 +404,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
               fileName={flow.video.name}
               fileSize={flow.video.sizeBytes}
               title={flow.title.trim()}
+              onBrowseHome={onBack}
             />
           </div>
         ) : flow.publishState === "done" ? (
@@ -437,20 +447,19 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
               </div>
 
               <div className="flex items-center justify-center gap-3 pt-2">
+                <ShaderUploadButton
+                  label="View on Home Screen"
+                  onClick={onBack}
+                  size="md"
+                  icon={<Icon name="home" size={16} />}
+                />
                 <button
                   type="button"
                   onClick={flow.resetUpload}
-                  className="h-11 px-6 rounded-full rv-accent-fill text-white text-[13px] font-bold inline-flex items-center gap-2 cursor-pointer rv-pressable"
+                  className="h-10 px-5 rounded-full rv-glass-pill text-[var(--text-primary)] text-[12.5px] font-bold inline-flex items-center gap-1.5 cursor-pointer rv-pressable"
                 >
-                  <Icon name="plus" size={16} />
-                  <span>Upload Another Video</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={onBack}
-                  className="h-11 px-6 rounded-full rv-glass-pill text-[var(--text-primary)] text-[13px] font-bold cursor-pointer rv-pressable"
-                >
-                  Back to Feed
+                  <Icon name="plus" size={15} />
+                  <span>Upload Another</span>
                 </button>
               </div>
             </div>
@@ -496,56 +505,83 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                 </div>
               </div>
 
-              <nav
-                aria-label="Upload step progress"
-                className="relative grid grid-cols-4 gap-3 pt-1"
-              >
-                {UPLOAD_STEPS.map((item, idx) => {
-                  const unlocked = item.step <= flow.unlockedStep;
-                  const active = item.step === flow.activeStep;
-                  const done = item.step < flow.unlockedStep && !active;
-                  return (
-                    <button
-                      key={item.code}
-                      type="button"
-                      disabled={!unlocked}
-                      onClick={() => flow.selectStep(item.step)}
-                      className={`group relative px-3.5 py-2.5 rounded-[4px] border text-left transition flex items-center gap-3 ${
-                        active
-                          ? "bg-[var(--accent-soft)] border-[var(--accent)] cursor-pointer"
-                          : done
-                            ? "rv-glass-tile border-[var(--border-strong)] hover:border-[var(--accent-border)] cursor-pointer"
-                            : unlocked
-                              ? "rv-glass-tile border-[var(--border-subtle)] hover:border-[var(--border-strong)] cursor-pointer"
-                              : "bg-transparent border-[var(--border-subtle)] opacity-45 cursor-not-allowed"
-                      }`}
-                    >
-                      <span
-                        className={`w-7 h-7 rounded-full text-[11px] font-extrabold grid place-items-center shrink-0 tabular ${
-                          active
-                            ? "rv-accent-fill text-white"
-                            : done
-                              ? "bg-[var(--emerald-soft)] text-[var(--emerald)]"
-                              : "bg-[var(--bg-chip)] text-[var(--text-secondary)]"
+              <nav aria-label="Upload step progress" className="pt-2 pb-1">
+                <ol className="flex items-start justify-between">
+                  {UPLOAD_STEPS.map((item, idx) => {
+                    const unlocked = item.step <= flow.unlockedStep;
+                    const active = item.step === flow.activeStep;
+                    const done = item.step < flow.unlockedStep && !active;
+                    const connectorCompleted = item.step < flow.unlockedStep;
+                    return (
+                      <li
+                        key={item.code}
+                        className={`flex items-start ${
+                          idx < UPLOAD_STEPS.length - 1 ? "flex-1" : "shrink-0"
                         }`}
                       >
-                        {done ? <Icon name="check" size={13} /> : item.code}
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <span
-                          className={`block text-[9.5px] font-bold uppercase tracking-[0.14em] ${
-                            active ? "text-[var(--accent)]" : "text-[var(--text-tertiary)]"
+                        <button
+                          type="button"
+                          disabled={!unlocked}
+                          onClick={() => flow.selectStep(item.step)}
+                          className={`group flex flex-col items-center text-center gap-2 shrink-0 min-w-[104px] bg-transparent border-0 p-0 ${
+                            unlocked ? "cursor-pointer" : "cursor-not-allowed"
                           }`}
                         >
-                          Step {idx + 1}
-                        </span>
-                        <span className="block text-[12.5px] font-bold text-[var(--text-primary)] truncate">
-                          {item.label}
-                        </span>
-                      </div>
-                    </button>
-                  );
-                })}
+                          <span
+                            className={`w-10 h-10 rounded-full text-[13px] font-extrabold grid place-items-center tabular transition-all duration-200 ${
+                              done
+                                ? "bg-[#10b981] text-white shadow-[0_6px_16px_rgba(16,185,129,0.34)] ring-4 ring-[#10b981]/15 group-hover:scale-105"
+                                : active
+                                  ? "bg-[#c81e32] text-white shadow-[0_6px_18px_rgba(200,30,50,0.38)] ring-4 ring-[#c81e32]/20"
+                                  : "bg-[#e2e8f0] dark:bg-white/10 text-[#64748b] dark:text-[#94a3b8] border border-[#cbd5e1] dark:border-white/15"
+                            }`}
+                          >
+                            {done ? <Icon name="check" size={17} /> : item.code}
+                          </span>
+                          <div className="space-y-0.5">
+                            <span
+                              className={`block text-[9.5px] font-bold uppercase tracking-[0.14em] ${
+                                done
+                                  ? "text-[#0d7a3e] dark:text-[#34d399]"
+                                  : active
+                                    ? "text-[#c81e32] dark:text-[#ff7a85]"
+                                    : "text-[var(--text-tertiary)]"
+                              }`}
+                            >
+                              Step {idx + 1}
+                            </span>
+                            <span
+                              className={`block text-[12.5px] font-bold whitespace-nowrap ${
+                                done || active
+                                  ? "text-[var(--text-primary)]"
+                                  : "text-[var(--text-tertiary)]"
+                              }`}
+                            >
+                              {item.label}
+                            </span>
+                          </div>
+                        </button>
+
+                        {idx < UPLOAD_STEPS.length - 1 && (
+                          <div
+                            aria-hidden="true"
+                            className="flex-1 h-[2px] mt-5 mx-2 rounded-full bg-[#e2e8f0] dark:bg-white/10 overflow-hidden"
+                          >
+                            <div
+                              className={`h-full rounded-full transition-all duration-300 ${
+                                connectorCompleted
+                                  ? "w-full bg-[#10b981]"
+                                  : active
+                                    ? "w-1/2 bg-[#c81e32]/55"
+                                    : "w-0"
+                              }`}
+                            />
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ol>
               </nav>
             </header>
 
@@ -566,7 +602,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                       onClick={togglePreviewPlay}
                       onLoadedMetadata={(e) => {
                         const v = e.currentTarget;
-                        flow.handleVideoMetadata(v.duration, v.videoWidth, v.videoHeight);
+                        flow.handleVideoMetadata(v.duration, v.videoWidth, v.videoHeight, v);
                       }}
                       className={`w-full object-cover cursor-pointer transition-all duration-300 ${
                         isVertical ? "aspect-[9/16] max-h-[420px]" : "aspect-video"
@@ -812,23 +848,29 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                               key={fmt.id}
                               type="button"
                               onClick={() => flow.setFormat(fmt.id)}
-                              className={`p-4 rounded-[4px] border text-left transition cursor-pointer ${
+                              className={`p-4 rounded-[4px] border text-left transition-all cursor-pointer ${
                                 active
-                                  ? "bg-[var(--accent-soft)] border-[var(--accent)] shadow-[0_0_0_2px_var(--accent-soft)]"
-                                  : "rv-glass-tile border-[var(--border-subtle)] hover:border-[var(--border-strong)]"
+                                  ? "bg-gradient-to-br from-[#c81e32]/14 via-[#c81e32]/6 to-transparent border-[#c81e32] shadow-[0_8px_24px_rgba(200,30,50,0.14)]"
+                                  : "rv-glass-tile border-[var(--border-subtle)] hover:border-[#c81e32]/45"
                               }`}
                             >
                               <div className="flex items-center justify-between gap-2 mb-2.5">
                                 <span
                                   className={`w-9 h-9 rounded-[4px] grid place-items-center ${
                                     active
-                                      ? "rv-accent-fill text-white"
+                                      ? "bg-gradient-to-br from-[#8f0d1e] via-[#c81e32] to-[#e11d48] text-white shadow-[0_4px_12px_rgba(200,30,50,0.3)]"
                                       : "bg-[var(--bg-chip)] text-[var(--text-primary)]"
                                   }`}
                                 >
                                   <Icon name={fmt.icon} size={18} />
                                 </span>
-                                <span className="text-[10.5px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+                                <span
+                                  className={`text-[10.5px] font-bold uppercase tracking-wider ${
+                                    active
+                                      ? "text-[#c81e32] dark:text-[#ff7a85]"
+                                      : "text-[var(--text-tertiary)]"
+                                  }`}
+                                >
                                   {fmt.aspectLabel}
                                 </span>
                               </div>
@@ -844,10 +886,10 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div className="p-4 rounded-[4px] rv-glass-tile space-y-3">
+                        <div className="p-4 rounded-[4px] rv-glass-tile border border-[var(--border-strong)] space-y-3">
                           <div className="flex items-center justify-between text-[12px] font-bold">
                             <span className="text-[var(--text-secondary)]">Clip Length</span>
-                            <span className="text-[var(--accent)] tabular">
+                            <span className="px-2 py-0.5 rounded-full bg-[#c81e32]/12 border border-[#c81e32]/25 text-[#c81e32] dark:text-[#ff7a85] text-[11px] tabular">
                               {formatDuration(flow.trimEnd)}
                             </span>
                           </div>
@@ -858,14 +900,21 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                             value={Math.min(flow.trimEnd, flow.maxTrim)}
                             onChange={(e) => flow.setTrimEnd(Number(e.target.value))}
                             aria-label="Clip duration"
-                            className="w-full h-1.5 accent-[var(--accent)] cursor-pointer"
+                            style={{
+                              background: `linear-gradient(90deg, #c81e32 ${Math.round(
+                                ((Math.min(flow.trimEnd, flow.maxTrim) - 5) /
+                                  Math.max(1, flow.maxTrim - 5)) *
+                                  100,
+                              )}%, rgba(148,163,184,0.22) 0%)`,
+                            }}
+                            className="w-full h-1.5 rounded-full appearance-none accent-[#c81e32] cursor-pointer"
                           />
                         </div>
 
-                        <div className="p-4 rounded-[4px] rv-glass-tile space-y-3">
+                        <div className="p-4 rounded-[4px] rv-glass-tile border border-[var(--border-strong)] space-y-3">
                           <div className="flex items-center justify-between text-[12px] font-bold">
                             <span className="text-[var(--text-secondary)]">Cover Frame</span>
-                            <span className="text-[var(--accent)] tabular">
+                            <span className="px-2 py-0.5 rounded-full bg-[#c81e32]/12 border border-[#c81e32]/25 text-[#c81e32] dark:text-[#ff7a85] text-[11px] tabular">
                               {formatDuration(flow.coverTime)}
                             </span>
                           </div>
@@ -876,7 +925,14 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                             value={Math.min(flow.coverTime, flow.maxTrim)}
                             onChange={(e) => seekCoverFrame(Number(e.target.value))}
                             aria-label="Cover frame timestamp"
-                            className="w-full h-1.5 accent-[var(--accent)] cursor-pointer"
+                            style={{
+                              background: `linear-gradient(90deg, #c81e32 ${Math.round(
+                                (Math.min(flow.coverTime, flow.maxTrim) /
+                                  Math.max(1, flow.maxTrim)) *
+                                  100,
+                              )}%, rgba(148,163,184,0.22) 0%)`,
+                            }}
+                            className="w-full h-1.5 rounded-full appearance-none accent-[#c81e32] cursor-pointer"
                           />
                         </div>
                       </div>
@@ -885,7 +941,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                         <button
                           type="button"
                           onClick={() => flow.advanceToStep(2)}
-                          className="h-11 px-6 rounded-full rv-accent-fill text-white text-[13px] font-bold inline-flex items-center gap-2 cursor-pointer rv-pressable shadow-[var(--accent-glow)]"
+                          className={ATELIER_PRIMARY_CTA_CLASS}
                         >
                           <span>Continue to Title &amp; Story</span>
                           <Icon name="arrow" size={15} />
@@ -930,7 +986,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                             value={flow.title}
                             onChange={(e) => flow.setTitle(e.target.value)}
                             placeholder="e.g. Golden Hour Across the 42nd Floor Sky Deck"
-                            className="w-full h-11 px-3.5 rounded-[4px] rv-glass-tile border border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none text-[13.5px] font-semibold text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)]"
+                            className={`${ATELIER_INPUT_CLASS} text-[13.5px]`}
                           />
                         </div>
 
@@ -953,7 +1009,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                             value={flow.caption}
                             onChange={(e) => flow.setCaption(e.target.value)}
                             placeholder="Highlight architectural details, natural light, carpet area, or views…"
-                            className="w-full p-3.5 rounded-[4px] rv-glass-tile border border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] resize-none leading-relaxed"
+                            className="w-full p-4 rounded-[4px] bg-[var(--bg-glass-tile)] border border-[var(--border-strong)] focus:border-[#c81e32] focus:shadow-[0_0_0_3px_rgba(200,30,50,0.14)] focus:outline-none text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] resize-none leading-relaxed transition-all"
                           />
                           <div className="flex flex-wrap gap-1.5 mt-2.5">
                             {STUDIO_HASHTAGS.map((tag) => (
@@ -992,8 +1048,8 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                                       isCustom ? "rounded-l-full pr-2.5" : "rounded-full"
                                     } ${
                                       active
-                                        ? "rv-accent-fill text-white border-0"
-                                        : "rv-glass-pill text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                                        ? "bg-gradient-to-r from-[#8f0d1e] via-[#c81e32] to-[#e11d48] text-white border-0 shadow-[0_6px_16px_rgba(200,30,50,0.28)]"
+                                        : "rv-glass-pill text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[#c81e32]/45"
                                     }`}
                                   >
                                     <span>{ch}</span>
@@ -1005,8 +1061,8 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                                       aria-label={`Remove custom channel ${ch}`}
                                       className={`h-9 pr-2.5 pl-1 rounded-r-full transition cursor-pointer grid place-items-center ${
                                         active
-                                          ? "rv-accent-fill text-white/85 hover:text-white border-0"
-                                          : "rv-glass-pill border-l-0 text-[var(--text-tertiary)] hover:text-[var(--accent)]"
+                                          ? "bg-[#e11d48] text-white/85 hover:text-white border-0"
+                                          : "rv-glass-pill border-l-0 text-[var(--text-tertiary)] hover:text-[#c81e32]"
                                       }`}
                                     >
                                       <Icon name="close" size={12} />
@@ -1082,7 +1138,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                         <button
                           type="button"
                           onClick={() => flow.advanceToStep(3)}
-                          className="h-11 px-6 rounded-full rv-accent-fill text-white text-[13px] font-bold inline-flex items-center gap-2 cursor-pointer rv-pressable shadow-[var(--accent-glow)]"
+                          className={ATELIER_PRIMARY_CTA_CLASS}
                         >
                           <span>Continue to Property &amp; Address</span>
                           <Icon name="arrow" size={15} />
@@ -1132,7 +1188,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                             value={flow.address.building}
                             onChange={(e) => flow.updateAddressField("building", e.target.value)}
                             placeholder="e.g. Aurelia Residences, Tower B"
-                            className="w-full h-11 px-3.5 rounded-[4px] rv-glass-tile border border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none text-[13px] font-semibold text-[var(--text-primary)]"
+                            className={ATELIER_INPUT_CLASS}
                           />
                         </div>
 
@@ -1149,7 +1205,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                             value={flow.address.street}
                             onChange={(e) => flow.updateAddressField("street", e.target.value)}
                             placeholder="e.g. Dr. Annie Besant Road, Sea Face Frontage"
-                            className="w-full h-11 px-3.5 rounded-[4px] rv-glass-tile border border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none text-[13px] font-semibold text-[var(--text-primary)]"
+                            className={ATELIER_INPUT_CLASS}
                           />
                         </div>
 
@@ -1166,7 +1222,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                             value={flow.address.locality}
                             onChange={(e) => flow.updateAddressField("locality", e.target.value)}
                             placeholder="e.g. Worli"
-                            className="w-full h-11 px-3.5 rounded-[4px] rv-glass-tile border border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none text-[13px] font-semibold text-[var(--text-primary)]"
+                            className={ATELIER_INPUT_CLASS}
                           />
                         </div>
 
@@ -1183,7 +1239,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                             value={flow.address.city}
                             onChange={(e) => flow.updateAddressField("city", e.target.value)}
                             placeholder="e.g. Mumbai"
-                            className="w-full h-11 px-3.5 rounded-[4px] rv-glass-tile border border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none text-[13px] font-semibold text-[var(--text-primary)]"
+                            className={ATELIER_INPUT_CLASS}
                           />
                         </div>
 
@@ -1200,7 +1256,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                             value={flow.address.state}
                             onChange={(e) => flow.updateAddressField("state", e.target.value)}
                             placeholder="e.g. Maharashtra"
-                            className="w-full h-11 px-3.5 rounded-[4px] rv-glass-tile border border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none text-[13px] font-semibold text-[var(--text-primary)]"
+                            className={ATELIER_INPUT_CLASS}
                           />
                         </div>
 
@@ -1217,17 +1273,17 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                             value={flow.address.postalCode}
                             onChange={(e) => flow.updateAddressField("postalCode", e.target.value)}
                             placeholder="e.g. 400018"
-                            className="w-full h-11 px-3.5 rounded-[4px] rv-glass-tile border border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none text-[13px] font-semibold text-[var(--text-primary)] tabular"
+                            className={`${ATELIER_INPUT_CLASS} tabular`}
                           />
                         </div>
                       </div>
 
-                      <div className="p-4 rounded-[4px] border border-[var(--accent-border)] bg-[var(--accent-soft)]/50 flex items-start gap-3">
-                        <span className="w-8 h-8 rounded-full rv-accent-fill text-white grid place-items-center shrink-0 mt-0.5">
+                      <div className="p-4 rounded-[4px] border border-[#c81e32]/30 bg-gradient-to-r from-[#c81e32]/10 via-[#c81e32]/5 to-transparent flex items-start gap-3">
+                        <span className="w-8 h-8 rounded-full bg-gradient-to-br from-[#8f0d1e] via-[#c81e32] to-[#e11d48] text-white grid place-items-center shrink-0 mt-0.5 shadow-[0_4px_12px_rgba(200,30,50,0.3)]">
                           <Icon name="pin" size={15} />
                         </span>
                         <div className="min-w-0">
-                          <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
+                          <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-[#c81e32] dark:text-[#ff7a85]">
                             Complete Listing Address Preview
                           </span>
                           <p className="text-[13px] font-bold text-[var(--text-primary)] leading-snug mt-0.5">
@@ -1255,7 +1311,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                         <button
                           type="button"
                           onClick={() => flow.advanceToStep(4)}
-                          className="h-11 px-6 rounded-full rv-accent-fill text-white text-[13px] font-bold inline-flex items-center gap-2 cursor-pointer rv-pressable shadow-[var(--accent-glow)]"
+                          className={ATELIER_PRIMARY_CTA_CLASS}
                         >
                           <span>Continue to Final Release</span>
                           <Icon name="arrow" size={15} />
@@ -1297,16 +1353,16 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                                 key={mode.id}
                                 type="button"
                                 onClick={() => flow.setReleaseMode(mode.id)}
-                                className={`p-4 rounded-[4px] border text-left transition cursor-pointer ${
+                                className={`p-4 rounded-[4px] border text-left transition-all cursor-pointer ${
                                   active
-                                    ? "bg-[var(--accent-soft)] border-[var(--accent)] shadow-[0_0_0_2px_var(--accent-soft)]"
-                                    : "rv-glass-tile border-[var(--border-subtle)] hover:border-[var(--border-strong)]"
+                                    ? "bg-gradient-to-br from-[#c81e32]/14 via-[#c81e32]/6 to-transparent border-[#c81e32] shadow-[0_8px_24px_rgba(200,30,50,0.14)]"
+                                    : "rv-glass-tile border-[var(--border-subtle)] hover:border-[#c81e32]/45"
                                 }`}
                               >
                                 <span
                                   className={`inline-block px-2 py-0.5 rounded-full text-[9.5px] font-bold uppercase tracking-wider mb-2 ${
                                     active
-                                      ? "rv-accent-fill text-white"
+                                      ? "bg-gradient-to-r from-[#8f0d1e] to-[#e11d48] text-white"
                                       : "bg-[var(--bg-chip)] text-[var(--text-tertiary)]"
                                   }`}
                                 >
@@ -1422,16 +1478,14 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                           <Icon name="back" size={13} />
                           <span>Back</span>
                         </button>
-                        <button
-                          type="button"
-                          onClick={flow.publishVideo}
-                          className="h-11 px-8 rounded-full rv-accent-fill text-white text-[13.5px] font-extrabold inline-flex items-center gap-2 shadow-[var(--accent-glow)] cursor-pointer rv-pressable"
-                        >
-                          <span>
-                            {flow.releaseMode === "scheduled" ? "Schedule & Upload Film" : "Publish Film"}
-                          </span>
-                          <Icon name="arrow" size={16} />
-                        </button>
+                        <ShaderUploadButton
+                          label={
+                            flow.releaseMode === "scheduled"
+                              ? "Schedule & Upload Film"
+                              : "Publish Film"
+                          }
+                          onClick={() => flow.publishVideo(previewVideoRef.current)}
+                        />
                       </div>
                     </m.div>
                   )}

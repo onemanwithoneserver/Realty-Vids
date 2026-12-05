@@ -1,5 +1,5 @@
 import { m } from "framer-motion";
-import { Icon, RV_EASE } from "../../components/common";
+import { Icon, PerimeterRedProgress, RV_EASE } from "../../components/common";
 import { formatFileSize } from "./data";
 
 function VideoFileSymbol({ size = 24 }: { size?: number }) {
@@ -23,12 +23,12 @@ function VideoFileSymbol({ size = 24 }: { size?: number }) {
   );
 }
 
-const BLAST_PARTICLES = Array.from({ length: 24 }, (_, idx) => {
-  const angle = (idx / 24) * Math.PI * 2;
-  const ring = idx % 2 === 0 ? 115 : 78;
+const BLAST_PARTICLES = Array.from({ length: 26 }, (_, idx) => {
+  const angle = (idx / 26) * Math.PI * 2;
+  const ring = idx % 2 === 0 ? 118 : 80;
   const jitter = (idx % 3) * 14;
   const dist = ring + jitter;
-  const colors = ["#e11d48", "#fb7185", "#f59e0b", "#10b981", "#fda4af", "#ffffff"];
+  const colors = ["#c81e32", "#ff2e4c", "#f59e0b", "#10b981", "#fb7185", "#ffffff"];
   return {
     id: idx,
     x: Math.cos(angle) * dist,
@@ -44,7 +44,7 @@ function getUploadStageCopy(progress: number): string {
   if (progress < 25) return "Securing master video stream…";
   if (progress < 55) return "Optimizing 4K HDR playback frames…";
   if (progress < 85) return "Binding verified property address & channel…";
-  return "Finalizing premiere on Realty Vids…";
+  return "Syncing film to Home Feed & Search…";
 }
 
 export function UploadFlightStage({
@@ -53,6 +53,7 @@ export function UploadFlightStage({
   fileName,
   fileSize,
   title,
+  onBrowseHome,
   compact = false,
 }: {
   phase: "uploading" | "blast";
@@ -60,6 +61,7 @@ export function UploadFlightStage({
   fileName: string;
   fileSize: number;
   title: string;
+  onBrowseHome?: () => void;
   compact?: boolean;
 }) {
   if (phase === "blast") {
@@ -76,7 +78,7 @@ export function UploadFlightStage({
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_46%,rgba(225,29,72,0.18),rgba(16,185,129,0.08)_42%,transparent_72%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_46%,rgba(200,30,50,0.2),rgba(16,185,129,0.09)_42%,transparent_72%)]"
         />
 
         <div className="relative flex items-center justify-center w-52 h-52">
@@ -88,10 +90,10 @@ export function UploadFlightStage({
               transition={{ duration: 0.85, delay, ease: RV_EASE }}
               className={`absolute w-20 h-20 rounded-full border-2 pointer-events-none ${
                 ringIdx === 0
-                  ? "border-[var(--accent)]"
+                  ? "border-[#c81e32]"
                   : ringIdx === 1
                     ? "border-[#f59e0b]"
-                    : "border-[var(--emerald)]"
+                    : "border-[#10b981]"
               }`}
             />
           ))}
@@ -123,7 +125,7 @@ export function UploadFlightStage({
             initial={{ scale: 0.4, rotate: -18 }}
             animate={{ scale: [0.4, 1.18, 1], rotate: 0 }}
             transition={{ duration: 0.55, ease: RV_EASE }}
-            className="relative z-10 w-20 h-20 rounded-full bg-[var(--emerald)] text-white grid place-items-center shadow-[0_0_48px_rgba(16,185,129,0.55)] ring-4 ring-white/25"
+            className="relative z-10 w-20 h-20 rounded-full bg-[#10b981] text-white grid place-items-center shadow-[0_0_48px_rgba(16,185,129,0.55)] ring-4 ring-white/25"
           >
             <Icon name="check" size={34} />
           </m.div>
@@ -135,7 +137,7 @@ export function UploadFlightStage({
           transition={{ duration: 0.35, delay: 0.16, ease: RV_EASE }}
           className="relative z-10 space-y-1.5 mt-2"
         >
-          <span className="inline-block text-[10.5px] font-bold uppercase tracking-[0.22em] text-[var(--emerald)]">
+          <span className="inline-block text-[10.5px] font-bold uppercase tracking-[0.22em] text-[#10b981]">
             Upload Complete
           </span>
           <h2
@@ -143,7 +145,7 @@ export function UploadFlightStage({
               compact ? "text-[22px]" : "text-[30px]"
             } font-extrabold tracking-[-0.03em] text-[var(--text-primary)]`}
           >
-            Film Live on Realty Vids
+            Film Live on Home Feed
           </h2>
           <p className="text-[13px] text-[var(--text-secondary)] max-w-[400px] mx-auto truncate">
             {title || fileName}
@@ -164,16 +166,19 @@ export function UploadFlightStage({
         compact ? "p-6 space-y-6" : "p-10 lg:p-12 space-y-9"
       }`}
     >
+      {/* 10-second crimson red shader border progress tracing the entire card */}
+      <PerimeterRedProgress progress={progress} active rounded="4px" strokeWidth={3} />
+
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,var(--accent-soft),transparent_65%)] opacity-75"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(200,30,50,0.16),transparent_65%)]"
       />
 
       <div className="relative z-10 flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-1">
-          <span className="inline-flex items-center gap-2 text-[10.5px] font-bold uppercase tracking-[0.2em] text-[var(--accent)]">
-            <span className="w-2 h-2 rounded-full bg-[var(--accent)] animate-pulse" />
-            Live Transfer In Progress
+          <span className="inline-flex items-center gap-2 text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#c81e32] dark:text-[#ff7a85]">
+            <span className="w-2 h-2 rounded-full bg-[#c81e32] animate-pulse" />
+            Live Shader Transfer
           </span>
           <h2
             className={`${
@@ -192,7 +197,7 @@ export function UploadFlightStage({
             } font-extrabold tracking-[-0.04em] text-[var(--text-primary)] tabular leading-none`}
           >
             {progress}
-            <span className="text-[18px] text-[var(--accent)] ml-0.5">%</span>
+            <span className="text-[18px] text-[#c81e32] ml-0.5">%</span>
           </span>
         </div>
       </div>
@@ -200,16 +205,14 @@ export function UploadFlightStage({
       <div className="relative z-10 py-6">
         <div className="flex items-center justify-between text-[10.5px] font-bold uppercase tracking-[0.14em] text-[var(--text-tertiary)] mb-4">
           <span className="inline-flex items-center gap-1.5 min-w-0">
-            <span className="w-2 h-2 rounded-full bg-[var(--accent)] shrink-0" />
-            <span className="truncate max-w-[160px] sm:max-w-[240px]">
-              Start · {fileName}
-            </span>
+            <span className="w-2 h-2 rounded-full bg-[#c81e32] shrink-0" />
+            <span className="truncate max-w-[160px] sm:max-w-[240px]">Start · {fileName}</span>
           </span>
           <span className="inline-flex items-center gap-1.5 shrink-0">
-            <span>Realty Vids Live</span>
+            <span>Home Feed Live</span>
             <span
               className={`w-2 h-2 rounded-full transition-colors ${
-                progress >= 95 ? "bg-[var(--emerald)]" : "bg-[var(--border-strong)]"
+                progress >= 95 ? "bg-[#10b981]" : "bg-[var(--border-strong)]"
               }`}
             />
           </span>
@@ -220,8 +223,8 @@ export function UploadFlightStage({
             <m.div
               initial={{ width: "0%" }}
               animate={{ width: `${progress}%` }}
-              transition={{ duration: 0.24, ease: RV_EASE }}
-              className="h-full rounded-full rv-accent-fill shadow-[0_0_16px_var(--accent)]"
+              transition={{ duration: 0.14, ease: "linear" }}
+              className="h-full rounded-full bg-gradient-to-r from-[#8f0d1e] via-[#c81e32] to-[#ff2e4c] shadow-[0_0_16px_#c81e32]"
             />
           </div>
 
@@ -232,7 +235,7 @@ export function UploadFlightStage({
           <div
             className={`absolute right-2 w-9 h-9 rounded-[4px] border grid place-items-center transition-all duration-300 ${
               progress >= 92
-                ? "bg-[var(--emerald-soft)] border-[var(--emerald)] text-[var(--emerald)] scale-110 shadow-[0_0_24px_rgba(16,185,129,0.4)]"
+                ? "bg-[#10b981]/15 border-[#10b981] text-[#10b981] scale-110 shadow-[0_0_24px_rgba(16,185,129,0.4)]"
                 : "rv-glass-tile border-[var(--border-strong)] text-[var(--text-tertiary)]"
             }`}
           >
@@ -243,27 +246,36 @@ export function UploadFlightStage({
             <m.div
               initial={{ left: "0%" }}
               animate={{ left: `${progress}%` }}
-              transition={{ duration: 0.24, ease: RV_EASE }}
+              transition={{ duration: 0.14, ease: "linear" }}
               className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 z-20"
             >
               <m.div
                 animate={{ y: [-2, 2, -2], rotate: [-2, 2, -2] }}
                 transition={{ duration: 1.1, repeat: Infinity, ease: "easeInOut" }}
-                className="relative w-12 h-12 rounded-[4px] rv-accent-fill text-white grid place-items-center shadow-[0_10px_30px_rgba(225,29,72,0.48)] ring-2 ring-white/40"
+                className="relative w-12 h-12 rounded-[4px] bg-gradient-to-br from-[#ff2e4c] via-[#c81e32] to-[#8f0d1e] text-white grid place-items-center shadow-[0_10px_30px_rgba(200,30,50,0.52)] ring-2 ring-white/40"
               >
                 <VideoFileSymbol size={22} />
-                <span className="pointer-events-none absolute -left-5 top-1/2 -translate-y-1/2 w-5 h-1 rounded-full bg-gradient-to-l from-[var(--accent)] to-transparent opacity-80" />
+                <span className="pointer-events-none absolute -left-5 top-1/2 -translate-y-1/2 w-5 h-1 rounded-full bg-gradient-to-l from-[#c81e32] to-transparent opacity-85" />
               </m.div>
             </m.div>
           </div>
         </div>
       </div>
 
-      <div className="relative z-10 pt-4 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-[var(--text-secondary)]">
-        <span className="truncate font-semibold">{title || fileName}</span>
-        <span className="tabular font-bold text-[var(--text-tertiary)]">
-          {formatFileSize(fileSize)} · Encrypted Transfer
+      <div className="relative z-10 pt-4 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3 text-[11.5px] text-[var(--text-secondary)]">
+        <span className="truncate font-semibold">
+          {title || fileName} · {formatFileSize(fileSize)}
         </span>
+        {onBrowseHome && (
+          <button
+            type="button"
+            onClick={onBrowseHome}
+            className="h-8 px-3.5 rounded-full rv-glass-pill text-[11.5px] font-bold text-[var(--text-primary)] hover:border-[#c81e32] inline-flex items-center gap-1.5 cursor-pointer transition"
+          >
+            <span>Continue on Home Screen</span>
+            <Icon name="arrow" size={13} />
+          </button>
+        )}
       </div>
     </m.div>
   );

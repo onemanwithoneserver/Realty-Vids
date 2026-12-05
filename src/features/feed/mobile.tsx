@@ -1,17 +1,25 @@
 import { useEffect, useMemo, useState } from "react";
-import { m } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
+import { useUploadStore } from "../../lib/upload-store";
 import { Icon, RV_SPRING } from "../../components/common";
 import {
   deleteFeedTab,
   LINKEDIN_VIDEO_POSTS,
   loadFeedTabs,
+  mapPublishedFilmsToFeedPosts,
   useInfiniteFeedPosts,
   useLikedPosts,
   type FeedProps,
 } from "./data";
-import { FeedPostCard, FeedReelsSlider, ManageFeedTabsDialog } from "./desktop";
+import {
+  FeedPostCard,
+  FeedReelsSlider,
+  LiveHomeUploadCard,
+  ManageFeedTabsDialog,
+} from "./desktop";
 
 export function MobileFeed({ saved, toggle, onVideo, onProject, onCreateFeed }: FeedProps) {
+  const { activeJob, publishedFilms } = useUploadStore();
   const [tabs, setTabs] = useState<string[]>(() => loadFeedTabs());
   const [feed, setFeed] = useState<string>("All");
   const [sliderIndex, setSliderIndex] = useState<number | null>(null);
@@ -48,11 +56,16 @@ export function MobileFeed({ saved, toggle, onVideo, onProject, onCreateFeed }: 
     }
   };
 
+  const allPosts = useMemo(() => {
+    const userPosts = mapPublishedFilmsToFeedPosts(publishedFilms);
+    return [...userPosts, ...LINKEDIN_VIDEO_POSTS];
+  }, [publishedFilms]);
+
   const posts = useMemo(() => {
-    if (feed === "All") return LINKEDIN_VIDEO_POSTS;
-    const exact = LINKEDIN_VIDEO_POSTS.filter((p) => p.topic === feed);
-    return exact.length > 0 ? exact : LINKEDIN_VIDEO_POSTS;
-  }, [feed]);
+    if (feed === "All") return allPosts;
+    const exact = allPosts.filter((p) => p.topic === feed);
+    return exact.length > 0 ? exact : allPosts;
+  }, [allPosts, feed]);
 
   const { feedEntries, loading, sentinelRef } = useInfiniteFeedPosts(posts, feed, 5);
 
@@ -128,6 +141,10 @@ export function MobileFeed({ saved, toggle, onVideo, onProject, onCreateFeed }: 
       />
 
       <div className="space-y-4">
+        <AnimatePresence>
+          {activeJob && <LiveHomeUploadCard key={activeJob.id} job={activeJob} compact />}
+        </AnimatePresence>
+
         {feedEntries.map(({ post, sourceIndex, renderKey }) => (
           <FeedPostCard
             key={renderKey}

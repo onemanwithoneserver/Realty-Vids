@@ -2,12 +2,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { useViewport } from "../../lib/viewport";
-import { Icon, PlayButton, RV_EASE, RV_SPRING } from "../../components/common";
+import { useUploadStore, type ActiveUploadJob } from "../../lib/upload-store";
+import { Icon, PerimeterRedProgress, PlayButton, RV_EASE, RV_SPRING } from "../../components/common";
 import {
   deleteFeedTab,
   formatVideoClock,
   LINKEDIN_VIDEO_POSTS,
   loadFeedTabs,
+  mapPublishedFilmsToFeedPosts,
   useInfiniteFeedPosts,
   useInlinePostPlayer,
   useLikedPosts,
@@ -121,9 +123,14 @@ export function FeedPostCard({
               </strong>
               <span className="text-[var(--text-tertiary)] font-normal">{post.actionLabel}</span>
             </div>
-            <span className="block text-[10px] text-[var(--text-tertiary)] mt-0.5">
-              {post.postedAgo}
-            </span>
+            <div className="flex items-center gap-1.5 mt-0.5">
+              <span className="text-[10px] text-[var(--text-tertiary)]">{post.postedAgo}</span>
+              {post.isUserUpload && (
+                <span className="px-1.5 py-0.5 rounded-full bg-[#c81e32]/12 border border-[#c81e32]/30 text-[#c81e32] dark:text-[#ff7a85] text-[9px] font-extrabold uppercase tracking-wider">
+                  Your Film · {post.topic}
+                </span>
+              )}
+            </div>
           </div>
         </div>
 
@@ -1294,6 +1301,74 @@ export function FeedReelsSlider({
   );
 }
 
+export function LiveHomeUploadCard({
+  job,
+  compact = false,
+}: {
+  job: ActiveUploadJob;
+  compact?: boolean;
+}) {
+  const isBlast = job.phase === "blast";
+  return (
+    <m.article
+      initial={{ opacity: 0, y: -10, scale: 0.985 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.98 }}
+      transition={{ duration: 0.25, ease: RV_EASE }}
+      className={`relative overflow-hidden ios-card rounded-[4px] ${
+        compact ? "p-3" : "p-4"
+      }`}
+    >
+      <PerimeterRedProgress
+        progress={isBlast ? 100 : job.progress}
+        active
+        rounded="4px"
+        strokeWidth={2.5}
+      />
+
+      <div className="relative z-10 flex items-center gap-3.5">
+        <div className="relative w-14 h-16 rounded-[4px] overflow-hidden bg-black shrink-0 border border-white/15">
+          <img src={job.poster} alt={job.title} className="w-full h-full object-cover opacity-85" />
+          <div className="absolute inset-0 bg-black/30 grid place-items-center">
+            {isBlast ? (
+              <span className="w-6 h-6 rounded-full bg-[#10b981] text-white grid place-items-center">
+                <Icon name="check" size={14} />
+              </span>
+            ) : (
+              <span className="w-2.5 h-2.5 rounded-full bg-[#ff2e4c] animate-ping" />
+            )}
+          </div>
+        </div>
+
+        <div className="min-w-0 flex-1 space-y-1">
+          <div className="flex items-center justify-between gap-2">
+            <span
+              className={`text-[10px] font-extrabold uppercase tracking-[0.16em] ${
+                isBlast ? "text-[#10b981]" : "text-[#c81e32] dark:text-[#ff7a85]"
+              }`}
+            >
+              {isBlast
+                ? "Upload Complete · Going Live"
+                : `Uploading to ${job.topic}`}
+            </span>
+            <span className="text-[12px] font-extrabold text-[var(--text-primary)] tabular shrink-0">
+              {job.progress}%
+            </span>
+          </div>
+
+          <strong className="block text-[13.5px] font-bold text-[var(--text-primary)] truncate">
+            {job.title}
+          </strong>
+
+          <p className="text-[11.5px] text-[var(--text-secondary)] truncate">
+            {job.completeAddress}
+          </p>
+        </div>
+      </div>
+    </m.article>
+  );
+}
+
 export function DesktopFeed({
   saved,
   toggle,
@@ -1303,6 +1378,7 @@ export function DesktopFeed({
   onLocation,
 }: FeedProps) {
   const { locationLabel } = useViewport();
+  const { activeJob, publishedFilms } = useUploadStore();
   const [tabs, setTabs] = useState<string[]>(() => loadFeedTabs());
   const [feed, setFeed] = useState<string>("All");
   const [sliderIndex, setSliderIndex] = useState<number | null>(null);
@@ -1339,11 +1415,16 @@ export function DesktopFeed({
     }
   };
 
+  const allPosts = useMemo(() => {
+    const userPosts = mapPublishedFilmsToFeedPosts(publishedFilms);
+    return [...userPosts, ...LINKEDIN_VIDEO_POSTS];
+  }, [publishedFilms]);
+
   const posts = useMemo(() => {
-    if (feed === "All") return LINKEDIN_VIDEO_POSTS;
-    const exact = LINKEDIN_VIDEO_POSTS.filter((p) => p.topic === feed);
-    return exact.length > 0 ? exact : LINKEDIN_VIDEO_POSTS;
-  }, [feed]);
+    if (feed === "All") return allPosts;
+    const exact = allPosts.filter((p) => p.topic === feed);
+    return exact.length > 0 ? exact : allPosts;
+  }, [allPosts, feed]);
 
   const { feedEntries, loading, sentinelRef } = useInfiniteFeedPosts(posts, feed, 6);
 
@@ -1433,6 +1514,10 @@ export function DesktopFeed({
       </header>
 
       <div className="max-w-[580px] mx-auto pt-4 px-4 space-y-4">
+        <AnimatePresence>
+          {activeJob && <LiveHomeUploadCard key={activeJob.id} job={activeJob} />}
+        </AnimatePresence>
+
         {feedEntries.map(({ post, sourceIndex, renderKey }) => (
           <FeedPostCard
             key={renderKey}

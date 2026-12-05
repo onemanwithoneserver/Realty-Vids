@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { m } from "framer-motion";
 import { YARDSTACK_ASSETS } from "../../lib/assets";
+import { useUploadStore } from "../../lib/upload-store";
 import { useViewport } from "../../lib/viewport";
-import { Brand, Icon, RV_SPRING } from "../common";
+import { Brand, Icon, PerimeterRedProgress, RV_SPRING } from "../common";
 import { NavIcon, PRIMARY_NAV, USER_PROFILE, type NavigationProps } from "./data";
 
 export function DesktopSidebar({
@@ -17,6 +18,7 @@ export function DesktopSidebar({
   onNotify,
 }: NavigationProps) {
   const { theme } = useViewport();
+  const { activeJob } = useUploadStore();
   const [hovered, setHovered] = useState(false);
 
   const expanded = sidebarPinned || hovered;
@@ -142,6 +144,14 @@ export function DesktopSidebar({
             aria-current={currentView === "lists" ? "page" : undefined}
             className={`${rowBaseClass} ${currentView === "lists" ? rowActiveClass : rowIdleClass}`}
           >
+            {activeJob && (
+              <PerimeterRedProgress
+                progress={activeJob.progress}
+                active
+                rounded="4px"
+                strokeWidth={2}
+              />
+            )}
             {currentView === "lists" && (
               <m.span
                 layoutId="desktop-sidebar-pill"
@@ -150,12 +160,19 @@ export function DesktopSidebar({
               />
             )}
             <span className="relative z-10 inline-flex items-center justify-center shrink-0 transition-transform duration-150 group-hover/nav:scale-105">
-              <NavIcon name="lists" active={currentView === "lists"} size={24} />
+              <NavIcon name="lists" active={currentView === "lists" || Boolean(activeJob)} size={24} />
             </span>
             {expanded && (
-              <span className="relative z-10 flex-1 text-left text-[15px] tracking-[-0.01em] whitespace-nowrap truncate">
-                Upload Video
-              </span>
+              <>
+                <span className="relative z-10 flex-1 text-left text-[15px] tracking-[-0.01em] whitespace-nowrap truncate">
+                  {activeJob ? "Uploading…" : "Upload Video"}
+                </span>
+                {activeJob && (
+                  <span className="relative z-10 text-[11px] font-extrabold text-[#c81e32] dark:text-[#ff7a85] tabular">
+                    {activeJob.progress}%
+                  </span>
+                )}
+              </>
             )}
           </button>
 
