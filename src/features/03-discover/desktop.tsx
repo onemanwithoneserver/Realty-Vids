@@ -77,7 +77,6 @@ export function DesktopDiscover({
 
   return (
     <section className="rv-page">
-      {/* Top 2 Market Switcher Cards (Primary vs Secondary) */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5" role="tablist" aria-label="Market segment">
         {DISCOVER_MARKETS.map((tab) => {
           const isActive = market === tab.id;
@@ -132,7 +131,6 @@ export function DesktopDiscover({
         })}
       </div>
 
-      {/* Category Tab Strip (All Properties, Flats, Villas, Open Plots, Commercial) */}
       <div className="flex items-center justify-between gap-4 border-b border-[var(--border-subtle)] mb-6 overflow-x-auto no-scrollbar">
         <div className="flex items-center gap-1 sm:gap-2" role="tablist" aria-label="Property categories">
           {DISCOVER_CATEGORIES.map((cat) => {
@@ -182,7 +180,6 @@ export function DesktopDiscover({
         </button>
       </div>
 
-      {/* Full-width Featured Video Hero Banner */}
       <div className="mb-7">
         <FeaturedVideoBanner
           image={hero.image}
@@ -211,7 +208,6 @@ export function DesktopDiscover({
         />
       </div>
 
-      {/* Cross-Segment Compare Panel (Primary & Secondary side-by-side) */}
       <AnimatePresence initial={false}>
         {showCompareMatrix && compareItems.length > 0 && (
           <m.div
@@ -366,7 +362,6 @@ export function DesktopDiscover({
         )}
       </AnimatePresence>
 
-      {/* Segment Header & Sub-Filters */}
       <div className="flex flex-wrap items-end justify-between gap-4 mb-5">
         <div>
           <span className="ios-eyebrow">
@@ -409,7 +404,6 @@ export function DesktopDiscover({
         </div>
       </div>
 
-      {/* Video-First Property Cards Grid */}
       {filteredItems.length === 0 ? (
         <div className="ios-card p-10 text-center">
           <p className="text-[15px] font-bold text-[var(--text-primary)]">
@@ -440,7 +434,6 @@ export function DesktopDiscover({
                 className="group ios-card ios-card-interactive overflow-hidden flex flex-col justify-between"
               >
                 <div>
-                  {/* Video Poster Header */}
                   <div
                     onClick={() => openItemVideo(item)}
                     className="relative aspect-[16/10] bg-black overflow-hidden cursor-pointer"
@@ -453,7 +446,6 @@ export function DesktopDiscover({
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/82 via-black/15 to-black/30" />
 
-                    {/* Top badges */}
                     <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md border border-white/20 text-white text-[10.5px] font-bold tracking-wide">
                         <span className="w-4 h-4 rounded-full bg-[#c81e32] grid place-items-center shrink-0">
@@ -481,14 +473,12 @@ export function DesktopDiscover({
                       </button>
                     </div>
 
-                    {/* Center Play Orb on hover */}
                     <span className="absolute inset-0 grid place-items-center pointer-events-none">
                       <span className="w-12 h-12 rounded-full bg-black/45 backdrop-blur-md border border-white/40 group-hover:bg-[#c81e32] group-hover:border-white/80 group-hover:scale-110 text-white grid place-items-center transition-all duration-200 shadow-lg">
                         <Icon name="playTriangle" size={24} />
                       </span>
                     </span>
 
-                    {/* Bottom overlay meta */}
                     <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-2">
                       <div className="min-w-0">
                         <span className="block text-[11px] font-semibold text-white/85 truncate">
@@ -504,7 +494,6 @@ export function DesktopDiscover({
                     </div>
                   </div>
 
-                  {/* Body details */}
                   <div className="p-4 space-y-3">
                     <div>
                       <div className="flex items-center justify-between gap-2">
@@ -525,7 +514,6 @@ export function DesktopDiscover({
                       </p>
                     </div>
 
-                    {/* Amenities chips */}
                     <div className="flex flex-wrap gap-1.5">
                       {item.amenities.map((amenity) => (
                         <span
@@ -537,7 +525,6 @@ export function DesktopDiscover({
                       ))}
                     </div>
 
-                    {/* Location & History/Trend insights */}
                     <div className="p-2.5 rounded-[4px] rv-glass-tile space-y-1.5 text-[11.5px]">
                       <div className="flex items-start gap-1.5 text-[var(--text-secondary)]">
                         <Icon name="pin" size={14} className="text-[#c81e32] dark:text-[#ff7a85] shrink-0 mt-0.5" />
@@ -551,7 +538,6 @@ export function DesktopDiscover({
                   </div>
                 </div>
 
-                {/* Footer Actions */}
                 <div className="px-4 py-3 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
                   <button
                     type="button"

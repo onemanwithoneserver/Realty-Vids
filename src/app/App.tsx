@@ -26,9 +26,14 @@ function AppRoutes() {
             element={<Navigate to={`/${theme}/${viewMode}/feed`} replace />}
           />,
           <Route
-            key={`${theme}-${viewMode}-opportunities`}
-            path={`/${theme}/${viewMode}/opportunities`}
-            element={<Navigate to={`/${theme}/${viewMode}/search`} replace />}
+            key={`${theme}-${viewMode}-upload`}
+            path={`/${theme}/${viewMode}/upload`}
+            element={<Navigate to={`/${theme}/${viewMode}/lists`} replace />}
+          />,
+          <Route
+            key={`${theme}-${viewMode}-upload-video`}
+            path={`/${theme}/${viewMode}/upload-video`}
+            element={<Navigate to={`/${theme}/${viewMode}/lists`} replace />}
           />,
           ...pageRoutes.map(({ path }) => (
             <Route
@@ -51,7 +56,8 @@ function AppRoutes() {
       {pageRoutes.map(({ path }) => (
         <Route key={path} path={path} element={<Navigate to={`/light/desktop${path}`} replace />} />
       ))}
-      <Route path="/opportunities" element={<Navigate to="/light/desktop/search" replace />} />
+      <Route path="/upload" element={<Navigate to="/light/desktop/lists" replace />} />
+      <Route path="/upload-video" element={<Navigate to="/light/desktop/lists" replace />} />
       <Route path="*" element={<Navigate to="/light/desktop/feed" replace />} />
     </Routes>
   );

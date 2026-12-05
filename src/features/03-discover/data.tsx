@@ -122,7 +122,6 @@ export interface DiscoverPropertyVideo {
 }
 
 export const DISCOVER_ITEMS: readonly DiscoverPropertyVideo[] = [
-  // PRIMARY MARKET
   {
     id: "disc-p1",
     market: "primary",
@@ -268,7 +267,6 @@ export const DISCOVER_ITEMS: readonly DiscoverPropertyVideo[] = [
     videoSrc: VIDEOS.discoverPrimary,
   },
 
-  // SECONDARY MARKET
   {
     id: "disc-s1",
     market: "secondary",

@@ -62,7 +62,6 @@ export function DesktopOpportunities({
 
   return (
     <section className="rv-page">
-      {/* Top 6 Category Cards (Screenshot 2 inspired, current design system) */}
       <div
         className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-6"
         role="tablist"
@@ -86,7 +85,6 @@ export function DesktopOpportunities({
                   : "ios-card hover:border-[var(--accent-border)]"
               }`}
             >
-              {/* Decorative geometric arc like reference screenshot */}
               <svg
                 viewBox="0 0 120 120"
                 aria-hidden="true"
@@ -137,7 +135,6 @@ export function DesktopOpportunities({
         })}
       </div>
 
-      {/* Full-width Featured Verified Opportunity Video Hero Banner */}
       <div className="mb-6">
         <FeaturedVideoBanner
           image={hero.image}
@@ -166,7 +163,6 @@ export function DesktopOpportunities({
         />
       </div>
 
-      {/* Goal Banner + Investment Telemetry */}
       <div className="ios-card p-5 lg:p-6 mb-6">
         <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[var(--border-subtle)]">
           <div>
@@ -208,7 +204,6 @@ export function DesktopOpportunities({
         </div>
       </div>
 
-      {/* Interactive Side-by-Side Investment Comparison Table */}
       <AnimatePresence initial={false}>
         {showCompare && compareDeals.length > 0 && (
           <m.div
@@ -337,7 +332,6 @@ export function DesktopOpportunities({
         )}
       </AnimatePresence>
 
-      {/* Section Filter Bar */}
       <div className="flex items-center justify-between gap-3 mb-5 flex-wrap">
         <div className="flex items-center gap-2">
           <button
@@ -369,7 +363,6 @@ export function DesktopOpportunities({
         </span>
       </div>
 
-      {/* Opportunity Video Cards with Investment Score, Growth, ROI, Demand & Recommendation */}
       <GlassReveal className="grid grid-cols-1 lg:grid-cols-2 gap-6 rv-stagger">
         {filteredDeals.map((deal) => {
           const isSaved = saved.has(deal.id);
@@ -384,7 +377,6 @@ export function DesktopOpportunities({
               className="group ios-card ios-card-interactive p-5 flex flex-col justify-between gap-4 cursor-pointer"
             >
               <div className="space-y-4">
-                {/* Top Header Row: Advantage Badge + Investment Score + Save */}
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span
@@ -416,7 +408,6 @@ export function DesktopOpportunities({
                   </button>
                 </div>
 
-                {/* Video Thumbnail + Title + Location Benefit */}
                 <div className="flex items-start gap-4">
                   <button
                     type="button"
@@ -464,7 +455,6 @@ export function DesktopOpportunities({
                   </div>
                 </div>
 
-                {/* Pricing Benchmark vs Offer */}
                 <div className="grid grid-cols-2 gap-2.5">
                   <div className="p-3 rounded-[4px] rv-glass-tile">
                     <span className="block text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
@@ -484,7 +474,6 @@ export function DesktopOpportunities({
                   </div>
                 </div>
 
-                {/* ROI Potential, Growth Indicators & Market Demand Signals */}
                 <div className="grid grid-cols-3 gap-2">
                   <div className="p-2.5 rounded-[4px] rv-glass-tile">
                     <span className="block text-[9.5px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
@@ -512,7 +501,6 @@ export function DesktopOpportunities({
                   </div>
                 </div>
 
-                {/* Recommendation Insight */}
                 <div className="p-3 rounded-[4px] rv-glass-tile border-l-[3px] border-l-[var(--accent)]">
                   <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[var(--accent)]">
                     Recommendation Insight
@@ -523,7 +511,6 @@ export function DesktopOpportunities({
                 </div>
               </div>
 
-              {/* Footer Actions */}
               <div className="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2 flex-wrap">
                 <div className="flex items-center gap-2">
                   <button

@@ -70,7 +70,6 @@ export function MobileDiscover({
 
   return (
     <section className="rv-page-mobile">
-      {/* Primary vs Secondary Switcher Cards */}
       <div className="grid grid-cols-2 gap-2.5 mb-3.5" role="tablist" aria-label="Market segment">
         {DISCOVER_MARKETS.map((tab) => {
           const isActive = market === tab.id;
@@ -103,7 +102,6 @@ export function MobileDiscover({
         })}
       </div>
 
-      {/* Category Underline Bar */}
       <div className="-mx-4 px-4 mb-3.5 border-b border-[var(--border-subtle)] flex items-center gap-1 overflow-x-auto no-scrollbar">
         {DISCOVER_CATEGORIES.map((cat) => {
           const isActive = category === cat.id;
@@ -136,7 +134,6 @@ export function MobileDiscover({
         })}
       </div>
 
-      {/* Featured Video Banner */}
       <div className="mb-4">
         <FeaturedVideoBanner
           image={hero.image}
@@ -165,7 +162,6 @@ export function MobileDiscover({
         />
       </div>
 
-      {/* Sub-Filters + Compare Toggle */}
       <div className="flex items-center justify-between gap-2 mb-2.5">
         <span className="ios-eyebrow">
           {market === "primary" ? "New & Upcoming Videos" : "Resale & Ready Videos"}
@@ -184,7 +180,6 @@ export function MobileDiscover({
         </button>
       </div>
 
-      {/* Mobile Compare Cards Drawer */}
       {showCompare && compareItems.length > 0 && (
         <div className="ios-card p-3.5 mb-3.5 border-[var(--accent-border)] space-y-2.5">
           <div className="flex items-center justify-between">
@@ -242,7 +237,6 @@ export function MobileDiscover({
         </div>
       )}
 
-      {/* Stage Filter Pills */}
       <div className="-mx-4 px-4 py-1 mb-3.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
         {DISCOVER_SUB_FILTERS[market].map((pill) => {
           const active = subFilter === pill;
@@ -270,7 +264,6 @@ export function MobileDiscover({
         })}
       </div>
 
-      {/* Video Cards List */}
       <div className="space-y-3.5">
         {filteredItems.map((item) => {
           const isSaved = saved.has(item.id);

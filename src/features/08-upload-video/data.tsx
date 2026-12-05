@@ -6,7 +6,7 @@ import {
   UPLOAD_DURATION_MS,
   useUploadStore,
 } from "../../lib/upload-store";
-import { saveCustomFeedTab } from "../feed/data";
+import { saveCustomFeedTab } from "../01-feed/data";
 import type { IconName } from "../../components/common/data";
 
 export const page = { path: "/lists", label: "Upload Video" } as const;
@@ -237,7 +237,6 @@ export function useVideoUploadFlow(onShareFeedback: (msg: string) => void) {
 
   const preservedUrlsRef = useRef<Set<string>>(new Set());
 
-  // Progressive section reveal: 0 = dropzone only, 1..4 = steps unlocked one by one
   const [unlockedStep, setUnlockedStep] = useState<number>(0);
   const [activeStep, setActiveStep] = useState<number>(0);
 
@@ -425,10 +424,8 @@ export function useVideoUploadFlow(onShareFeedback: (msg: string) => void) {
   const publishVideo = useCallback(
     (previewEl?: HTMLVideoElement | null) => {
       if (!video || store.activeJob) return;
-      // Preserve blob URL for session-wide playback on Home, Search & Profile
       preservedUrlsRef.current.add(video.url);
 
-      // Sync custom channel to Home Screen feed tabs
       if (!["Education", "My Home", "Investment"].includes(topic)) {
         saveCustomFeedTab(topic);
       }

@@ -397,7 +397,6 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
             transition={{ duration: 0.24, ease: RV_EASE }}
             className="space-y-3.5"
           >
-            {/* Mobile Step Header + Live Preview */}
             <div className="ios-card p-3 rounded-[4px] space-y-2.5">
               <nav aria-label="Upload step progress" className="px-1 pt-1 pb-0.5">
                 <ol className="flex items-start justify-between">

@@ -84,7 +84,7 @@ export function DesktopDiscover({
 
   return (
     <section className="rv-page space-y-6">
-      {/* Editorial Header */}
+
       <header className="flex flex-wrap items-center justify-between gap-4 pb-4 ">
         <h1 className="ios-large-title text-[30px] xl:text-[34px] leading-tight">
           Discover Across India
@@ -123,7 +123,6 @@ export function DesktopDiscover({
         </div>
       </header>
 
-      {/* Tier-Based City Selector (Compact Width, Image on Top, City Name + YoY Below) */}
       <div className="space-y-3">
         <div
           className="inline-flex items-center gap-1.5 p-1 rounded-full rv-glass-tile border border-[var(--border-subtle)]"
@@ -222,7 +221,6 @@ export function DesktopDiscover({
         </AnimatePresence>
       </div>
 
-      {/* Sponsored Spotlight + City Overview + Featured Ad */}
       <GlassReveal className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
         <div
           onClick={() =>
@@ -288,7 +286,7 @@ export function DesktopDiscover({
         </div>
 
         <div className="xl:col-span-5 flex flex-col justify-between gap-4">
-          {/* Redesigned City Intelligence Card */}
+
           <div className="ios-card p-4 space-y-3.5">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
@@ -321,7 +319,6 @@ export function DesktopDiscover({
               {selectedCity.note}
             </p>
 
-            {/* Hero Price + Momentum Sparkline + Active Supply */}
             <div className="p-3 rounded-[4px] bg-[var(--bg-subtle)] border border-[var(--border-subtle)] flex items-center justify-between gap-3">
               <div className="space-y-0.5 min-w-0">
                 <span className="block text-[9.5px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
@@ -364,7 +361,6 @@ export function DesktopDiscover({
               </svg>
             </div>
 
-            {/* Interactive Micro-Market Corridors */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--text-tertiary)]">
@@ -402,7 +398,6 @@ export function DesktopDiscover({
             </div>
           </div>
 
-          {/* Harmonized Developer Partner Ad Card */}
           <div
             onClick={onProject}
             role="button"
@@ -455,7 +450,6 @@ export function DesktopDiscover({
         </div>
       </GlassReveal>
 
-      {/* Text-Only Property Category Filters */}
       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
         <nav
           aria-label="Property type"
@@ -494,7 +488,6 @@ export function DesktopDiscover({
         </span>
       </div>
 
-      {/* Clear-Cut Listings Grid */}
       <GlassReveal className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 rv-stagger">
         {filteredInventory.map((item) => {
           const isSaved = saved.has(item.id);

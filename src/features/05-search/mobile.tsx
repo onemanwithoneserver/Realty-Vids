@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
 import { useUploadStore } from "../../lib/upload-store";
 import { Icon } from "../../components/common";
-import { useLikedPosts } from "../feed/data";
-import { FeedReelsSlider } from "../feed/desktop";
+import { useLikedPosts } from "../01-feed/data";
+import { FeedReelsSlider } from "../01-feed/desktop";
 import { SearchPopup } from "./SearchPopup";
 import {
   buildSearchExploreWithUploads,

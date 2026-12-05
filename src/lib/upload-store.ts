@@ -33,7 +33,7 @@ export interface ActiveUploadJob {
   videoSrc: string;
   format: VideoFormat;
   duration: string;
-  progress: number; // 0..100 over 10 seconds
+  progress: number;
   secondsLeft: number;
   phase: "uploading" | "blast";
 }

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { IMAGES, VIDEOS } from "../../lib/assets";
 import type { PublishedUserFilm } from "../../lib/upload-store";
 import type { SelectedVideo, VideoFormat, VideoKind } from "../../lib/types";
-import { mapPublishedFilmsToFeedPosts, type LinkedInVideoPost } from "../feed/data";
+import { mapPublishedFilmsToFeedPosts, type LinkedInVideoPost } from "../01-feed/data";
 
 export const page = { path: "/search", label: "Search" } as const;
 

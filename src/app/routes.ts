@@ -1,18 +1,18 @@
-import { page as feed } from "../features/feed/data";
-import { page as acrossTheIndia } from "../features/across-the-india/data";
-import { page as discover } from "../features/discover/data";
-import { page as opportunities } from "../features/opportunities/data";
-import { page as search } from "../features/search/data";
-import { page as insights } from "../features/insights/data";
-import { page as lists } from "../features/saved-lists/data";
-import { page as profile } from "../features/profile/data";
-import { page as notifications } from "../features/notifications/data";
-import { page as primaryResults } from "../features/primary-market/data";
-import { page as secondaryResults } from "../features/secondary-market/data";
-import { page as project } from "../features/project-detail/data";
-import { page as property } from "../features/property-detail/data";
-import { page as opportunity } from "../features/opportunity-detail/data";
-import { page as expert } from "../features/expert-profile/data";
+import { page as feed } from "../features/01-feed/data";
+import { page as acrossTheIndia } from "../features/02-across-the-india/data";
+import { page as discover } from "../features/03-discover/data";
+import { page as opportunities } from "../features/04-opportunities/data";
+import { page as search } from "../features/05-search/data";
+import { page as insights } from "../features/06-insights/data";
+import { page as notifications } from "../features/07-notifications/data";
+import { page as lists } from "../features/08-upload-video/data";
+import { page as profile } from "../features/09-profile/data";
+import { page as primaryResults } from "../features/10-primary-market/data";
+import { page as secondaryResults } from "../features/11-secondary-market/data";
+import { page as project } from "../features/12-project-detail/data";
+import { page as property } from "../features/13-property-detail/data";
+import { page as opportunity } from "../features/14-opportunity-detail/data";
+import { page as expert } from "../features/15-expert-profile/data";
 import type { Section, View } from "../lib/types";
 
 export const pageRoutes = [
@@ -22,9 +22,9 @@ export const pageRoutes = [
   opportunities,
   search,
   insights,
+  notifications,
   lists,
   profile,
-  notifications,
   primaryResults,
   secondaryResults,
   project,
@@ -34,9 +34,9 @@ export const pageRoutes = [
 ] as const;
 
 export const VIEW_PATHS: Record<Exclude<View, null>, string> = {
+  notifications: "/notifications",
   lists: "/lists",
   profile: "/profile",
-  notifications: "/notifications",
   "primary-results": "/primary-results",
   "secondary-results": "/secondary-results",
   project: "/project",

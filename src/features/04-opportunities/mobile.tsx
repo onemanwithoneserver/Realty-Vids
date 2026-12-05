@@ -54,7 +54,6 @@ export function MobileOpportunities({
 
   return (
     <section className="rv-page-mobile">
-      {/* Horizontal 6 Category Cards */}
       <div className="-mx-4 px-4 pb-2 mb-3 flex items-stretch gap-2.5 overflow-x-auto no-scrollbar">
         {OPPORTUNITY_CATEGORIES.map((cat) => {
           const isActive = activeCategory === cat.label;
@@ -102,7 +101,6 @@ export function MobileOpportunities({
         })}
       </div>
 
-      {/* Featured Verified Opportunity Video Hero Banner */}
       <div className="mb-4">
         <FeaturedVideoBanner
           image={hero.image}
@@ -131,7 +129,6 @@ export function MobileOpportunities({
         />
       </div>
 
-      {/* Goal & Controls Bar */}
       <div className="ios-card p-3.5 mb-3.5 space-y-2.5">
         <p className="text-[12.5px] font-extrabold text-[var(--text-primary)] leading-snug">
           See the project, understand the advantage, then decide.
@@ -176,7 +173,6 @@ export function MobileOpportunities({
         </div>
       </div>
 
-      {/* Mobile Compare Strip */}
       {showCompare && compareDeals.length > 0 && (
         <div className="ios-card p-3.5 mb-3.5 border-[var(--accent-border)] space-y-2">
           <div className="flex items-center justify-between">
@@ -229,7 +225,6 @@ export function MobileOpportunities({
         </div>
       )}
 
-      {/* Opportunity Cards */}
       <div className="space-y-3.5">
         {filtered.map((deal) => {
           const isSaved = saved.has(deal.id);

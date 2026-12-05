@@ -8,7 +8,6 @@ import {
   INSIGHT_COPY,
   INSIGHT_LESSONS,
   INSIGHT_SIGNALS,
-  LEARNING_PATHS,
   type InsightContentFormat,
   type InsightsProps,
 } from "./data";
@@ -53,7 +52,6 @@ export function MobileInsights({
 
   return (
     <section className="rv-page-mobile">
-      {/* Horizontal 6 Category Cards */}
       <div className="-mx-4 px-4 pb-2 mb-3 flex items-stretch gap-2.5 overflow-x-auto no-scrollbar">
         {INSIGHT_CATEGORIES.map((cat) => {
           const isActive = activeCategory === cat.label;
@@ -101,7 +99,6 @@ export function MobileInsights({
         })}
       </div>
 
-      {/* Featured Video Banner */}
       <div className="mb-4">
         <FeaturedVideoBanner
           image={hero.poster}
@@ -129,7 +126,6 @@ export function MobileInsights({
         />
       </div>
 
-      {/* Tagline + Search + Bookmarks */}
       <div className="ios-card p-3.5 mb-3.5 space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <div>
@@ -169,7 +165,6 @@ export function MobileInsights({
         </div>
       </div>
 
-      {/* Content Format Filter Pills */}
       <div className="-mx-4 px-4 py-1 mb-3.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
         {INSIGHT_CONTENT_FORMATS.map((fmt) => {
           const active = contentFormat === fmt;
@@ -200,7 +195,6 @@ export function MobileInsights({
         })}
       </div>
 
-      {/* Featured Video Lessons List */}
       <div className="mb-3 flex items-center justify-between">
         <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-[#c81e32] dark:text-[#ff7a85]">
           {savedOnly ? "Saved Resources" : "Build your property fluency"}
@@ -304,44 +298,6 @@ export function MobileInsights({
         })}
       </div>
 
-      {/* Learning Paths Rail */}
-      <div className="mb-5 space-y-2">
-        <span className="ios-eyebrow">Learning Paths</span>
-        <div className="-mx-4 px-4 flex gap-3 overflow-x-auto no-scrollbar pb-1">
-          {LEARNING_PATHS.map((path) => (
-            <article
-              key={path.id}
-              onClick={() =>
-                onVideo("education", "landscape", {
-                  title: path.title,
-                  creator: "Realty Vids Academy",
-                  creatorMeta: `${path.lessonCount} Modules · ${path.totalDuration}`,
-                  poster: path.image,
-                  eyebrow: path.level,
-                  videoSrc: path.videoSrc,
-                })
-              }
-              className="ios-card p-3.5 min-w-[250px] shrink-0 space-y-2 cursor-pointer"
-            >
-              <span className="ios-eyebrow">{path.lessonCount} Videos · {path.totalDuration}</span>
-              <h3 className="font-extrabold text-[14.5px] text-[var(--text-primary)] leading-snug">
-                {path.title}
-              </h3>
-              <p className="text-[11px] text-[var(--text-secondary)] line-clamp-2">
-                {path.description}
-              </p>
-              <div className="h-1.5 rounded-full bg-[var(--bg-chip)] overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-[#10b981]"
-                  style={{ width: `${path.progressPct}%` }}
-                />
-              </div>
-            </article>
-          ))}
-        </div>
-      </div>
-
-      {/* Market Intelligence Dashboard (Compact Mobile Grid) */}
       <div className="mb-5 space-y-2">
         <span className="ios-eyebrow">Market Intelligence Dashboard</span>
         <div className="grid grid-cols-2 gap-2.5">
@@ -375,7 +331,6 @@ export function MobileInsights({
         </div>
       </div>
 
-      {/* Contributors */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between">
           <span className="ios-eyebrow">Verified Contributors</span>

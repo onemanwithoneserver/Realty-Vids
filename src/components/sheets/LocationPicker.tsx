@@ -34,7 +34,6 @@ function findNearestSuggestion(xPct: number, yPct: number): LocationSuggestion {
   return best;
 }
 
-/** Map-only interactive pin-drop canvas for Mumbai & MMR. */
 function InteractiveLocationMap({
   initialQuery,
   onConfirm,
@@ -83,7 +82,6 @@ function InteractiveLocationMap({
       transition={{ duration: reduceMotion ? 0 : 0.2, ease: RV_EASE }}
       className="relative h-[380px] sm:h-[420px] rounded-[4px] overflow-hidden border border-[var(--border-strong)] bg-[#0f172a] shadow-[var(--shadow-lg)] select-none"
     >
-      {/* Interactive Map Surface */}
       <div
         onClick={handleMapClick}
         role="application"
@@ -95,7 +93,6 @@ function InteractiveLocationMap({
           transition={{ type: "spring", stiffness: 260, damping: 26 }}
           className="absolute inset-0 origin-center"
         >
-          {/* Stylized SVG Topographic Map of Mumbai & MMR */}
           <svg
             viewBox="0 0 500 400"
             preserveAspectRatio="xMidYMid slice"
@@ -114,10 +111,8 @@ function InteractiveLocationMap({
               </linearGradient>
             </defs>
 
-            {/* Arabian Sea */}
             <rect width="500" height="400" fill="url(#rv-sea)" />
 
-            {/* Subtle map grid */}
             <g stroke="rgba(148,163,184,0.07)" strokeWidth="1">
               {[60, 120, 180, 240, 300, 360, 420].map((x) => (
                 <line key={`vx-${x}`} x1={x} y1="0" x2={x} y2="400" />
@@ -127,7 +122,6 @@ function InteractiveLocationMap({
               ))}
             </g>
 
-            {/* Mumbai Peninsula & Mainland Silhouette */}
             <path
               d="M150 0 L500 0 L500 400 L225 400 C215 360 220 330 245 315 C265 303 240 285 215 292 C195 298 180 335 162 346 C148 354 146 318 156 290 C166 262 178 240 175 214 C172 192 152 176 144 156 C135 132 132 95 124 62 C118 38 134 15 150 0 Z"
               fill="url(#rv-land)"
@@ -135,18 +129,15 @@ function InteractiveLocationMap({
               strokeWidth="1.5"
             />
 
-            {/* Powai & Vihar Lakes */}
             <ellipse cx="322" cy="110" rx="22" ry="11" fill="#0f2342" stroke="rgba(56,189,248,0.25)" />
             <ellipse cx="312" cy="72" rx="16" ry="9" fill="#0f2342" stroke="rgba(56,189,248,0.2)" />
 
-            {/* Green Reserves / Sanjay Gandhi & Aarey */}
             <path
               d="M235 45 C265 35 295 48 290 85 C285 112 248 118 232 92 Z"
               fill="rgba(16,185,129,0.12)"
               stroke="rgba(16,185,129,0.24)"
             />
 
-            {/* Arterial Highways & Sea Link */}
             <path
               d="M148 158 C132 182 138 206 178 224"
               fill="none"
@@ -174,7 +165,6 @@ function InteractiveLocationMap({
             />
           </svg>
 
-          {/* Clickable Locality Hotspots */}
           {LOCATION_SUGGESTIONS.map((loc) => {
             const active = selectedLoc.id === loc.id;
             return (
@@ -194,7 +184,6 @@ function InteractiveLocationMap({
             );
           })}
 
-          {/* Animated Dropped Pin */}
           <m.div
             animate={{ left: `${pinPos.x}%`, top: `${pinPos.y}%` }}
             transition={{ type: "spring", stiffness: 360, damping: 24 }}
@@ -214,7 +203,6 @@ function InteractiveLocationMap({
         </m.div>
       </div>
 
-      {/* Top Map-Only Controls */}
       <div className="absolute top-3 inset-x-3 z-30 flex items-center justify-between gap-2 pointer-events-none">
         <button
           type="button"
@@ -257,7 +245,6 @@ function InteractiveLocationMap({
         </div>
       </div>
 
-      {/* Bottom Floating Pin Confirmation Card */}
       <div className="absolute bottom-3 inset-x-3 z-30">
         <div className="p-3 rounded-[4px] bg-[#0f172a]/88 backdrop-blur-2xl border border-white/20 shadow-[0_14px_36px_rgba(0,0,0,0.45)] flex items-center justify-between gap-3">
           <div className="min-w-0 flex-1">
@@ -282,7 +269,6 @@ function InteractiveLocationMap({
   );
 }
 
-/** Redesigned location picker with search results (Current Location first), saved names, and map-only mode. */
 export function LocationPicker({
   locationQuery,
   setLocationQuery,
@@ -388,7 +374,6 @@ export function LocationPicker({
           transition={{ duration: reduceMotion ? 0 : 0.16 }}
           className="space-y-4"
         >
-          {/* Search Input + Choose on Map Trigger */}
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
@@ -434,7 +419,6 @@ export function LocationPicker({
               )}
             </div>
 
-            {/* Search Results Dropdown (shown only when input is focused) */}
             <AnimatePresence>
               {isSearchFocused && (
                 <m.div
@@ -502,7 +486,6 @@ export function LocationPicker({
             </AnimatePresence>
           </div>
 
-          {/* Save Location Name & Saved Chips */}
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
@@ -589,7 +572,6 @@ export function LocationPicker({
 
           {radiusControl}
 
-          {/* Footer */}
           <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[var(--border-subtle)]">
             <div className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--text-secondary)] min-w-0">
               <Icon name="pin" size={14} className="text-[var(--accent)] shrink-0" />

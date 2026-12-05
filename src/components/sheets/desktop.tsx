@@ -5,7 +5,7 @@ import {
   POPULAR_LOCATIONS,
   RECENT_SEARCHES,
   SEARCH_CATEGORIES,
-} from "../../features/search/data";
+} from "../../features/05-search/data";
 import { Icon, RV_EASE, RV_SPRING } from "../common";
 import { LocationPicker } from "./LocationPicker";
 import {
@@ -117,7 +117,6 @@ function ThreeDCarIcon({
           </linearGradient>
         </defs>
 
-        {/* Ground contact shadow */}
         <m.ellipse
           cx="40"
           cy="37.5"
@@ -135,7 +134,6 @@ function ThreeDCarIcon({
           transition={{ duration: 0.3, repeat: isDriving ? Infinity : 0, ease: "easeInOut" }}
         />
 
-        {/* Speed wind streaks & exhaust sparks while driving */}
         {!reducedMotion && isDriving && (
           <m.g
             initial={{ opacity: 0, x: 4 }}
@@ -164,7 +162,7 @@ function ThreeDCarIcon({
               : { duration: 2.6, repeat: Infinity, ease: "easeInOut" }
           }
         >
-          {/* Volumetric headlight cone */}
+
           <m.path
             d="M68.5 22.5L96 17.5V34.5L68.5 28.2Z"
             fill={`url(#${uid}-beam)`}
@@ -172,35 +170,29 @@ function ThreeDCarIcon({
             transition={{ duration: 0.25 }}
           />
 
-          {/* 3D rear spoiler lip */}
           <path d="M12.5 19.2L15.2 17.6H19.4L17.4 20.4H12.5Z" fill="#9f1239" />
 
-          {/* Main sculpted 3D chassis */}
           <path
             d="M13 26.8C13 24 14 20.6 16.8 18.4L22.8 11.2C24.8 8.8 27.6 7.6 30.9 7.6H44.4C47.8 7.6 51.1 9.1 53.5 11.7L59 17.6L67.4 19.3C70.3 19.9 72.2 22.4 72.2 25.3V28.5C72.2 30.1 70.9 31.3 69.3 31.3H15.4C14.1 31.3 13 30.2 13 28.9V26.8Z"
             fill={`url(#${uid}-body)`}
           />
 
-          {/* Lower 3D side skirt shading */}
           <path
             d="M14.5 25.5H71.2V28.6C71.2 29.8 70.2 30.8 69 30.8H16C15.1 30.8 14.5 30.1 14.5 29.2V25.5Z"
             fill={`url(#${uid}-side)`}
             opacity="0.72"
           />
 
-          {/* 3D roof crown */}
           <path
             d="M21.8 11.6C24 8.9 27.3 7.5 30.9 7.5H44.4C47.8 7.5 51.1 8.9 53.5 11.6L55.5 13.8H19.9L21.8 11.6Z"
             fill={`url(#${uid}-roof)`}
           />
 
-          {/* Panoramic tinted cabin glass */}
           <path
             d="M23.2 17.1L26.6 11.5C27.5 10.2 29.1 9.5 30.8 9.5H43.6C45.6 9.5 47.4 10.4 48.7 11.9L53.4 17.1H23.2Z"
             fill={`url(#${uid}-glass)`}
           />
 
-          {/* B-pillar & window glare */}
           <rect x="37.2" y="9.5" width="2.3" height="7.6" fill="#881337" />
           <path
             d="M26.8 11.7L29.9 10.3H34.2L29.8 16.6H24.9L26.8 11.7Z"
@@ -209,13 +201,11 @@ function ThreeDCarIcon({
           />
           <path d="M42.2 10.3H45.4L50 16.6H44.7L42.2 10.3Z" fill="#ffffff" opacity="0.16" />
 
-          {/* 3D side wing mirror */}
           <path
             d="M49.5 16.5C49.5 15.6 50.3 15 51.2 15H53.5C54 15 54.4 15.4 54.4 15.9V17.1H49.5V16.5Z"
             fill="#fb7185"
           />
 
-          {/* Specular chrome/paint edge highlights */}
           <path
             d="M24.8 9.1C27.8 8.1 31.2 8 45 8.2"
             stroke="#ffffff"
@@ -232,10 +222,8 @@ function ThreeDCarIcon({
           />
           <path d="M18 22.8H64" stroke="#ffe4e6" strokeWidth="0.75" opacity="0.35" />
 
-          {/* Flush door handle */}
           <rect x="32.4" y="19.3" width="4.6" height="1.3" rx="0.65" fill="#fecdd3" opacity="0.9" />
 
-          {/* LED tail light + brake glow */}
           <path d="M13.2 22.7C13.2 21.9 13.9 21.3 14.7 21.3H16.2V24.9H13.2V22.7Z" fill="#fb7185" />
           <rect
             x="13.4"
@@ -247,22 +235,18 @@ function ThreeDCarIcon({
             opacity={isDriving ? 0.95 : 0.7}
           />
 
-          {/* LED DRL headlight */}
           <path
             d="M67.4 22H70.7C71.5 22 72.1 22.7 72.1 23.5V25.5H68.2C67.7 25.5 67.4 25 67.4 24.4V22Z"
             fill="#fef08a"
           />
           <circle cx="70" cy="23.7" r="1.35" fill="#ffffff" />
 
-          {/* Dual exhaust tip */}
           <rect x="11.6" y="29" width="2.8" height="1.6" rx="0.7" fill="#cbd5e1" />
 
-          {/* Wheel arches */}
           <path d="M17.5 31.3C17.5 27 21 23.5 25.3 23.5C29.6 23.5 33.1 27 33.1 31.3H17.5Z" fill="#090d16" />
           <path d="M49 31.3C49 27 52.5 23.5 56.8 23.5C61.1 23.5 64.6 27 64.6 31.3H49Z" fill="#090d16" />
         </m.g>
 
-        {/* Spinning 3D alloy wheels */}
         {[25.3, 56.8].map((cx) => (
           <g key={cx}>
             <circle cx={cx} cy="31" r="6.2" fill="#090d16" />
@@ -339,9 +323,8 @@ function RoadRadiusSlider({
         </m.span>
       </div>
 
-      {/* 3D Perspective Highway Stage */}
       <div className="relative h-[112px] rounded-[4px] overflow-hidden border border-[var(--border-strong)] bg-gradient-to-b from-[#11172a] via-[#1c233a] to-[#0f1320] shadow-[inset_0_4px_16px_rgba(0,0,0,0.55),0_8px_24px_rgba(15,20,36,0.16)] select-none">
-        {/* Ambient expanding horizon glow */}
+
         <m.div
           className="absolute -top-6 left-0 w-44 h-28 rounded-full pointer-events-none blur-2xl"
           animate={{
@@ -355,7 +338,6 @@ function RoadRadiusSlider({
           }}
         />
 
-        {/* Parallax City Skyline Silhouette */}
         <m.div
           className="absolute inset-x-[-24px] top-[16px] h-[34px] pointer-events-none flex items-end gap-1.5 opacity-45"
           animate={{ x: -(pct * 0.22) }}
@@ -372,7 +354,6 @@ function RoadRadiusSlider({
           )}
         </m.div>
 
-        {/* 3D Perspective Asphalt Deck */}
         <div
           className="absolute inset-x-0 top-[48px] bottom-0 bg-gradient-to-b from-[#232a3d] via-[#171c2b] to-[#0d1019] border-t border-white/15"
           style={{
@@ -383,9 +364,8 @@ function RoadRadiusSlider({
           <div className="absolute inset-x-0 bottom-0 h-2 bg-gradient-to-t from-black/55 to-transparent border-t border-white/10 pointer-events-none" />
         </div>
 
-        {/* Active Track Area */}
         <div className="absolute inset-y-0 left-[40px] right-[40px] pointer-events-none">
-          {/* Glowing swept coverage area on asphalt */}
+
           <m.div
             className="absolute top-[49px] bottom-0 left-0"
             animate={{ width: `${pct}%` }}
@@ -396,7 +376,6 @@ function RoadRadiusSlider({
             }}
           />
 
-          {/* Glowing 3D route ribbon */}
           <m.div
             className="absolute left-0 top-[79px] -translate-y-1/2 h-[3.5px] rounded-r-full shadow-[0_0_14px_rgba(244,63,94,0.85)]"
             animate={{ width: `${pct}%` }}
@@ -406,7 +385,6 @@ function RoadRadiusSlider({
             }}
           />
 
-          {/* 3D Animated Car */}
           <m.div
             className="absolute top-[42px] -translate-x-1/2 z-10"
             animate={{ left: `${pct}%` }}
@@ -433,7 +411,6 @@ function RoadRadiusSlider({
         />
       </div>
 
-      {/* Precision Distance Ruler Scale (replaces tab buttons) */}
       <div className="pt-1 pb-0.5 px-2 select-none">
         <div className="relative h-2.5 flex items-end justify-between">
           <div className="absolute inset-x-0 bottom-0 h-[1.5px] bg-[var(--border-subtle)] rounded-full overflow-hidden">

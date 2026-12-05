@@ -452,7 +452,6 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
             transition={{ duration: 0.28, ease: RV_EASE }}
             className="max-w-[1160px] mx-auto pt-2 pb-16 space-y-6"
           >
-            {/* Top Step Header */}
             <header className="ios-card px-6 py-5 rounded-[4px] space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="min-w-0">
@@ -558,9 +557,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
               </nav>
             </header>
 
-            {/* Split Workspace: LEFT = Updated Info (Live Preview + Dossier), RIGHT = Working Info (Active Step) */}
             <div className="grid grid-cols-1 lg:grid-cols-[380px_minmax(0,1fr)] gap-6 items-start">
-              {/* LEFT SIDE: Updated Info */}
               <aside aria-label="Updated film info" className="lg:sticky lg:top-6 space-y-4">
                 <div className="ios-card p-3 rounded-[4px] space-y-3">
                   <div className="relative rounded-[4px] overflow-hidden bg-[#08090d] border border-white/10 shadow-[var(--shadow-lg)]">
@@ -651,7 +648,6 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                   </div>
                 </div>
 
-                {/* Live Updated Info Dossier */}
                 <div className="ios-card p-4 rounded-[4px] space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-tertiary)]">
@@ -784,7 +780,6 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                 </div>
               </aside>
 
-              {/* RIGHT SIDE: Active Working Info Workspace */}
               <div aria-label="Current step workspace" className="min-w-0">
                 <AnimatePresence mode="wait">
                   {flow.activeStep === 1 && (

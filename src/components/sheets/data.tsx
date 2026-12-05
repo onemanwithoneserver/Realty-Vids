@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { saveCustomFeedTab } from "../../features/feed/data";
+import { saveCustomFeedTab } from "../../features/01-feed/data";
 import type { IconName } from "../common/data";
 import type { Sheet } from "../../lib/types";
 

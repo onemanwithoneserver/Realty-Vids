@@ -10,7 +10,6 @@ void main() {
 }
 `;
 
-// Rich crimson silk shader inspired by Martin Mroc's Upload Button - Shader Exploration
 const FRAGMENT_SHADER = `
 precision mediump float;
 varying vec2 vUv;
@@ -130,9 +129,6 @@ function compileShader(gl: WebGLRenderingContext, type: number, source: string):
   return shader;
 }
 
-/**
- * Precision SVG perimeter progress border in rich crimson/red shader tones.
- */
 export function PerimeterRedProgress({
   progress,
   active = true,
@@ -377,7 +373,6 @@ export function ShaderUploadButton({
         <span className="absolute inset-0 rounded-full ring-1 ring-inset ring-white/25 group-hover/shader:ring-white/45 transition" />
       </span>
 
-      {/* Red shader perimeter loading trace (active only during upload progress) */}
       <PerimeterRedProgress
         progress={loading ? progress : 0}
         active={loading}

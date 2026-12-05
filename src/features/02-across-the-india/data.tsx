@@ -80,7 +80,7 @@ export const ALL_CITIES_SUMMARY = {
 } as const;
 
 export const DISCOVER_CITIES: readonly DiscoverCity[] = [
-  // Tier 1 — Metro Hubs
+
   {
     id: "Mumbai",
     label: "Mumbai",
@@ -129,7 +129,7 @@ export const DISCOVER_CITIES: readonly DiscoverCity[] = [
     note: "Double-height sky villas and high-yield Grade-A commercial floors.",
     image: CITY_LANDMARK_IMAGES.hyderabad,
   },
-  // Tier 2 — High-Growth Cities
+
   {
     id: "Pune",
     label: "Pune",
@@ -178,7 +178,7 @@ export const DISCOVER_CITIES: readonly DiscoverCity[] = [
     note: "Backwater-facing luxury apartments and IT-corridor gated residences.",
     image: CITY_LANDMARK_IMAGES.kochi,
   },
-  // Tier 3 — Leisure & Emerging
+
   {
     id: "Goa",
     label: "Goa",

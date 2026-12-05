@@ -14,7 +14,6 @@ import {
   INSIGHT_COPY,
   INSIGHT_LESSONS,
   INSIGHT_SIGNALS,
-  LEARNING_PATHS,
   type InsightContentFormat,
   type InsightsProps,
 } from "./data";
@@ -60,7 +59,6 @@ export function DesktopInsights({
 
   return (
     <section className="rv-page">
-      {/* Top 6 Category Cards (Screenshot 3 inspired, current design system) */}
       <div
         className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-6"
         role="tablist"
@@ -134,7 +132,6 @@ export function DesktopInsights({
         })}
       </div>
 
-      {/* Full-width Featured Learning Video Hero Banner */}
       <div className="mb-7">
         <FeaturedVideoBanner
           image={hero.poster}
@@ -162,7 +159,6 @@ export function DesktopInsights({
         />
       </div>
 
-      {/* Tagline + Search + Saved Bookmarks + Knowledge Category Filter Bar */}
       <div className="ios-card p-5 lg:p-6 mb-7 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -204,7 +200,6 @@ export function DesktopInsights({
           </div>
         </div>
 
-        {/* Content Format & Knowledge Category Filter Strip */}
         <div
           className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1"
           role="tablist"
@@ -242,7 +237,6 @@ export function DesktopInsights({
         </div>
       </div>
 
-      {/* Featured Videos Section Header (matching Screenshot 3: LEARN / Build your property fluency) */}
       <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
         <div>
           <span className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#c81e32] dark:text-[#ff7a85]">
@@ -280,7 +274,6 @@ export function DesktopInsights({
         </div>
       </div>
 
-      {/* Featured Video Lessons Grid */}
       {filteredLessons.length === 0 ? (
         <div className="ios-card p-10 text-center mb-8">
           <p className="text-[15px] font-bold text-[var(--text-primary)]">
@@ -409,88 +402,6 @@ export function DesktopInsights({
         </GlassReveal>
       )}
 
-      {/* Structured Learning Paths */}
-      <GlassReveal className="mb-9">
-        <div className="flex items-end justify-between gap-4 mb-4">
-          <div>
-            <span className="ios-eyebrow">CURATED VIDEO CURRICULUM</span>
-            <h2 className="ios-section-title text-[22px] mt-0.5">Learning Paths</h2>
-          </div>
-          <span className="text-[12px] font-semibold text-[var(--text-secondary)]">
-            Step-by-step video modules for buyers &amp; investors
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          {LEARNING_PATHS.map((path) => (
-            <article
-              key={path.id}
-              className="group ios-card ios-card-interactive p-5 flex flex-col justify-between gap-4"
-            >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="ios-eyebrow">{path.level}</span>
-                  <span className="px-2 py-0.5 rounded-[2px] rv-glass-tile text-[11px] font-bold text-[var(--text-secondary)] tabular">
-                    {path.lessonCount} Videos · {path.totalDuration}
-                  </span>
-                </div>
-
-                <div>
-                  <h3 className="font-extrabold text-[18px] text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors leading-snug">
-                    {path.title}
-                  </h3>
-                  <p className="mt-1.5 text-[12.5px] text-[var(--text-secondary)] leading-relaxed">
-                    {path.description}
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap gap-1.5">
-                  {path.topics.map((topicTag) => (
-                    <span
-                      key={topicTag}
-                      className="px-2 py-0.5 rounded-[2px] rv-glass-tile text-[11px] font-semibold text-[var(--text-secondary)]"
-                    >
-                      {topicTag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="space-y-2.5 pt-3 border-t border-[var(--border-subtle)]">
-                <div className="flex items-center justify-between text-[11px] font-bold">
-                  <span className="text-[var(--text-tertiary)]">Track Progress</span>
-                  <span className="text-[var(--emerald)] tabular">{path.progressPct}% Complete</span>
-                </div>
-                <div className="h-1.5 rounded-full bg-[var(--bg-chip)] overflow-hidden">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-[#0d7a3e] to-[#10b981]"
-                    style={{ width: `${path.progressPct}%` }}
-                  />
-                </div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onVideo("education", "landscape", {
-                      title: path.title,
-                      creator: "Realty Vids Academy",
-                      creatorMeta: `${path.lessonCount} Video Modules · ${path.totalDuration}`,
-                      poster: path.image,
-                      eyebrow: path.level,
-                      videoSrc: path.videoSrc,
-                    })
-                  }
-                  className="w-full h-9 rounded-[4px] rv-glass-tile group-hover:bg-[var(--accent)] group-hover:border-transparent text-[var(--text-primary)] group-hover:text-white text-[12.5px] font-bold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer"
-                >
-                  <Icon name="playTriangle" size={16} />
-                  <span>Continue Video Track</span>
-                </button>
-              </div>
-            </article>
-          ))}
-        </div>
-      </GlassReveal>
-
-      {/* Market Intelligence Dashboard */}
       <GlassReveal className="ios-card p-6 mb-8">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
           <div>
@@ -548,7 +459,6 @@ export function DesktopInsights({
         </div>
       </GlassReveal>
 
-      {/* Verified Contributors / Independent Market Voices */}
       <GlassReveal className="ios-card p-6">
         <div className="flex items-center justify-between gap-4 mb-4">
           <div>

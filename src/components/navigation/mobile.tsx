@@ -77,7 +77,6 @@ export function MobileTopBar({
           <span className="tabular">{activeJob ? `${activeJob.progress}%` : "Upload"}</span>
         </button>
 
-        {/* Profile moved to Top Bar on mobile */}
         <button
           type="button"
           onClick={onOpenProfile}

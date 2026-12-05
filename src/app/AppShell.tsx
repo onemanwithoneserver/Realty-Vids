@@ -25,22 +25,22 @@ import type {
 import { ViewportProvider, useViewport } from "../lib/viewport";
 import { isSection, pageRoutes, PATH_VIEWS, VIEW_PATHS } from "./routes";
 
-import VideoFeedHome from "../features/feed";
-import AcrossTheIndiaHome from "../features/across-the-india";
-import DiscoverHome from "../features/discover";
-import VideoOpportunitiesHome from "../features/opportunities";
-import VideoInsightsHome from "../features/insights";
-import MyLists from "../features/saved-lists";
-import NotificationsPage from "../features/notifications";
-import SearchPage from "../features/search";
+import VideoFeedHome from "../features/01-feed";
+import AcrossTheIndiaHome from "../features/02-across-the-india";
+import DiscoverHome from "../features/03-discover";
+import VideoOpportunitiesHome from "../features/04-opportunities";
+import SearchPage from "../features/05-search";
+import VideoInsightsHome from "../features/06-insights";
+import NotificationsPage from "../features/07-notifications";
+import MyLists from "../features/08-upload-video";
 
-const ProfilePage = lazy(() => import("../features/profile"));
-const PrimaryResults = lazy(() => import("../features/primary-market"));
-const SecondaryResults = lazy(() => import("../features/secondary-market"));
-const ProjectDetail = lazy(() => import("../features/project-detail"));
-const PropertyDetail = lazy(() => import("../features/property-detail"));
-const OpportunityDetail = lazy(() => import("../features/opportunity-detail"));
-const ExpertProfile = lazy(() => import("../features/expert-profile"));
+const ProfilePage = lazy(() => import("../features/09-profile"));
+const PrimaryResults = lazy(() => import("../features/10-primary-market"));
+const SecondaryResults = lazy(() => import("../features/11-secondary-market"));
+const ProjectDetail = lazy(() => import("../features/12-project-detail"));
+const PropertyDetail = lazy(() => import("../features/13-property-detail"));
+const OpportunityDetail = lazy(() => import("../features/14-opportunity-detail"));
+const ExpertProfile = lazy(() => import("../features/15-expert-profile"));
 
 function ShellLayout({
   theme,

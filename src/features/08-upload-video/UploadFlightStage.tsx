@@ -166,7 +166,6 @@ export function UploadFlightStage({
         compact ? "p-6 space-y-6" : "p-10 lg:p-12 space-y-9"
       }`}
     >
-      {/* 10-second crimson red shader border progress tracing the entire card */}
       <PerimeterRedProgress progress={progress} active rounded="4px" strokeWidth={3} />
 
       <div

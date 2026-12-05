@@ -66,7 +66,7 @@ export function MobileDiscover({
 
   return (
     <section className="rv-page-mobile space-y-3.5">
-      {/* Compact Header + Unified Market Segmented Control */}
+
       <div className="space-y-3">
         <h1 className="ios-large-title text-[24px] leading-tight">Discover Across India</h1>
 
@@ -101,7 +101,6 @@ export function MobileDiscover({
         </div>
       </div>
 
-      {/* Tier Filter Tabs Only (Compact Width) */}
       <div className="inline-flex items-center gap-1 p-1 rounded-full rv-glass-tile border border-[var(--border-subtle)]">
         {CITY_TIERS.map((tier) => {
           const active = activeTier === tier.id;
@@ -127,7 +126,6 @@ export function MobileDiscover({
         })}
       </div>
 
-      {/* Active Tier Cities Only — Compact Width, Image on Top, Content Below */}
       <AnimatePresence mode="wait">
         <m.div
           key={activeTier}
@@ -184,7 +182,6 @@ export function MobileDiscover({
         </m.div>
       </AnimatePresence>
 
-      {/* Sponsored Spotlight + City Metrics Strip + Featured Ad */}
       <div className="space-y-3">
         <div
           onClick={() =>
@@ -320,7 +317,6 @@ export function MobileDiscover({
         </div>
       </div>
 
-      {/* Text-Only Property Categories */}
       <nav
         aria-label="Property type"
         className="-mx-3 px-3 py-0.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar"
@@ -349,7 +345,6 @@ export function MobileDiscover({
         })}
       </nav>
 
-      {/* Clear-Cut Mobile Listings */}
       <div className="space-y-3.5">
         {filtered.map((item) => {
           const isSaved = saved.has(item.id);

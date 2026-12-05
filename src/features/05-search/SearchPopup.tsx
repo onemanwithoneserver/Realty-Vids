@@ -13,7 +13,6 @@ interface SearchPopupProps {
   compact?: boolean;
 }
 
-/** Top-centered popup search modal with standalone floating bar and ios-card results. */
 export function SearchPopup({
   isOpen,
   query,
