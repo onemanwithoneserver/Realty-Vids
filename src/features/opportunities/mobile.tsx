@@ -49,7 +49,7 @@ export function MobileOpportunities({
 
         <div className="grid grid-cols-2 gap-2 mt-3.5">
           {OPPORTUNITY_TELEMETRY.map((kpi) => (
-            <div key={kpi.label} className="p-2.5 rounded-[8px] rv-glass-tile">
+            <div key={kpi.label} className="p-2.5 rounded-[4px] rv-glass-tile">
               <span className="block ios-label">{kpi.label}</span>
               <strong className="block font-extrabold text-[18px] text-[var(--accent)] mt-0.5 tabular">
                 {kpi.value}
@@ -131,7 +131,7 @@ export function MobileOpportunities({
                       videoSrc: deal.videoSrc,
                     });
                   }}
-                  className="relative w-24 aspect-[4/3] rounded-[8px] overflow-hidden bg-black shrink-0 border border-white/15 p-0"
+                  className="relative w-24 aspect-[4/3] rounded-[4px] overflow-hidden bg-black shrink-0 border border-white/15 p-0"
                 >
                   <img
                     src={deal.image}

@@ -83,7 +83,7 @@ export function DesktopProfilePreferences() {
               type="button"
               onClick={() => toggleAlert(item.id, item.label)}
               aria-pressed={enabled}
-              className="w-full p-3.5 rounded-[8px] rv-glass-tile hover:border-[var(--border-strong)] flex items-center justify-between gap-4 text-left transition rv-pressable"
+              className="w-full p-3.5 rounded-[4px] rv-glass-tile hover:border-[var(--border-strong)] flex items-center justify-between gap-4 text-left transition rv-pressable"
             >
               <div>
                 <strong className="block text-[14px] font-bold text-[var(--text-primary)]">
@@ -105,7 +105,7 @@ export function DesktopProfilePreferences() {
         })}
       </div>
 
-      <div className="p-3.5 rounded-[8px] bg-[var(--accent-soft)] backdrop-blur-md border border-[var(--accent-border)] flex items-center gap-2.5 text-[13px] font-semibold text-[var(--accent)]">
+      <div className="p-3.5 rounded-[4px] bg-[var(--accent-soft)] backdrop-blur-md border border-[var(--accent-border)] flex items-center gap-2.5 text-[13px] font-semibold text-[var(--accent)]">
         <Icon name="spark" size={18} />
         <span>My Feed automatically prioritizes films matching your active preferences.</span>
       </div>

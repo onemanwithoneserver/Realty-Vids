@@ -307,7 +307,7 @@ export function DesktopInsights({ saved, toggle, onVideo, onExpert }: InsightsPr
               key={person.name}
               type="button"
               onClick={onExpert}
-              className="group p-4 rounded-[8px] rv-glass-tile hover:border-[var(--accent-border)] flex items-center gap-3.5 text-left transition rv-pressable"
+              className="group p-4 rounded-[4px] rv-glass-tile hover:border-[var(--accent-border)] flex items-center gap-3.5 text-left transition rv-pressable"
             >
               <span className="w-11 h-11 rounded-full rv-accent-fill text-white font-extrabold text-[13px] grid place-items-center shrink-0">
                 {person.initials}

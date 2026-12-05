@@ -30,7 +30,7 @@ function MobileSwitchRow({
       role="switch"
       aria-checked={checked}
       onClick={onToggle}
-      className="w-full p-3 rounded-[8px] rv-glass-tile flex items-center justify-between gap-3 text-left"
+      className="w-full p-3 rounded-[4px] rv-glass-tile flex items-center justify-between gap-3 text-left"
     >
       <div className="min-w-0">
         <strong className="block text-[13px] font-bold text-[var(--text-primary)]">{label}</strong>
@@ -73,7 +73,7 @@ export function MobileProfile({
             type="button"
             onClick={onOpenLists}
             aria-label="Upload video"
-            className="w-8 h-8 rounded-[8px] rv-glass-tile grid place-items-center text-[var(--accent)]"
+            className="w-8 h-8 rounded-[4px] rv-glass-tile grid place-items-center text-[var(--accent)]"
           >
             <Icon name="plus" size={18} />
           </button>
@@ -81,7 +81,7 @@ export function MobileProfile({
             type="button"
             onClick={() => profile.setActiveTab("settings")}
             aria-label="Open settings"
-            className={`w-8 h-8 rounded-[8px] grid place-items-center ${
+            className={`w-8 h-8 rounded-[4px] grid place-items-center ${
               profile.activeTab === "settings"
                 ? "rv-accent-fill text-white border-0"
                 : "rv-glass-tile text-[var(--text-primary)]"
@@ -108,7 +108,7 @@ export function MobileProfile({
             <button
               type="button"
               onClick={() => profile.setActiveTab("reels")}
-              className="p-1.5 rounded-[8px] bg-transparent border-0"
+              className="p-1.5 rounded-[4px] bg-transparent border-0"
             >
               <strong className="block text-[16px] font-extrabold text-[var(--text-primary)] tabular">
                 {PROFILE_REELS.length}
@@ -118,7 +118,7 @@ export function MobileProfile({
             <button
               type="button"
               onClick={() => profile.setActiveTab("connections")}
-              className="p-1.5 rounded-[8px] bg-transparent border-0"
+              className="p-1.5 rounded-[4px] bg-transparent border-0"
             >
               <strong className="block text-[16px] font-extrabold text-[var(--text-primary)] tabular">
                 {profile.connectedCount}
@@ -128,7 +128,7 @@ export function MobileProfile({
             <button
               type="button"
               onClick={() => profile.setActiveTab("saved")}
-              className="p-1.5 rounded-[8px] bg-transparent border-0"
+              className="p-1.5 rounded-[4px] bg-transparent border-0"
             >
               <strong className="block text-[16px] font-extrabold text-[var(--text-primary)] tabular">
                 {totalSavedCount}
@@ -164,21 +164,21 @@ export function MobileProfile({
           <button
             type="button"
             onClick={() => profile.setEditOpen(true)}
-            className="h-9 rounded-[8px] rv-glass-tile text-[12px] font-bold text-[var(--text-primary)]"
+            className="h-9 rounded-[4px] rv-glass-tile text-[12px] font-bold text-[var(--text-primary)]"
           >
             Edit Profile
           </button>
           <button
             type="button"
             onClick={() => onShareFeedback(`Shared ${profile.handle}`)}
-            className="h-9 rounded-[8px] rv-glass-tile text-[12px] font-bold text-[var(--text-primary)]"
+            className="h-9 rounded-[4px] rv-glass-tile text-[12px] font-bold text-[var(--text-primary)]"
           >
             Share
           </button>
           <button
             type="button"
             onClick={onEnquire}
-            className="h-9 rounded-[8px] rv-accent-fill text-white text-[12px] font-bold border-0"
+            className="h-9 rounded-[4px] rv-accent-fill text-white text-[12px] font-bold border-0"
           >
             Advisor
           </button>
@@ -208,7 +208,7 @@ export function MobileProfile({
       </div>
 
       <div
-        className="my-3 p-1 rounded-[8px] ios-card grid grid-cols-5 gap-1"
+        className="my-3 p-1 rounded-[4px] ios-card grid grid-cols-5 gap-1"
         role="tablist"
         aria-label="Profile tabs"
       >
@@ -289,7 +289,7 @@ export function MobileProfile({
                 onClick={onOpenProject}
                 className="group ios-card p-3 flex items-center gap-3 cursor-pointer"
               >
-                <div className="relative w-24 aspect-[4/3] rounded-[8px] overflow-hidden bg-black shrink-0">
+                <div className="relative w-24 aspect-[4/3] rounded-[4px] overflow-hidden bg-black shrink-0">
                   <img src={item.image} alt={item.title} className="w-full h-full object-cover" />
                   <span className="absolute inset-0 bg-black/25 grid place-items-center">
                     <span className="w-7 h-7 rounded-full bg-white/25 backdrop-blur-md group-hover:bg-[var(--accent-fill)] text-white grid place-items-center transition">
@@ -366,7 +366,7 @@ export function MobileProfile({
                 onClick={onPlayVideo}
                 className="group ios-card p-3 flex items-center gap-3 cursor-pointer"
               >
-                <div className="relative w-24 aspect-video rounded-[8px] overflow-hidden bg-black shrink-0">
+                <div className="relative w-24 aspect-video rounded-[4px] overflow-hidden bg-black shrink-0">
                   <img src={entry.image} alt={entry.title} className="w-full h-full object-cover" />
                   <div className="absolute inset-x-0 bottom-0 h-1 bg-white/25">
                     <div
@@ -519,7 +519,7 @@ export function MobileProfile({
                 <button
                   type="button"
                   onClick={onEditLocation}
-                  className="w-full p-3 rounded-[8px] rv-glass-tile flex items-center justify-between text-[12.5px] font-bold text-[var(--text-primary)]"
+                  className="w-full p-3 rounded-[4px] rv-glass-tile flex items-center justify-between text-[12.5px] font-bold text-[var(--text-primary)]"
                 >
                   <span>
                     Search Area: {locationLabel} ({radiusKm} km)
@@ -529,7 +529,7 @@ export function MobileProfile({
                 <button
                   type="button"
                   onClick={() => onShareFeedback(`Signed out of ${profile.handle}`)}
-                  className="w-full h-10 rounded-[8px] bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent)] text-[12.5px] font-bold inline-flex items-center justify-center gap-1.5"
+                  className="w-full h-10 rounded-[4px] bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent)] text-[12.5px] font-bold inline-flex items-center justify-center gap-1.5"
                 >
                   <Icon name="logout" size={15} />
                   <span>Sign Out</span>
@@ -612,7 +612,7 @@ export function MobileProfile({
                 {profile.services.map((svc) => (
                   <div
                     key={svc.id}
-                    className="p-3 rounded-[8px] rv-glass-tile flex items-center justify-between gap-2.5"
+                    className="p-3 rounded-[4px] rv-glass-tile flex items-center justify-between gap-2.5"
                   >
                     <div className="min-w-0">
                       <strong className="block text-[13px] font-bold text-[var(--text-primary)] truncate">

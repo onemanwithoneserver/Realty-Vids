@@ -46,7 +46,7 @@ function MobileGlassSelect({
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
-        className={`w-full h-10 px-3 rounded-[8px] rv-glass-tile flex items-center justify-between gap-2 text-left transition ${
+        className={`w-full h-10 px-3 rounded-[4px] rv-glass-tile flex items-center justify-between gap-2 text-left transition ${
           open ? "border-[var(--accent)]" : "border-[var(--border-strong)]"
         }`}
       >
@@ -73,7 +73,7 @@ function MobileGlassSelect({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: 0.14, ease: RV_EASE }}
-            className="absolute left-0 right-0 top-[calc(100%+5px)] z-30 p-1 rounded-[8px] ios-glass-heavy border border-[var(--border-strong)] shadow-[var(--shadow-lg)] max-h-[190px] overflow-y-auto space-y-0.5"
+            className="absolute left-0 right-0 top-[calc(100%+5px)] z-30 p-1 rounded-[4px] ios-glass-heavy border border-[var(--border-strong)] shadow-[var(--shadow-lg)] max-h-[190px] overflow-y-auto space-y-0.5"
           >
             {options.map((opt) => {
               const active = opt === value;
@@ -222,7 +222,7 @@ export function MobileSavedLists({ onBack, onProject, onVideo }: SavedListsProps
                   key={fmt.id}
                   type="button"
                   onClick={() => studio.setFormat(fmt.id)}
-                  className={`p-2.5 rounded-[8px] border text-left transition rv-pressable ${
+                  className={`p-2.5 rounded-[4px] border text-left transition rv-pressable ${
                     active
                       ? "rv-accent-fill border-transparent text-white"
                       : "ios-card text-[var(--text-secondary)]"
@@ -240,10 +240,10 @@ export function MobileSavedLists({ onBack, onProject, onVideo }: SavedListsProps
           <div className="ios-card p-3.5 space-y-3">
             <div
               onClick={() => fileInputRef.current?.click()}
-              className="p-3 rounded-[8px] border border-dashed border-[var(--accent-border)] rv-glass-surface flex items-center justify-between gap-2.5 cursor-pointer"
+              className="p-3 rounded-[4px] border border-dashed border-[var(--accent-border)] rv-glass-surface flex items-center justify-between gap-2.5 cursor-pointer"
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <span className="w-9 h-9 rounded-[8px] bg-gradient-to-br from-[#fde047]/20 via-[#f43f5e]/20 to-[#9333ea]/20 border border-[var(--accent-border)] text-[var(--accent)] grid place-items-center shrink-0">
+                <span className="w-9 h-9 rounded-[4px] bg-gradient-to-br from-[#fde047]/20 via-[#f43f5e]/20 to-[#9333ea]/20 border border-[var(--accent-border)] text-[var(--accent)] grid place-items-center shrink-0">
                   <Icon name="plus" size={18} />
                 </span>
                 <div className="min-w-0">
@@ -275,7 +275,7 @@ export function MobileSavedLists({ onBack, onProject, onVideo }: SavedListsProps
             </div>
 
             <div
-              className={`relative mx-auto overflow-hidden rounded-[8px] bg-black ${
+              className={`relative mx-auto overflow-hidden rounded-[4px] bg-black ${
                 isVertical ? "aspect-[9/14] max-w-[230px]" : "aspect-video w-full"
               }`}
             >
@@ -343,7 +343,7 @@ export function MobileSavedLists({ onBack, onProject, onVideo }: SavedListsProps
               value={studio.caption}
               onChange={(e) => studio.setCaption(e.target.value)}
               placeholder="Write a caption…"
-              className="w-full p-3 rounded-[8px] bg-[var(--bg-subtle)] border border-[var(--border-strong)] text-[13px] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)] resize-none"
+              className="w-full p-3 rounded-[4px] bg-[var(--bg-subtle)] border border-[var(--border-strong)] text-[13px] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)] resize-none"
             />
 
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">

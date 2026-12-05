@@ -27,6 +27,21 @@ export const IMAGES = {
   discover13: publicAsset("media/discover-13.jpg"),
 } as const;
 
+export const CITY_LANDMARK_IMAGES = {
+  mumbai: publicAsset("media/cities/mumbai.jpg"),
+  delhiNcr: publicAsset("media/cities/delhi-ncr.jpg"),
+  bengaluru: publicAsset("media/cities/bengaluru.jpg"),
+  hyderabad: publicAsset("media/cities/hyderabad.jpg"),
+  pune: publicAsset("media/cities/pune.jpg"),
+  ahmedabad: publicAsset("media/cities/ahmedabad.jpg"),
+  jaipur: publicAsset("media/cities/jaipur.jpg"),
+  kochi: publicAsset("media/cities/kochi.jpg"),
+  goa: publicAsset("media/cities/goa.jpg"),
+  alibaug: publicAsset("media/cities/alibaug.jpg"),
+  dehradun: publicAsset("media/cities/dehradun.jpg"),
+  lonavala: publicAsset("media/cities/lonavala.jpg"),
+} as const;
+
 export const VIDEOS = {
   preview: publicAsset("media/realty-preview.webm"),
   feedBanner: publicAsset("media/banner-feed.webm"),
@@ -48,6 +63,11 @@ export const BRAND_ASSETS = {
     accentLogo: publicAsset(`${LOGO_SVG_DIR}/Black BG Red Logo.svg`),
     symbol: publicAsset(`${LOGO_SVG_DIR}/White Symbol.svg`),
   },
+} as const;
+
+export const YARDSTACK_ASSETS = {
+  light: publicAsset("media/YardStack Logo/YARDSTACK SECONDARY LOGO-01.svg"),
+  dark: publicAsset("media/YardStack Logo/YARDSTACK SECONDARY LOGO-02.svg"),
 } as const;
 
 export function getThemeBrandAssets(theme: AppTheme) {

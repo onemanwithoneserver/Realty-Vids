@@ -132,7 +132,7 @@ export function MobileVideoStage({
             </button>
           </div>
 
-          <div className="mt-4 p-3.5 rounded-[8px] rv-glass-surface">
+          <div className="mt-4 p-3.5 rounded-[4px] rv-glass-surface">
             <div className="w-full flex items-center justify-between text-left">
               <button
                 type="button"
@@ -223,7 +223,7 @@ export function MobileVideoStage({
                   onClick={() => onSelectRelated(vid.kind)}
                   className="w-48 shrink-0 p-2 rounded-[var(--radius-sm)] rv-glass-tile text-left rv-pressable"
                 >
-                  <div className="relative aspect-video rounded-[8px] overflow-hidden bg-black">
+                  <div className="relative aspect-video rounded-[4px] overflow-hidden bg-black">
                     <img src={vid.image} alt="" className="w-full h-full object-cover" />
                     <span className="absolute inset-0 grid place-items-center scale-75">
                       <PlayButton small />

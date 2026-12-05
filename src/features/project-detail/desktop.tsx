@@ -109,7 +109,7 @@ export function DesktopProjectDetail({ saved, toggle, onBack, onEnquire }: Proje
 
       <div
         ref={stageRef}
-        className="rounded-[8px] overflow-hidden border border-white/20 bg-black shadow-[var(--shadow-lg)] scroll-mt-24"
+        className="rounded-[4px] overflow-hidden border border-white/20 bg-black shadow-[var(--shadow-lg)] scroll-mt-24"
       >
         {activeVideo ? (
           <div>
@@ -189,7 +189,7 @@ export function DesktopProjectDetail({ saved, toggle, onBack, onEnquire }: Proje
             </div>
 
             <div className="absolute bottom-6 left-7 right-7 flex flex-wrap items-end justify-between gap-6 z-10">
-              <div className="max-w-2xl p-5 rounded-[8px] bg-black/35 backdrop-blur-xl border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]">
+              <div className="max-w-2xl p-5 rounded-[4px] bg-black/35 backdrop-blur-xl border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]">
                 <h1 className="font-extrabold text-[40px] xl:text-[46px] leading-none tracking-[-0.03em] text-white">
                   {PROJECT_HERO.title}
                 </h1>
@@ -224,7 +224,7 @@ export function DesktopProjectDetail({ saved, toggle, onBack, onEnquire }: Proje
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5 mt-6 rv-stagger">
         {PROJECT_STATS.map(([label, val]) => (
-          <div key={label} className="ios-card p-4 rounded-[8px]">
+          <div key={label} className="ios-card p-4 rounded-[4px]">
             <span className="block text-[11px] font-bold tracking-[0.08em] uppercase text-[var(--text-tertiary)]">
               {label}
             </span>
@@ -237,7 +237,7 @@ export function DesktopProjectDetail({ saved, toggle, onBack, onEnquire }: Proje
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-7 mt-7 items-start">
         <div className="xl:col-span-8 space-y-6">
-          <GlassReveal className="ios-card p-6 lg:p-7 rounded-[8px]">
+          <GlassReveal className="ios-card p-6 lg:p-7 rounded-[4px]">
             <span className="ios-eyebrow">The Architecture</span>
             <h2 className="ios-section-title text-[26px] mt-1">Space to arrive. Room to exhale.</h2>
             <p className="mt-2.5 text-[14px] text-[var(--text-secondary)] leading-relaxed">
@@ -252,7 +252,7 @@ export function DesktopProjectDetail({ saved, toggle, onBack, onEnquire }: Proje
                     key={vid.id}
                     type="button"
                     onClick={() => playInlineVideo(vid)}
-                    className={`group relative aspect-[16/10] rounded-[8px] overflow-hidden bg-black border-2 p-0 text-left transition cursor-pointer rv-pressable ${
+                    className={`group relative aspect-[16/10] rounded-[4px] overflow-hidden bg-black border-2 p-0 text-left transition cursor-pointer rv-pressable ${
                       isPlaying
                         ? "border-[var(--accent)] shadow-[var(--accent-glow)]"
                         : "border-white/15"
@@ -282,7 +282,7 @@ export function DesktopProjectDetail({ saved, toggle, onBack, onEnquire }: Proje
             </div>
           </GlassReveal>
 
-          <GlassReveal className="ios-card p-6 lg:p-7 rounded-[8px]">
+          <GlassReveal className="ios-card p-6 lg:p-7 rounded-[4px]">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <span className="ios-eyebrow">Walkthrough Studio</span>
@@ -301,7 +301,7 @@ export function DesktopProjectDetail({ saved, toggle, onBack, onEnquire }: Proje
                     key={vid.id}
                     type="button"
                     onClick={() => playInlineVideo(vid)}
-                    className={`group rounded-[8px] overflow-hidden text-left border p-0 transition rv-pressable cursor-pointer ${
+                    className={`group rounded-[4px] overflow-hidden text-left border p-0 transition rv-pressable cursor-pointer ${
                       isPlaying
                         ? "bg-[var(--accent-soft)] border-[var(--accent)] shadow-[var(--shadow-sm)]"
                         : "rv-glass-tile"
@@ -344,7 +344,7 @@ export function DesktopProjectDetail({ saved, toggle, onBack, onEnquire }: Proje
             </div>
           </GlassReveal>
 
-          <div ref={galleryRef} className="ios-card p-6 lg:p-7 rounded-[8px] scroll-mt-24">
+          <div ref={galleryRef} className="ios-card p-6 lg:p-7 rounded-[4px] scroll-mt-24">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
                 <span className="ios-eyebrow">Visual Lookbook</span>
@@ -384,7 +384,7 @@ export function DesktopProjectDetail({ saved, toggle, onBack, onEnquire }: Proje
                   key={photo.id}
                   type="button"
                   onClick={() => setLightboxIndex(index)}
-                  className="group relative aspect-[16/11] rounded-[8px] overflow-hidden bg-black border border-[var(--border-subtle)] p-0 text-left cursor-pointer shadow-sm"
+                  className="group relative aspect-[16/11] rounded-[4px] overflow-hidden bg-black border border-[var(--border-subtle)] p-0 text-left cursor-pointer shadow-sm"
                 >
                   <img
                     src={photo.image}
@@ -408,7 +408,7 @@ export function DesktopProjectDetail({ saved, toggle, onBack, onEnquire }: Proje
             </div>
           </div>
 
-          <GlassReveal className="ios-card p-6 lg:p-7 rounded-[8px]">
+          <GlassReveal className="ios-card p-6 lg:p-7 rounded-[4px]">
             <span className="ios-eyebrow">Signature Amenities</span>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mt-4 rv-stagger">
               {PROJECT_AMENITIES.map((item, idx) => (
@@ -427,7 +427,7 @@ export function DesktopProjectDetail({ saved, toggle, onBack, onEnquire }: Proje
             </div>
           </GlassReveal>
 
-          <GlassReveal className="ios-card p-6 lg:p-7 rounded-[8px]">
+          <GlassReveal className="ios-card p-6 lg:p-7 rounded-[4px]">
             <span className="ios-eyebrow">Pricing & Configurations</span>
             <div className="space-y-2.5 mt-4">
               {PROJECT_CONFIGS.map((cfg) => (
@@ -456,7 +456,7 @@ export function DesktopProjectDetail({ saved, toggle, onBack, onEnquire }: Proje
             </div>
           </GlassReveal>
 
-          <GlassReveal className="ios-card p-6 lg:p-7 rounded-[8px]">
+          <GlassReveal className="ios-card p-6 lg:p-7 rounded-[4px]">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <span className="ios-eyebrow">Location & Connectivity</span>
@@ -470,9 +470,9 @@ export function DesktopProjectDetail({ saved, toggle, onBack, onEnquire }: Proje
               </span>
             </div>
 
-            <div className="mt-4 p-4 rounded-[8px] rv-glass-surface border border-[var(--border-strong)] flex flex-wrap items-center justify-between gap-4">
+            <div className="mt-4 p-4 rounded-[4px] rv-glass-surface border border-[var(--border-strong)] flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <span className="w-11 h-11 rounded-[8px] rv-accent-fill text-white grid place-items-center shadow-[var(--accent-glow)] shrink-0">
+                <span className="w-11 h-11 rounded-[4px] rv-accent-fill text-white grid place-items-center shadow-[var(--accent-glow)] shrink-0">
                   <Icon name="pin" size={20} />
                 </span>
                 <div>
@@ -493,7 +493,7 @@ export function DesktopProjectDetail({ saved, toggle, onBack, onEnquire }: Proje
               {PROJECT_CONNECTIVITY.map(([place, time], idx) => (
                 <div
                   key={place}
-                  className="p-3.5 rounded-[8px] rv-glass-tile hover:border-[var(--accent-border)] transition"
+                  className="p-3.5 rounded-[4px] rv-glass-tile hover:border-[var(--accent-border)] transition"
                 >
                   <div className="flex items-center justify-between gap-2 mb-1.5">
                     <span className="text-[10px] font-extrabold text-[var(--text-tertiary)] tabular">
@@ -512,7 +512,7 @@ export function DesktopProjectDetail({ saved, toggle, onBack, onEnquire }: Proje
             </div>
           </GlassReveal>
 
-          <GlassReveal className="ios-card p-6 lg:p-7 rounded-[8px]">
+          <GlassReveal className="ios-card p-6 lg:p-7 rounded-[4px]">
             <span className="ios-eyebrow">Related Projects</span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4 rv-stagger">
               {RELATED_PROJECTS.map((rel) => (
@@ -537,7 +537,7 @@ export function DesktopProjectDetail({ saved, toggle, onBack, onEnquire }: Proje
           </GlassReveal>
         </div>
 
-        <aside className="xl:col-span-4 sticky top-[calc(var(--preview-bar-h)+var(--topbar-h)+24px)] ios-card p-6 rounded-[8px] space-y-5 border-[var(--border-strong)]">
+        <aside className="xl:col-span-4 sticky top-[calc(var(--preview-bar-h)+var(--topbar-h)+24px)] ios-card p-6 rounded-[4px] space-y-5 border-[var(--border-strong)]">
           <div>
             <div className="flex items-center justify-between gap-2">
               <span className="px-2.5 py-0.5 rounded-[4px] bg-[var(--accent-soft)] text-[var(--accent)] font-bold text-[10px] tracking-[0.1em] uppercase border border-[var(--accent-border)]">
@@ -664,7 +664,7 @@ export function DesktopProjectDetail({ saved, toggle, onBack, onEnquire }: Proje
                 transition={{ duration: 0.2, ease: RV_EASE }}
                 src={activePhoto.image}
                 alt={activePhoto.title}
-                className="max-h-full max-w-full rounded-[8px] object-contain shadow-2xl border border-white/15"
+                className="max-h-full max-w-full rounded-[4px] object-contain shadow-2xl border border-white/15"
               />
 
               <button

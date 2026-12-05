@@ -60,7 +60,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                 setTypeOpen((v) => !v);
                 setSourceOpen(false);
               }}
-              className={`h-9 px-3.5 rounded-[8px] flex items-center gap-2 text-[12.5px] font-semibold border transition rv-pressable ${
+              className={`h-9 px-3.5 rounded-[4px] flex items-center gap-2 text-[12.5px] font-semibold border transition rv-pressable ${
                 state.reasonFilter !== "all"
                   ? "rv-accent-fill text-white border-transparent"
                   : "rv-glass-pill text-[var(--text-primary)]"
@@ -90,7 +90,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                           state.setReasonFilter(opt.id);
                           setTypeOpen(false);
                         }}
-                        className="w-full h-9 px-2.5 rounded-[8px] flex items-center gap-2.5 text-[13px] font-semibold border-0 transition hover:bg-[var(--bg-glass-tile)] rv-pressable"
+                        className="w-full h-9 px-2.5 rounded-[4px] flex items-center gap-2.5 text-[13px] font-semibold border-0 transition hover:bg-[var(--bg-glass-tile)] rv-pressable"
                       >
                         <span
                           className={`w-4 h-4 rounded-[4px] border-2 grid place-items-center shrink-0 transition ${
@@ -124,7 +124,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                 setSourceOpen((v) => !v);
                 setTypeOpen(false);
               }}
-              className={`h-9 px-3.5 rounded-[8px] flex items-center gap-2 text-[12.5px] font-semibold border transition rv-pressable ${
+              className={`h-9 px-3.5 rounded-[4px] flex items-center gap-2 text-[12.5px] font-semibold border transition rv-pressable ${
                 state.sourceFilter !== "All"
                   ? "rv-accent-fill text-white border-transparent"
                   : "rv-glass-pill text-[var(--text-primary)]"
@@ -148,7 +148,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                       state.setSourceFilter("All");
                       setSourceOpen(false);
                     }}
-                    className="w-full h-9 px-2.5 rounded-[8px] flex items-center gap-2.5 text-[13px] font-semibold border-0 transition hover:bg-[var(--bg-glass-tile)] rv-pressable"
+                    className="w-full h-9 px-2.5 rounded-[4px] flex items-center gap-2.5 text-[13px] font-semibold border-0 transition hover:bg-[var(--bg-glass-tile)] rv-pressable"
                   >
                     <span
                       className={`w-4 h-4 rounded-[4px] border-2 grid place-items-center shrink-0 transition ${
@@ -175,7 +175,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                           state.setSourceFilter(checked ? "All" : src);
                           setSourceOpen(false);
                         }}
-                        className={`w-full h-9 px-2.5 rounded-[8px] flex items-center gap-2.5 text-[12px] font-semibold border-0 transition hover:bg-[var(--bg-glass-tile)] rv-pressable ${muted ? "opacity-40" : ""}`}
+                        className={`w-full h-9 px-2.5 rounded-[4px] flex items-center gap-2.5 text-[12px] font-semibold border-0 transition hover:bg-[var(--bg-glass-tile)] rv-pressable ${muted ? "opacity-40" : ""}`}
                       >
                         <span
                           className={`w-4 h-4 rounded-[4px] border-2 grid place-items-center shrink-0 transition ${
@@ -201,7 +201,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
           <button
             type="button"
             onClick={() => setFilterDialogOpen(true)}
-            className={`h-9 px-3.5 rounded-[8px] flex items-center gap-2 text-[12.5px] font-semibold border transition rv-pressable ${
+            className={`h-9 px-3.5 rounded-[4px] flex items-center gap-2 text-[12.5px] font-semibold border transition rv-pressable ${
               state.activeFilterId
                 ? "rv-accent-fill text-white border-transparent"
                 : "rv-glass-pill text-[var(--text-primary)]"
@@ -219,7 +219,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
           <button
             type="button"
             onClick={() => state.setCustomiseOpen(true)}
-            className={`h-9 px-3.5 rounded-[8px] flex items-center gap-2 text-[12.5px] font-semibold border transition rv-pressable ${
+            className={`h-9 px-3.5 rounded-[4px] flex items-center gap-2 text-[12.5px] font-semibold border transition rv-pressable ${
               state.customiseOpen
                 ? "rv-accent-fill text-white border-transparent"
                 : "rv-glass-pill text-[var(--text-primary)]"
@@ -233,7 +233,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
             <button
               type="button"
               onClick={state.resetAllFilters}
-              className="h-9 px-3 rounded-[8px] text-[12px] font-semibold text-[var(--accent)] border border-[var(--accent-border)] bg-[var(--accent-soft)] rv-pressable"
+              className="h-9 px-3 rounded-[4px] text-[12px] font-semibold text-[var(--accent)] border border-[var(--accent-border)] bg-[var(--accent-soft)] rv-pressable"
             >
               Clear filters
             </button>
@@ -321,10 +321,10 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                             key={ch.id}
                             type="button"
                             onClick={() => state.toggleChannel(ch.id, ch.label)}
-                            className="p-3 rounded-[8px] rv-glass-tile flex items-center gap-3.5 text-left rv-pressable border border-transparent transition hover:border-[var(--border-subtle)]"
+                            className="p-3 rounded-[4px] rv-glass-tile flex items-center gap-3.5 text-left rv-pressable border border-transparent transition hover:border-[var(--border-subtle)]"
                           >
                             <span
-                              className={`w-9 h-9 rounded-[8px] grid place-items-center shrink-0 ${
+                              className={`w-9 h-9 rounded-[4px] grid place-items-center shrink-0 ${
                                 active
                                   ? "rv-accent-fill text-white"
                                   : "bg-[var(--bg-glass-heavy)] text-[var(--text-tertiary)]"
@@ -408,7 +408,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                       return (
                         <div
                           key={filter.id}
-                          className={`rounded-[8px] flex items-center gap-1 pr-1.5 transition ${
+                          className={`rounded-[4px] flex items-center gap-1 pr-1.5 transition ${
                             active ? "bg-[var(--accent-soft)]" : "hover:bg-[var(--bg-glass-tile)]"
                           }`}
                         >
@@ -448,13 +448,13 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                       value={state.newFilterName}
                       onChange={(e) => state.setNewFilterName(e.target.value)}
                       placeholder="e.g. Bandra Villa Launches"
-                      className="flex-1 h-10 px-3.5 rounded-[8px] rv-glass-tile text-[13px] text-[var(--text-primary)] focus:outline-none"
+                      className="flex-1 h-10 px-3.5 rounded-[4px] rv-glass-tile text-[13px] text-[var(--text-primary)] focus:outline-none"
                     />
                     <div className="relative">
                       <button
                         type="button"
                         onClick={() => setNewReasonOpen((v) => !v)}
-                        className="h-10 px-3 rounded-[8px] rv-glass-tile text-[12.5px] font-semibold text-[var(--text-primary)] flex items-center gap-2 border border-transparent hover:border-[var(--border-subtle)] transition rv-pressable shrink-0"
+                        className="h-10 px-3 rounded-[4px] rv-glass-tile text-[12.5px] font-semibold text-[var(--text-primary)] flex items-center gap-2 border border-transparent hover:border-[var(--border-subtle)] transition rv-pressable shrink-0"
                       >
                         {state.newFilterReason !== "all" && REASON_META[state.newFilterReason] && (
                           <Icon
@@ -603,7 +603,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
           </div>
 
           <div className="flex items-center gap-2.5 flex-wrap">
-            <div className="flex items-center gap-1 p-0.5 rounded-[8px] rv-glass-tile">
+            <div className="flex items-center gap-1 p-0.5 rounded-[4px] rv-glass-tile">
               {(
                 [
                   { id: "inbox", label: "Inbox", icon: "bell", count: state.counts.inbox },
@@ -743,7 +743,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                           <img
                             src={item.thumbnail}
                             alt={item.source}
-                            className="w-14 h-14 rounded-[8px] object-cover"
+                            className="w-14 h-14 rounded-[4px] object-cover"
                           />
                           {item.hasVideo && (
                             <span className="absolute bottom-1 right-1 w-5 h-5 rounded-full bg-black/60 grid place-items-center">

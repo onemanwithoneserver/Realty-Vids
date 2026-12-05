@@ -73,7 +73,7 @@ export function MobileProfilePreferences() {
               type="button"
               onClick={() => toggleAlert(item.id, item.label)}
               aria-pressed={enabled}
-              className="w-full p-3 rounded-[8px] rv-glass-tile flex items-center justify-between gap-3 text-left rv-pressable"
+              className="w-full p-3 rounded-[4px] rv-glass-tile flex items-center justify-between gap-3 text-left rv-pressable"
             >
               <div className="min-w-0">
                 <strong className="block text-[13px] font-bold text-[var(--text-primary)] truncate">

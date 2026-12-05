@@ -31,7 +31,7 @@ function ProfileSwitchRow({
       role="switch"
       aria-checked={checked}
       onClick={onToggle}
-      className="w-full p-3.5 rounded-[8px] rv-glass-tile hover:border-[var(--border-strong)] flex items-center justify-between gap-4 text-left transition cursor-pointer"
+      className="w-full p-3.5 rounded-[4px] rv-glass-tile hover:border-[var(--border-strong)] flex items-center justify-between gap-4 text-left transition cursor-pointer"
     >
       <div className="min-w-0">
         <strong className="block text-[13.5px] font-bold text-[var(--text-primary)]">
@@ -107,7 +107,7 @@ export function EditProfileModal({
             exit={{ opacity: 0, scale: 0.97, y: 6 }}
             transition={{ duration: 0.16, ease: RV_EASE }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-[460px] ios-glass-heavy rounded-[8px] border border-[var(--border-strong)] shadow-[var(--shadow-xl)] overflow-hidden"
+            className="w-full max-w-[460px] ios-glass-heavy rounded-[4px] border border-[var(--border-strong)] shadow-[var(--shadow-xl)] overflow-hidden"
           >
             <div className="px-5 py-4 border-b border-[var(--border-subtle)] flex items-center justify-between gap-3">
               <div>
@@ -145,7 +145,7 @@ export function EditProfileModal({
                 <input
                   value={draftName}
                   onChange={(e) => setDraftName(e.target.value)}
-                  className="w-full h-10 px-3.5 rounded-[8px] rv-glass-tile border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none text-[13.5px] font-semibold text-[var(--text-primary)]"
+                  className="w-full h-10 px-3.5 rounded-[4px] rv-glass-tile border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none text-[13.5px] font-semibold text-[var(--text-primary)]"
                 />
               </div>
 
@@ -156,7 +156,7 @@ export function EditProfileModal({
                 <input
                   value={draftHandle}
                   onChange={(e) => setDraftHandle(e.target.value)}
-                  className="w-full h-10 px-3.5 rounded-[8px] rv-glass-tile border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none text-[13.5px] font-semibold text-[var(--text-primary)]"
+                  className="w-full h-10 px-3.5 rounded-[4px] rv-glass-tile border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none text-[13.5px] font-semibold text-[var(--text-primary)]"
                 />
               </div>
 
@@ -168,7 +168,7 @@ export function EditProfileModal({
                   rows={3}
                   value={draftBio}
                   onChange={(e) => setDraftBio(e.target.value)}
-                  className="w-full p-3 rounded-[8px] rv-glass-tile border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none text-[13px] text-[var(--text-primary)] resize-none"
+                  className="w-full p-3 rounded-[4px] rv-glass-tile border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none text-[13px] text-[var(--text-primary)] resize-none"
                 />
               </div>
 
@@ -179,7 +179,7 @@ export function EditProfileModal({
                 <input
                   value={draftBudget}
                   onChange={(e) => setDraftBudget(e.target.value)}
-                  className="w-full h-10 px-3.5 rounded-[8px] rv-glass-tile border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none text-[13px] font-semibold text-[var(--text-primary)]"
+                  className="w-full h-10 px-3.5 rounded-[4px] rv-glass-tile border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none text-[13px] font-semibold text-[var(--text-primary)]"
                 />
               </div>
 
@@ -263,14 +263,14 @@ export function DesktopProfile({
                   <button
                     type="button"
                     onClick={() => profile.setEditOpen(true)}
-                    className="h-9 px-4 rounded-[8px] rv-glass-tile hover:border-[var(--accent-border)] text-[12.5px] font-bold text-[var(--text-primary)] transition rv-pressable cursor-pointer"
+                    className="h-9 px-4 rounded-[4px] rv-glass-tile hover:border-[var(--accent-border)] text-[12.5px] font-bold text-[var(--text-primary)] transition rv-pressable cursor-pointer"
                   >
                     Edit Profile
                   </button>
                   <button
                     type="button"
                     onClick={() => onShareFeedback(`Copied link to ${profile.handle}`)}
-                    className="h-9 px-3.5 rounded-[8px] rv-glass-tile hover:border-[var(--accent-border)] text-[12.5px] font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center gap-1.5 transition rv-pressable cursor-pointer"
+                    className="h-9 px-3.5 rounded-[4px] rv-glass-tile hover:border-[var(--accent-border)] text-[12.5px] font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center gap-1.5 transition rv-pressable cursor-pointer"
                   >
                     <Icon name="share" size={15} />
                     <span>Share</span>
@@ -278,7 +278,7 @@ export function DesktopProfile({
                   <button
                     type="button"
                     onClick={onOpenLists}
-                    className="btn-ios-primary !min-h-[36px] h-9 px-3.5 text-[12.5px] rounded-[8px]"
+                    className="btn-ios-primary !min-h-[36px] h-9 px-3.5 text-[12.5px] rounded-[4px]"
                   >
                     <Icon name="plus" size={16} />
                     <span>Upload</span>
@@ -288,7 +288,7 @@ export function DesktopProfile({
                     onClick={() => profile.setActiveTab("settings")}
                     aria-label="Open settings"
                     title="Settings"
-                    className={`w-9 h-9 rounded-[8px] grid place-items-center transition rv-pressable cursor-pointer ${
+                    className={`w-9 h-9 rounded-[4px] grid place-items-center transition rv-pressable cursor-pointer ${
                       profile.activeTab === "settings"
                         ? "rv-accent-fill text-white border-0"
                         : "rv-glass-tile text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -445,7 +445,7 @@ export function DesktopProfile({
                 role="tab"
                 aria-selected={active}
                 onClick={() => profile.setActiveTab(tab.id)}
-                className={`relative isolate h-10 px-4 rounded-[8px] inline-flex items-center gap-2 text-[13px] font-bold transition shrink-0 cursor-pointer ${
+                className={`relative isolate h-10 px-4 rounded-[4px] inline-flex items-center gap-2 text-[13px] font-bold transition shrink-0 cursor-pointer ${
                   active
                     ? "text-white"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass-tile)]"
@@ -455,7 +455,7 @@ export function DesktopProfile({
                   <m.span
                     layoutId="ig-profile-desktop-tab"
                     transition={RV_SPRING}
-                    className="absolute inset-0 z-0 rounded-[8px] rv-accent-fill shadow-[var(--accent-glow)]"
+                    className="absolute inset-0 z-0 rounded-[4px] rv-accent-fill shadow-[var(--accent-glow)]"
                   />
                 )}
                 <span className="relative z-10 inline-flex items-center gap-2">
@@ -500,7 +500,7 @@ export function DesktopProfile({
                 <article
                   key={reel.id}
                   onClick={onPlayVideo}
-                  className="group relative aspect-[4/5] rounded-[8px] overflow-hidden bg-black border border-[var(--border-subtle)] hover:border-[var(--accent-border)] shadow-[var(--shadow-sm)] hover:shadow-[var(--shadow-lg)] cursor-pointer transition-all duration-200"
+                  className="group relative aspect-[4/5] rounded-[4px] overflow-hidden bg-black border border-[var(--border-subtle)] hover:border-[var(--accent-border)] shadow-[var(--shadow-sm)] hover:shadow-[var(--shadow-lg)] cursor-pointer transition-all duration-200"
                 >
                   <img
                     src={reel.image}
@@ -524,7 +524,7 @@ export function DesktopProfile({
                     <PlayButton small />
                   </span>
 
-                  <div className="absolute inset-x-3 bottom-3 p-2.5 rounded-[8px] bg-black/45 backdrop-blur-xl border border-white/20 space-y-1">
+                  <div className="absolute inset-x-3 bottom-3 p-2.5 rounded-[4px] bg-black/45 backdrop-blur-xl border border-white/20 space-y-1">
                     <strong className="block text-[13px] font-extrabold text-white leading-snug line-clamp-2 group-hover:text-[#ffa3aa] transition-colors">
                       {reel.title}
                     </strong>
@@ -748,9 +748,9 @@ export function DesktopProfile({
                         <div
                           key={entry.id}
                           onClick={onPlayVideo}
-                          className="group p-3 rounded-[8px] rv-glass-tile hover:border-[var(--accent-border)] flex items-center gap-4 transition cursor-pointer"
+                          className="group p-3 rounded-[4px] rv-glass-tile hover:border-[var(--accent-border)] flex items-center gap-4 transition cursor-pointer"
                         >
-                          <div className="relative w-32 aspect-video rounded-[8px] overflow-hidden bg-black shrink-0">
+                          <div className="relative w-32 aspect-video rounded-[4px] overflow-hidden bg-black shrink-0">
                             <img
                               src={entry.image}
                               alt={entry.title}
@@ -822,7 +822,7 @@ export function DesktopProfile({
 
         {profile.activeTab === "connections" && (
           <div className="ios-card p-6 space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[var(--border-subtle)]">
+            <div className="flex flex-wrap items-center justify-between gap-4 pb-4">
               <div>
                 <span className="ios-eyebrow">Your Network</span>
                 <h2 className="ios-section-title text-[21px] mt-0.5">
@@ -865,7 +865,7 @@ export function DesktopProfile({
               {profile.filteredConnections.map((person) => (
                 <div
                   key={person.id}
-                  className="p-4 rounded-[8px] rv-glass-tile hover:border-[var(--accent-border)] flex items-center justify-between gap-3.5 transition"
+                  className="p-4 rounded-[4px] rv-glass-tile hover:border-[var(--accent-border)] flex items-center justify-between gap-3.5 transition"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span
@@ -941,14 +941,14 @@ export function DesktopProfile({
                     key={cat.id}
                     type="button"
                     onClick={() => profile.setSettingsCategory(cat.id)}
-                    className={`w-full p-3 rounded-[8px] flex items-center gap-3 text-left transition cursor-pointer ${
+                    className={`w-full p-3 rounded-[4px] flex items-center gap-3 text-left transition cursor-pointer ${
                       active
                         ? "rv-accent-fill text-white shadow-[var(--accent-glow)]"
                         : "bg-transparent hover:bg-[var(--bg-glass-tile)] text-[var(--text-primary)]"
                     }`}
                   >
                     <span
-                      className={`w-9 h-9 rounded-[8px] grid place-items-center shrink-0 ${
+                      className={`w-9 h-9 rounded-[4px] grid place-items-center shrink-0 ${
                         active ? "bg-white/20 text-white" : "rv-glass-tile text-[var(--accent)]"
                       }`}
                     >
@@ -994,13 +994,13 @@ export function DesktopProfile({
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="p-3.5 rounded-[8px] rv-glass-tile">
+                    <div className="p-3.5 rounded-[4px] rv-glass-tile">
                       <span className="ios-label block">Handle</span>
                       <strong className="block mt-1 text-[14px] font-bold text-[var(--text-primary)]">
                         {profile.handle}
                       </strong>
                     </div>
-                    <div className="p-3.5 rounded-[8px] rv-glass-tile">
+                    <div className="p-3.5 rounded-[4px] rv-glass-tile">
                       <span className="ios-label block">Target Budget</span>
                       <strong className="block mt-1 text-[14px] font-bold text-[var(--text-primary)]">
                         {profile.budgetRange}
@@ -1036,9 +1036,9 @@ export function DesktopProfile({
                     </div>
                   </div>
 
-                  <div className="p-4 rounded-[8px] rv-glass-tile flex flex-wrap items-center justify-between gap-3">
+                  <div className="p-4 rounded-[4px] rv-glass-tile flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <span className="w-10 h-10 rounded-[8px] bg-[var(--accent-soft)] text-[var(--accent)] grid place-items-center">
+                      <span className="w-10 h-10 rounded-[4px] bg-[var(--accent-soft)] text-[var(--accent)] grid place-items-center">
                         <Icon name="pin" size={19} />
                       </span>
                       <div>
@@ -1223,11 +1223,11 @@ export function DesktopProfile({
                     {profile.services.map((svc) => (
                       <div
                         key={svc.id}
-                        className="p-4 rounded-[8px] rv-glass-tile flex items-center justify-between gap-4"
+                        className="p-4 rounded-[4px] rv-glass-tile flex items-center justify-between gap-4"
                       >
                         <div className="flex items-center gap-3.5 min-w-0">
                           <span
-                            className={`w-10 h-10 rounded-[8px] grid place-items-center shrink-0 ${
+                            className={`w-10 h-10 rounded-[4px] grid place-items-center shrink-0 ${
                               svc.connected
                                 ? "rv-accent-fill text-white"
                                 : "bg-[var(--bg-subtle)] text-[var(--text-tertiary)]"

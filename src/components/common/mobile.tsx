@@ -165,7 +165,7 @@ export function MobileFeaturedBanner(props: FeaturedBannerProps) {
         </div>
       </div>
 
-      <div className="absolute bottom-3.5 left-3.5 right-3.5 z-10 p-3.5 rounded-[8px] bg-black/38 backdrop-blur-xl border border-white/18 shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
+      <div className="absolute bottom-3.5 left-3.5 right-3.5 z-10 p-3.5 rounded-[4px] bg-black/38 backdrop-blur-xl border border-white/18 shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
         <span className="text-[10px] font-bold tracking-[0.12em] uppercase text-[#ffa3aa]">
           {eyebrow}
         </span>

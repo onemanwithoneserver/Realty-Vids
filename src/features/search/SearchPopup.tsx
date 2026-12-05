@@ -147,7 +147,7 @@ export function SearchPopup({
                                   onClose();
                                   onProfile(profile);
                                 }}
-                                className="w-full py-2.5 px-2 rounded-[10px] hover:bg-[var(--bg-glass-subtle)] flex items-center gap-3 text-left transition cursor-pointer"
+                                className="w-full py-2.5 px-2 rounded-[4px] hover:bg-[var(--bg-glass-subtle)] flex items-center gap-3 text-left transition cursor-pointer"
                               >
                                 <img
                                   src={profile.avatar}
@@ -196,7 +196,7 @@ export function SearchPopup({
                                   onClose();
                                   onPlace();
                                 }}
-                                className="w-full py-2.5 px-2 rounded-[10px] hover:bg-[var(--bg-glass-subtle)] flex items-center gap-3 text-left transition cursor-pointer"
+                                className="w-full py-2.5 px-2 rounded-[4px] hover:bg-[var(--bg-glass-subtle)] flex items-center gap-3 text-left transition cursor-pointer"
                               >
                                 <span
                                   className={`${avatarSize} rounded-full rv-glass-tile border border-[var(--border-subtle)] grid place-items-center text-[var(--accent)] shrink-0`}

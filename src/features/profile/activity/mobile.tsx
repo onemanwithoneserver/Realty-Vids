@@ -30,7 +30,7 @@ export function MobileProfileActivity({
             key={item.id}
             type="button"
             onClick={onPlayVideo}
-            className="w-full p-2.5 rounded-[8px] rv-glass-tile flex items-center gap-3 text-left rv-pressable"
+            className="w-full p-2.5 rounded-[4px] rv-glass-tile flex items-center gap-3 text-left rv-pressable"
           >
             <div className="relative w-24 aspect-video rounded-[4px] overflow-hidden bg-black shrink-0">
               <img src={item.image} alt="" className="w-full h-full object-cover" />

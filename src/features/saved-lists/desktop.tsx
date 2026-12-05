@@ -62,7 +62,7 @@ function StudioGlassSelect({
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
-        className={`w-full h-11 px-3.5 rounded-[8px] rv-glass-tile flex items-center justify-between gap-2.5 text-left transition cursor-pointer ${
+        className={`w-full h-11 px-3.5 rounded-[4px] rv-glass-tile flex items-center justify-between gap-2.5 text-left transition cursor-pointer ${
           open
             ? "border-[var(--accent)] shadow-[0_0_0_3px_var(--accent-soft)]"
             : "border-[var(--border-strong)] hover:border-[var(--accent-border)]"
@@ -91,7 +91,7 @@ function StudioGlassSelect({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: 0.16, ease: RV_EASE }}
-            className="absolute left-0 right-0 top-[calc(100%+6px)] z-30 p-1.5 rounded-[8px] ios-glass-heavy border border-[var(--border-strong)] shadow-[var(--shadow-lg)] max-h-[220px] overflow-y-auto space-y-0.5"
+            className="absolute left-0 right-0 top-[calc(100%+6px)] z-30 p-1.5 rounded-[4px] ios-glass-heavy border border-[var(--border-strong)] shadow-[var(--shadow-lg)] max-h-[220px] overflow-y-auto space-y-0.5"
           >
             {options.map((opt) => {
               const active = opt === value;
@@ -140,7 +140,7 @@ function StudioSwitchRow({
       role="switch"
       aria-checked={checked}
       onClick={onToggle}
-      className="w-full p-3 rounded-[8px] rv-glass-tile hover:border-[var(--border-strong)] flex items-center justify-between gap-3 text-left transition cursor-pointer"
+      className="w-full p-3 rounded-[4px] rv-glass-tile hover:border-[var(--border-strong)] flex items-center justify-between gap-3 text-left transition cursor-pointer"
     >
       <div className="min-w-0">
         <strong className="block text-[13px] font-bold text-[var(--text-primary)]">{label}</strong>
@@ -170,7 +170,7 @@ export function DesktopSavedLists({ onBack, onProject, onVideo }: SavedListsProp
 
       <div className="ios-card p-5 lg:p-6 mb-6 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-[8px] rv-accent-fill text-white grid place-items-center shadow-[var(--accent-glow)] shrink-0">
+          <div className="w-12 h-12 rounded-[4px] rv-accent-fill text-white grid place-items-center shadow-[var(--accent-glow)] shrink-0">
             <Icon name="plus" size={24} />
           </div>
           <div>
@@ -307,7 +307,7 @@ export function DesktopSavedLists({ onBack, onProject, onVideo }: SavedListsProp
       ) : (
         <GlassReveal className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
           <div className="xl:col-span-5 ios-card p-5 space-y-4">
-            <div className="grid grid-cols-3 gap-2 p-1 rounded-[8px] rv-glass-tile border border-[var(--border-subtle)]">
+            <div className="grid grid-cols-3 gap-2 p-1 rounded-[4px] rv-glass-tile border border-[var(--border-subtle)]">
               {UPLOAD_FORMATS.map((fmt) => {
                 const active = studio.format === fmt.id;
                 return (
@@ -315,7 +315,7 @@ export function DesktopSavedLists({ onBack, onProject, onVideo }: SavedListsProp
                     key={fmt.id}
                     type="button"
                     onClick={() => studio.setFormat(fmt.id)}
-                    className={`relative isolate p-2.5 rounded-[8px] text-left transition rv-pressable cursor-pointer ${
+                    className={`relative isolate p-2.5 rounded-[4px] text-left transition rv-pressable cursor-pointer ${
                       active
                         ? "text-white"
                         : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -325,7 +325,7 @@ export function DesktopSavedLists({ onBack, onProject, onVideo }: SavedListsProp
                       <m.span
                         layoutId="upload-format-card"
                         transition={RV_SPRING}
-                        className="absolute inset-0 z-0 rounded-[8px] rv-accent-fill shadow-[var(--accent-glow)]"
+                        className="absolute inset-0 z-0 rounded-[4px] rv-accent-fill shadow-[var(--accent-glow)]"
                       />
                     )}
                     <div className="relative z-10">
@@ -358,14 +358,14 @@ export function DesktopSavedLists({ onBack, onProject, onVideo }: SavedListsProp
                 studio.handleFilePick(e.dataTransfer.files?.[0]);
               }}
               onClick={() => fileInputRef.current?.click()}
-              className={`group p-4 rounded-[8px] border border-dashed transition-all duration-200 flex items-center justify-between gap-3 cursor-pointer ${
+              className={`group p-4 rounded-[4px] border border-dashed transition-all duration-200 flex items-center justify-between gap-3 cursor-pointer ${
                 dragging
                   ? "border-[var(--accent)] bg-[var(--accent-soft)] scale-[1.01] shadow-[var(--accent-glow)]"
                   : "border-[var(--accent-border)] rv-glass-surface hover:border-[var(--accent)] hover:shadow-[var(--shadow-sm)]"
               }`}
             >
               <div className="flex items-center gap-3 min-w-0">
-                <span className="w-10 h-10 rounded-[8px] bg-gradient-to-br from-[#fde047]/20 via-[#f43f5e]/20 to-[#9333ea]/20 border border-[var(--accent-border)] text-[var(--accent)] grid place-items-center shrink-0 group-hover:scale-105 transition-transform">
+                <span className="w-10 h-10 rounded-[4px] bg-gradient-to-br from-[#fde047]/20 via-[#f43f5e]/20 to-[#9333ea]/20 border border-[var(--accent-border)] text-[var(--accent)] grid place-items-center shrink-0 group-hover:scale-105 transition-transform">
                   <Icon name="plus" size={20} />
                 </span>
                 <div className="min-w-0">
@@ -416,9 +416,9 @@ export function DesktopSavedLists({ onBack, onProject, onVideo }: SavedListsProp
               />
             </div>
 
-            <div className="relative p-3 rounded-[8px] bg-gradient-to-b from-black/92 via-black/95 to-black border border-white/15 shadow-xl">
+            <div className="relative p-3 rounded-[4px] bg-gradient-to-b from-black/92 via-black/95 to-black border border-white/15 shadow-xl">
               <div
-                className={`relative mx-auto rounded-[8px] overflow-hidden bg-black ring-1 ring-white/15 ${
+                className={`relative mx-auto rounded-[4px] overflow-hidden bg-black ring-1 ring-white/15 ${
                   isVertical ? "aspect-[9/16] max-w-[265px]" : "aspect-video w-full"
                 }`}
               >
@@ -591,7 +591,7 @@ export function DesktopSavedLists({ onBack, onProject, onVideo }: SavedListsProp
                     value={studio.caption}
                     onChange={(e) => studio.setCaption(e.target.value)}
                     placeholder="Write a caption, highlight architectural details, pricing context or neighbourhood notes…"
-                    className="w-full p-3.5 rounded-[8px] bg-[var(--bg-subtle)] border border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none text-[13.5px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] resize-none"
+                    className="w-full p-3.5 rounded-[4px] bg-[var(--bg-subtle)] border border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none text-[13.5px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] resize-none"
                   />
                   <div className="flex items-center gap-1.5 flex-wrap">
                     {STUDIO_HASHTAGS.map((tag) => (

@@ -154,7 +154,7 @@ export function MobileFeed({ saved, toggle, onVideo, onProject, onCreateFeed }: 
                 <div className="h-2.5 w-16 rounded-[4px] rv-skeleton" />
               </div>
             </div>
-            <div className="aspect-video w-full rounded-[8px] rv-skeleton" />
+            <div className="aspect-video w-full rounded-[4px] rv-skeleton" />
           </div>
         )}
 

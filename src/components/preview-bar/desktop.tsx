@@ -85,7 +85,7 @@ function ViewSelectDropdown({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduceMotion ? undefined : { opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: 0.16, ease: "easeOut" }}
-            className="absolute z-[120] top-[calc(100%+8px)] right-0 w-72 max-h-[65vh] overflow-y-auto p-2 rounded-[8px] ios-glass-heavy border border-[var(--border-strong)] shadow-[var(--shadow-lg)]"
+            className="absolute z-[120] top-[calc(100%+8px)] right-0 w-72 max-h-[65vh] overflow-y-auto p-2 rounded-[4px] ios-glass-heavy border border-[var(--border-strong)] shadow-[var(--shadow-lg)]"
           >
             {routes.map((page, index) => {
               const isSelected = page.path === value;
@@ -100,7 +100,7 @@ function ViewSelectDropdown({
                   aria-selected={isSelected}
                   onClick={() => choose(page.path)}
                   onKeyDown={(e) => handleOptionKeyDown(e, index)}
-                  className={`w-full min-h-[40px] px-3.5 rounded-[8px] flex items-center justify-between gap-3 text-[13px] text-left border-0 transition ${
+                  className={`w-full min-h-[40px] px-3.5 rounded-[4px] flex items-center justify-between gap-3 text-[13px] text-left border-0 transition ${
                     isSelected
                       ? "bg-[var(--accent-soft)] text-[var(--accent)] font-bold"
                       : "bg-transparent text-[var(--text-secondary)] font-medium hover:bg-[var(--bg-glass-tile)] hover:text-[var(--text-primary)]"

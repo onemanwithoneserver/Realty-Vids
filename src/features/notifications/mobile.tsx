@@ -98,10 +98,10 @@ export function MobileNotifications(props: NotificationsPageProps) {
                     key={ch.id}
                     type="button"
                     onClick={() => state.toggleChannel(ch.id, ch.label)}
-                    className="w-full p-3 rounded-[8px] rv-glass-tile flex items-center gap-3 text-left rv-pressable"
+                    className="w-full p-3 rounded-[4px] rv-glass-tile flex items-center gap-3 text-left rv-pressable"
                   >
                     <span
-                      className={`w-8 h-8 rounded-[8px] grid place-items-center shrink-0 transition ${
+                      className={`w-8 h-8 rounded-[4px] grid place-items-center shrink-0 transition ${
                         active
                           ? "rv-accent-fill text-white"
                           : "bg-[var(--bg-glass-heavy)] text-[var(--text-tertiary)]"
@@ -138,7 +138,7 @@ export function MobileNotifications(props: NotificationsPageProps) {
                 value={state.newFilterName}
                 onChange={(e) => state.setNewFilterName(e.target.value)}
                 placeholder="New custom filter name…"
-                className="flex-1 h-9 px-3 rounded-[8px] rv-glass-tile text-[13px] text-[var(--text-primary)] focus:outline-none"
+                className="flex-1 h-9 px-3 rounded-[4px] rv-glass-tile text-[13px] text-[var(--text-primary)] focus:outline-none"
               />
               <button
                 type="button"
@@ -154,7 +154,7 @@ export function MobileNotifications(props: NotificationsPageProps) {
       </AnimatePresence>
 
       <div className="px-1.5">
-        <div className="relative grid grid-cols-3 p-1 rounded-[8px] rv-glass-tile gap-1 mb-3">
+        <div className="relative grid grid-cols-3 p-1 rounded-[4px] rv-glass-tile gap-1 mb-3">
           {(
             [
               { id: "inbox", label: "Inbox", count: state.counts.inbox },
@@ -262,7 +262,7 @@ export function MobileNotifications(props: NotificationsPageProps) {
                     <button
                       type="button"
                       onClick={() => state.setOnlyUnread((v) => !v)}
-                      className="w-full h-9 px-2.5 rounded-[8px] flex items-center gap-2.5 text-[12.5px] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-glass-tile)] transition"
+                      className="w-full h-9 px-2.5 rounded-[4px] flex items-center gap-2.5 text-[12.5px] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-glass-tile)] transition"
                     >
                       <span
                         className={`w-4 h-4 rounded-[4px] border-2 grid place-items-center shrink-0 transition ${
@@ -294,7 +294,7 @@ export function MobileNotifications(props: NotificationsPageProps) {
                             state.setReasonFilter(opt.id);
                             setFilterDropdownOpen(false);
                           }}
-                          className="w-full h-9 px-2.5 rounded-[8px] flex items-center gap-2.5 text-[12.5px] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-glass-tile)] transition"
+                          className="w-full h-9 px-2.5 rounded-[4px] flex items-center gap-2.5 text-[12.5px] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-glass-tile)] transition"
                         >
                           <span
                             className={`w-4 h-4 rounded-[4px] border-2 grid place-items-center shrink-0 transition ${
@@ -334,7 +334,7 @@ export function MobileNotifications(props: NotificationsPageProps) {
                                 state.setActiveFilterId(checked ? null : filter.id);
                                 setFilterDropdownOpen(false);
                               }}
-                              className="w-full h-9 px-2.5 rounded-[8px] flex items-center gap-2.5 text-[12.5px] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-glass-tile)] transition"
+                              className="w-full h-9 px-2.5 rounded-[4px] flex items-center gap-2.5 text-[12.5px] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-glass-tile)] transition"
                             >
                               <span
                                 className={`w-4 h-4 rounded-[4px] border-2 grid place-items-center shrink-0 transition ${

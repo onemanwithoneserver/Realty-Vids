@@ -87,7 +87,7 @@ export function MobileProjectDetail({ saved, toggle, onBack, onEnquire }: Projec
 
       <div
         ref={stageRef}
-        className="rounded-[8px] overflow-hidden bg-black border border-white/20 shadow-[var(--shadow-lg)] scroll-mt-16"
+        className="rounded-[4px] overflow-hidden bg-black border border-white/20 shadow-[var(--shadow-lg)] scroll-mt-16"
       >
         {activeVideo ? (
           <div>
@@ -157,7 +157,7 @@ export function MobileProjectDetail({ saved, toggle, onBack, onEnquire }: Projec
                 {PROJECT_VIDEOS.length} Films · {PROJECT_GALLERY.length} Stills
               </span>
             </div>
-            <div className="absolute bottom-3.5 left-3.5 right-3.5 z-10 p-3.5 rounded-[8px] bg-black/38 backdrop-blur-xl border border-white/20">
+            <div className="absolute bottom-3.5 left-3.5 right-3.5 z-10 p-3.5 rounded-[4px] bg-black/38 backdrop-blur-xl border border-white/20">
               <h1 className="font-extrabold text-[26px] leading-tight text-white">
                 {PROJECT_HERO.title}
               </h1>
@@ -179,7 +179,7 @@ export function MobileProjectDetail({ saved, toggle, onBack, onEnquire }: Projec
 
       <div className="grid grid-cols-2 gap-2.5 mt-4 rv-stagger">
         {PROJECT_STATS.map(([label, val]) => (
-          <div key={label} className="ios-card p-3.5 rounded-[8px]">
+          <div key={label} className="ios-card p-3.5 rounded-[4px]">
             <span className="block text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
               {label}
             </span>
@@ -190,7 +190,7 @@ export function MobileProjectDetail({ saved, toggle, onBack, onEnquire }: Projec
         ))}
       </div>
 
-      <GlassReveal className="ios-card p-4 mt-4 rounded-[8px]">
+      <GlassReveal className="ios-card p-4 mt-4 rounded-[4px]">
         <span className="ios-eyebrow">The Architecture</span>
         <h2 className="ios-section-title text-[19px] mt-1">Space to arrive. Room to exhale.</h2>
         <p className="mt-1.5 text-[13px] text-[var(--text-secondary)] leading-relaxed">
@@ -220,7 +220,7 @@ export function MobileProjectDetail({ saved, toggle, onBack, onEnquire }: Projec
                 key={vid.id}
                 type="button"
                 onClick={() => playInlineVideo(vid)}
-                className={`w-60 shrink-0 rounded-[8px] overflow-hidden text-left border p-0 rv-pressable cursor-pointer ${
+                className={`w-60 shrink-0 rounded-[4px] overflow-hidden text-left border p-0 rv-pressable cursor-pointer ${
                   isPlaying ? "bg-[var(--accent-soft)] border-[var(--accent)]" : "ios-card"
                 }`}
               >
@@ -256,7 +256,7 @@ export function MobileProjectDetail({ saved, toggle, onBack, onEnquire }: Projec
         </HorizontalScrollRail>
       </GlassReveal>
 
-      <GlassReveal className="ios-card p-4 mt-4 rounded-[8px]">
+      <GlassReveal className="ios-card p-4 mt-4 rounded-[4px]">
         <div className="flex flex-col gap-2.5">
           <div>
             <span className="ios-eyebrow">Visual Lookbook</span>
@@ -306,7 +306,7 @@ export function MobileProjectDetail({ saved, toggle, onBack, onEnquire }: Projec
         </div>
       </GlassReveal>
 
-      <GlassReveal className="ios-card p-4 mt-4 rounded-[8px]">
+      <GlassReveal className="ios-card p-4 mt-4 rounded-[4px]">
         <span className="ios-eyebrow">Configurations</span>
         <div className="space-y-2 mt-3">
           {PROJECT_CONFIGS.map((cfg) => (
@@ -335,7 +335,7 @@ export function MobileProjectDetail({ saved, toggle, onBack, onEnquire }: Projec
         </div>
       </GlassReveal>
 
-      <GlassReveal className="ios-card p-4 mt-4 rounded-[8px]">
+      <GlassReveal className="ios-card p-4 mt-4 rounded-[4px]">
         <span className="ios-eyebrow">Amenities</span>
         <div className="grid grid-cols-2 gap-2 mt-3">
           {PROJECT_AMENITIES.map((a) => (
@@ -350,7 +350,7 @@ export function MobileProjectDetail({ saved, toggle, onBack, onEnquire }: Projec
         </div>
       </GlassReveal>
 
-      <GlassReveal className="ios-card p-4 mt-4 rounded-[8px]">
+      <GlassReveal className="ios-card p-4 mt-4 rounded-[4px]">
         <span className="ios-eyebrow">Connectivity</span>
         <div className="grid grid-cols-2 gap-2 mt-3">
           {PROJECT_CONNECTIVITY.map(([place, time]) => (
@@ -364,7 +364,7 @@ export function MobileProjectDetail({ saved, toggle, onBack, onEnquire }: Projec
         </div>
       </GlassReveal>
 
-      <div className="sticky bottom-[calc(var(--mobile-tabbar-h)+8px)] z-30 mt-6 p-2.5 rounded-[8px] ios-glass-heavy border border-[var(--border-strong)] shadow-[var(--shadow-lg)]">
+      <div className="sticky bottom-[calc(var(--mobile-tabbar-h)+8px)] z-30 mt-6 p-2.5 rounded-[4px] ios-glass-heavy border border-[var(--border-strong)] shadow-[var(--shadow-lg)]">
         <button
           type="button"
           onClick={onEnquire}

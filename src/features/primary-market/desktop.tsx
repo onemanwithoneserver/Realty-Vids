@@ -157,7 +157,7 @@ export function DesktopPrimaryMarket({
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">
-              <div className="p-3.5 rounded-[8px] rv-glass-tile">
+              <div className="p-3.5 rounded-[4px] rv-glass-tile">
                 <span className="ios-label block">RERA Verified</span>
                 <strong className="mt-1 block text-[20px] font-extrabold text-[var(--text-primary)] tabular">
                   42 Towers
@@ -166,7 +166,7 @@ export function DesktopPrimaryMarket({
                   100% film audited
                 </span>
               </div>
-              <div className="p-3.5 rounded-[8px] rv-glass-tile">
+              <div className="p-3.5 rounded-[4px] rv-glass-tile">
                 <span className="ios-label block">Avg Possession</span>
                 <strong className="mt-1 block text-[20px] font-extrabold text-[var(--accent)] tabular">
                   2027–28
@@ -186,7 +186,7 @@ export function DesktopPrimaryMarket({
                     key={marker.area}
                     type="button"
                     onClick={() => setSelectedCorridor(active ? "All" : marker.area)}
-                    className={`w-full p-3.5 rounded-[8px] border text-left transition rv-pressable cursor-pointer ${
+                    className={`w-full p-3.5 rounded-[4px] border text-left transition rv-pressable cursor-pointer ${
                       active
                         ? "bg-[var(--accent-soft)] border-[var(--accent)] shadow-[var(--shadow-sm)]"
                         : "rv-glass-tile hover:border-[var(--accent-border)]"

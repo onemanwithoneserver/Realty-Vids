@@ -1,6 +1,6 @@
 import { useIsMobile } from "../../lib/viewport";
 import { PRIMARY_NAV, USER_PROFILE, type NavigationProps } from "./data";
-import { DesktopSidebar, DesktopTopbar } from "./desktop";
+import { DesktopSidebar } from "./desktop";
 import { MobileTabBar, MobileTopBar } from "./mobile";
 
 export { PRIMARY_NAV, USER_PROFILE };
@@ -8,10 +8,10 @@ export type { NavigationProps };
 
 export function AppTopChrome(props: NavigationProps) {
   const isMobile = useIsMobile();
-  if (!isMobile && props.active === "feed" && !props.currentView) {
+  if (!isMobile) {
     return null;
   }
-  return isMobile ? <MobileTopBar {...props} /> : <DesktopTopbar {...props} />;
+  return <MobileTopBar {...props} />;
 }
 
 export function AppSideChrome(props: NavigationProps) {

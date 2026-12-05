@@ -77,7 +77,7 @@ export function FeedPostCard({
 
   if (dismissed) {
     return (
-      <div className="ios-card w-full p-4 rounded-[8px] border border-[var(--border-subtle)] flex items-center justify-between gap-3 text-[12px] text-[var(--text-secondary)] transition-all">
+      <div className="ios-card w-full p-4 rounded-[4px] border border-[var(--border-subtle)] flex items-center justify-between gap-3 text-[12px] text-[var(--text-secondary)] transition-all">
         <span>Post marked as not interested and hidden.</span>
         <button
           type="button"
@@ -153,7 +153,7 @@ export function FeedPostCard({
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -4, scale: 0.96 }}
                 transition={{ duration: 0.16, ease: RV_EASE }}
-                className="absolute right-0 top-[calc(100%+6px)] w-48 p-1.5 rounded-[8px] ios-glass-heavy border border-[var(--border-strong)] shadow-[var(--shadow-lg)] z-40 space-y-0.5"
+                className="absolute right-0 top-[calc(100%+6px)] w-48 p-1.5 rounded-[4px] ios-glass-heavy border border-[var(--border-strong)] shadow-[var(--shadow-lg)] z-40 space-y-0.5"
               >
                 <button
                   type="button"
@@ -452,7 +452,7 @@ export function ManageFeedTabsDialog({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-[440px] rounded-[8px] ios-glass-heavy border border-[var(--border-strong)] p-5 lg:p-6 shadow-[var(--shadow-lg),var(--glass-inner-glow)] space-y-4"
+        className="w-full max-w-[440px] rounded-[4px] ios-glass-heavy border border-[var(--border-strong)] p-5 lg:p-6 shadow-[var(--shadow-lg),var(--glass-inner-glow)] space-y-4"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-3">
@@ -485,7 +485,7 @@ export function ManageFeedTabsDialog({
             return (
               <div
                 key={tab}
-                className={`flex items-center justify-between gap-3 px-3 py-2.5 rounded-[8px] border transition ${
+                className={`flex items-center justify-between gap-3 px-3 py-2.5 rounded-[4px] border transition ${
                   isSelected
                     ? "bg-[var(--accent-soft)] border-[var(--accent-border)]"
                     : "bg-[var(--bg-glass-tile)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]"
@@ -571,6 +571,7 @@ export function FeedReelsSlider({
   toggle,
   onProject,
   onClose,
+  ctaLabel = "View Project",
 }: {
   posts: readonly LinkedInVideoPost[];
   initialIndex: number;
@@ -580,6 +581,7 @@ export function FeedReelsSlider({
   toggle: (id: string) => void;
   onProject: () => void;
   onClose: () => void;
+  ctaLabel?: string;
 }) {
   const { isMobile, isPreviewFrame, onShareFeedback } = useViewport();
   const reduceMotion = Boolean(useReducedMotion());
@@ -589,11 +591,51 @@ export function FeedReelsSlider({
   const [direction, setDirection] = useState<1 | -1>(1);
   const [menuOpen, setMenuOpen] = useState(false);
   const [clearView, setClearView] = useState(false);
+  const [playbackRate, setPlaybackRate] = useState(1);
+  const [autoScroll, setAutoScroll] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const playerFrameRef = useRef<HTMLDivElement>(null);
   const wheelLockRef = useRef(0);
   const touchStartYRef = useRef<number | null>(null);
 
   const post = posts[index] ?? posts[0];
   const player = useInlinePostPlayer(Boolean(post), post?.id);
+
+  useEffect(() => {
+    const vid = player.videoRef.current;
+    if (vid) vid.playbackRate = playbackRate;
+  }, [playbackRate, post?.id, player.videoRef]);
+
+  useEffect(() => {
+    const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener("fullscreenchange", onFsChange);
+    return () => document.removeEventListener("fullscreenchange", onFsChange);
+  }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (!menuRef.current?.contains(e.target as Node)) setMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [menuOpen]);
+
+  const toggleFullscreen = useCallback(() => {
+    const target = playerFrameRef.current ?? player.videoRef.current;
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+      return;
+    }
+    if (target?.requestFullscreen) {
+      target.requestFullscreen().catch(() => {
+        setClearView((v) => !v);
+      });
+      return;
+    }
+    setClearView((v) => !v);
+  }, [player.videoRef]);
 
   const stepSlide = useCallback(
     (delta: -1 | 1) => {
@@ -702,65 +744,126 @@ export function FeedReelsSlider({
         <span className="text-[11px] font-bold text-white/90">Details</span>
       </div>
 
-      {isMobile ? (
-        <div className="flex flex-col items-center gap-1">
-          <button
-            type="button"
-            onClick={() => setClearView((v) => !v)}
-            aria-label={clearView ? "Exit clear view" : "Clear view"}
-            className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/15 backdrop-blur-md grid place-items-center transition rv-pressable cursor-pointer"
-          >
-            <Icon name="eye" size={19} />
-          </button>
-          <span className="text-[11px] font-bold text-white/90">Clear</span>
-        </div>
-      ) : (
-        <div className="relative flex flex-col items-center">
-          <button
-            type="button"
-            onClick={() => setMenuOpen((v) => !v)}
-            aria-label="More options"
-            className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/15 backdrop-blur-md grid place-items-center transition rv-pressable cursor-pointer"
-          >
-            <Icon name="moreVert" size={19} />
-          </button>
-          <AnimatePresence>
-            {menuOpen && (
-              <m.div
-                initial={{ opacity: 0, scale: 0.95, y: 6 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95, y: 6 }}
-                transition={{ duration: 0.15, ease: RV_EASE }}
-                className="absolute right-0 bottom-12 w-44 p-1.5 rounded-[8px] bg-[#161822]/95 backdrop-blur-xl border border-white/15 shadow-2xl z-40 space-y-0.5"
+      <div ref={menuRef} className="relative flex flex-col items-center gap-1">
+        <button
+          type="button"
+          onClick={() => setMenuOpen((v) => !v)}
+          aria-label="More options"
+          aria-expanded={menuOpen}
+          className={`w-10 h-10 rounded-full grid place-items-center transition rv-pressable cursor-pointer border backdrop-blur-md ${
+            menuOpen
+              ? "bg-white/25 text-white border-white/40"
+              : "bg-white/10 hover:bg-white/20 text-white border-white/15"
+          }`}
+        >
+          <Icon name="moreVert" size={19} />
+        </button>
+        {isMobile && <span className="text-[11px] font-bold text-white/90">More</span>}
+        <AnimatePresence>
+          {menuOpen && (
+            <m.div
+              initial={{ opacity: 0, scale: 0.95, y: 6 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 6 }}
+              transition={{ duration: 0.15, ease: RV_EASE }}
+              onClick={(e) => e.stopPropagation()}
+              className="absolute right-0 bottom-12 w-56 p-2 rounded-[4px] bg-[#161822]/95 backdrop-blur-xl border border-white/15 shadow-2xl z-40 space-y-1"
+            >
+              <div className="px-2.5 py-1.5 rounded-[4px] bg-white/5 space-y-1.5">
+                <div className="flex items-center justify-between text-[11px] font-semibold text-white/90">
+                  <span>Playback Speed</span>
+                  <span className="tabular font-bold text-[#ffa3aa]">{playbackRate}x</span>
+                </div>
+                <input
+                  type="range"
+                  min={0.5}
+                  max={2}
+                  step={0.25}
+                  value={playbackRate}
+                  onChange={(e) => setPlaybackRate(Number(e.target.value))}
+                  aria-label="Playback speed"
+                  className="w-full h-1.5 accent-[var(--accent)] cursor-pointer"
+                />
+              </div>
+
+              {isShort && (
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={autoScroll}
+                  onClick={() => setAutoScroll((v) => !v)}
+                  className="w-full h-8 px-2.5 rounded-[4px] flex items-center justify-between gap-2 text-left text-[12px] font-semibold text-white hover:bg-white/10 border-0 cursor-pointer"
+                >
+                  <span>Auto Scroll</span>
+                  <span
+                    className={`w-8 h-4.5 rounded-full p-0.5 transition-colors flex items-center ${
+                      autoScroll ? "bg-[var(--accent)] justify-end" : "bg-white/20 justify-start"
+                    }`}
+                  >
+                    <span className="w-3.5 h-3.5 rounded-full bg-white shadow-xs" />
+                  </span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  toggleFullscreen();
+                }}
+                className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2 text-left text-[12px] font-semibold text-white hover:bg-white/10 border-0 cursor-pointer"
               >
+                <Icon name="expandFull" size={14} className="text-white/80 shrink-0" />
+                <span>{isFullscreen ? "Exit Full Screen" : "View Full Screen"}</span>
+              </button>
+
+              {isMobile && (
                 <button
                   type="button"
                   onClick={() => {
                     setMenuOpen(false);
-                    onClose();
-                    onProject();
+                    setClearView((v) => !v);
                   }}
                   className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2 text-left text-[12px] font-semibold text-white hover:bg-white/10 border-0 cursor-pointer"
                 >
-                  <Icon name="arrow" size={14} className="text-white/80 shrink-0" />
-                  <span>View Project</span>
+                  <Icon name="eye" size={14} className="text-white/80 shrink-0" />
+                  <span>{clearView ? "Exit Clear View" : "Clear View"}</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    onShareFeedback(`Shared "${post.title}"`);
-                  }}
-                  className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2 text-left text-[12px] font-semibold text-white hover:bg-white/10 border-0 cursor-pointer"
-                >
-                  <Icon name="share" size={14} className="text-white/80 shrink-0" />
-                  <span>Copy Share Link</span>
-                </button>
-              </m.div>
-            )}
-          </AnimatePresence>
-        </div>
-      )}
+              )}
+
+              {!isMobile && (
+                <>
+                  <div className="my-1 border-t border-white/10" />
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onClose();
+                      onProject();
+                    }}
+                    className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2 text-left text-[12px] font-semibold text-white hover:bg-white/10 border-0 cursor-pointer"
+                  >
+                    <Icon name="arrow" size={14} className="text-white/80 shrink-0" />
+                    <span>{ctaLabel}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onShareFeedback(`Shared "${post.title}"`);
+                    }}
+                    className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2 text-left text-[12px] font-semibold text-white hover:bg-white/10 border-0 cursor-pointer"
+                  >
+                    <Icon name="share" size={14} className="text-white/80 shrink-0" />
+                    <span>Copy Share Link</span>
+                  </button>
+                </>
+              )}
+            </m.div>
+          )}
+        </AnimatePresence>
+      </div>
     </>
   );
 
@@ -776,9 +879,10 @@ export function FeedReelsSlider({
         }`}
       >
         <div
+          ref={playerFrameRef}
           className={`relative w-full overflow-hidden bg-black ${
             isPreviewFrame
-              ? "max-w-[430px] h-[min(92dvh,860px)] rounded-[8px] border border-white/20 shadow-2xl"
+              ? "max-w-[430px] h-[min(92dvh,860px)] rounded-[4px] border border-white/20 shadow-2xl"
               : "h-full"
           }`}
           onTouchStart={(e) => {
@@ -818,11 +922,17 @@ export function FeedReelsSlider({
                 src={post.videoSrc}
                 poster={post.poster}
                 autoPlay
-                loop
+                loop={!(isShort && autoScroll)}
                 muted={player.muted}
                 preload="auto"
                 playsInline
-                onCanPlay={player.ensurePlayback}
+                onCanPlay={() => {
+                  if (player.videoRef.current) player.videoRef.current.playbackRate = playbackRate;
+                  player.ensurePlayback();
+                }}
+                onEnded={() => {
+                  if (isShort && autoScroll) stepSlide(1);
+                }}
                 onClick={player.togglePlayPause}
                 onTimeUpdate={player.onTimeUpdate}
                 onPause={() => player.onPlayStateChange(true)}
@@ -1068,7 +1178,7 @@ export function FeedReelsSlider({
               }}
               className="self-start inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] bg-white/10 hover:bg-[var(--accent)] border border-white/15 hover:border-transparent text-[12px] font-bold text-white transition cursor-pointer rv-pressable"
             >
-              <span>View Project</span>
+              <span>{ctaLabel}</span>
               <Icon name="arrow" size={14} />
             </button>
           </div>
@@ -1076,12 +1186,13 @@ export function FeedReelsSlider({
 
         <AnimatePresence mode="wait" initial={false}>
           <m.div
+            ref={playerFrameRef}
             key={post.id}
             initial={reduceMotion ? false : { opacity: 0.4, y: direction > 0 ? 48 : -48 }}
             animate={{ opacity: 1, y: 0 }}
             exit={reduceMotion ? undefined : { opacity: 0.25, y: direction > 0 ? -36 : 36 }}
             transition={{ duration: 0.24, ease: RV_EASE }}
-            className={`group/player relative mx-auto shrink-0 overflow-hidden rounded-[8px] bg-black border border-white/15 shadow-[0_28px_80px_rgba(0,0,0,0.8)] ${
+            className={`group/player relative mx-auto shrink-0 overflow-hidden rounded-[4px] bg-black border border-white/15 shadow-[0_28px_80px_rgba(0,0,0,0.8)] ${
               isShort
                 ? "h-[min(86vh,760px)] aspect-[9/16] max-w-[430px]"
                 : "w-[min(54vw,760px)] aspect-video my-auto"
@@ -1093,11 +1204,17 @@ export function FeedReelsSlider({
               src={post.videoSrc}
               poster={post.poster}
               autoPlay
-              loop
+              loop={!(isShort && autoScroll)}
               muted={player.muted}
               preload="auto"
               playsInline
-              onCanPlay={player.ensurePlayback}
+              onCanPlay={() => {
+                if (player.videoRef.current) player.videoRef.current.playbackRate = playbackRate;
+                player.ensurePlayback();
+              }}
+              onEnded={() => {
+                if (isShort && autoScroll) stepSlide(1);
+              }}
               onClick={player.togglePlayPause}
               onTimeUpdate={player.onTimeUpdate}
               onPause={() => player.onPlayStateChange(true)}
@@ -1341,7 +1458,7 @@ export function DesktopFeed({
                 <div className="h-2.5 w-20 rounded-[4px] rv-skeleton" />
               </div>
             </div>
-            <div className="aspect-video w-full rounded-[8px] rv-skeleton" />
+            <div className="aspect-video w-full rounded-[4px] rv-skeleton" />
           </div>
         )}
 

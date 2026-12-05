@@ -30,7 +30,7 @@ export function DesktopProfileActivity({
             key={item.id}
             type="button"
             onClick={onPlayVideo}
-            className="group rounded-[8px] overflow-hidden rv-glass-tile hover:border-[var(--border-strong)] text-left transition hover:-translate-y-0.5 rv-pressable"
+            className="group rounded-[4px] overflow-hidden rv-glass-tile hover:border-[var(--border-strong)] text-left transition hover:-translate-y-0.5 rv-pressable"
           >
             <div className="relative aspect-video bg-black overflow-hidden">
               <img
@@ -55,7 +55,7 @@ export function DesktopProfileActivity({
         ))}
       </div>
 
-      <div className="p-4 rounded-[8px] rv-glass-tile flex items-center justify-between gap-4">
+      <div className="p-4 rounded-[4px] rv-glass-tile flex items-center justify-between gap-4">
         <div>
           <strong className="block text-[14px] font-bold text-[var(--text-primary)]">
             Active Dossier: The Reserve · Alibaug

@@ -63,7 +63,7 @@ export function DesktopVideoStage({
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-7 items-start">
           <div className="xl:col-span-8">
             <div
-              className={`rounded-[8px] overflow-hidden bg-black border border-white/20 shadow-[var(--shadow-lg)] ${
+              className={`rounded-[4px] overflow-hidden bg-black border border-white/20 shadow-[var(--shadow-lg)] ${
                 format === "portrait" ? "max-w-[380px] mx-auto aspect-[9/16]" : "aspect-video"
               }`}
             >
@@ -138,7 +138,7 @@ export function DesktopVideoStage({
             </button>
           </div>
 
-          <aside className="xl:col-span-4 p-5 lg:p-6 rounded-[8px] rv-glass-surface flex flex-col justify-between gap-5">
+          <aside className="xl:col-span-4 p-5 lg:p-6 rounded-[4px] rv-glass-surface flex flex-col justify-between gap-5">
             <div>
               <div className="flex items-center justify-between gap-2">
                 <span className="px-2.5 py-0.5 rounded-[4px] bg-[var(--accent-soft)] text-[var(--accent)] font-bold text-[10px] tracking-[0.1em] uppercase border border-[var(--accent-border)]">
@@ -211,9 +211,9 @@ export function DesktopVideoStage({
                 key={vid.title}
                 type="button"
                 onClick={() => onSelectRelated(vid.kind)}
-                className="group p-2.5 rounded-[8px] rv-glass-tile hover:border-[var(--border-strong)] flex items-center gap-3.5 text-left transition rv-pressable"
+                className="group p-2.5 rounded-[4px] rv-glass-tile hover:border-[var(--border-strong)] flex items-center gap-3.5 text-left transition rv-pressable"
               >
-                <div className="relative w-28 aspect-video rounded-[8px] overflow-hidden shrink-0 bg-black">
+                <div className="relative w-28 aspect-video rounded-[4px] overflow-hidden shrink-0 bg-black">
                   <img
                     src={vid.image}
                     alt=""

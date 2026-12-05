@@ -81,7 +81,7 @@ function InteractiveLocationMap({
       animate={{ opacity: 1, scale: 1 }}
       exit={reduceMotion ? undefined : { opacity: 0, scale: 0.97 }}
       transition={{ duration: reduceMotion ? 0 : 0.2, ease: RV_EASE }}
-      className="relative h-[380px] sm:h-[420px] rounded-[14px] overflow-hidden border border-[var(--border-strong)] bg-[#0f172a] shadow-[var(--shadow-lg)] select-none"
+      className="relative h-[380px] sm:h-[420px] rounded-[4px] overflow-hidden border border-[var(--border-strong)] bg-[#0f172a] shadow-[var(--shadow-lg)] select-none"
     >
       {/* Interactive Map Surface */}
       <div
@@ -259,7 +259,7 @@ function InteractiveLocationMap({
 
       {/* Bottom Floating Pin Confirmation Card */}
       <div className="absolute bottom-3 inset-x-3 z-30">
-        <div className="p-3 rounded-[12px] bg-[#0f172a]/88 backdrop-blur-2xl border border-white/20 shadow-[0_14px_36px_rgba(0,0,0,0.45)] flex items-center justify-between gap-3">
+        <div className="p-3 rounded-[4px] bg-[#0f172a]/88 backdrop-blur-2xl border border-white/20 shadow-[0_14px_36px_rgba(0,0,0,0.45)] flex items-center justify-between gap-3">
           <div className="min-w-0 flex-1">
             <div className="text-[10px] font-bold uppercase tracking-wider text-[#fda4af]">
               Pinned Location · {selectedLoc.coords}
@@ -272,7 +272,7 @@ function InteractiveLocationMap({
           <button
             type="button"
             onClick={() => onConfirm(selectedLoc.name)}
-            className="btn-ios-primary !w-auto !min-h-[36px] px-4 text-[12.5px] font-bold rounded-[8px] shrink-0"
+            className="btn-ios-primary !w-auto !min-h-[36px] px-4 text-[12.5px] font-bold rounded-[4px] shrink-0"
           >
             Use This Pin
           </button>
@@ -404,7 +404,7 @@ export function LocationPicker({
               </button>
             </div>
 
-            <div className="h-11 px-3.5 rounded-[10px] bg-[var(--bg-subtle)] border border-[var(--border-strong)] focus-within:border-[var(--accent)] focus-within:ring-2 focus-within:ring-[var(--accent)]/15 flex items-center gap-2.5 transition shadow-[inset_0_1px_0_var(--glass-edge-soft)]">
+            <div className="h-11 px-3.5 rounded-[4px] bg-[var(--bg-subtle)] border border-[var(--border-strong)] focus-within:border-[var(--accent)] focus-within:ring-2 focus-within:ring-[var(--accent)]/15 flex items-center gap-2.5 transition shadow-[inset_0_1px_0_var(--glass-edge-soft)]">
               <Icon name="search" size={17} className="text-[var(--accent)] shrink-0" />
               <input
                 ref={inputRef}
@@ -443,7 +443,7 @@ export function LocationPicker({
                   exit={reduceMotion ? undefined : { opacity: 0, y: -4, scale: 0.99 }}
                   transition={{ duration: reduceMotion ? 0 : 0.16, ease: RV_EASE }}
                   onMouseDown={(e) => e.preventDefault()}
-                  className="rounded-[12px] bg-[var(--bg-subtle)] border border-[var(--border-subtle)] overflow-hidden divide-y divide-[var(--border-subtle)] max-h-[208px] overflow-y-auto no-scrollbar shadow-[var(--shadow-sm)]"
+                  className="rounded-[4px] bg-[var(--bg-subtle)] border border-[var(--border-subtle)] overflow-hidden divide-y divide-[var(--border-subtle)] max-h-[208px] overflow-y-auto no-scrollbar shadow-[var(--shadow-sm)]"
                 >
                   <button
                     type="button"
@@ -538,12 +538,12 @@ export function LocationPicker({
                   onChange={(e) => setCustomName(e.target.value)}
                   placeholder="Name (e.g. Home, Office, Site Visit)…"
                   autoFocus
-                  className="flex-1 h-9 px-3 rounded-[8px] bg-[var(--bg-subtle)] border border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none text-[12.5px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)]"
+                  className="flex-1 h-9 px-3 rounded-[4px] bg-[var(--bg-subtle)] border border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none text-[12.5px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)]"
                 />
                 <button
                   type="submit"
                   disabled={!customName.trim()}
-                  className="btn-ios-primary !w-auto !min-h-[36px] px-3.5 text-[12px] font-bold rounded-[8px] disabled:opacity-45"
+                  className="btn-ios-primary !w-auto !min-h-[36px] px-3.5 text-[12px] font-bold rounded-[4px] disabled:opacity-45"
                 >
                   Save
                 </button>
@@ -605,14 +605,14 @@ export function LocationPicker({
               <button
                 type="button"
                 onClick={close}
-                className="btn-ios-secondary !w-auto !min-h-[38px] px-4 text-[13px] font-semibold rounded-[8px]"
+                className="btn-ios-secondary !w-auto !min-h-[38px] px-4 text-[13px] font-semibold rounded-[4px]"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={submit}
-                className="btn-ios-primary !w-auto !min-h-[38px] px-5 text-[13px] font-bold rounded-[8px]"
+                className="btn-ios-primary !w-auto !min-h-[38px] px-5 text-[13px] font-bold rounded-[4px]"
               >
                 Apply Location
               </button>

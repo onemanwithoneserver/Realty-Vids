@@ -11,12 +11,14 @@ const FOOTER_SLIDER_TRANSITION = {
 } as const;
 
 export function MobileTopBar({
+  active,
   headerVisible,
   currentView,
   onOpenLocation,
   onOpenLists,
 }: NavigationProps) {
   const { locationLabel } = useViewport();
+  const showLocation = active === "feed" && !currentView;
 
   return (
     <header
@@ -42,24 +44,26 @@ export function MobileTopBar({
           <span>Upload</span>
         </button>
 
-        <button
-          type="button"
-          onClick={onOpenLocation}
-          className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full rv-glass-pill text-[12px] font-extrabold text-[var(--text-primary)] max-w-[140px] rv-pressable group"
-          aria-label={`Current location: ${locationLabel}. Click to change location.`}
-        >
-          <Icon
-            name="pin"
-            size={16}
-            className="text-[var(--accent)] shrink-0 group-hover:scale-110 transition-transform"
-          />
-          <span className="truncate">{locationLabel}</span>
-          <Icon
-            name="expand"
-            size={14}
-            className="text-[var(--accent)] shrink-0 group-hover:translate-y-0.5 transition-transform"
-          />
-        </button>
+        {showLocation && (
+          <button
+            type="button"
+            onClick={onOpenLocation}
+            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full rv-glass-pill text-[12px] font-extrabold text-[var(--text-primary)] max-w-[140px] rv-pressable group"
+            aria-label={`Current location: ${locationLabel}. Click to change location.`}
+          >
+            <Icon
+              name="pin"
+              size={16}
+              className="text-[var(--accent)] shrink-0 group-hover:scale-110 transition-transform"
+            />
+            <span className="truncate">{locationLabel}</span>
+            <Icon
+              name="expand"
+              size={14}
+              className="text-[var(--accent)] shrink-0 group-hover:translate-y-0.5 transition-transform"
+            />
+          </button>
+        )}
       </div>
     </header>
   );

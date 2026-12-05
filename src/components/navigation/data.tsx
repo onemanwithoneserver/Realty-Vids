@@ -24,8 +24,8 @@ export const PRIMARY_NAV: readonly NavItem[] = [
   {
     id: "discover",
     icon: "discover",
-    label: "City Guide",
-    shortLabel: "Cities",
+    label: "Discover",
+    shortLabel: "Discover",
     subtitle: "Across India",
   },
   {

@@ -50,7 +50,7 @@ export function MobileInsights({ saved, toggle, onVideo, onExpert }: InsightsPro
             videoSrc: featured.videoSrc,
           })
         }
-        className="relative aspect-[16/10] rounded-[8px] overflow-hidden bg-black border border-white/20 shadow-[var(--shadow-md)] mb-3.5 cursor-pointer"
+        className="relative aspect-[16/10] rounded-[4px] overflow-hidden bg-black border border-white/20 shadow-[var(--shadow-md)] mb-3.5 cursor-pointer"
       >
         <img src={featured.image} alt={featured.title} className="w-full h-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/88 via-black/25 to-black/25" />
@@ -61,7 +61,7 @@ export function MobileInsights({ saved, toggle, onVideo, onExpert }: InsightsPro
         <span className="absolute inset-0 grid place-items-center">
           <PlayButton small />
         </span>
-        <div className="absolute inset-x-3 bottom-3 p-2.5 rounded-[8px] bg-black/45 backdrop-blur-xl border border-white/20">
+        <div className="absolute inset-x-3 bottom-3 p-2.5 rounded-[4px] bg-black/45 backdrop-blur-xl border border-white/20">
           <span className="text-[9.5px] font-bold uppercase tracking-wider text-[#ffa3aa]">
             {featured.moduleCode} · {featured.topic}
           </span>
@@ -122,7 +122,7 @@ export function MobileInsights({ saved, toggle, onVideo, onExpert }: InsightsPro
                       videoSrc: lesson.videoSrc,
                     })
                   }
-                  className="relative w-24 aspect-[16/10] rounded-[8px] overflow-hidden bg-black shrink-0 p-0 border-0 cursor-pointer"
+                  className="relative w-24 aspect-[16/10] rounded-[4px] overflow-hidden bg-black shrink-0 p-0 border-0 cursor-pointer"
                 >
                   <img
                     src={lesson.image}

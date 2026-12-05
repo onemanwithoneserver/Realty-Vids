@@ -323,7 +323,7 @@ function RoadRadiusSlider({
     : { duration: driveDuration, ease: RV_EASE };
 
   return (
-    <div className="space-y-3 rounded-[12px] p-3.5 bg-[var(--bg-subtle)] border border-[var(--border-subtle)] shadow-[inset_0_1px_0_var(--glass-edge-soft)]">
+    <div className="space-y-3 rounded-[4px] p-3.5 bg-[var(--bg-subtle)] border border-[var(--border-subtle)] shadow-[inset_0_1px_0_var(--glass-edge-soft)]">
       <div className="flex items-center justify-between gap-2">
         <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
           Search Radius
@@ -340,7 +340,7 @@ function RoadRadiusSlider({
       </div>
 
       {/* 3D Perspective Highway Stage */}
-      <div className="relative h-[112px] rounded-[12px] overflow-hidden border border-[var(--border-strong)] bg-gradient-to-b from-[#11172a] via-[#1c233a] to-[#0f1320] shadow-[inset_0_4px_16px_rgba(0,0,0,0.55),0_8px_24px_rgba(15,20,36,0.16)] select-none">
+      <div className="relative h-[112px] rounded-[4px] overflow-hidden border border-[var(--border-strong)] bg-gradient-to-b from-[#11172a] via-[#1c233a] to-[#0f1320] shadow-[inset_0_4px_16px_rgba(0,0,0,0.55),0_8px_24px_rgba(15,20,36,0.16)] select-none">
         {/* Ambient expanding horizon glow */}
         <m.div
           className="absolute -top-6 left-0 w-44 h-28 rounded-full pointer-events-none blur-2xl"
@@ -826,7 +826,7 @@ export function SheetBodyContent({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. South Mumbai Sea-Facing Watch"
-                  className="w-full h-10 px-3.5 rounded-[8px] rv-glass-tile border-[var(--border-strong)] focus:outline-none focus:border-[var(--accent)] focus:shadow-[0_0_0_3px_var(--accent-soft)] text-[14px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] transition"
+                  className="w-full h-10 px-3.5 rounded-[4px] rv-glass-tile border-[var(--border-strong)] focus:outline-none focus:border-[var(--accent)] focus:shadow-[0_0_0_3px_var(--accent-soft)] text-[14px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] transition"
                 />
               </label>
 
@@ -870,14 +870,14 @@ export function SheetBodyContent({
                         type="button"
                         aria-pressed={active}
                         onClick={() => toggleChoice(card.id)}
-                        className={`p-2.5 sm:p-3 rounded-[8px] border flex items-center gap-2 text-left transition rv-pressable cursor-pointer ${
+                        className={`p-2.5 sm:p-3 rounded-[4px] border flex items-center gap-2 text-left transition rv-pressable cursor-pointer ${
                           active
                             ? "rv-accent-fill border-transparent text-white shadow-[var(--accent-glow)]"
                             : "rv-glass-tile text-[var(--text-primary)] hover:border-[var(--accent-border)]"
                         }`}
                       >
                         <span
-                          className={`w-7 h-7 sm:w-8 sm:h-8 rounded-[8px] grid place-items-center shrink-0 ${
+                          className={`w-7 h-7 sm:w-8 sm:h-8 rounded-[4px] grid place-items-center shrink-0 ${
                             active
                               ? "bg-white/20 text-white"
                               : "bg-[var(--accent-soft)] text-[var(--accent)]"
@@ -928,7 +928,7 @@ export function SheetBodyContent({
                   </div>
 
                   {matchingTopics.length === 0 ? (
-                    <div className="p-3.5 rounded-[8px] rv-glass-tile text-center space-y-2">
+                    <div className="p-3.5 rounded-[4px] rv-glass-tile text-center space-y-2">
                       <p className="text-[12px] text-[var(--text-secondary)]">
                         No topics match “{formatSearch}”.
                       </p>
@@ -951,7 +951,7 @@ export function SheetBodyContent({
                             role="checkbox"
                             aria-checked={active}
                             onClick={() => toggleChoice(topic)}
-                            className={`w-full h-9 px-3 rounded-[8px] border text-[12px] inline-flex items-center gap-2.5 text-left transition rv-pressable cursor-pointer shrink-0 ${
+                            className={`w-full h-9 px-3 rounded-[4px] border text-[12px] inline-flex items-center gap-2.5 text-left transition rv-pressable cursor-pointer shrink-0 ${
                               active
                                 ? "bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--text-primary)] font-bold"
                                 : "rv-glass-tile text-[var(--text-secondary)] font-medium hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]"
@@ -1150,7 +1150,7 @@ export function DesktopActionSheet(props: ActionSheetProps) {
           type === "location" || type === "search" ? "max-w-xl" : "max-w-lg"
         } ${
           type === "feed" ? "overflow-hidden p-5" : "max-h-[88vh] overflow-y-auto no-scrollbar p-6"
-        } rounded-[8px] ios-glass-heavy border border-[var(--border-strong)] shadow-[var(--shadow-lg),var(--glass-inner-glow)]`}
+        } rounded-[4px] ios-glass-heavy border border-[var(--border-strong)] shadow-[var(--shadow-lg),var(--glass-inner-glow)]`}
       >
         <header
           className={`flex items-start justify-between gap-4 border-b border-[var(--border-subtle)] ${

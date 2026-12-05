@@ -315,8 +315,6 @@ function ShellLayout({
             onProject={() => setView("project")}
             onProperty={() => setView("property")}
             onLocation={() => setSheet("location")}
-            onPrimary={() => setView("primary-results")}
-            onSecondary={() => setView("secondary-results")}
             onEnquire={() => setSheet("enquiry")}
             previewPaused={Boolean(inlineVideo)}
           />

@@ -1,19 +1,24 @@
 import { useState } from "react";
 import { m, useReducedMotion } from "framer-motion";
 import { Icon, RV_EASE } from "../../components/common";
+import { useLikedPosts } from "../feed/data";
+import { FeedReelsSlider } from "../feed/desktop";
 import { SearchPopup } from "./SearchPopup";
 import {
   SEARCH_EXPLORE_GRID,
+  SEARCH_VIDEO_POSTS,
   useInfiniteExploreFeed,
   type SearchExploreItem,
   type SearchPageProps,
   type SearchProfileItem,
 } from "./data";
 
+const EMPTY_SAVED = new Set<string>();
+const NOOP_TOGGLE = () => {};
+
 export function DesktopSearch({
   saved,
   toggle,
-  onVideo,
   onProject,
   onProperty,
   onLocation,
@@ -22,6 +27,8 @@ export function DesktopSearch({
   const reduceMotion = useReducedMotion();
   const [query, setQuery] = useState("");
   const [isPopupOpen, setIsPopupOpen] = useState(false);
+  const [sliderIndex, setSliderIndex] = useState<number | null>(null);
+  const { likedIds, toggleLike } = useLikedPosts();
 
   const isShowingResults = isPopupOpen && query.trim().length > 0;
 
@@ -37,16 +44,12 @@ export function DesktopSearch({
   };
 
   const openItem = (item: SearchExploreItem) => {
-    if (item.target === "video" && onVideo) {
-      onVideo(item.videoKind ?? "project", item.videoFormat ?? "portrait", {
-        title: item.title,
-        creator: item.creator,
-        creatorMeta: item.meta,
-        poster: item.image,
-        eyebrow: `${item.type} · ${item.duration ?? "0:45"}`,
-        videoSrc: item.videoSrc,
-      });
-      return;
+    if (item.target === "video" || item.isReel) {
+      const idx = SEARCH_VIDEO_POSTS.findIndex((p) => p.id === item.id);
+      if (idx >= 0) {
+        setSliderIndex(idx);
+        return;
+      }
     }
     if (item.target === "property") onProperty();
     else if (item.target === "location") onLocation();
@@ -105,7 +108,7 @@ export function DesktopSearch({
                     role="button"
                     tabIndex={0}
                     aria-label={`Open ${item.title}`}
-                    className={`group relative rounded-[8px] overflow-hidden bg-black border border-[var(--border-subtle)] hover:border-[var(--accent-border)] shadow-[var(--shadow-sm)] hover:shadow-[var(--shadow-lg)] cursor-pointer transition-all duration-200 ${
+                    className={`group relative rounded-[4px] overflow-hidden bg-black border border-[var(--border-subtle)] hover:border-[var(--accent-border)] shadow-[var(--shadow-sm)] hover:shadow-[var(--shadow-lg)] cursor-pointer transition-all duration-200 ${
                       useTall ? "row-span-2" : ""
                     }`}
                   >
@@ -119,8 +122,8 @@ export function DesktopSearch({
 
                     <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 z-10">
                       <span className="px-2 py-0.5 rounded-full bg-black/45 backdrop-blur-md border border-white/15 text-[9.5px] font-bold tracking-wider uppercase text-white inline-flex items-center gap-1">
-                        {item.isReel && <Icon name="play" size={10} className="text-[#ffa3aa]" />}
-                        <span>{item.isReel ? item.duration : item.type}</span>
+                        <Icon name="play" size={10} className="text-[#ffa3aa]" />
+                        <span>{item.duration}</span>
                       </span>
 
                       {toggle && (
@@ -154,12 +157,21 @@ export function DesktopSearch({
                         </h2>
                       </div>
 
-                      <span
-                        aria-hidden="true"
-                        className="w-6 h-6 rounded-full bg-black/40 group-hover:bg-[var(--accent-fill)] backdrop-blur-md border border-white/25 group-hover:border-transparent text-white grid place-items-center shrink-0 transition-all duration-200 group-hover:scale-105"
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onProperty();
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") e.stopPropagation();
+                        }}
+                        aria-label={`Open ${item.title} property page`}
+                        title="Open property page"
+                        className="w-6 h-6 rounded-full bg-black/40 hover:bg-[var(--accent-fill)] backdrop-blur-md border border-white/25 hover:border-transparent text-white grid place-items-center shrink-0 transition-all duration-200 hover:scale-105 cursor-pointer rv-pressable"
                       >
                         <Icon name="chevron" size={14} />
-                      </span>
+                      </button>
                     </div>
                   </m.article>
                 );
@@ -168,9 +180,9 @@ export function DesktopSearch({
 
             {loading && (
               <div className="grid grid-cols-3 gap-2.5" aria-label="Loading more explore items">
-                <div className="h-[248px] rv-skeleton rounded-[8px]" />
-                <div className="h-[248px] rv-skeleton rounded-[8px]" />
-                <div className="h-[248px] rv-skeleton rounded-[8px]" />
+                <div className="h-[248px] rv-skeleton rounded-[4px]" />
+                <div className="h-[248px] rv-skeleton rounded-[4px]" />
+                <div className="h-[248px] rv-skeleton rounded-[4px]" />
               </div>
             )}
 
@@ -178,6 +190,20 @@ export function DesktopSearch({
           </div>
         )}
       </div>
+
+      {sliderIndex !== null && (
+        <FeedReelsSlider
+          posts={SEARCH_VIDEO_POSTS}
+          initialIndex={sliderIndex}
+          likedIds={likedIds}
+          onToggleLike={toggleLike}
+          saved={saved ?? EMPTY_SAVED}
+          toggle={toggle ?? NOOP_TOGGLE}
+          onProject={onProperty}
+          onClose={() => setSliderIndex(null)}
+          ctaLabel="View Property"
+        />
+      )}
     </section>
   );
 }

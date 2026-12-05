@@ -99,7 +99,7 @@ export function MobileExpertProfile({
             onClick={onVideo}
             className="w-full ios-card p-3 flex items-center gap-3 text-left rv-pressable"
           >
-            <div className="relative w-28 aspect-video rounded-[8px] overflow-hidden bg-black shrink-0">
+            <div className="relative w-28 aspect-video rounded-[4px] overflow-hidden bg-black shrink-0">
               <img src={vid.image} alt="" className="w-full h-full object-cover" />
               <span className="absolute inset-0 grid place-items-center scale-75">
                 <PlayButton small />

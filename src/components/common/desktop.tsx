@@ -86,7 +86,7 @@ export function BrandLogo({
   if (compact) {
     return (
       <div
-        className={`w-9 h-9 rounded-[8px] grid place-items-center shrink-0 select-none backdrop-blur-md transition ${
+        className={`w-9 h-9 rounded-[4px] grid place-items-center shrink-0 select-none backdrop-blur-md transition ${
           activeTheme === "dark"
             ? "bg-white/10 border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]"
             : "bg-[var(--accent-soft)] border border-[var(--accent-border)] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]"
@@ -208,7 +208,7 @@ export function DesktopFeaturedBanner(props: FeaturedBannerProps) {
       </div>
 
       <div className="absolute bottom-6 left-7 right-7 flex items-end justify-between gap-8 z-10">
-        <div className="max-w-2xl p-5 rounded-[8px] bg-black/32 backdrop-blur-xl border border-white/18 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_16px_40px_rgba(0,0,0,0.32)]">
+        <div className="max-w-2xl p-5 rounded-[4px] bg-black/32 backdrop-blur-xl border border-white/18 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_16px_40px_rgba(0,0,0,0.32)]">
           <h2 className="font-extrabold text-[clamp(28px,3vw,42px)] leading-[1.06] tracking-[-0.03em] text-white whitespace-pre-line drop-shadow-sm">
             {title}
           </h2>

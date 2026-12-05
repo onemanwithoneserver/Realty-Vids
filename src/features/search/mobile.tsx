@@ -1,18 +1,23 @@
 import { useState } from "react";
 import { Icon } from "../../components/common";
+import { useLikedPosts } from "../feed/data";
+import { FeedReelsSlider } from "../feed/desktop";
 import { SearchPopup } from "./SearchPopup";
 import {
   SEARCH_EXPLORE_GRID,
+  SEARCH_VIDEO_POSTS,
   useInfiniteExploreFeed,
   type SearchExploreItem,
   type SearchPageProps,
   type SearchProfileItem,
 } from "./data";
 
+const EMPTY_SAVED = new Set<string>();
+const NOOP_TOGGLE = () => {};
+
 export function MobileSearch({
   saved,
   toggle,
-  onVideo,
   onProject,
   onProperty,
   onLocation,
@@ -20,6 +25,8 @@ export function MobileSearch({
 }: SearchPageProps) {
   const [query, setQuery] = useState("");
   const [isPopupOpen, setIsPopupOpen] = useState(false);
+  const [sliderIndex, setSliderIndex] = useState<number | null>(null);
+  const { likedIds, toggleLike } = useLikedPosts();
 
   const isShowingResults = isPopupOpen && query.trim().length > 0;
 
@@ -35,16 +42,12 @@ export function MobileSearch({
   };
 
   const openItem = (item: SearchExploreItem) => {
-    if (item.target === "video" && onVideo) {
-      onVideo(item.videoKind ?? "project", item.videoFormat ?? "portrait", {
-        title: item.title,
-        creator: item.creator,
-        creatorMeta: item.meta,
-        poster: item.image,
-        eyebrow: `${item.type} · ${item.duration ?? "0:45"}`,
-        videoSrc: item.videoSrc,
-      });
-      return;
+    if (item.target === "video" || item.isReel) {
+      const idx = SEARCH_VIDEO_POSTS.findIndex((p) => p.id === item.id);
+      if (idx >= 0) {
+        setSliderIndex(idx);
+        return;
+      }
     }
     if (item.target === "property") onProperty();
     else if (item.target === "location") onLocation();
@@ -101,7 +104,7 @@ export function MobileSearch({
                   role="button"
                   tabIndex={0}
                   aria-label={`Open ${item.title}`}
-                  className={`group relative rounded-[8px] overflow-hidden bg-black border border-[var(--border-subtle)] shadow-[var(--shadow-sm)] cursor-pointer ${
+                  className={`group relative rounded-[4px] overflow-hidden bg-black border border-[var(--border-subtle)] shadow-[var(--shadow-sm)] cursor-pointer ${
                     useTall ? "row-span-2" : ""
                   }`}
                 >
@@ -115,8 +118,8 @@ export function MobileSearch({
 
                   <div className="absolute top-2 left-2 right-2 flex items-center justify-between gap-1.5 z-10">
                     <span className="px-1.5 py-0.5 rounded-full bg-black/45 backdrop-blur-md border border-white/15 text-[8.5px] font-bold tracking-wider uppercase text-white inline-flex items-center gap-1">
-                      {item.isReel && <Icon name="play" size={8} className="text-[#ffa3aa]" />}
-                      <span>{item.isReel ? item.duration : item.type}</span>
+                      <Icon name="play" size={8} className="text-[#ffa3aa]" />
+                      <span>{item.duration}</span>
                     </span>
 
                     {toggle && (
@@ -148,12 +151,21 @@ export function MobileSearch({
                       </h2>
                     </div>
 
-                    <span
-                      aria-hidden="true"
-                      className="w-5 h-5 rounded-full bg-black/40 backdrop-blur-md border border-white/25 text-white grid place-items-center shrink-0"
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onProperty();
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") e.stopPropagation();
+                      }}
+                      aria-label={`Open ${item.title} property page`}
+                      title="Open property page"
+                      className="w-5 h-5 rounded-full bg-black/40 hover:bg-[var(--accent-fill)] backdrop-blur-md border border-white/25 hover:border-transparent text-white grid place-items-center shrink-0 cursor-pointer rv-pressable transition"
                     >
                       <Icon name="chevron" size={12} />
-                    </span>
+                    </button>
                   </div>
                 </article>
               );
@@ -162,13 +174,27 @@ export function MobileSearch({
 
           {loading && (
             <div className="grid grid-cols-2 gap-2" aria-label="Loading more explore items">
-              <div className="h-[184px] rv-skeleton rounded-[8px]" />
-              <div className="h-[184px] rv-skeleton rounded-[8px]" />
+              <div className="h-[184px] rv-skeleton rounded-[4px]" />
+              <div className="h-[184px] rv-skeleton rounded-[4px]" />
             </div>
           )}
 
           {isInfinite && <div ref={sentinelRef} className="h-4" aria-hidden="true" />}
         </div>
+      )}
+
+      {sliderIndex !== null && (
+        <FeedReelsSlider
+          posts={SEARCH_VIDEO_POSTS}
+          initialIndex={sliderIndex}
+          likedIds={likedIds}
+          onToggleLike={toggleLike}
+          saved={saved ?? EMPTY_SAVED}
+          toggle={toggle ?? NOOP_TOGGLE}
+          onProject={onProperty}
+          onClose={() => setSliderIndex(null)}
+          ctaLabel="View Property"
+        />
       )}
     </section>
   );

@@ -115,7 +115,7 @@ export function DesktopOpportunities({
             </h2>
 
             <div className="mt-5 space-y-3">
-              <div className="p-3.5 rounded-[8px] rv-glass-tile">
+              <div className="p-3.5 rounded-[4px] rv-glass-tile">
                 <div className="flex items-center justify-between text-[12px] font-semibold mb-1.5">
                   <span className="text-[var(--text-secondary)]">Area Registered Comp Avg</span>
                   <strong className="text-[var(--text-primary)] tabular">₹6.75 Cr</strong>
@@ -125,7 +125,7 @@ export function DesktopOpportunities({
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-[8px] bg-[var(--accent-soft)]/50 border border-[var(--accent-border)]">
+              <div className="p-3.5 rounded-[4px] bg-[var(--accent-soft)]/50 border border-[var(--accent-border)]">
                 <div className="flex items-center justify-between text-[12px] font-bold mb-1.5">
                   <span className="text-[var(--accent)]">Verified Direct Offer</span>
                   <strong className="text-[var(--accent)] tabular">
@@ -242,7 +242,7 @@ export function DesktopOpportunities({
                         videoSrc: deal.videoSrc,
                       });
                     }}
-                    className="relative w-28 aspect-[4/3] rounded-[8px] overflow-hidden bg-black shrink-0 border border-white/15 p-0 cursor-pointer"
+                    className="relative w-28 aspect-[4/3] rounded-[4px] overflow-hidden bg-black shrink-0 border border-white/15 p-0 cursor-pointer"
                   >
                     <img
                       src={deal.image}

@@ -190,9 +190,9 @@ export function DesktopPropertyDetail({
               </span>
             </div>
 
-            <div className="mt-4 p-4 rounded-[8px] rv-glass-surface border border-[var(--border-strong)] flex flex-wrap items-center justify-between gap-4">
+            <div className="mt-4 p-4 rounded-[4px] rv-glass-surface border border-[var(--border-strong)] flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <span className="w-11 h-11 rounded-[8px] rv-accent-fill text-white grid place-items-center shadow-[var(--accent-glow)] shrink-0">
+                <span className="w-11 h-11 rounded-[4px] rv-accent-fill text-white grid place-items-center shadow-[var(--accent-glow)] shrink-0">
                   <Icon name="pin" size={20} />
                 </span>
                 <div>

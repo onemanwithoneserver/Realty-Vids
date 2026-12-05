@@ -28,7 +28,7 @@ export function MobileProfileAccount({ onEditLocation }: ProfileAccountProps) {
         {ACCOUNT_DETAILS.map((item) => (
           <div
             key={item.label}
-            className="p-3 rounded-[8px] rv-glass-tile flex items-center justify-between gap-3"
+            className="p-3 rounded-[4px] rv-glass-tile flex items-center justify-between gap-3"
           >
             <span className="ios-label shrink-0">{item.label}</span>
             <strong className="text-[13px] font-bold text-[var(--text-primary)] truncate tabular text-right">

@@ -1,12 +1,19 @@
 import { useMemo, useState } from "react";
-import { m } from "framer-motion";
-import { Icon, PlayButton, RV_SPRING } from "../../components/common";
+import { AnimatePresence, m } from "framer-motion";
+import { Icon, RV_EASE, RV_SPRING } from "../../components/common";
 import {
+  CITY_TIERS,
   DISCOVER_CATALOGUE,
   DISCOVER_CATEGORIES,
   DISCOVER_CITIES,
+  DISCOVER_CITY_HERO,
   DISCOVER_MARKETS,
+  DISCOVER_VIDEO_VIDEOS,
+  FEATURED_MARKET_AD,
+  type CityTier,
   type DiscoverProps,
+  type MarketId,
+  type PropertyCategory,
 } from "./data";
 
 export function MobileDiscover({
@@ -15,50 +22,58 @@ export function MobileDiscover({
   onVideo,
   onProject,
   onProperty,
-  onPrimary,
-  onSecondary,
   onEnquire,
 }: DiscoverProps) {
-  const [category, setCategory] = useState("All Properties");
-  const [market, setMarket] = useState("Primary Market");
-  const [cityId, setCityId] = useState("All");
+  const [market, setMarket] = useState<MarketId>("Primary Market");
+  const [activeTier, setActiveTier] = useState<CityTier>("Tier 1");
+  const [cityId, setCityId] = useState<string>("Mumbai");
+  const [category, setCategory] = useState<PropertyCategory>("All");
+
+  const tierCities = useMemo(
+    () => DISCOVER_CITIES.filter((c) => c.tier === activeTier),
+    [activeTier],
+  );
+  const selectedCity = tierCities.find((c) => c.id === cityId) ?? tierCities[0];
   const isResale = market === "Secondary Market";
-  const activeCity = DISCOVER_CITIES.find((c) => c.id === cityId) ?? DISCOVER_CITIES[0];
+  const heroSet = DISCOVER_CITY_HERO[selectedCity.id] ?? DISCOVER_CITY_HERO.Mumbai;
+  const hero = heroSet[isResale ? "secondary" : "primary"];
+  const videoSrc = isResale ? DISCOVER_VIDEO_VIDEOS.secondary : DISCOVER_VIDEO_VIDEOS.primary;
 
   const filtered = useMemo(() => {
-    const exact = DISCOVER_CATALOGUE.filter((item) => {
+    const exactCity = DISCOVER_CATALOGUE.filter((item) => {
       const mMatch = item.market === market;
-      const cMatch = category === "All Properties" || item.category === category;
-      const cityMatch = cityId === "All" || item.city === cityId;
-      return mMatch && cMatch && cityMatch;
+      const cMatch = category === "All" || item.category === category;
+      return mMatch && cMatch && item.city === selectedCity.id;
     });
-    if (exact.length > 0) return exact;
-    const byCity = DISCOVER_CATALOGUE.filter((item) => cityId === "All" || item.city === cityId);
-    return byCity.length > 0 ? byCity : DISCOVER_CATALOGUE;
-  }, [category, cityId, market]);
+    if (exactCity.length >= 2) return exactCity;
+
+    const byTier = DISCOVER_CATALOGUE.filter((item) => {
+      const cMatch = category === "All" || item.category === category;
+      return cMatch && item.tier === activeTier;
+    });
+    if (byTier.length > 0) {
+      return [...exactCity, ...byTier.filter((item) => !exactCity.some((e) => e.id === item.id))];
+    }
+
+    return DISCOVER_CATALOGUE.filter((item) => item.tier === activeTier);
+  }, [activeTier, category, market, selectedCity.id]);
+
+  const handleSelectTier = (nextTier: CityTier) => {
+    setActiveTier(nextTier);
+    const firstCity = DISCOVER_CITIES.find((c) => c.tier === nextTier);
+    if (firstCity) setCityId(firstCity.id);
+  };
 
   return (
-    <section className="rv-page-mobile">
-      <div className="ios-card p-4 mb-3.5">
-        <div className="flex items-center justify-between gap-2">
-          <div>
-            <span className="ios-eyebrow">Across India · 6 Major Cities</span>
-            <h1 className="ios-large-title text-[28px] mt-0.5">Explore Cities</h1>
-          </div>
-          <button
-            type="button"
-            onClick={isResale ? onSecondary : onPrimary}
-            className="h-9 px-3 rounded-full rv-glass-pill text-[12px] font-bold text-[var(--accent)] inline-flex items-center gap-1 shrink-0 rv-pressable"
-          >
-            <span>{isResale ? "Resale" : "Projects"}</span>
-            <Icon name="arrow" size={14} />
-          </button>
-        </div>
+    <section className="rv-page-mobile space-y-3.5">
+      {/* Compact Header + Unified Market Segmented Control */}
+      <div className="space-y-3">
+        <h1 className="ios-large-title text-[24px] leading-tight">Discover Across India</h1>
 
         <div
-          className="w-full grid grid-cols-2 gap-2 mt-3.5"
+          className="w-full grid grid-cols-2 p-1 rounded-full rv-glass-tile border border-[var(--border-subtle)]"
           role="group"
-          aria-label="Choose market"
+          aria-label="Choose market type"
         >
           {DISCOVER_MARKETS.map((item) => {
             const active = market === item.id;
@@ -68,8 +83,8 @@ export function MobileDiscover({
                 type="button"
                 aria-pressed={active}
                 onClick={() => setMarket(item.id)}
-                className={`relative isolate py-2 px-3 rounded-full text-center transition rv-pressable ${
-                  active ? "text-white border-0" : "rv-glass-pill text-[var(--text-secondary)]"
+                className={`relative isolate h-9 rounded-full text-[12.5px] font-semibold transition rv-pressable ${
+                  active ? "text-white font-bold" : "text-[var(--text-secondary)]"
                 }`}
               >
                 {active && (
@@ -79,82 +94,246 @@ export function MobileDiscover({
                     className="absolute inset-0 z-0 pointer-events-none rounded-full rv-accent-fill"
                   />
                 )}
-                <strong className="relative z-10 block text-[12px] font-bold">{item.id}</strong>
-                <small
-                  className={`relative z-10 block text-[10px] font-medium truncate tabular ${
-                    active ? "text-white/90" : "text-[var(--text-secondary)]"
-                  }`}
-                >
-                  {item.inventoryBadge}
-                </small>
+                <span className="relative z-10">{item.label}</span>
               </button>
             );
           })}
         </div>
       </div>
 
-      <div className="-mx-3 px-3 py-1 flex items-center gap-2.5 overflow-x-auto no-scrollbar">
-        {DISCOVER_CITIES.map((city) => {
-          const active = cityId === city.id;
+      {/* Tier Filter Tabs Only (Compact Width) */}
+      <div className="inline-flex items-center gap-1 p-1 rounded-full rv-glass-tile border border-[var(--border-subtle)]">
+        {CITY_TIERS.map((tier) => {
+          const active = activeTier === tier.id;
           return (
             <button
-              key={city.id}
+              key={tier.id}
               type="button"
-              onClick={() => setCityId(city.id)}
-              className={`relative w-[112px] h-[68px] rounded-[8px] overflow-hidden shrink-0 text-left border transition rv-pressable ${
-                active
-                  ? "border-[var(--accent)] ring-2 ring-[var(--accent)]/35"
-                  : "border-[var(--border-subtle)]"
+              onClick={() => handleSelectTier(tier.id)}
+              className={`relative isolate h-7 px-3 rounded-full text-[11.5px] font-semibold shrink-0 transition rv-pressable ${
+                active ? "text-white font-bold" : "text-[var(--text-secondary)]"
               }`}
             >
-              <img src={city.image} alt={city.label} className="w-full h-full object-cover" />
-              <div
-                className={`absolute inset-0 ${
-                  active
-                    ? "bg-gradient-to-t from-[#881326]/90 via-black/45 to-black/20"
-                    : "bg-gradient-to-t from-black/85 via-black/40 to-black/15"
-                }`}
-              />
-              <div className="absolute inset-x-2 bottom-1.5">
-                <strong className="block text-[12px] font-extrabold text-white leading-tight truncate">
-                  {city.label}
-                </strong>
-                <span className="block text-[9.5px] text-white/80 tabular">{city.avgPrice}</span>
-              </div>
+              {active && (
+                <m.span
+                  layoutId="discover-mobile-tier-tab"
+                  transition={RV_SPRING}
+                  className="absolute inset-0 z-0 pointer-events-none rounded-full rv-accent-fill"
+                />
+              )}
+              <span className="relative z-10">{tier.title}</span>
             </button>
           );
         })}
       </div>
 
-      <div className="mt-3 p-3 rounded-[8px] ios-card flex items-center justify-between gap-2">
-        <div className="min-w-0">
-          <strong className="block text-[13px] font-bold text-[var(--text-primary)] truncate">
-            {activeCity.label} · {activeCity.inventory}
-          </strong>
-          <span className="block text-[11px] text-[var(--text-secondary)] truncate">
-            {activeCity.tagline}
-          </span>
+      {/* Active Tier Cities Only — Compact Width, Image on Top, Content Below */}
+      <AnimatePresence mode="wait">
+        <m.div
+          key={activeTier}
+          initial={{ opacity: 0, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -4 }}
+          transition={{ duration: 0.16, ease: RV_EASE }}
+          className="-mx-3 px-3 flex items-stretch gap-2.5 overflow-x-auto no-scrollbar py-0.5"
+        >
+          {tierCities.map((city) => {
+            const active = selectedCity.id === city.id;
+            return (
+              <button
+                key={city.id}
+                type="button"
+                onClick={() => setCityId(city.id)}
+                className={`w-[144px] shrink-0 ios-card overflow-hidden text-left border transition rv-pressable flex flex-col ${
+                  active
+                    ? "border-[var(--accent)] ring-2 ring-[var(--accent)]/25"
+                    : "border-[var(--border-subtle)]"
+                }`}
+              >
+                <div className="relative h-[82px] w-full overflow-hidden bg-black">
+                  <img
+                    src={city.image}
+                    alt={city.label}
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-black/10 pointer-events-none" />
+                  {active && (
+                    <span
+                      aria-label="Selected"
+                      className="absolute top-1.5 right-1.5 z-20 w-5 h-5 rounded-full rv-accent-fill border border-white/80 text-white grid place-items-center shadow-sm"
+                    >
+                      <Icon name="check" size={11} />
+                    </span>
+                  )}
+                </div>
+                <div className="px-2 py-1.5 flex items-center justify-between gap-1">
+                  <strong
+                    className={`text-[12px] font-extrabold truncate ${
+                      active ? "text-[var(--accent)]" : "text-[var(--text-primary)]"
+                    }`}
+                  >
+                    {city.label}
+                  </strong>
+                  <span className="px-1.5 py-0.5 rounded-full bg-[var(--emerald-soft)] text-[var(--emerald)] text-[9.5px] font-bold tabular shrink-0">
+                    {city.yoyGrowth}
+                  </span>
+                </div>
+              </button>
+            );
+          })}
+        </m.div>
+      </AnimatePresence>
+
+      {/* Sponsored Spotlight + City Metrics Strip + Featured Ad */}
+      <div className="space-y-3">
+        <div
+          onClick={() =>
+            onVideo(isResale ? "property" : "project", "landscape", {
+              title: hero.title,
+              creator: isResale ? "Realty Vids Resale Desk" : "Realty Vids Studios",
+              creatorMeta: `${selectedCity.label} · Sponsored · ${hero.facts}`,
+              poster: hero.image,
+              eyebrow: `SPONSORED · ${selectedCity.label.toUpperCase()}`,
+              videoSrc,
+            })
+          }
+          className="relative h-[196px] rounded-[4px] overflow-hidden bg-black border border-[var(--border-subtle)] shadow-[var(--shadow-sm)]"
+        >
+          <img src={hero.image} alt={hero.title} className="w-full h-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/88 via-black/30 to-black/20" />
+          <div className="absolute top-0 left-0 right-0 flex items-start justify-between gap-2">
+            <span className="px-2.5 py-1 rounded-br-[4px] rv-accent-fill text-[9.5px] font-extrabold tracking-wider uppercase text-white">
+              Sponsored
+            </span>
+            <span className="px-2.5 py-1 rounded-bl-[4px] bg-black/60 backdrop-blur-md border-b border-l border-white/15 text-[9.5px] font-bold uppercase text-white tabular truncate">
+              {hero.location}
+            </span>
+          </div>
+          <div className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-2.5">
+            <div className="min-w-0 flex-1 space-y-0.5">
+              <span className="block text-[9.5px] font-bold uppercase tracking-wider text-[#ffa3aa] truncate">
+                {hero.facts}
+              </span>
+              <strong className="block text-[15px] font-extrabold text-white leading-tight truncate">
+                {hero.title}
+              </strong>
+            </div>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                isResale ? onProperty() : onProject();
+              }}
+              className="btn-ios-primary !w-auto !min-h-[30px] h-[30px] px-3 rounded-[4px] text-[11px] font-bold inline-flex items-center gap-1 shrink-0"
+            >
+              <span>Inspect</span>
+              <Icon name="arrow" size={12} />
+            </button>
+          </div>
         </div>
-        <span className="px-2 py-0.5 rounded-full bg-[var(--emerald-soft)] text-[var(--emerald)] text-[10px] font-bold shrink-0 tabular">
-          {activeCity.yoyGrowth}
-        </span>
+
+        <div className="ios-card p-3 rounded-[4px] space-y-2.5">
+          <div className="flex items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <img
+                src={selectedCity.image}
+                alt={selectedCity.label}
+                className="w-9 h-9 rounded-[4px] object-cover border border-[var(--border-subtle)] shrink-0"
+              />
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <strong className="text-[14px] font-extrabold text-[var(--text-primary)] truncate">
+                    {selectedCity.label}
+                  </strong>
+                  <span className="px-1.5 py-0.5 rounded-[2px] bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[8.5px] font-extrabold uppercase text-[var(--accent)] shrink-0">
+                    {selectedCity.tier}
+                  </span>
+                </div>
+                <span className="block text-[10.5px] text-[var(--text-tertiary)] truncate">
+                  {selectedCity.tagline}
+                </span>
+              </div>
+            </div>
+            <span className="px-2 py-0.5 rounded-full bg-[var(--emerald-soft)] text-[var(--emerald)] text-[10.5px] font-bold tabular shrink-0">
+              {selectedCity.yoyGrowth} YoY
+            </span>
+          </div>
+
+          <div className="p-2.5 rounded-[4px] bg-[var(--bg-subtle)] border border-[var(--border-subtle)] flex items-center justify-between gap-2">
+            <div>
+              <span className="block text-[9px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+                Avg Price · {selectedCity.inventory} Listings
+              </span>
+              <strong className="text-[14.5px] font-extrabold text-[var(--text-primary)] tabular">
+                {selectedCity.avgPrice}
+              </strong>
+            </div>
+            <svg width="72" height="26" viewBox="0 0 96 34" fill="none" aria-hidden="true">
+              <path
+                d="M2 28 C16 26, 24 19, 38 21 C52 23, 62 11, 76 12 C84 12.5, 90 6, 94 4"
+                stroke="#10b981"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+              />
+              <circle cx="94" cy="4" r="3" fill="#10b981" />
+            </svg>
+          </div>
+        </div>
+
+        <div
+          onClick={onProject}
+          className="ios-card p-3 rounded-[4px] border-[var(--accent-border)] bg-gradient-to-r from-[var(--accent-soft)]/30 via-[var(--bg-glass-card)] to-[var(--bg-glass-card)] flex items-center gap-3"
+        >
+          <img
+            src={FEATURED_MARKET_AD.image}
+            alt={FEATURED_MARKET_AD.title}
+            className="w-16 h-16 rounded-[4px] object-cover border border-[var(--border-subtle)] shrink-0"
+          />
+          <div className="min-w-0 flex-1 space-y-0.5">
+            <div className="flex items-center gap-1.5">
+              <span className="px-1.5 py-0.5 rounded-[2px] rv-accent-fill text-white text-[8.5px] font-extrabold tracking-wider uppercase shrink-0">
+                AD
+              </span>
+              <span className="text-[10px] font-semibold text-[var(--text-tertiary)] truncate">
+                {FEATURED_MARKET_AD.subtitle}
+              </span>
+            </div>
+            <strong className="block text-[13.5px] font-extrabold text-[var(--text-primary)] truncate">
+              {FEATURED_MARKET_AD.title}
+            </strong>
+            <div className="pt-1 flex items-center justify-between gap-2">
+              <span className="text-[12px] font-extrabold text-[var(--accent)] tabular">
+                {FEATURED_MARKET_AD.price}
+              </span>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onEnquire();
+                }}
+                className="h-7 px-2.5 rounded-[4px] bg-[var(--emerald-soft)] border border-[var(--emerald)]/35 text-[var(--emerald)] text-[10.5px] font-bold"
+              >
+                {FEATURED_MARKET_AD.cta}
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
 
+      {/* Text-Only Property Categories */}
       <nav
-        aria-label="Property categories"
-        className="-mx-3 px-3 py-1 my-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar"
+        aria-label="Property type"
+        className="-mx-3 px-3 py-0.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar"
       >
         {DISCOVER_CATEGORIES.map((item) => {
-          const active = category === item.label;
+          const active = category === item;
           return (
             <button
-              key={item.label}
+              key={item}
               type="button"
-              onClick={() => setCategory(item.label)}
-              className={`relative isolate min-h-[34px] px-3.5 rounded-full inline-flex items-center gap-1.5 text-[12px] font-semibold shrink-0 transition rv-pressable ${
-                active
-                  ? "text-white font-bold border-0"
-                  : "rv-glass-pill text-[var(--text-secondary)]"
+              onClick={() => setCategory(item)}
+              className={`relative isolate h-8 px-3.5 rounded-full text-[12px] font-semibold shrink-0 transition rv-pressable ${
+                active ? "text-white font-bold" : "rv-glass-pill text-[var(--text-secondary)]"
               }`}
             >
               {active && (
@@ -164,19 +343,18 @@ export function MobileDiscover({
                   className="absolute inset-0 z-0 pointer-events-none rounded-full rv-accent-fill"
                 />
               )}
-              <span className="relative z-10 inline-flex items-center">
-                <Icon name={item.icon} size={16} />
-              </span>
-              <span className="relative z-10">{item.label}</span>
+              <span className="relative z-10">{item}</span>
             </button>
           );
         })}
       </nav>
 
-      <div className="space-y-4 mt-2.5">
+      {/* Clear-Cut Mobile Listings */}
+      <div className="space-y-3.5">
         {filtered.map((item) => {
           const isSaved = saved.has(item.id);
           const detailFn = item.market === "Secondary Market" ? onProperty : onProject;
+
           return (
             <article key={item.id} onClick={detailFn} className="group ios-card overflow-hidden">
               <div className="relative aspect-[16/10] bg-black">
@@ -186,8 +364,10 @@ export function MobileDiscover({
                   loading="lazy"
                   className="w-full h-full object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/25" />
-                <span className="rv-badge-glass absolute top-3 left-3">{item.statusTag}</span>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20" />
+                <span className="absolute top-0 left-0 px-2.5 py-1 rounded-br-[8px] bg-black/60 backdrop-blur-md border-b border-r border-white/15 text-[10px] font-bold text-white">
+                  {item.statusTag}
+                </span>
                 <button
                   type="button"
                   onClick={(e) => {
@@ -195,13 +375,13 @@ export function MobileDiscover({
                     toggle(item.id);
                   }}
                   aria-label="Save"
-                  className={`absolute top-3 right-3 w-9 h-9 rounded-full grid place-items-center backdrop-blur-xl border transition ${
+                  className={`absolute top-1.5 right-1.5 w-8 h-8 rounded-full grid place-items-center backdrop-blur-md border transition ${
                     isSaved
-                      ? "rv-save-fill border-white/60 shadow-[var(--save-glow)]"
-                      : "bg-black/45 border-white/30 text-white"
+                      ? "rv-save-fill border-white/60 text-white"
+                      : "bg-black/45 border-white/25 text-white"
                   }`}
                 >
-                  <Icon name={isSaved ? "bookmarkFilled" : "bookmark"} size={18} />
+                  <Icon name={isSaved ? "bookmarkFilled" : "bookmark"} size={15} />
                 </button>
                 <button
                   type="button"
@@ -220,46 +400,54 @@ export function MobileDiscover({
                       },
                     );
                   }}
-                  className="absolute bottom-3 left-3 h-8 pl-1.5 pr-3 rounded-full bg-black/55 group-hover:bg-[var(--accent-fill)] group-hover:border-transparent group-hover:shadow-[var(--accent-glow)] backdrop-blur-xl border border-white/30 text-white text-[11px] font-semibold inline-flex items-center gap-1.5 transition-all duration-200 tabular"
+                  className="absolute bottom-1.5 left-1.5 h-7 px-2.5 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-white text-[10.5px] font-semibold inline-flex items-center gap-1 tabular"
                 >
-                  <span className="scale-75 -ml-1">
-                    <PlayButton small />
-                  </span>
+                  <Icon name="playTriangle" size={10} />
                   <span>Tour · {item.duration}</span>
                 </button>
               </div>
 
-              <div className="p-4">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="ios-eyebrow">
+              <div className="p-3.5 space-y-1">
+                <div className="flex items-center justify-between gap-2 text-[10.5px] font-semibold text-[var(--text-tertiary)] uppercase tracking-wider">
+                  <span className="truncate">
                     {item.city} · {item.corridor}
                   </span>
-                  <span className="text-[11px] font-bold text-[var(--accent)] tabular">
-                    {item.price}
-                  </span>
+                  <span className="shrink-0">{item.tier}</span>
                 </div>
-                <h2 className="mt-1 font-bold text-[17px] text-[var(--text-primary)]">
-                  {item.title}
-                </h2>
-                <p className="mt-0.5 text-[12px] text-[var(--text-secondary)]">
-                  {item.builderOrSource} · {item.config}
+                <div className="flex items-baseline justify-between gap-2">
+                  <h2 className="font-bold text-[15.5px] text-[var(--text-primary)] truncate">
+                    {item.title}
+                  </h2>
+                  <strong className="text-[14.5px] font-extrabold text-[var(--accent)] tabular shrink-0">
+                    {item.price}
+                  </strong>
+                </div>
+                <p className="text-[12px] text-[var(--text-secondary)] truncate">
+                  {item.config} · {item.builderOrSource}
                 </p>
 
-                <div className="flex items-center justify-between gap-2 mt-3 pt-2.5 border-t border-[var(--border-subtle)]">
+                <div className="flex items-center gap-2 pt-2.5 mt-2 border-t border-[var(--border-subtle)]">
                   <button
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       onEnquire();
                     }}
-                    className="h-8 px-3 rounded-[4px] rv-glass-tile text-[12px] font-bold text-[var(--text-secondary)]"
+                    className="flex-1 h-8 rounded-[4px] bg-[var(--emerald-soft)] border border-[var(--emerald)]/35 text-[var(--emerald)] text-[12px] font-bold"
                   >
                     Enquire
                   </button>
-                  <span className="h-8 px-3 rounded-[4px] rv-glass-tile group-hover:bg-[var(--accent)] group-hover:border-transparent text-[var(--text-primary)] group-hover:text-white group-hover:shadow-[var(--accent-glow)] inline-flex items-center gap-1.5 text-[12px] font-bold transition-all duration-200">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      detailFn();
+                    }}
+                    className="flex-1 btn-ios-primary !min-h-[32px] h-8 rounded-[4px] text-[12px] font-bold inline-flex items-center justify-center gap-1"
+                  >
                     <span>View Details</span>
                     <Icon name="arrow" size={14} />
-                  </span>
+                  </button>
                 </div>
               </div>
             </article>
