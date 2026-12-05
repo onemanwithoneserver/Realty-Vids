@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { FeaturedVideoBanner, Icon } from "../../components/common";
+import { FeaturedVideoBanner, Icon, Modern3DTabIcon } from "../../components/common";
 import {
   OPPORTUNITY_CATEGORIES,
   OPPORTUNITY_COPY,
@@ -28,8 +28,6 @@ export function MobileOpportunities({
 }: OpportunitiesProps) {
   const [activeCategory, setActiveCategory] = useState("Hot Deals");
   const [showAllDeals, setShowAllDeals] = useState(true);
-  const [compareIds, setCompareIds] = useState<string[]>(["deal-01", "deal-02"]);
-  const [showCompare, setShowCompare] = useState(false);
 
   const hero = OPPORTUNITY_COPY[activeCategory] ?? OPPORTUNITY_COPY["Hot Deals"];
 
@@ -38,19 +36,6 @@ export function MobileOpportunities({
     const matches = VERIFIED_DEALS_LEDGER.filter((d) => d.category === activeCategory);
     return matches.length > 0 ? matches : VERIFIED_DEALS_LEDGER;
   }, [activeCategory, showAllDeals]);
-
-  const compareDeals = useMemo(
-    () => VERIFIED_DEALS_LEDGER.filter((d) => compareIds.includes(d.id)),
-    [compareIds],
-  );
-
-  const toggleCompare = (id: string) => {
-    setCompareIds((prev) => {
-      if (prev.includes(id)) return prev.filter((item) => item !== id);
-      if (prev.length >= 3) return [...prev.slice(1), id];
-      return [...prev, id];
-    });
-  };
 
   return (
     <section className="rv-page-mobile">
@@ -81,13 +66,11 @@ export function MobileOpportunities({
                 <circle cx="68" cy="68" r="46" fill="none" stroke="currentColor" strokeWidth="1.4" />
               </svg>
               <span
-                className={`relative z-10 w-7 h-7 rounded-full grid place-items-center ${
-                  isActive
-                    ? "bg-white/20 text-white"
-                    : "rv-glass-tile text-[var(--text-primary)]"
+                className={`relative z-10 w-8 h-8 rounded-[4px] grid place-items-center ${
+                  isActive ? "bg-white/18 border border-white/25" : "rv-glass-tile"
                 }`}
               >
-                <Icon name={cat.icon} size={15} />
+                <Modern3DTabIcon name={cat.icon} active={isActive} size={20} />
               </span>
               <strong
                 className={`relative z-10 block text-[12px] font-extrabold leading-tight ${
@@ -129,106 +112,39 @@ export function MobileOpportunities({
         />
       </div>
 
-      <div className="ios-card p-3.5 mb-3.5 space-y-2.5">
+      <div className="flex items-center justify-between gap-2 mb-3.5">
         <p className="text-[12.5px] font-extrabold text-[var(--text-primary)] leading-snug">
           See the project, understand the advantage, then decide.
         </p>
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setShowAllDeals(true)}
-              className={`h-7 px-2.5 rounded-full text-[11px] font-bold ${
-                showAllDeals
-                  ? "rv-accent-fill text-white border-0"
-                  : "rv-glass-pill text-[var(--text-secondary)]"
-              }`}
-            >
-              All ({VERIFIED_DEALS_LEDGER.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowAllDeals(false)}
-              className={`h-7 px-2.5 rounded-full text-[11px] font-bold ${
-                !showAllDeals
-                  ? "rv-accent-fill text-white border-0"
-                  : "rv-glass-pill text-[var(--text-secondary)]"
-              }`}
-            >
-              {activeCategory}
-            </button>
-          </div>
+        <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
-            onClick={() => setShowCompare((v) => !v)}
-            className={`h-7 px-2.5 rounded-full text-[11px] font-bold inline-flex items-center gap-1 ${
-              showCompare
+            onClick={() => setShowAllDeals(true)}
+            className={`h-7 px-2.5 rounded-full text-[11px] font-bold ${
+              showAllDeals
                 ? "rv-accent-fill text-white border-0"
-                : "rv-glass-pill text-[var(--text-primary)]"
+                : "rv-glass-pill text-[var(--text-secondary)]"
             }`}
           >
-            <Icon name="tune" size={12} />
-            <span>Compare ({compareDeals.length})</span>
+            All
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowAllDeals(false)}
+            className={`h-7 px-2.5 rounded-full text-[11px] font-bold ${
+              !showAllDeals
+                ? "rv-accent-fill text-white border-0"
+                : "rv-glass-pill text-[var(--text-secondary)]"
+            }`}
+          >
+            {activeCategory}
           </button>
         </div>
       </div>
 
-      {showCompare && compareDeals.length > 0 && (
-        <div className="ios-card p-3.5 mb-3.5 border-[var(--accent-border)] space-y-2">
-          <div className="flex items-center justify-between">
-            <strong className="text-[12.5px] font-extrabold text-[var(--text-primary)]">
-              Compare Selected Opportunities
-            </strong>
-            <button
-              type="button"
-              onClick={() => setShowCompare(false)}
-              className="text-[11px] font-bold text-[var(--accent)] bg-transparent border-0 p-0"
-            >
-              Close
-            </button>
-          </div>
-          <div className="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
-            {compareDeals.map((deal) => (
-              <div
-                key={deal.id}
-                className="min-w-[205px] p-3 rounded-[4px] rv-glass-tile shrink-0 space-y-1"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="px-1.5 py-0.5 rounded-[2px] bg-[var(--emerald-soft)] text-[var(--emerald)] text-[10px] font-extrabold tabular">
-                    Score {deal.investmentScore}/100
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => toggleCompare(deal.id)}
-                    className="text-[var(--text-tertiary)] bg-transparent border-0 p-0"
-                    aria-label="Remove"
-                  >
-                    <Icon name="close" size={13} />
-                  </button>
-                </div>
-                <strong className="block text-[13px] font-extrabold text-[var(--text-primary)] line-clamp-1">
-                  {deal.title}
-                </strong>
-                <div className="text-[12.5px] font-extrabold text-[var(--accent)] tabular">
-                  {deal.offerValue}{" "}
-                  <span className="text-[10.5px] text-[var(--text-tertiary)] line-through">
-                    {deal.benchmarkValue}
-                  </span>
-                </div>
-                <div className="text-[10.5px] font-bold text-[var(--emerald)]">
-                  {deal.roiPotential} · {deal.growthIndicator}
-                </div>
-                <div className="text-[10px] text-[var(--text-secondary)]">{deal.demandSignal}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
       <div className="space-y-3.5">
         {filtered.map((deal) => {
           const isSaved = saved.has(deal.id);
-          const isCompared = compareIds.includes(deal.id);
           return (
             <article
               key={deal.id}
@@ -299,76 +215,40 @@ export function MobileOpportunities({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
-                <div className="p-2.5 rounded-[4px] rv-glass-tile">
-                  <span className="block text-[9px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
-                    {deal.benchmarkLabel}
-                  </span>
-                  <strong className="block text-[13px] font-bold text-[var(--text-secondary)] line-through tabular">
-                    {deal.benchmarkValue}
-                  </strong>
-                </div>
-                <div className="p-2.5 rounded-[4px] bg-[var(--accent-soft)]/45 border border-[var(--accent-border)]">
-                  <span className="block text-[9px] font-bold uppercase tracking-wider text-[var(--accent)]">
-                    {deal.offerLabel}
-                  </span>
-                  <strong className="block text-[14px] font-extrabold text-[var(--text-primary)] tabular">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="flex items-baseline gap-1.5">
+                  <strong className="text-[15px] font-extrabold text-[var(--text-primary)] tabular">
                     {deal.offerValue}
                   </strong>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2 text-[11px]">
-                <div className="p-2 rounded-[4px] rv-glass-tile">
-                  <span className="block text-[9px] font-bold uppercase text-[var(--text-tertiary)]">
-                    ROI · Growth
+                  <span className="text-[11px] text-[var(--text-tertiary)] line-through tabular">
+                    {deal.benchmarkValue}
                   </span>
-                  <strong className="block font-extrabold text-[var(--emerald)]">
+                </div>
+                <div className="flex items-center gap-1.5 text-[10.5px] font-bold">
+                  <span className="px-2 py-0.5 rounded-[2px] rv-glass-tile text-[var(--emerald)]">
                     {deal.roiPotential}
-                  </strong>
-                </div>
-                <div className="p-2 rounded-[4px] rv-glass-tile">
-                  <span className="block text-[9px] font-bold uppercase text-[var(--text-tertiary)]">
-                    Market Demand
                   </span>
-                  <strong className="block font-extrabold text-[var(--text-primary)] truncate">
-                    {deal.demandSignal}
-                  </strong>
+                  <span className="px-2 py-0.5 rounded-[2px] rv-glass-tile text-[var(--text-primary)]">
+                    {deal.growthIndicator}
+                  </span>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--border-subtle)]">
+              <div className="flex items-center justify-end gap-1.5 pt-2 border-t border-[var(--border-subtle)]">
                 <button
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
-                    toggleCompare(deal.id);
+                    onEnquire();
                   }}
-                  className={`h-8 px-2.5 rounded-[4px] text-[11px] font-bold inline-flex items-center gap-1 ${
-                    isCompared
-                      ? "bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent-border)]"
-                      : "rv-glass-tile text-[var(--text-secondary)]"
-                  }`}
+                  className="h-8 px-2.5 rounded-[4px] rv-glass-tile text-[11px] font-bold text-[var(--text-secondary)]"
                 >
-                  <Icon name={isCompared ? "check" : "plus"} size={13} />
-                  <span>{isCompared ? "Added" : "Compare"}</span>
+                  Enquire
                 </button>
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onEnquire();
-                    }}
-                    className="h-8 px-2.5 rounded-[4px] rv-glass-tile text-[11px] font-bold text-[var(--text-secondary)]"
-                  >
-                    Dossier
-                  </button>
-                  <span className="h-8 px-3 rounded-[4px] rv-accent-fill text-white inline-flex items-center gap-1 text-[11.5px] font-bold">
-                    <span>View Deal</span>
-                    <Icon name="arrow" size={13} />
-                  </span>
-                </div>
+                <span className="h-8 px-3 rounded-[4px] rv-accent-fill text-white inline-flex items-center gap-1 text-[11.5px] font-bold">
+                  <span>View Deal</span>
+                  <Icon name="arrow" size={13} />
+                </span>
               </div>
             </article>
           );

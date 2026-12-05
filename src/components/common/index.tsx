@@ -27,6 +27,7 @@ import {
 
 export { formatRadiusKm, RV_EASE, RV_SPRING } from "./data";
 export { CloudUploadGlyph, PerimeterRedProgress, ShaderUploadButton } from "./ShaderUploadButton";
+export { Modern3DTabIcon, type Tab3DIconId } from "./ThreeDTabIcon";
 export {
   BrandLogo as Brand,
   GlassReveal,

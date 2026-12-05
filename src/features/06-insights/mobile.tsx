@@ -1,13 +1,12 @@
 import { useMemo, useState } from "react";
 import { m } from "framer-motion";
-import { FeaturedVideoBanner, Icon, RV_SPRING } from "../../components/common";
+import { FeaturedVideoBanner, Icon, Modern3DTabIcon, RV_SPRING } from "../../components/common";
 import {
   INSIGHT_CATEGORIES,
   INSIGHT_CONTENT_FORMATS,
   INSIGHT_CONTRIBUTORS,
   INSIGHT_COPY,
   INSIGHT_LESSONS,
-  INSIGHT_SIGNALS,
   type InsightContentFormat,
   type InsightsProps,
 } from "./data";
@@ -40,7 +39,7 @@ export function MobileInsights({
       if (contentFormat !== "All Formats" && lesson.contentType !== contentFormat) return false;
       if (
         q &&
-        !`${lesson.title} ${lesson.takeaway} ${lesson.topic} ${lesson.contentType} ${lesson.speaker}`
+        !`${lesson.title} ${lesson.topic} ${lesson.contentType} ${lesson.speaker}`
           .toLowerCase()
           .includes(q)
       ) {
@@ -79,13 +78,11 @@ export function MobileInsights({
                 <circle cx="68" cy="68" r="46" fill="none" stroke="currentColor" strokeWidth="1.4" />
               </svg>
               <span
-                className={`relative z-10 w-7 h-7 rounded-full grid place-items-center ${
-                  isActive
-                    ? "bg-white/20 text-white"
-                    : "rv-glass-tile text-[var(--text-primary)]"
+                className={`relative z-10 w-8 h-8 rounded-[4px] grid place-items-center ${
+                  isActive ? "bg-white/18 border border-white/25" : "rv-glass-tile"
                 }`}
               >
-                <Icon name={cat.icon} size={15} />
+                <Modern3DTabIcon name={cat.icon} active={isActive} size={20} />
               </span>
               <strong
                 className={`relative z-10 block text-[12px] font-extrabold leading-tight ${
@@ -126,10 +123,10 @@ export function MobileInsights({
         />
       </div>
 
-      <div className="ios-card p-3.5 mb-3.5 space-y-2.5">
+      <div className="mb-3 space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <span className="ios-eyebrow">Insights Hub</span>
+            <span className="ios-eyebrow">Insights</span>
             <h1 className="font-extrabold text-[17px] text-[var(--text-primary)] leading-tight">
               Your real estate knowledge bank.
             </h1>
@@ -158,7 +155,7 @@ export function MobileInsights({
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search RERA, tax, guides, localities..."
+            placeholder="Search RERA, tax, guides..."
             aria-label="Search insights"
             className="w-full h-9 pl-9 pr-3 rounded-full rv-glass-pill text-[12px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none"
           />
@@ -195,26 +192,6 @@ export function MobileInsights({
         })}
       </div>
 
-      <div className="mb-3 flex items-center justify-between">
-        <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-[#c81e32] dark:text-[#ff7a85]">
-          {savedOnly ? "Saved Resources" : "Build your property fluency"}
-        </span>
-        {(filterByCategory || contentFormat !== "All Formats" || savedOnly || searchQuery) && (
-          <button
-            type="button"
-            onClick={() => {
-              setFilterByCategory(false);
-              setContentFormat("All Formats");
-              setSavedOnly(false);
-              setSearchQuery("");
-            }}
-            className="text-[11px] font-bold text-[var(--accent)] bg-transparent border-0 p-0"
-          >
-            Reset
-          </button>
-        )}
-      </div>
-
       <div className="space-y-3 mb-5">
         {filteredLessons.map((lesson) => {
           const isSaved = saved.has(lesson.id);
@@ -227,7 +204,7 @@ export function MobileInsights({
                     onVideo("education", "landscape", {
                       title: lesson.title,
                       creator: lesson.speaker,
-                      creatorMeta: `${lesson.contentType} · ${lesson.speakerRole}`,
+                      creatorMeta: lesson.contentType,
                       poster: lesson.image,
                       eyebrow: `${lesson.moduleCode} · ${lesson.duration}`,
                       videoSrc: lesson.videoSrc,
@@ -247,12 +224,9 @@ export function MobileInsights({
                 </button>
                 <div className="min-w-0 flex-1">
                   <span className="ios-eyebrow">{lesson.contentType}</span>
-                  <h3 className="mt-0.5 font-extrabold text-[14px] text-[var(--text-primary)] leading-snug">
+                  <h2 className="mt-0.5 font-extrabold text-[14px] text-[var(--text-primary)] leading-snug line-clamp-2">
                     {lesson.title}
-                  </h3>
-                  <p className="mt-1 text-[11px] text-[var(--text-secondary)] line-clamp-2">
-                    {lesson.takeaway}
-                  </p>
+                  </h2>
                 </div>
               </div>
 
@@ -280,7 +254,7 @@ export function MobileInsights({
                       onVideo("education", "landscape", {
                         title: lesson.title,
                         creator: lesson.speaker,
-                        creatorMeta: `${lesson.contentType} · ${lesson.speakerRole}`,
+                        creatorMeta: lesson.contentType,
                         poster: lesson.image,
                         eyebrow: `${lesson.moduleCode} · ${lesson.duration}`,
                         videoSrc: lesson.videoSrc,
@@ -298,72 +272,20 @@ export function MobileInsights({
         })}
       </div>
 
-      <div className="mb-5 space-y-2">
-        <span className="ios-eyebrow">Market Intelligence Dashboard</span>
-        <div className="grid grid-cols-2 gap-2.5">
-          {INSIGHT_SIGNALS.map((signal) => (
-            <button
-              key={signal.num}
-              type="button"
-              onClick={() =>
-                onVideo("education", "landscape", {
-                  title: signal.title,
-                  creator: "Realty Vids Market Desk",
-                  creatorMeta: `${signal.tag} · ${signal.metric}`,
-                  poster: signal.image,
-                  eyebrow: `BRIEF ${signal.num} · ${signal.duration}`,
-                  videoSrc: signal.videoSrc,
-                })
-              }
-              className="ios-card p-3 text-left space-y-1 rv-pressable"
-            >
-              <span className="block text-[9.5px] font-extrabold text-[var(--accent)]">
-                {signal.tag}
-              </span>
-              <strong className="block text-[16px] font-extrabold text-[var(--text-primary)] tabular">
-                {signal.metric}
-              </strong>
-              <span className="block text-[11px] font-semibold text-[var(--text-secondary)] line-clamp-2 leading-snug">
-                {signal.title}
-              </span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="space-y-2.5">
-        <div className="flex items-center justify-between">
-          <span className="ios-eyebrow">Verified Contributors</span>
+      <div className="-mx-4 px-4 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        {INSIGHT_CONTRIBUTORS.map((person) => (
           <button
+            key={person.name}
             type="button"
             onClick={onExpert}
-            className="text-[11.5px] font-bold text-[var(--accent)] bg-transparent border-0 p-0"
+            className="h-9 pl-1.5 pr-3 rounded-full rv-glass-pill inline-flex items-center gap-2 shrink-0 rv-pressable"
           >
-            View All
+            <span className="w-6 h-6 rounded-full rv-accent-fill text-white font-extrabold text-[9px] grid place-items-center">
+              {person.initials}
+            </span>
+            <span className="text-[11.5px] font-bold text-[var(--text-primary)]">{person.name}</span>
           </button>
-        </div>
-        <div className="-mx-4 px-4 flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1">
-          {INSIGHT_CONTRIBUTORS.map((person) => (
-            <button
-              key={person.name}
-              type="button"
-              onClick={onExpert}
-              className="ios-card p-3 min-w-[205px] shrink-0 flex items-center gap-2.5 text-left rv-pressable"
-            >
-              <span className="w-9 h-9 rounded-full rv-accent-fill text-white font-extrabold text-[11px] grid place-items-center shrink-0">
-                {person.initials}
-              </span>
-              <div className="min-w-0 flex-1">
-                <strong className="block text-[12.5px] font-bold text-[var(--text-primary)] truncate">
-                  {person.name}
-                </strong>
-                <span className="block text-[10.5px] text-[var(--text-secondary)] truncate">
-                  {person.role}
-                </span>
-              </div>
-            </button>
-          ))}
-        </div>
+        ))}
       </div>
     </section>
   );

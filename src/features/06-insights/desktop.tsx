@@ -4,6 +4,7 @@ import {
   FeaturedVideoBanner,
   GlassReveal,
   Icon,
+  Modern3DTabIcon,
   RV_EASE,
   RV_SPRING,
 } from "../../components/common";
@@ -13,7 +14,6 @@ import {
   INSIGHT_CONTRIBUTORS,
   INSIGHT_COPY,
   INSIGHT_LESSONS,
-  INSIGHT_SIGNALS,
   type InsightContentFormat,
   type InsightsProps,
 } from "./data";
@@ -47,7 +47,7 @@ export function DesktopInsights({
       if (contentFormat !== "All Formats" && lesson.contentType !== contentFormat) return false;
       if (
         q &&
-        !`${lesson.title} ${lesson.takeaway} ${lesson.topic} ${lesson.contentType} ${lesson.speaker}`
+        !`${lesson.title} ${lesson.topic} ${lesson.contentType} ${lesson.speaker}`
           .toLowerCase()
           .includes(q)
       ) {
@@ -102,13 +102,11 @@ export function DesktopInsights({
               </svg>
 
               <span
-                className={`relative z-10 w-8 h-8 rounded-full grid place-items-center transition ${
-                  isActive
-                    ? "bg-white/20 text-white border border-white/30"
-                    : "rv-glass-tile text-[var(--text-primary)] group-hover:text-[#c81e32] dark:group-hover:text-[#ff7a85]"
+                className={`relative z-10 w-9 h-9 rounded-[4px] grid place-items-center transition ${
+                  isActive ? "bg-white/18 border border-white/30" : "rv-glass-tile"
                 }`}
               >
-                <Icon name={cat.icon} size={17} />
+                <Modern3DTabIcon name={cat.icon} active={isActive} size={23} />
               </span>
 
               <div className="relative z-10">
@@ -159,51 +157,53 @@ export function DesktopInsights({
         />
       </div>
 
-      <div className="ios-card p-5 lg:p-6 mb-7 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="space-y-4 mb-6">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <span className="ios-eyebrow">INSIGHTS · REAL ESTATE ECOSYSTEM HUB</span>
-            <h1 className="ios-section-title text-[26px] lg:text-[28px] mt-0.5">
-              Your real estate knowledge bank.
+            <span className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#c81e32] dark:text-[#ff7a85]">
+              {savedOnly ? "SAVED BOOKMARKS" : "YOUR REAL ESTATE KNOWLEDGE BANK"}
+            </span>
+            <h1 className="ios-section-title text-[26px] mt-0.5">
+              {savedOnly ? "Your saved video lessons" : "Build your property fluency"}
             </h1>
           </div>
 
           <div className="flex items-center gap-2.5 flex-wrap w-full lg:w-auto">
-            <div className="relative flex-1 lg:w-[300px]">
+            <div className="relative flex-1 lg:w-[270px]">
               <Icon
                 name="search"
-                size={17}
+                size={16}
                 className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-tertiary)] pointer-events-none"
               />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search RERA, tax, guides, localities..."
-                aria-label="Search insights knowledge bank"
-                className="w-full h-10 pl-10 pr-4 rounded-full rv-glass-pill text-[13px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none focus:border-[var(--accent-border)]"
+                placeholder="Search RERA, tax, guides..."
+                aria-label="Search insights"
+                className="w-full h-9 pl-9 pr-4 rounded-full rv-glass-pill text-[12.5px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none focus:border-[var(--accent-border)]"
               />
             </div>
 
             <button
               type="button"
               onClick={() => setSavedOnly((v) => !v)}
-              className={`h-10 px-4 rounded-full text-[12.5px] font-bold inline-flex items-center gap-1.5 transition cursor-pointer rv-pressable shrink-0 ${
+              className={`h-9 px-3.5 rounded-full text-[12px] font-bold inline-flex items-center gap-1.5 transition cursor-pointer rv-pressable shrink-0 ${
                 savedOnly
                   ? "rv-save-fill text-white border-0 shadow-[var(--save-glow)]"
                   : "rv-glass-pill text-[var(--text-primary)] hover:border-[var(--save-border)]"
               }`}
             >
-              <Icon name={savedOnly ? "bookmarkFilled" : "bookmark"} size={16} />
+              <Icon name={savedOnly ? "bookmarkFilled" : "bookmark"} size={15} />
               <span>Saved ({savedLessonsCount})</span>
             </button>
           </div>
         </div>
 
         <div
-          className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1"
+          className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5"
           role="tablist"
-          aria-label="Knowledge content formats"
+          aria-label="Knowledge categories"
         >
           {INSIGHT_CONTENT_FORMATS.map((fmt) => {
             const active = contentFormat === fmt;
@@ -237,49 +237,10 @@ export function DesktopInsights({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
-        <div>
-          <span className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#c81e32] dark:text-[#ff7a85]">
-            {savedOnly
-              ? "SAVED RESOURCES & BOOKMARKS"
-              : filterByCategory
-                ? activeCategory.toUpperCase()
-                : contentFormat === "All Formats"
-                  ? "LEARN · FEATURED VIDEOS"
-                  : contentFormat.toUpperCase()}
-          </span>
-          <h2 className="ios-section-title text-[26px] mt-0.5">
-            {savedOnly ? "Your bookmarked video lessons & guides" : "Build your property fluency"}
-          </h2>
-        </div>
-
-        <div className="flex items-center gap-2">
-          {(filterByCategory || contentFormat !== "All Formats" || savedOnly || searchQuery) && (
-            <button
-              type="button"
-              onClick={() => {
-                setFilterByCategory(false);
-                setContentFormat("All Formats");
-                setSavedOnly(false);
-                setSearchQuery("");
-              }}
-              className="h-8 px-3 rounded-full rv-glass-pill text-[11.5px] font-bold text-[var(--accent)] cursor-pointer"
-            >
-              Show All ({INSIGHT_LESSONS.length})
-            </button>
-          )}
-          <span className="text-[12px] font-semibold text-[var(--text-secondary)] px-3 py-1 rounded-full rv-glass-pill tabular">
-            {filteredLessons.length} video resources
-          </span>
-        </div>
-      </div>
-
       {filteredLessons.length === 0 ? (
         <div className="ios-card p-10 text-center mb-8">
-          <p className="text-[15px] font-bold text-[var(--text-primary)]">
-            {savedOnly
-              ? "You haven't bookmarked any insights yet. Tap the bookmark icon on any video lesson."
-              : "No insights match your current search or filter."}
+          <p className="text-[14.5px] font-bold text-[var(--text-primary)]">
+            No video insights match your current filter.
           </p>
           <button
             type="button"
@@ -289,36 +250,35 @@ export function DesktopInsights({
               setSavedOnly(false);
               setSearchQuery("");
             }}
-            className="mt-3 h-9 px-4 rounded-full rv-accent-fill text-white text-[12.5px] font-bold cursor-pointer"
+            className="mt-3 h-9 px-4 rounded-full rv-accent-fill text-white text-[12px] font-bold cursor-pointer"
           >
-            Browse All Insights
+            Show All Videos
           </button>
         </div>
       ) : (
-        <GlassReveal className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 mb-9 rv-stagger">
+        <GlassReveal className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8 rv-stagger">
           {filteredLessons.map((lesson) => {
             const isSaved = saved.has(lesson.id);
             return (
               <m.article
                 key={lesson.id}
                 whileHover={reduceMotion ? undefined : { y: -4 }}
-                transition={{ duration: 0.22, ease: RV_EASE }}
+                transition={{ duration: 0.2, ease: RV_EASE }}
                 className="group ios-card ios-card-interactive overflow-hidden flex flex-col justify-between"
               >
                 <div>
-                  <button
-                    type="button"
+                  <div
                     onClick={() =>
                       onVideo("education", "landscape", {
                         title: lesson.title,
                         creator: lesson.speaker,
-                        creatorMeta: `${lesson.contentType} · ${lesson.speakerRole}`,
+                        creatorMeta: lesson.contentType,
                         poster: lesson.image,
                         eyebrow: `${lesson.moduleCode} · ${lesson.duration}`,
                         videoSrc: lesson.videoSrc,
                       })
                     }
-                    className="relative w-full aspect-[16/10] bg-black overflow-hidden p-0 border-0 block text-left cursor-pointer"
+                    className="relative aspect-[16/10] bg-black overflow-hidden cursor-pointer"
                   >
                     <img
                       src={lesson.image}
@@ -327,74 +287,78 @@ export function DesktopInsights({
                       className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/78 via-transparent to-black/28" />
+
                     <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-[2px] bg-black/68 backdrop-blur-md border border-white/18 text-white text-[10px] font-extrabold tracking-wider uppercase">
                       {lesson.moduleCode}
                     </span>
-                    <span className="absolute inset-0 grid place-items-center pointer-events-none">
-                      <span className="w-11 h-11 rounded-full bg-black/45 backdrop-blur-md border border-white/40 group-hover:bg-[#c81e32] group-hover:border-white/80 group-hover:scale-110 text-white grid place-items-center transition-all duration-200 shadow-lg">
-                        <Icon name="playTriangle" size={22} />
-                      </span>
-                    </span>
-                    <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] bg-black/75 border border-white/15 text-white text-[10.5px] font-bold tabular">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#c81e32]" />
-                      {lesson.duration}
-                    </span>
-                  </button>
 
-                  <div className="p-4">
-                    <span className="ios-eyebrow">{lesson.contentType}</span>
-                    <h3 className="mt-1 font-extrabold text-[15.5px] leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors line-clamp-2">
-                      {lesson.title}
-                    </h3>
-                    <p className="mt-1.5 text-[12px] text-[var(--text-secondary)] leading-relaxed line-clamp-2">
-                      {lesson.takeaway}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="px-4 pb-3.5 pt-2.5 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
-                  <button
-                    type="button"
-                    onClick={onExpert}
-                    className="text-left bg-transparent border-0 p-0 min-w-0 cursor-pointer"
-                  >
-                    <strong className="block text-[12px] font-bold text-[var(--text-primary)] truncate">
-                      {lesson.speaker}
-                    </strong>
-                    <span className="block text-[10.5px] text-[var(--text-tertiary)] truncate">
-                      {lesson.speakerRole}
-                    </span>
-                  </button>
-
-                  <div className="flex items-center gap-1.5 shrink-0">
                     <button
                       type="button"
-                      onClick={() => toggle(lesson.id)}
-                      aria-label={isSaved ? "Remove bookmark" : "Bookmark insight"}
-                      className={`rv-save-pill w-8 h-8 rounded-full grid place-items-center rv-pressable cursor-pointer ${
-                        isSaved ? "is-saved" : ""
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggle(lesson.id);
+                      }}
+                      aria-label={isSaved ? "Remove bookmark" : "Bookmark"}
+                      className={`absolute top-2.5 right-2.5 w-8 h-8 rounded-full grid place-items-center backdrop-blur-md border transition cursor-pointer ${
+                        isSaved
+                          ? "rv-save-fill text-white border-white/60"
+                          : "bg-black/50 border-white/25 text-white hover:bg-black/75"
                       }`}
                     >
                       <Icon name={isSaved ? "bookmarkFilled" : "bookmark"} size={15} />
                     </button>
-                    <button
-                      type="button"
+
+                    <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] bg-black/75 border border-white/15 text-white text-[10.5px] font-bold tabular">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#c81e32]" />
+                      {lesson.duration}
+                    </span>
+                  </div>
+
+                  <div className="p-3.5">
+                    <span className="ios-eyebrow">{lesson.contentType}</span>
+                    <h2
                       onClick={() =>
                         onVideo("education", "landscape", {
                           title: lesson.title,
                           creator: lesson.speaker,
-                          creatorMeta: `${lesson.contentType} · ${lesson.speakerRole}`,
+                          creatorMeta: lesson.contentType,
                           poster: lesson.image,
                           eyebrow: `${lesson.moduleCode} · ${lesson.duration}`,
                           videoSrc: lesson.videoSrc,
                         })
                       }
-                      className="h-8 px-2.5 rounded-[4px] rv-glass-tile group-hover:bg-[var(--accent)] group-hover:border-transparent text-[var(--text-primary)] group-hover:text-white text-[11.5px] font-bold inline-flex items-center gap-1 transition-all duration-200 cursor-pointer"
+                      className="mt-1 font-extrabold text-[15px] leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors line-clamp-2 cursor-pointer"
                     >
-                      <span>Watch</span>
-                      <Icon name="arrow" size={13} />
-                    </button>
+                      {lesson.title}
+                    </h2>
                   </div>
+                </div>
+
+                <div className="px-3.5 pb-3 pt-2.5 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={onExpert}
+                    className="text-left bg-transparent border-0 p-0 text-[12px] font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] truncate cursor-pointer"
+                  >
+                    {lesson.speaker}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onVideo("education", "landscape", {
+                        title: lesson.title,
+                        creator: lesson.speaker,
+                        creatorMeta: lesson.contentType,
+                        poster: lesson.image,
+                        eyebrow: `${lesson.moduleCode} · ${lesson.duration}`,
+                        videoSrc: lesson.videoSrc,
+                      })
+                    }
+                    className="h-7 px-2.5 rounded-[4px] rv-glass-tile group-hover:bg-[var(--accent)] group-hover:border-transparent text-[var(--text-primary)] group-hover:text-white text-[11px] font-bold inline-flex items-center gap-1 transition-all cursor-pointer shrink-0"
+                  >
+                    <Icon name="playTriangle" size={13} />
+                    <span>Watch</span>
+                  </button>
                 </div>
               </m.article>
             );
@@ -402,106 +366,27 @@ export function DesktopInsights({
         </GlassReveal>
       )}
 
-      <GlassReveal className="ios-card p-6 mb-8">
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-          <div>
-            <span className="ios-eyebrow">LIVE MACRO &amp; POLICY TELEMETRY</span>
-            <h2 className="ios-section-title text-[22px] mt-0.5">Market Intelligence Dashboard</h2>
-          </div>
-          <span className="rv-badge-verified !py-1.5 !px-3.5 !text-[11.5px]">
-            <Icon name="verified" size={15} />
-            Updated Quarterly · Video Briefings Attached
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {INSIGHT_SIGNALS.map((signal) => (
-            <button
-              key={signal.num}
-              type="button"
-              onClick={() =>
-                onVideo("education", "landscape", {
-                  title: signal.title,
-                  creator: "Realty Vids Market Desk",
-                  creatorMeta: `${signal.tag} · ${signal.metric}`,
-                  poster: signal.image,
-                  eyebrow: `MARKET BRIEF ${signal.num} · ${signal.duration}`,
-                  videoSrc: signal.videoSrc,
-                })
-              }
-              className="group p-4 rounded-[4px] rv-glass-tile hover:border-[var(--accent-border)] text-left flex flex-col justify-between gap-3 transition cursor-pointer rv-pressable"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-extrabold tracking-wider text-[var(--accent)]">
-                    {signal.num} · {signal.tag}
-                  </span>
-                  <span className="px-1.5 py-0.5 rounded-[2px] bg-[var(--emerald-soft)] text-[var(--emerald)] text-[10px] font-bold">
-                    {signal.delta}
-                  </span>
-                </div>
-                <strong className="block mt-2 text-[22px] font-extrabold text-[var(--text-primary)] tracking-tight tabular">
-                  {signal.metric}
-                </strong>
-                <h3 className="mt-1 text-[14px] font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors leading-snug">
-                  {signal.title}
-                </h3>
-                <p className="mt-1 text-[11.5px] text-[var(--text-secondary)] leading-relaxed line-clamp-2">
-                  {signal.detail}
-                </p>
-              </div>
-              <span className="inline-flex items-center gap-1.5 text-[11.5px] font-bold text-[#c81e32] dark:text-[#ff7a85]">
-                <Icon name="play" size={15} />
-                <span>Watch {signal.duration} Brief</span>
-              </span>
-            </button>
-          ))}
-        </div>
-      </GlassReveal>
-
-      <GlassReveal className="ios-card p-6">
-        <div className="flex items-center justify-between gap-4 mb-4">
-          <div>
-            <span className="ios-eyebrow">Verified Contributors</span>
-            <h2 className="ios-section-title text-[20px] mt-0.5">Independent Market Voices</h2>
-          </div>
-          <button
-            type="button"
-            onClick={onExpert}
-            className="h-9 px-3.5 rounded-full rv-glass-pill text-[12px] font-bold text-[var(--accent)] inline-flex items-center gap-1.5 rv-pressable cursor-pointer"
-          >
-            <span>All Contributors</span>
-            <Icon name="arrow" size={15} />
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <span className="ios-eyebrow">Verified Experts</span>
+        <div className="flex flex-wrap items-center gap-2.5">
           {INSIGHT_CONTRIBUTORS.map((person) => (
             <button
               key={person.name}
               type="button"
               onClick={onExpert}
-              className="group p-4 rounded-[4px] rv-glass-tile hover:border-[var(--accent-border)] flex items-center gap-3.5 text-left transition rv-pressable cursor-pointer"
+              className="h-10 pl-1.5 pr-3.5 rounded-full rv-glass-pill hover:border-[var(--accent-border)] inline-flex items-center gap-2 transition cursor-pointer rv-pressable"
             >
-              <span className="w-11 h-11 rounded-full rv-accent-fill text-white font-extrabold text-[13px] grid place-items-center shrink-0">
+              <span className="w-7 h-7 rounded-full rv-accent-fill text-white font-extrabold text-[10px] grid place-items-center">
                 {person.initials}
               </span>
-              <div className="min-w-0 flex-1">
-                <strong className="block text-[14px] font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors truncate">
-                  {person.name}
-                </strong>
-                <span className="block text-[11px] font-semibold text-[var(--text-secondary)] truncate">
-                  {person.role}
-                </span>
-                <small className="block text-[10px] text-[var(--text-tertiary)] truncate mt-0.5">
-                  {person.focus}
-                </small>
-              </div>
-              <Icon name="chevron" size={16} className="text-[var(--text-tertiary)] shrink-0" />
+              <span className="text-[12px] font-bold text-[var(--text-primary)]">{person.name}</span>
+              <span className="text-[11px] text-[var(--text-tertiary)] hidden sm:inline">
+                · {person.role}
+              </span>
             </button>
           ))}
         </div>
-      </GlassReveal>
+      </div>
     </section>
   );
 }
