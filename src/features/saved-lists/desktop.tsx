@@ -74,11 +74,10 @@ function AtelierPresetSelect({
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
-        className={`w-full h-11 px-4 rounded-[4px] bg-[var(--bg-glass-tile)] flex items-center justify-between gap-2.5 text-left transition cursor-pointer ${
-          open
+        className={`w-full h-11 px-4 rounded-[4px] bg-[var(--bg-glass-tile)] flex items-center justify-between gap-2.5 text-left transition cursor-pointer ${open
             ? "border-[#c81e32] shadow-[0_0_0_3px_rgba(200,30,50,0.14)]"
             : "border border-[var(--border-strong)] hover:border-[#c81e32]/55"
-        }`}
+          }`}
       >
         <span className="inline-flex items-center gap-2.5 min-w-0">
           <span className="w-6 h-6 rounded-[4px] bg-[#c81e32]/12 text-[#c81e32] grid place-items-center shrink-0">
@@ -91,9 +90,8 @@ function AtelierPresetSelect({
         <Icon
           name="chevron"
           size={15}
-          className={`text-[var(--text-tertiary)] shrink-0 transition-transform duration-200 ${
-            open ? "-rotate-90 text-[var(--accent)]" : "rotate-90"
-          }`}
+          className={`text-[var(--text-tertiary)] shrink-0 transition-transform duration-200 ${open ? "-rotate-90 text-[var(--accent)]" : "rotate-90"
+            }`}
         />
       </button>
 
@@ -119,11 +117,10 @@ function AtelierPresetSelect({
                     onSelect(preset.id);
                     setOpen(false);
                   }}
-                  className={`w-full px-3 py-2 rounded-[4px] text-[12.5px] flex items-center justify-between gap-2 text-left transition cursor-pointer ${
-                    active
+                  className={`w-full px-3 py-2 rounded-[4px] text-[12.5px] flex items-center justify-between gap-2 text-left transition cursor-pointer ${active
                       ? "bg-[var(--accent-soft)] text-[var(--accent)] font-bold"
                       : "text-[var(--text-primary)] hover:bg-[var(--bg-chip-hover)] font-medium"
-                  }`}
+                    }`}
                 >
                   <span className="truncate">{preset.label}</span>
                   {active && <Icon name="check" size={14} className="shrink-0" />}
@@ -154,22 +151,20 @@ function AtelierSwitch({
       role="switch"
       aria-checked={checked}
       onClick={onToggle}
-      className={`w-full px-4 py-3.5 rounded-[4px] border flex items-center justify-between gap-4 text-left transition cursor-pointer ${
-        checked
+      className={`w-full px-4 py-3.5 rounded-[4px] border flex items-center justify-between gap-4 text-left transition cursor-pointer ${checked
           ? "bg-gradient-to-r from-[#c81e32]/10 via-[#c81e32]/5 to-transparent border-[#c81e32]/40 shadow-[0_6px_18px_rgba(200,30,50,0.08)]"
           : "rv-glass-tile border-[var(--border-subtle)] hover:border-[var(--border-strong)]"
-      }`}
+        }`}
     >
       <div className="min-w-0">
         <strong className="block text-[13px] font-bold text-[var(--text-primary)]">{label}</strong>
         <span className="block text-[11.5px] text-[var(--text-secondary)] mt-0.5">{hint}</span>
       </div>
       <span
-        className={`w-10 h-6 rounded-full p-0.5 transition-all shrink-0 flex items-center ${
-          checked
+        className={`w-10 h-6 rounded-full p-0.5 transition-all shrink-0 flex items-center ${checked
             ? "bg-gradient-to-r from-[#8f0d1e] via-[#c81e32] to-[#e11d48] justify-end shadow-[0_3px_12px_rgba(200,30,50,0.34)]"
             : "bg-[var(--bg-chip-hover)] justify-start"
-        }`}
+          }`}
       >
         <span className="w-5 h-5 rounded-full bg-white shadow-sm" />
       </span>
@@ -197,7 +192,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
     const vid = previewVideoRef.current;
     if (!vid) return;
     if (vid.paused) {
-      vid.play().catch(() => {});
+      vid.play().catch(() => { });
       setPaused(false);
     } else {
       vid.pause();
@@ -212,7 +207,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
       try {
         vid.currentTime = sec;
         window.setTimeout(() => flow.updateCapturedPoster(vid), 180);
-      } catch {}
+      } catch { }
     }
   };
 
@@ -244,7 +239,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.28, ease: RV_EASE }}
-            className="max-w-[920px] mx-auto pt-4 lg:pt-8 pb-16 space-y-8"
+            className="max-w-[920px] mx-auto pt-4 pb-8 space-y-8"
           >
             <header className="text-center space-y-2.5 max-w-[580px] mx-auto">
               <span className="inline-flex items-center gap-2 text-[10.5px] font-bold uppercase tracking-[0.22em] text-[var(--accent)]">
@@ -255,10 +250,6 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
               <h1 className="text-[34px] lg:text-[42px] font-extrabold tracking-[-0.03em] text-[var(--text-primary)] leading-[1.08]">
                 Upload a Property Film
               </h1>
-              <p className="text-[14px] text-[var(--text-secondary)] leading-relaxed">
-                Drop a vertical reel or widescreen architectural walkthrough. Details, full property
-                address, and release controls unfold step by step.
-              </p>
             </header>
 
             <div
@@ -291,61 +282,54 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                 setDragging(false);
                 flow.handleVideoPick(e.dataTransfer.files?.[0]);
               }}
-              className={`group relative overflow-hidden rounded-[4px] ios-card min-h-[420px] p-8 lg:p-12 flex flex-col items-center justify-center text-center transition-all duration-300 cursor-pointer ${
-                dragging
+              className={`group relative overflow-hidden rounded-[4px] ios-card min-h-[420px] p-8 lg:p-12 flex flex-col items-center justify-center text-center transition-all duration-300 cursor-pointer ${dragging
                   ? "border-[#c81e32] shadow-[0_0_0_4px_rgba(200,30,50,0.16),var(--shadow-xl)] scale-[1.005]"
                   : "border-[var(--border-strong)] hover:border-[var(--accent-border)] hover:shadow-[var(--shadow-xl)]"
-              }`}
+                }`}
             >
               <div
                 aria-hidden="true"
-                className={`pointer-events-none absolute inset-0 transition-opacity duration-500 bg-[radial-gradient(circle_at_50%_0%,rgba(200,30,50,0.16),transparent_62%)] ${
-                  dragging ? "opacity-100" : "opacity-45 group-hover:opacity-80"
-                }`}
+                className={`pointer-events-none absolute inset-0 transition-opacity duration-500 bg-[radial-gradient(circle_at_50%_0%,rgba(200,30,50,0.16),transparent_62%)] ${dragging ? "opacity-100" : "opacity-45 group-hover:opacity-80"
+                  }`}
               />
 
               <span
                 aria-hidden="true"
-                className={`pointer-events-none absolute top-4 left-4 w-5 h-5 border-t-2 border-l-2 rounded-tl-[2px] transition-colors ${
-                  dragging
+                className={`pointer-events-none absolute top-4 left-4 w-5 h-5 border-t-2 border-l-2 rounded-tl-[2px] transition-colors ${dragging
                     ? "border-[#c81e32]"
                     : "border-[var(--border-strong)] group-hover:border-[#c81e32]"
-                }`}
+                  }`}
               />
               <span
                 aria-hidden="true"
-                className={`pointer-events-none absolute top-4 right-4 w-5 h-5 border-t-2 border-r-2 rounded-tr-[2px] transition-colors ${
-                  dragging
+                className={`pointer-events-none absolute top-4 right-4 w-5 h-5 border-t-2 border-r-2 rounded-tr-[2px] transition-colors ${dragging
                     ? "border-[#c81e32]"
                     : "border-[var(--border-strong)] group-hover:border-[#c81e32]"
-                }`}
+                  }`}
               />
               <span
                 aria-hidden="true"
-                className={`pointer-events-none absolute bottom-4 left-4 w-5 h-5 border-b-2 border-l-2 rounded-bl-[2px] transition-colors ${
-                  dragging
+                className={`pointer-events-none absolute bottom-4 left-4 w-5 h-5 border-b-2 border-l-2 rounded-bl-[2px] transition-colors ${dragging
                     ? "border-[#c81e32]"
                     : "border-[var(--border-strong)] group-hover:border-[#c81e32]"
-                }`}
+                  }`}
               />
               <span
                 aria-hidden="true"
-                className={`pointer-events-none absolute bottom-4 right-4 w-5 h-5 border-b-2 border-r-2 rounded-br-[2px] transition-colors ${
-                  dragging
+                className={`pointer-events-none absolute bottom-4 right-4 w-5 h-5 border-b-2 border-r-2 rounded-br-[2px] transition-colors ${dragging
                     ? "border-[#c81e32]"
                     : "border-[var(--border-strong)] group-hover:border-[#c81e32]"
-                }`}
+                  }`}
               />
 
               <div className="relative z-10 flex flex-col items-center max-w-[460px]">
                 <m.div
                   animate={dragging ? { y: -6, scale: 1.06 } : { y: 0, scale: 1 }}
                   transition={{ duration: 0.22, ease: RV_EASE }}
-                  className={`w-20 h-20 rounded-full grid place-items-center mb-6 border transition-all duration-300 ${
-                    dragging
+                  className={`w-20 h-20 rounded-full grid place-items-center mb-6 border transition-all duration-300 ${dragging
                       ? "bg-gradient-to-br from-[#ff2e4c] via-[#c81e32] to-[#8f0d1e] text-white border-transparent shadow-[0_12px_32px_rgba(200,30,50,0.42)]"
                       : "rv-glass-tile border-[var(--border-strong)] text-[#c81e32] group-hover:border-[var(--accent-border)] shadow-[var(--shadow-md)]"
-                  }`}
+                    }`}
                 >
                   <DropzoneFilmIcon size={30} />
                 </m.div>
@@ -353,10 +337,6 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                 <h2 className="text-[22px] font-extrabold tracking-[-0.02em] text-[var(--text-primary)]">
                   {dragging ? "Release to upload your film" : "Drag & drop your video here"}
                 </h2>
-                <p className="text-[13.5px] text-[var(--text-secondary)] mt-2 leading-relaxed">
-                  Your video stays private until you complete the guided steps and publish.
-                </p>
-
                 <div className="mt-7">
                   <ShaderUploadButton asSpan label="Upload Video File" />
                 </div>
@@ -440,9 +420,8 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                   loop
                   muted
                   playsInline
-                  className={`w-full object-cover ${
-                    isVertical ? "aspect-[9/16] max-h-[360px]" : "aspect-video"
-                  }`}
+                  className={`w-full object-cover ${isVertical ? "aspect-[9/16] max-h-[360px]" : "aspect-video"
+                    }`}
                 />
               </div>
 
@@ -515,47 +494,42 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                     return (
                       <li
                         key={item.code}
-                        className={`flex items-start ${
-                          idx < UPLOAD_STEPS.length - 1 ? "flex-1" : "shrink-0"
-                        }`}
+                        className={`flex items-start ${idx < UPLOAD_STEPS.length - 1 ? "flex-1" : "shrink-0"
+                          }`}
                       >
                         <button
                           type="button"
                           disabled={!unlocked}
                           onClick={() => flow.selectStep(item.step)}
-                          className={`group flex flex-col items-center text-center gap-2 shrink-0 min-w-[104px] bg-transparent border-0 p-0 ${
-                            unlocked ? "cursor-pointer" : "cursor-not-allowed"
-                          }`}
+                          className={`group flex flex-col items-center text-center gap-2 shrink-0 min-w-[104px] bg-transparent border-0 p-0 ${unlocked ? "cursor-pointer" : "cursor-not-allowed"
+                            }`}
                         >
                           <span
-                            className={`w-10 h-10 rounded-full text-[13px] font-extrabold grid place-items-center tabular transition-all duration-200 ${
-                              done
+                            className={`w-10 h-10 rounded-full text-[13px] font-extrabold grid place-items-center tabular transition-all duration-200 ${done
                                 ? "bg-[#10b981] text-white shadow-[0_6px_16px_rgba(16,185,129,0.34)] ring-4 ring-[#10b981]/15 group-hover:scale-105"
                                 : active
                                   ? "bg-[#c81e32] text-white shadow-[0_6px_18px_rgba(200,30,50,0.38)] ring-4 ring-[#c81e32]/20"
                                   : "bg-[#e2e8f0] dark:bg-white/10 text-[#64748b] dark:text-[#94a3b8] border border-[#cbd5e1] dark:border-white/15"
-                            }`}
+                              }`}
                           >
                             {done ? <Icon name="check" size={17} /> : item.code}
                           </span>
                           <div className="space-y-0.5">
                             <span
-                              className={`block text-[9.5px] font-bold uppercase tracking-[0.14em] ${
-                                done
+                              className={`block text-[9.5px] font-bold uppercase tracking-[0.14em] ${done
                                   ? "text-[#0d7a3e] dark:text-[#34d399]"
                                   : active
                                     ? "text-[#c81e32] dark:text-[#ff7a85]"
                                     : "text-[var(--text-tertiary)]"
-                              }`}
+                                }`}
                             >
                               Step {idx + 1}
                             </span>
                             <span
-                              className={`block text-[12.5px] font-bold whitespace-nowrap ${
-                                done || active
+                              className={`block text-[12.5px] font-bold whitespace-nowrap ${done || active
                                   ? "text-[var(--text-primary)]"
                                   : "text-[var(--text-tertiary)]"
-                              }`}
+                                }`}
                             >
                               {item.label}
                             </span>
@@ -568,13 +542,12 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                             className="flex-1 h-[2px] mt-5 mx-2 rounded-full bg-[#e2e8f0] dark:bg-white/10 overflow-hidden"
                           >
                             <div
-                              className={`h-full rounded-full transition-all duration-300 ${
-                                connectorCompleted
+                              className={`h-full rounded-full transition-all duration-300 ${connectorCompleted
                                   ? "w-full bg-[#10b981]"
                                   : active
                                     ? "w-1/2 bg-[#c81e32]/55"
                                     : "w-0"
-                              }`}
+                                }`}
                             />
                           </div>
                         )}
@@ -604,9 +577,8 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                         const v = e.currentTarget;
                         flow.handleVideoMetadata(v.duration, v.videoWidth, v.videoHeight, v);
                       }}
-                      className={`w-full object-cover cursor-pointer transition-all duration-300 ${
-                        isVertical ? "aspect-[9/16] max-h-[420px]" : "aspect-video"
-                      }`}
+                      className={`w-full object-cover cursor-pointer transition-all duration-300 ${isVertical ? "aspect-[9/16] max-h-[420px]" : "aspect-video"
+                        }`}
                     />
 
                     <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 pointer-events-none">
@@ -694,11 +666,10 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                     <button
                       type="button"
                       onClick={() => flow.selectStep(1)}
-                      className={`w-full p-3 rounded-[4px] border text-left transition cursor-pointer ${
-                        flow.activeStep === 1
+                      className={`w-full p-3 rounded-[4px] border text-left transition cursor-pointer ${flow.activeStep === 1
                           ? "bg-[var(--accent-soft)] border-[var(--accent-border)]"
                           : "rv-glass-tile border-[var(--border-subtle)] hover:border-[var(--border-strong)]"
-                      }`}
+                        }`}
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--text-tertiary)]">
@@ -724,11 +695,10 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                         transition={{ duration: 0.22, ease: RV_EASE }}
                         type="button"
                         onClick={() => flow.selectStep(2)}
-                        className={`w-full p-3 rounded-[4px] border text-left transition cursor-pointer ${
-                          flow.activeStep === 2
+                        className={`w-full p-3 rounded-[4px] border text-left transition cursor-pointer ${flow.activeStep === 2
                             ? "bg-[var(--accent-soft)] border-[var(--accent-border)]"
                             : "rv-glass-tile border-[var(--border-subtle)] hover:border-[var(--border-strong)]"
-                        }`}
+                          }`}
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--text-tertiary)]">
@@ -754,11 +724,10 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                         transition={{ duration: 0.22, ease: RV_EASE }}
                         type="button"
                         onClick={() => flow.selectStep(3)}
-                        className={`w-full p-3 rounded-[4px] border text-left transition cursor-pointer ${
-                          flow.activeStep === 3
+                        className={`w-full p-3 rounded-[4px] border text-left transition cursor-pointer ${flow.activeStep === 3
                             ? "bg-[var(--accent-soft)] border-[var(--accent-border)]"
                             : "rv-glass-tile border-[var(--border-subtle)] hover:border-[var(--border-strong)]"
-                        }`}
+                          }`}
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--text-tertiary)]">
@@ -781,11 +750,10 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                         transition={{ duration: 0.22, ease: RV_EASE }}
                         type="button"
                         onClick={() => flow.selectStep(4)}
-                        className={`w-full p-3 rounded-[4px] border text-left transition cursor-pointer ${
-                          flow.activeStep === 4
+                        className={`w-full p-3 rounded-[4px] border text-left transition cursor-pointer ${flow.activeStep === 4
                             ? "bg-[var(--accent-soft)] border-[var(--accent-border)]"
                             : "rv-glass-tile border-[var(--border-subtle)] hover:border-[var(--border-strong)]"
-                        }`}
+                          }`}
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--text-tertiary)]">
@@ -848,28 +816,25 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                               key={fmt.id}
                               type="button"
                               onClick={() => flow.setFormat(fmt.id)}
-                              className={`p-4 rounded-[4px] border text-left transition-all cursor-pointer ${
-                                active
+                              className={`p-4 rounded-[4px] border text-left transition-all cursor-pointer ${active
                                   ? "bg-gradient-to-br from-[#c81e32]/14 via-[#c81e32]/6 to-transparent border-[#c81e32] shadow-[0_8px_24px_rgba(200,30,50,0.14)]"
                                   : "rv-glass-tile border-[var(--border-subtle)] hover:border-[#c81e32]/45"
-                              }`}
+                                }`}
                             >
                               <div className="flex items-center justify-between gap-2 mb-2.5">
                                 <span
-                                  className={`w-9 h-9 rounded-[4px] grid place-items-center ${
-                                    active
+                                  className={`w-9 h-9 rounded-[4px] grid place-items-center ${active
                                       ? "bg-gradient-to-br from-[#8f0d1e] via-[#c81e32] to-[#e11d48] text-white shadow-[0_4px_12px_rgba(200,30,50,0.3)]"
                                       : "bg-[var(--bg-chip)] text-[var(--text-primary)]"
-                                  }`}
+                                    }`}
                                 >
                                   <Icon name={fmt.icon} size={18} />
                                 </span>
                                 <span
-                                  className={`text-[10.5px] font-bold uppercase tracking-wider ${
-                                    active
+                                  className={`text-[10.5px] font-bold uppercase tracking-wider ${active
                                       ? "text-[#c81e32] dark:text-[#ff7a85]"
                                       : "text-[var(--text-tertiary)]"
-                                  }`}
+                                    }`}
                                 >
                                   {fmt.aspectLabel}
                                 </span>
@@ -904,7 +869,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                               background: `linear-gradient(90deg, #c81e32 ${Math.round(
                                 ((Math.min(flow.trimEnd, flow.maxTrim) - 5) /
                                   Math.max(1, flow.maxTrim - 5)) *
-                                  100,
+                                100,
                               )}%, rgba(148,163,184,0.22) 0%)`,
                             }}
                             className="w-full h-1.5 rounded-full appearance-none accent-[#c81e32] cursor-pointer"
@@ -929,7 +894,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                               background: `linear-gradient(90deg, #c81e32 ${Math.round(
                                 (Math.min(flow.coverTime, flow.maxTrim) /
                                   Math.max(1, flow.maxTrim)) *
-                                  100,
+                                100,
                               )}%, rgba(148,163,184,0.22) 0%)`,
                             }}
                             className="w-full h-1.5 rounded-full appearance-none accent-[#c81e32] cursor-pointer"
@@ -1044,13 +1009,11 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                                   <button
                                     type="button"
                                     onClick={() => flow.setTopic(ch)}
-                                    className={`h-9 px-4 text-[12.5px] font-bold transition cursor-pointer inline-flex items-center gap-1.5 ${
-                                      isCustom ? "rounded-l-full pr-2.5" : "rounded-full"
-                                    } ${
-                                      active
+                                    className={`h-9 px-4 text-[12.5px] font-bold transition cursor-pointer inline-flex items-center gap-1.5 ${isCustom ? "rounded-l-full pr-2.5" : "rounded-full"
+                                      } ${active
                                         ? "bg-gradient-to-r from-[#8f0d1e] via-[#c81e32] to-[#e11d48] text-white border-0 shadow-[0_6px_16px_rgba(200,30,50,0.28)]"
                                         : "rv-glass-pill text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[#c81e32]/45"
-                                    }`}
+                                      }`}
                                   >
                                     <span>{ch}</span>
                                   </button>
@@ -1059,11 +1022,10 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                                       type="button"
                                       onClick={() => flow.removeCustomChannel(ch)}
                                       aria-label={`Remove custom channel ${ch}`}
-                                      className={`h-9 pr-2.5 pl-1 rounded-r-full transition cursor-pointer grid place-items-center ${
-                                        active
+                                      className={`h-9 pr-2.5 pl-1 rounded-r-full transition cursor-pointer grid place-items-center ${active
                                           ? "bg-[#e11d48] text-white/85 hover:text-white border-0"
                                           : "rv-glass-pill border-l-0 text-[var(--text-tertiary)] hover:text-[#c81e32]"
-                                      }`}
+                                        }`}
                                     >
                                       <Icon name="close" size={12} />
                                     </button>
@@ -1353,18 +1315,16 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                                 key={mode.id}
                                 type="button"
                                 onClick={() => flow.setReleaseMode(mode.id)}
-                                className={`p-4 rounded-[4px] border text-left transition-all cursor-pointer ${
-                                  active
+                                className={`p-4 rounded-[4px] border text-left transition-all cursor-pointer ${active
                                     ? "bg-gradient-to-br from-[#c81e32]/14 via-[#c81e32]/6 to-transparent border-[#c81e32] shadow-[0_8px_24px_rgba(200,30,50,0.14)]"
                                     : "rv-glass-tile border-[var(--border-subtle)] hover:border-[#c81e32]/45"
-                                }`}
+                                  }`}
                               >
                                 <span
-                                  className={`inline-block px-2 py-0.5 rounded-full text-[9.5px] font-bold uppercase tracking-wider mb-2 ${
-                                    active
+                                  className={`inline-block px-2 py-0.5 rounded-full text-[9.5px] font-bold uppercase tracking-wider mb-2 ${active
                                       ? "bg-gradient-to-r from-[#8f0d1e] to-[#e11d48] text-white"
                                       : "bg-[var(--bg-chip)] text-[var(--text-tertiary)]"
-                                  }`}
+                                    }`}
                                 >
                                   {mode.badge}
                                 </span>
