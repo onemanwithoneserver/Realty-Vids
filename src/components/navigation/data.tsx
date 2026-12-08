@@ -24,13 +24,6 @@ export interface NavItem {
 export const PRIMARY_NAV: readonly NavItem[] = [
   { id: "feed", icon: "feed", label: "For You", shortLabel: "For You", subtitle: "Reels & tours" },
   {
-    id: "across-the-india",
-    icon: "across-the-india",
-    label: "Across the India",
-    shortLabel: "India",
-    subtitle: "Cities & states",
-  },
-  {
     id: "discover",
     icon: "discover",
     label: "Discover",

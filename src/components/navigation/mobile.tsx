@@ -136,7 +136,7 @@ export function MobileTabBar({
         <NavIcon name={feedItem.icon} active={isFeedActive} size={22} />
       </m.button>
 
-      <div className="pointer-events-auto flex-1 h-[48px] p-1 rounded-full rv-liquid-dock grid grid-cols-6 items-center gap-0.5">
+      <div className="pointer-events-auto flex-1 h-[48px] p-1 rounded-full rv-liquid-dock grid grid-flow-col auto-cols-fr items-center gap-0.5">
         {clusterItems.map((item) => {
           const isActive = !currentView && active === item.id;
           return (
