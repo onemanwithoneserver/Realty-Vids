@@ -116,10 +116,7 @@ export function DesktopDiscover({
                     className="absolute inset-0 z-0 pointer-events-none rounded-full rv-accent-fill"
                   />
                 )}
-                <span className="relative z-10 inline-flex items-center gap-2">
-                  <Modern3DTabIcon name={tab.icon} active={active} size={18} />
-                  <span>{tab.title}</span>
-                </span>
+                <span className="relative z-10">{tab.title}</span>
               </button>
             );
           })}

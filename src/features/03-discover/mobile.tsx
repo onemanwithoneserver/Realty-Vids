@@ -108,10 +108,7 @@ export function MobileDiscover({
                       className="absolute inset-0 z-0 pointer-events-none rounded-full rv-accent-fill"
                     />
                   )}
-                  <span className="relative z-10 inline-flex items-center gap-1">
-                    <Modern3DTabIcon name={tab.icon} active={active} size={15} />
-                    <span>{tab.shortTitle}</span>
-                  </span>
+                  <span className="relative z-10">{tab.shortTitle}</span>
                 </button>
               );
             })}
