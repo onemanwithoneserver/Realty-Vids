@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { GlassReveal, Icon, RV_EASE, RV_SPRING } from "../../components/common";
+import { useInfiniteFeedItems } from "../../lib/feed-utils";
 import {
   CITY_TIERS,
   DISCOVER_CATALOGUE,
@@ -81,6 +82,13 @@ export function DesktopDiscover({
     const firstCity = DISCOVER_CITIES.find((c) => c.tier === nextTier);
     if (firstCity) setCityId(firstCity.id);
   };
+
+  const { entries: infiniteInventory, loadingMore, sentinelRef, loadMore } = useInfiniteFeedItems(
+    filteredInventory,
+    `${market}-${activeTier}-${selectedCity.id}-${corridorFilter ?? ""}-${category}`,
+    6,
+    6,
+  );
 
   return (
     <section className="rv-page space-y-6">
@@ -210,9 +218,6 @@ export function DesktopDiscover({
                     >
                       {city.label}
                     </strong>
-                    <span className="px-1.5 py-0.5 rounded-full bg-[var(--emerald-soft)] text-[var(--emerald)] text-[10px] font-bold tabular shrink-0">
-                      {city.yoyGrowth}
-                    </span>
                   </div>
                 </button>
               );
@@ -287,44 +292,44 @@ export function DesktopDiscover({
 
         <div className="xl:col-span-5 flex flex-col justify-between gap-4">
 
-          <div className="ios-card p-4 space-y-3.5">
+          <div className="bg-white rounded-[4px] border border-black/[0.08] shadow-[var(--shadow-sm)] text-[#111116] p-4 space-y-3.5">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 <img
                   src={selectedCity.image}
                   alt={selectedCity.label}
-                  className="w-11 h-11 rounded-[4px] object-cover border border-[var(--border-subtle)] shrink-0"
+                  className="w-11 h-11 rounded-[4px] object-cover border border-black/10 shrink-0"
                 />
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <h3 className="text-[19px] font-extrabold text-[var(--text-primary)] tracking-[-0.02em] leading-tight truncate">
+                    <h3 className="text-[19px] font-extrabold text-[#111116] tracking-[-0.02em] leading-tight truncate">
                       {selectedCity.label}
                     </h3>
-                    <span className="px-1.5 py-0.5 rounded-[2px] bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[9.5px] font-extrabold uppercase tracking-wider text-[var(--accent)] shrink-0">
+                    <span className="px-1.5 py-0.5 rounded-[2px] bg-[#c81e32]/10 border border-[#c81e32]/30 text-[9.5px] font-extrabold uppercase tracking-wider text-[#c81e32] shrink-0">
                       {selectedCity.tier}
                     </span>
                   </div>
-                  <p className="text-[11.5px] font-medium text-[var(--text-tertiary)] truncate mt-0.5">
+                  <p className="text-[11.5px] font-medium text-[#5d5f6e] truncate mt-0.5">
                     {selectedCity.tagline}
                   </p>
                 </div>
               </div>
 
-              <span className="px-2 py-0.5 rounded-full bg-[var(--emerald-soft)] text-[var(--emerald)] text-[11px] font-bold tabular shrink-0">
+              <span className="px-2 py-0.5 rounded-full bg-[#0d7a3e]/10 text-[#0d7a3e] text-[11px] font-bold tabular shrink-0">
                 {selectedCity.yoyGrowth} YoY
               </span>
             </div>
 
-            <p className="text-[12px] text-[var(--text-secondary)] leading-relaxed line-clamp-2">
+            <p className="text-[12px] text-[#3f4150] leading-relaxed line-clamp-2">
               {selectedCity.note}
             </p>
 
-            <div className="p-3 rounded-[4px] bg-[var(--bg-subtle)] border border-[var(--border-subtle)] flex items-center justify-between gap-3">
+            <div className="p-3 rounded-[4px] bg-[#f8fafc] border border-black/[0.07] flex items-center justify-between gap-3">
               <div className="space-y-0.5 min-w-0">
-                <span className="block text-[9.5px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+                <span className="block text-[9.5px] font-bold uppercase tracking-wider text-[#5d5f6e]">
                   Benchmark Avg · {selectedCity.inventory} Listings
                 </span>
-                <strong className="block text-[18px] font-extrabold text-[var(--text-primary)] tabular leading-tight">
+                <strong className="block text-[18px] font-extrabold text-[#111116] tabular leading-tight">
                   {selectedCity.avgPrice}
                 </strong>
               </div>
@@ -408,30 +413,30 @@ export function DesktopDiscover({
                 onProject();
               }
             }}
-            className="group ios-card p-4 border-[var(--accent-border)] bg-gradient-to-r from-[var(--accent-soft)]/30 via-[var(--bg-glass-card)] to-[var(--bg-glass-card)] hover:border-[var(--accent)] flex items-center gap-4 cursor-pointer transition"
+            className="group bg-white rounded-[4px] p-4 border border-black/[0.08] shadow-[var(--shadow-sm)] hover:border-[#c81e32]/45 text-[#111116] flex items-center gap-4 cursor-pointer transition"
           >
             <img
               src={FEATURED_MARKET_AD.image}
               alt={FEATURED_MARKET_AD.title}
-              className="w-[82px] h-[82px] rounded-[4px] object-cover border border-[var(--border-subtle)] shrink-0 group-hover:scale-105 transition duration-500"
+              className="w-[82px] h-[82px] rounded-[4px] object-cover border border-black/10 shrink-0 group-hover:scale-105 transition duration-500"
             />
             <div className="min-w-0 flex-1 space-y-1">
               <div className="flex items-center gap-2">
-                <span className="px-1.5 py-0.5 rounded-[2px] rv-accent-fill text-white text-[9px] font-extrabold tracking-wider uppercase shrink-0">
+                <span className="px-1.5 py-0.5 rounded-[2px] bg-white border border-[#c81e32]/35 text-[#c81e32] text-[9px] font-extrabold tracking-wider uppercase shrink-0">
                   AD
                 </span>
-                <span className="text-[11px] font-semibold text-[var(--text-tertiary)] truncate">
+                <span className="text-[11px] font-semibold text-[#5d5f6e] truncate">
                   {FEATURED_MARKET_AD.subtitle}
                 </span>
               </div>
-              <h4 className="text-[15px] font-extrabold text-[var(--text-primary)] leading-snug truncate">
+              <h4 className="text-[15px] font-extrabold text-[#111116] leading-snug truncate">
                 {FEATURED_MARKET_AD.title}
               </h4>
-              <p className="text-[11.5px] text-[var(--text-secondary)] truncate">
+              <p className="text-[11.5px] text-[#3f4150] truncate">
                 {FEATURED_MARKET_AD.offer}
               </p>
               <div className="pt-1.5 flex items-center justify-between gap-2">
-                <span className="text-[13.5px] font-extrabold text-[var(--accent)] tabular">
+                <span className="text-[13.5px] font-extrabold text-[#c81e32] tabular">
                   {FEATURED_MARKET_AD.price}
                 </span>
                 <button
@@ -440,7 +445,7 @@ export function DesktopDiscover({
                     e.stopPropagation();
                     onEnquire();
                   }}
-                  className="h-8 px-3 rounded-[4px] bg-[var(--emerald-soft)] border border-[var(--emerald)]/35 text-[var(--emerald)] hover:bg-[var(--emerald)] hover:text-white text-[11.5px] font-bold transition rv-pressable cursor-pointer"
+                  className="h-8 px-3 rounded-[4px] bg-[#0d7a3e]/10 border border-[#0d7a3e]/35 text-[#0d7a3e] hover:bg-[#0d7a3e] hover:text-white text-[11.5px] font-bold transition rv-pressable cursor-pointer"
                 >
                   {FEATURED_MARKET_AD.cta}
                 </button>
@@ -489,13 +494,13 @@ export function DesktopDiscover({
       </div>
 
       <GlassReveal className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 rv-stagger">
-        {filteredInventory.map((item) => {
+        {infiniteInventory.map(({ item, renderKey }) => {
           const isSaved = saved.has(item.id);
           const detailFn = item.market === "Secondary Market" ? onProperty : onProject;
 
           return (
             <m.article
-              key={item.id}
+              key={renderKey}
               onClick={detailFn}
               whileHover={reduceMotion ? undefined : { y: -3 }}
               transition={{ duration: 0.2, ease: RV_EASE }}
@@ -511,7 +516,7 @@ export function DesktopDiscover({
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20" />
 
-                  <span className="absolute top-0 left-0 px-3 py-1 rounded-br-[8px] bg-black/60 backdrop-blur-md border-b border-r border-white/15 text-[10.5px] font-bold text-white">
+                  <span className="absolute top-0 left-0 px-3 py-1 rounded-br-[8px] bg-black/70 backdrop-blur-md border-b border-r border-white/15 text-[10.5px] font-bold text-white">
                     {item.statusTag}
                   </span>
 
@@ -525,7 +530,7 @@ export function DesktopDiscover({
                     className={`absolute top-1.5 right-1.5 w-8 h-8 rounded-full grid place-items-center backdrop-blur-md border transition cursor-pointer ${
                       isSaved
                         ? "rv-save-fill border-white/60 text-white"
-                        : "bg-black/45 border-white/25 text-white hover:bg-black/75"
+                        : "bg-black/55 border-white/30 text-white hover:bg-black/80"
                     }`}
                   >
                     <Icon name={isSaved ? "bookmarkFilled" : "bookmark"} size={15} />
@@ -548,13 +553,11 @@ export function DesktopDiscover({
                         },
                       );
                     }}
-                    className="group/tour absolute bottom-1.5 left-1.5 h-7 px-2.5 rounded-full bg-black/60 hover:bg-[var(--accent-fill)] backdrop-blur-md border border-white/20 text-white text-[11px] font-semibold inline-flex items-center gap-1.5 transition tabular cursor-pointer"
+                    className="group/tour absolute bottom-1.5 left-1.5 h-7 pl-1.5 pr-2.5 rounded-full bg-black/75 hover:bg-[#c81e32] backdrop-blur-md border border-white/25 text-white text-[11px] font-semibold inline-flex items-center gap-1.5 transition tabular cursor-pointer"
                   >
-                    <Icon
-                      name="playTriangle"
-                      size={11}
-                      className="text-[#c81e32] group-hover/tour:text-white transition-colors"
-                    />
+                    <span className="w-4 h-4 rounded-full bg-[#c81e32] group-hover/tour:bg-white/20 grid place-items-center shrink-0">
+                      <Icon name="playTriangle" size={10} className="text-white" />
+                    </span>
                     <span>Tour · {item.duration}</span>
                   </button>
                 </div>
@@ -609,6 +612,16 @@ export function DesktopDiscover({
           );
         })}
       </GlassReveal>
+
+      <div ref={sentinelRef} className="py-4 flex items-center justify-center">
+        <button
+          type="button"
+          onClick={loadMore}
+          className="h-9 px-5 rounded-full rv-glass-pill text-[12px] font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--accent-border)] inline-flex items-center gap-2 transition cursor-pointer"
+        >
+          {loadingMore ? "Loading more listings..." : "Load More Listings"}
+        </button>
+      </div>
     </section>
   );
 }

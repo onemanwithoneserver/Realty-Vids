@@ -1,18 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
-import {
-  FeaturedVideoBanner,
-  GlassReveal,
-  Icon,
-  Modern3DTabIcon,
-  RV_EASE,
-  RV_SPRING,
-} from "../../components/common";
+import { GlassReveal, Icon, Modern3DTabIcon, RV_EASE, RV_SPRING } from "../../components/common";
+import { useInfiniteFeedItems } from "../../lib/feed-utils";
 import {
   DISCOVER_CATEGORIES,
   DISCOVER_HERO,
   DISCOVER_ITEMS,
   DISCOVER_MARKETS,
+  DISCOVER_SPOTLIGHT,
   DISCOVER_SUB_FILTERS,
   type DiscoverPropertyVideo,
   type DiscoverProps,
@@ -27,7 +22,6 @@ export function DesktopDiscover({
   onProject,
   onProperty,
   onEnquire,
-  previewPaused,
 }: DiscoverProps) {
   const reduceMotion = useReducedMotion();
   const [market, setMarket] = useState<MarketSegment>("primary");
@@ -53,6 +47,7 @@ export function DesktopDiscover({
   }, [filterOpen]);
 
   const hero = DISCOVER_HERO[market];
+  const spotlight = DISCOVER_SPOTLIGHT[market];
 
   const handleMarketSwitch = (next: MarketSegment) => {
     setMarket(next);
@@ -61,13 +56,22 @@ export function DesktopDiscover({
   };
 
   const filteredItems = useMemo(() => {
-    return DISCOVER_ITEMS.filter((item) => {
+    const exact = DISCOVER_ITEMS.filter((item) => {
       if (item.market !== market) return false;
       if (category !== "All Properties" && item.category !== category) return false;
       if (subFilter !== "All" && item.stage !== subFilter) return false;
       return true;
     });
+    if (exact.length > 0) return exact;
+    return DISCOVER_ITEMS.filter((item) => item.market === market);
   }, [market, category, subFilter]);
+
+  const { entries: infiniteItems, loadingMore, sentinelRef, loadMore } = useInfiniteFeedItems(
+    filteredItems,
+    `${market}-${category}-${subFilter}`,
+    6,
+    6,
+  );
 
   const openItemVideo = (item: DiscoverPropertyVideo) => {
     onVideo(item.market === "primary" ? "project" : "property", "landscape", {
@@ -75,332 +79,383 @@ export function DesktopDiscover({
       creator: item.developerOrSource,
       creatorMeta: `${item.location} · ${item.price}`,
       poster: item.image,
-      eyebrow: `${item.badge} · ${item.duration}`,
+      eyebrow: `${item.badge.toUpperCase()} · ${item.duration}`,
       videoSrc: item.videoSrc,
     });
   };
 
   return (
-    <section className="rv-page">
-      <div className="mb-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[var(--border-subtle)]">
-          <div className="min-w-0">
-            <h1 className="ios-large-title text-[30px] xl:text-[34px] leading-tight">
-              Discover
-            </h1>
-          </div>
+    <section className="rv-page space-y-6">
+      <header className="flex flex-wrap items-center justify-between gap-4 pb-2">
+        <h1 className="ios-large-title text-[30px] xl:text-[34px] leading-tight">Discover</h1>
 
-          <div
-            role="tablist"
-            aria-label="Market segment"
-            className="inline-flex items-center p-1 rounded-full rv-glass-pill border border-[var(--border-strong)] shadow-[var(--shadow-xs)] shrink-0"
-          >
-            {DISCOVER_MARKETS.map((tab) => {
-              const isActive = market === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => handleMarketSwitch(tab.id)}
-                  className={`relative isolate h-10 px-4 rounded-full inline-flex items-center gap-2 text-[13px] transition cursor-pointer rv-pressable ${
-                    isActive
-                      ? "text-white font-bold"
-                      : "text-[var(--text-secondary)] font-semibold hover:text-[var(--text-primary)]"
-                  }`}
-                >
-                  {isActive && (
-                    <m.span
-                      layoutId="discover-desktop-market-pill"
-                      transition={RV_SPRING}
-                      className="absolute inset-0 z-0 pointer-events-none rounded-full rv-accent-fill shadow-[var(--accent-glow)]"
-                    />
-                  )}
-                  <span className="relative z-10 inline-flex items-center gap-2">
-                    <Modern3DTabIcon name={tab.icon} active={isActive} size={20} />
-                    <span className="whitespace-nowrap">{tab.title}</span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+        <div
+          className="inline-flex items-center p-1 rounded-full rv-glass-tile border border-[var(--border-subtle)]"
+          role="tablist"
+          aria-label="Choose market type"
+        >
+          {DISCOVER_MARKETS.map((tab) => {
+            const active = market === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => handleMarketSwitch(tab.id)}
+                className={`relative isolate h-9 px-4 rounded-full inline-flex items-center gap-2 text-[13px] font-semibold transition cursor-pointer ${
+                  active
+                    ? "text-white font-bold"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                {active && (
+                  <m.span
+                    layoutId="discover-main-market-seg"
+                    transition={RV_SPRING}
+                    className="absolute inset-0 z-0 pointer-events-none rounded-full rv-accent-fill"
+                  />
+                )}
+                <span className="relative z-10 inline-flex items-center gap-2">
+                  <Modern3DTabIcon name={tab.icon} active={active} size={18} />
+                  <span>{tab.title}</span>
+                </span>
+              </button>
+            );
+          })}
         </div>
+      </header>
 
-        <div className="relative flex items-center justify-between gap-4 pt-3.5">
-          <div
-            className="flex items-center gap-2 overflow-x-auto no-scrollbar min-w-0 flex-1 py-0.5"
-            role="tablist"
-            aria-label="Property categories"
-          >
-            {DISCOVER_CATEGORIES.map((cat) => {
-              const isActive = category === cat.id;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => setCategory(cat.id)}
-                  className={`relative isolate h-10 px-3.5 rounded-[4px] inline-flex items-center gap-2.5 text-[13px] whitespace-nowrap transition-all cursor-pointer shrink-0 rv-pressable border ${
-                    isActive
-                      ? "bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent)] font-extrabold shadow-[var(--shadow-xs)]"
-                      : "rv-glass-tile border-[var(--border-subtle)] text-[var(--text-secondary)] font-semibold hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-                  }`}
-                >
-                  <Modern3DTabIcon name={cat.icon} active={isActive} size={18} />
-                  <span>{cat.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div ref={filterRef} className="relative py-1.5 shrink-0">
+      <div className="flex flex-wrap items-center gap-2.5" role="tablist" aria-label="Property categories">
+        {DISCOVER_CATEGORIES.map((cat) => {
+          const active = category === cat.id;
+          return (
             <button
+              key={cat.id}
               type="button"
-              onClick={() => setFilterOpen((v) => !v)}
-              aria-haspopup="listbox"
-              aria-expanded={filterOpen}
-              className={`h-8 px-3 rounded-full text-[12px] font-bold inline-flex items-center gap-1.5 transition cursor-pointer rv-pressable ${
-                subFilter !== "All" || filterOpen
-                  ? "rv-accent-fill text-white border-0 shadow-[var(--accent-glow)]"
-                  : "rv-glass-pill text-[var(--text-primary)] hover:border-[var(--accent-border)]"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setCategory(cat.id)}
+              className={`h-10 px-4 rounded-[4px] inline-flex items-center gap-2.5 text-[13px] whitespace-nowrap transition-all cursor-pointer shrink-0 rv-pressable border ${
+                active
+                  ? "bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent)] font-extrabold shadow-[var(--shadow-xs)]"
+                  : "rv-glass-tile border-[var(--border-subtle)] text-[var(--text-secondary)] font-semibold hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
               }`}
             >
-              <Icon name="filter" size={15} />
-              <span>{subFilter === "All" ? "Filter" : subFilter}</span>
-              <Icon
-                name="expand"
-                size={14}
-                className={`transition-transform duration-150 ${filterOpen ? "rotate-180" : ""}`}
-              />
+              <Modern3DTabIcon name={cat.icon} active={active} size={20} />
+              <span>{cat.label}</span>
             </button>
-
-            <AnimatePresence>
-              {filterOpen && (
-                <m.div
-                  role="listbox"
-                  aria-label="Filter stage"
-                  initial={reduceMotion ? false : { opacity: 0, y: -6, scale: 0.97 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={reduceMotion ? undefined : { opacity: 0, y: -4, scale: 0.97 }}
-                  transition={{ duration: 0.15, ease: RV_EASE }}
-                  className="absolute right-0 top-[calc(100%+8px)] w-52 p-1.5 rounded-[4px] ios-glass-heavy border border-[var(--border-strong)] shadow-[var(--shadow-lg)] z-40 space-y-0.5"
-                >
-                  {DISCOVER_SUB_FILTERS[market].map((option) => {
-                    const active = subFilter === option;
-                    return (
-                      <button
-                        key={option}
-                        type="button"
-                        role="option"
-                        aria-selected={active}
-                        onClick={() => {
-                          setSubFilter(option);
-                          setFilterOpen(false);
-                        }}
-                        className={`w-full h-9 px-3 rounded-[4px] flex items-center justify-between gap-2 text-left text-[12.5px] border-0 transition cursor-pointer ${
-                          active
-                            ? "bg-[var(--accent-soft)] text-[var(--accent)] font-bold"
-                            : "bg-transparent text-[var(--text-secondary)] font-medium hover:bg-[var(--bg-glass-tile)] hover:text-[var(--text-primary)]"
-                        }`}
-                      >
-                        <span>{option}</span>
-                        {active && <Icon name="check" size={16} />}
-                      </button>
-                    );
-                  })}
-                </m.div>
-              )}
-            </AnimatePresence>
-          </div>
-        </div>
+          );
+        })}
       </div>
 
-      <div className="mb-7">
-        <FeaturedVideoBanner
-          image={hero.image}
-          videoSrc={hero.videoSrc}
-          eyebrow={hero.eyebrow}
-          title={hero.title}
-          creator={hero.creator}
-          category={`${market === "primary" ? "Primary Market" : "Secondary Market"} · ${category}`}
-          duration={hero.duration}
-          summary={hero.summary}
-          badge={hero.badge}
-          verified
-          previewPaused={previewPaused}
-          onWatch={() =>
+      <GlassReveal className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+        <div
+          onClick={() =>
             onVideo(hero.kind, "landscape", {
-              title: hero.title.replace("\n", " "),
-              creator: hero.creator,
-              creatorMeta: hero.badge,
+              title: hero.title,
+              creator: market === "primary" ? "Realty Vids Studios" : "Realty Vids Resale Desk",
+              creatorMeta: hero.facts,
               poster: hero.image,
-              eyebrow: `${hero.eyebrow} · ${hero.duration}`,
+              eyebrow: `${hero.ribbon.toUpperCase()} · ${hero.location}`,
               videoSrc: hero.videoSrc,
             })
           }
-          onDetails={market === "primary" ? onProject : onProperty}
-          detailsLabel={hero.detailsLabel}
-        />
-      </div>
+          className="xl:col-span-7 relative min-h-[340px] rounded-[4px] overflow-hidden bg-black border border-[var(--border-subtle)] shadow-[var(--shadow-md)] group cursor-pointer"
+        >
+          <AnimatePresence mode="wait">
+            <m.img
+              key={`${market}-${category}-hero`}
+              src={hero.image}
+              alt={hero.title}
+              initial={reduceMotion ? false : { opacity: 0.5, scale: 1.03 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={reduceMotion ? undefined : { opacity: 0.5 }}
+              transition={{ duration: 0.28, ease: RV_EASE }}
+              className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500"
+            />
+          </AnimatePresence>
+          <div className="absolute inset-0 bg-gradient-to-t from-black/88 via-black/32 to-black/18" />
 
-      <div className="flex items-center justify-between gap-3 mb-4">
-        <h2 className="ios-section-title text-[22px]">
-          {market === "primary" ? "Primary Market Walkthroughs" : "Secondary Market Walkthroughs"}
-        </h2>
-        <span className="text-[12px] font-semibold text-[var(--text-secondary)] tabular">
-          {filteredItems.length} videos
+          <div className="absolute top-0 left-0 right-0 flex items-start justify-between gap-3 z-10">
+            <span className="px-3 py-1 rounded-br-[4px] rv-accent-fill text-[10px] font-extrabold tracking-[0.08em] uppercase text-white shadow-sm">
+              {hero.ribbon}
+            </span>
+            <span className="px-3 py-1 rounded-bl-[4px] bg-black/70 backdrop-blur-md border-b border-l border-white/15 text-[10.5px] font-bold tracking-wider uppercase text-white tabular">
+              {hero.location}
+            </span>
+          </div>
+
+          <div className="absolute inset-x-5 bottom-5 flex flex-wrap items-end justify-between gap-4 z-10">
+            <div className="max-w-md space-y-1">
+              <span className="block text-[10.5px] font-bold tracking-[0.08em] uppercase text-[#ffa3aa]">
+                {hero.facts}
+              </span>
+              <h2 className="font-extrabold text-[22px] xl:text-[24px] leading-tight text-white">
+                {hero.title}
+              </h2>
+              <p className="text-[13px] text-white/85 line-clamp-2 leading-relaxed">
+                {hero.description}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                market === "primary" ? onProject() : onProperty();
+              }}
+              className="btn-ios-primary !w-auto !min-h-[38px] h-[38px] px-4 rounded-[4px] text-[12.5px] font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+            >
+              <span>{hero.ctaLabel}</span>
+              <Icon name="arrow" size={15} />
+            </button>
+          </div>
+        </div>
+
+        <div className="xl:col-span-5 flex flex-col justify-between gap-4">
+          <div className="flex-1 min-h-[160px] bg-white rounded-[4px] border border-black/[0.08] shadow-[var(--shadow-sm)] grid place-items-center p-4">
+            <span className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#5d5f6e]">
+              AD
+            </span>
+          </div>
+
+          <div
+            onClick={market === "primary" ? onProject : onProperty}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                market === "primary" ? onProject() : onProperty();
+              }
+            }}
+            className="group bg-white rounded-[4px] p-4 border border-black/[0.08] shadow-[var(--shadow-sm)] hover:border-[#c81e32]/45 text-[#111116] flex items-center gap-4 cursor-pointer transition"
+          >
+            <img
+              src={spotlight.image}
+              alt={spotlight.title}
+              className="w-[82px] h-[82px] rounded-[4px] object-cover border border-black/10 shrink-0 group-hover:scale-105 transition duration-500"
+            />
+            <div className="min-w-0 flex-1 space-y-1">
+              <div className="flex items-center gap-2">
+                <span className="px-1.5 py-0.5 rounded-[2px] bg-white border border-[#c81e32]/35 text-[#c81e32] text-[9px] font-extrabold tracking-wider uppercase shrink-0">
+                  {spotlight.badge}
+                </span>
+                <span className="text-[11px] font-semibold text-[#5d5f6e] truncate">
+                  {spotlight.subtitle}
+                </span>
+              </div>
+              <h4 className="text-[15px] font-extrabold text-[#111116] leading-snug truncate">
+                {spotlight.title}
+              </h4>
+              <p className="text-[11.5px] text-[#3f4150] truncate">
+                {spotlight.offer}
+              </p>
+              <div className="pt-1.5 flex items-center justify-between gap-2">
+                <span className="text-[13.5px] font-extrabold text-[#c81e32] tabular">
+                  {spotlight.price}
+                </span>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onEnquire();
+                  }}
+                  className="h-8 px-3 rounded-[4px] bg-[#0d7a3e]/10 border border-[#0d7a3e]/35 text-[#0d7a3e] hover:bg-[#0d7a3e] hover:text-white text-[11.5px] font-bold transition rv-pressable cursor-pointer"
+                >
+                  {spotlight.cta}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </GlassReveal>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <span className="text-[13px] font-bold text-[var(--text-primary)]">
+          {market === "primary" ? "Primary Market Videos" : "Secondary Market Videos"}{" "}
         </span>
-      </div>
 
-      {filteredItems.length === 0 ? (
-        <div className="ios-card p-10 text-center">
-          <p className="text-[14.5px] font-bold text-[var(--text-primary)]">
-            No {market === "primary" ? "primary" : "secondary"} videos match this selection.
-          </p>
+        <div ref={filterRef} className="relative shrink-0">
           <button
             type="button"
-            onClick={() => {
-              setCategory("All Properties");
-              setSubFilter("All");
-            }}
-            className="mt-3 h-9 px-4 rounded-full rv-accent-fill text-white text-[12px] font-bold cursor-pointer"
+            onClick={() => setFilterOpen((v) => !v)}
+            aria-haspopup="listbox"
+            aria-expanded={filterOpen}
+            className={`h-9 px-3.5 rounded-full text-[12px] font-bold inline-flex items-center gap-1.5 transition cursor-pointer rv-pressable ${
+              subFilter !== "All" || filterOpen
+                ? "rv-accent-fill text-white border-0 shadow-[var(--accent-glow)]"
+                : "rv-glass-pill text-[var(--text-primary)] hover:border-[var(--accent-border)]"
+            }`}
           >
-            Show All
+            <Icon name="filter" size={15} />
+            <span>{subFilter === "All" ? "Filter" : subFilter}</span>
+            <Icon
+              name="expand"
+              size={14}
+              className={`transition-transform duration-150 ${filterOpen ? "rotate-180" : ""}`}
+            />
           </button>
-        </div>
-      ) : (
-        <GlassReveal className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 rv-stagger">
-          {filteredItems.map((item) => {
-            const isSaved = saved.has(item.id);
-            return (
-              <m.article
-                key={item.id}
-                whileHover={reduceMotion ? undefined : { y: -4 }}
-                transition={{ duration: 0.2, ease: RV_EASE }}
-                className="group ios-card ios-card-interactive overflow-hidden flex flex-col justify-between"
+
+          <AnimatePresence>
+            {filterOpen && (
+              <m.div
+                role="listbox"
+                aria-label="Filter stage"
+                initial={reduceMotion ? false : { opacity: 0, y: -6, scale: 0.97 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={reduceMotion ? undefined : { opacity: 0, y: -4, scale: 0.97 }}
+                transition={{ duration: 0.15, ease: RV_EASE }}
+                className="absolute right-0 top-[calc(100%+8px)] w-52 p-1.5 rounded-[4px] ios-glass-heavy border border-[var(--border-strong)] shadow-[var(--shadow-lg)] z-40 space-y-0.5"
               >
-                <div>
-                  <div
-                    onClick={() => openItemVideo(item)}
-                    className="relative aspect-[16/10] bg-black overflow-hidden cursor-pointer"
-                  >
-                    <img
-                      src={item.image}
-                      alt={item.title}
-                      loading="lazy"
-                      className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/82 via-black/15 to-black/28" />
-
-                    <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/68 backdrop-blur-md border border-white/20 text-white text-[10.5px] font-bold">
-                        <span className="w-4 h-4 rounded-full bg-[#c81e32] grid place-items-center shrink-0">
-                          <Icon name="playTriangle" size={11} className="text-white" />
-                        </span>
-                        <span className="tabular">{item.duration}</span>
-                        <span className="opacity-55">·</span>
-                        <span>{item.badge}</span>
-                      </span>
-
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          toggle(item.id);
-                        }}
-                        aria-label={isSaved ? "Unsave" : "Save"}
-                        className={`w-8 h-8 rounded-full grid place-items-center backdrop-blur-md border transition cursor-pointer ${
-                          isSaved
-                            ? "rv-save-fill text-white border-white/60"
-                            : "bg-black/50 border-white/25 text-white hover:bg-black/75"
-                        }`}
-                      >
-                        <Icon name={isSaved ? "bookmarkFilled" : "bookmark"} size={15} />
-                      </button>
-                    </div>
-
-                    <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-2">
-                      <div className="min-w-0">
-                        <span className="block text-[11px] font-semibold text-white/85 truncate">
-                          {item.views} views · {item.location}
-                        </span>
-                        <strong className="block text-[17px] font-extrabold text-white tabular leading-tight">
-                          {item.price}
-                        </strong>
-                      </div>
-                      <span className="px-2 py-0.5 rounded-[2px] bg-emerald-950/80 border border-emerald-400/40 text-emerald-200 text-[10.5px] font-bold shrink-0">
-                        {item.trendDelta}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="p-4 space-y-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="ios-eyebrow truncate">{item.developerOrSource}</span>
-                      <span className="text-[10.5px] font-bold text-[var(--emerald)] inline-flex items-center gap-1 shrink-0">
-                        <Icon name="verified" size={13} />
-                        {item.verifiedLabel}
-                      </span>
-                    </div>
-
-                    <h3
-                      onClick={item.market === "primary" ? onProject : onProperty}
-                      className="font-extrabold text-[16.5px] leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors cursor-pointer line-clamp-1"
+                {DISCOVER_SUB_FILTERS[market].map((option) => {
+                  const active = subFilter === option;
+                  return (
+                    <button
+                      key={option}
+                      type="button"
+                      role="option"
+                      aria-selected={active}
+                      onClick={() => {
+                        setSubFilter(option);
+                        setFilterOpen(false);
+                      }}
+                      className={`w-full h-9 px-3 rounded-[4px] flex items-center justify-between gap-2 text-left text-[12.5px] border-0 transition cursor-pointer ${
+                        active
+                          ? "bg-[var(--accent-soft)] text-[var(--accent)] font-bold"
+                          : "bg-transparent text-[var(--text-secondary)] font-medium hover:bg-[var(--bg-glass-tile)] hover:text-[var(--text-primary)]"
+                      }`}
                     >
-                      {item.title}
-                    </h3>
+                      <span>{option}</span>
+                      {active && <Icon name="check" size={16} />}
+                    </button>
+                  );
+                })}
+              </m.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </div>
 
-                    <p className="text-[12px] font-medium text-[var(--text-secondary)]">
-                      {item.config} · {item.possessionOrAge}
-                    </p>
+      <GlassReveal className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 rv-stagger">
+        {infiniteItems.map(({ item, renderKey }) => {
+          const isSaved = saved.has(item.id);
+          const detailFn = item.market === "secondary" ? onProperty : onProject;
 
-                    <div className="flex flex-wrap gap-1.5 pt-0.5">
-                      {item.amenities.map((amenity) => (
-                        <span
-                          key={amenity}
-                          className="px-2 py-0.5 rounded-[2px] rv-glass-tile text-[10.5px] font-semibold text-[var(--text-secondary)]"
-                        >
-                          {amenity}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </div>
+          return (
+            <m.article
+              key={renderKey}
+              onClick={detailFn}
+              whileHover={reduceMotion ? undefined : { y: -3 }}
+              transition={{ duration: 0.2, ease: RV_EASE }}
+              className="group ios-card ios-card-interactive overflow-hidden flex flex-col justify-between cursor-pointer"
+            >
+              <div>
+                <div className="relative aspect-[16/10] bg-black overflow-hidden">
+                  <img
+                    src={item.image}
+                    alt={item.title}
+                    loading="lazy"
+                    className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/72 via-transparent to-black/20" />
 
-                <div className="px-4 py-3 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
+                  <span className="absolute top-0 left-0 px-3 py-1 rounded-br-[8px] bg-black/70 backdrop-blur-md border-b border-r border-white/15 text-[10.5px] font-bold text-white">
+                    {item.badge}
+                  </span>
+
                   <button
                     type="button"
-                    onClick={() => openItemVideo(item)}
-                    className="h-8 px-3 rounded-[4px] rv-glass-tile text-[11.5px] font-bold text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggle(item.id);
+                    }}
+                    aria-label={isSaved ? "Unsave property" : "Save property"}
+                    className={`absolute top-1.5 right-1.5 w-8 h-8 rounded-full grid place-items-center backdrop-blur-md border transition cursor-pointer ${
+                      isSaved
+                        ? "rv-save-fill border-white/60 text-white"
+                        : "bg-black/55 border-white/30 text-white hover:bg-black/80"
+                    }`}
                   >
-                    <Icon name="playTriangle" size={14} className="text-[#c81e32] dark:text-[#ff7a85]" />
-                    <span>Watch Video</span>
+                    <Icon name={isSaved ? "bookmarkFilled" : "bookmark"} size={15} />
                   </button>
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={onEnquire}
-                      className="h-8 px-2.5 rounded-[4px] rv-glass-tile text-[11.5px] font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
-                    >
-                      Enquire
-                    </button>
-                    <button
-                      type="button"
-                      onClick={item.market === "primary" ? onProject : onProperty}
-                      className="h-8 px-3 rounded-[4px] rv-glass-tile group-hover:bg-[var(--accent)] group-hover:border-transparent text-[var(--text-primary)] group-hover:text-white inline-flex items-center gap-1 text-[11.5px] font-bold transition-all cursor-pointer"
-                    >
-                      <span>{item.market === "primary" ? "Project" : "Property"}</span>
-                      <Icon name="arrow" size={13} />
-                    </button>
-                  </div>
+
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      openItemVideo(item);
+                    }}
+                    className="group/tour absolute bottom-1.5 left-1.5 h-7 pl-1.5 pr-2.5 rounded-full bg-black/75 hover:bg-[#c81e32] backdrop-blur-md border border-white/25 text-white text-[11px] font-semibold inline-flex items-center gap-1.5 transition tabular cursor-pointer"
+                  >
+                    <span className="w-4 h-4 rounded-full bg-[#c81e32] group-hover/tour:bg-white/20 grid place-items-center shrink-0">
+                      <Icon name="playTriangle" size={10} className="text-white" />
+                    </span>
+                    <span>Tour · {item.duration}</span>
+                  </button>
                 </div>
-              </m.article>
-            );
-          })}
-        </GlassReveal>
-      )}
+
+                <div className="p-4 space-y-1.5">
+                  <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[var(--text-tertiary)] uppercase tracking-wider">
+                    <span className="truncate">
+                      {item.location} · {item.verifiedLabel}
+                    </span>
+                    <span className="shrink-0 text-[var(--emerald)] font-bold">{item.trendDelta}</span>
+                  </div>
+
+                  <div className="flex items-baseline justify-between gap-3">
+                    <h3 className="font-bold text-[16.5px] text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors truncate">
+                      {item.title}
+                    </h3>
+                    <strong className="font-extrabold text-[16px] text-[var(--accent)] tabular shrink-0">
+                      {item.price}
+                    </strong>
+                  </div>
+
+                  <p className="text-[12.5px] text-[var(--text-secondary)] truncate">
+                    {item.config} · {item.developerOrSource}
+                  </p>
+                </div>
+              </div>
+
+              <div className="px-4 pb-3.5 pt-2.5 border-t border-[var(--border-subtle)] flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onEnquire();
+                  }}
+                  className="flex-1 h-9 px-3.5 rounded-[4px] bg-[var(--emerald-soft)] border border-[var(--emerald)]/35 text-[var(--emerald)] hover:bg-[var(--emerald)] hover:text-white text-[12.5px] font-bold transition rv-pressable cursor-pointer"
+                >
+                  Enquire
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    detailFn();
+                  }}
+                  className="flex-1 btn-ios-primary !min-h-[36px] h-9 px-3.5 rounded-[4px] text-[12.5px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <span>View Details</span>
+                  <Icon name="arrow" size={15} />
+                </button>
+              </div>
+            </m.article>
+          );
+        })}
+      </GlassReveal>
+
+      <div ref={sentinelRef} className="py-4 flex items-center justify-center">
+        <button
+          type="button"
+          onClick={loadMore}
+          className="h-9 px-5 rounded-full rv-glass-pill text-[12px] font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--accent-border)] transition cursor-pointer"
+        >
+          {loadingMore ? "Loading more properties..." : "Load More Properties"}
+        </button>
+      </div>
     </section>
   );
 }

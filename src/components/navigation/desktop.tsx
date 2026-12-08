@@ -207,45 +207,6 @@ export function DesktopSidebar({
             )}
           </button>
       </nav>
-
-      {/* <div className="shrink-0 pt-2">
-        <div
-          title={!expanded ? "Also from Yard Stack" : undefined}
-          aria-label="Also from Yard Stack"
-          className={`w-full rounded-[4px] flex ${
-            expanded
-              ? "px-3 py-2 flex-col items-start gap-1 text-left"
-              : "h-11 items-center justify-center px-0"
-          }`}
-        >
-          {expanded ? (
-            <>
-              <span className="text-[11px] font-semibold tracking-[0.04em] text-[var(--text-tertiary)] leading-none">
-                Also from
-              </span>
-              <span className="inline-flex items-center justify-center w-[156px] h-[30px] overflow-hidden">
-                <img
-                  src={yardStackLogo}
-                  alt="Yard Stack"
-                  className={`w-full h-auto max-w-none shrink-0 ${
-                    theme === "dark" ? "invert opacity-90" : ""
-                  }`}
-                />
-              </span>
-            </>
-          ) : (
-            <span className="inline-flex items-center justify-center w-[52px] h-[16px] overflow-hidden">
-              <img
-                src={yardStackLogo}
-                alt="Yard Stack"
-                className={`w-full h-auto max-w-none shrink-0 ${
-                  theme === "dark" ? "invert opacity-90" : ""
-                }`}
-              />
-            </span>
-          )}
-        </div>
-      </div> */}
     </aside>
   );
 }

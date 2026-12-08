@@ -1,5 +1,71 @@
+import { useEffect, useMemo, useRef, useState } from "react";
 import { GALLERY_POOL } from "./assets";
 import type { CuratedRow, VerticalVideoItem, VideoKind } from "./types";
+
+export interface InfiniteFeedEntry<T> {
+  item: T;
+  renderKey: string;
+  cycleIndex: number;
+}
+
+export function useInfiniteFeedItems<T extends { id: string }>(
+  items: readonly T[],
+  resetKey: string,
+  initialBatch = 6,
+  batchStep = 6,
+) {
+  const [visibleCount, setVisibleCount] = useState(initialBatch);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const sentinelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setVisibleCount(initialBatch);
+    setLoadingMore(false);
+  }, [initialBatch, resetKey]);
+
+  useEffect(() => {
+    if (items.length === 0) return;
+    const sentinel = sentinelRef.current;
+    if (!sentinel) return;
+
+    let timer: number | undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        setLoadingMore(true);
+        timer = window.setTimeout(() => {
+          setVisibleCount((current) => current + batchStep);
+          setLoadingMore(false);
+        }, 220);
+      },
+      { rootMargin: "520px 0px" },
+    );
+
+    observer.observe(sentinel);
+    return () => {
+      observer.disconnect();
+      if (timer) window.clearTimeout(timer);
+    };
+  }, [batchStep, items.length, visibleCount]);
+
+  const entries: InfiniteFeedEntry<T>[] = useMemo(() => {
+    if (items.length === 0) return [];
+    return Array.from({ length: visibleCount }, (_, idx) => {
+      const sourceIndex = idx % items.length;
+      const item = items[sourceIndex];
+      return {
+        item,
+        renderKey: `${item.id}-inf-${idx}`,
+        cycleIndex: Math.floor(idx / items.length),
+      };
+    });
+  }, [items, visibleCount]);
+
+  const loadMore = () => setVisibleCount((current) => current + batchStep);
+
+  return { entries, loadingMore, sentinelRef, loadMore };
+}
 
 export function createCuratedRow(
   eyebrow: string,

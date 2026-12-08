@@ -20,8 +20,8 @@ export const pageRoutes = [
   acrossTheIndia,
   discover,
   opportunities,
-  search,
   insights,
+  search,
   notifications,
   lists,
   profile,
@@ -54,8 +54,8 @@ export const SECTIONS = [
   "across-the-india",
   "discover",
   "opportunities",
-  "search",
   "insights",
+  "search",
 ] as const;
 
 export function isSection(value: unknown): value is Section {

@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, m } from "framer-motion";
 import { Icon, RV_EASE, RV_SPRING } from "../../components/common";
+import { useInfiniteFeedItems } from "../../lib/feed-utils";
 import {
   CITY_TIERS,
   DISCOVER_CATALOGUE,
@@ -63,6 +64,13 @@ export function MobileDiscover({
     const firstCity = DISCOVER_CITIES.find((c) => c.tier === nextTier);
     if (firstCity) setCityId(firstCity.id);
   };
+
+  const { entries: infiniteItems, loadingMore, sentinelRef, loadMore } = useInfiniteFeedItems(
+    filtered,
+    `${market}-${activeTier}-${selectedCity.id}-${category}`,
+    6,
+    6,
+  );
 
   return (
     <section className="rv-page-mobile space-y-3.5">
@@ -229,39 +237,39 @@ export function MobileDiscover({
           </div>
         </div>
 
-        <div className="ios-card p-3 rounded-[4px] space-y-2.5">
+        <div className="bg-white p-3 rounded-[4px] border border-black/[0.08] shadow-[var(--shadow-sm)] text-[#111116] space-y-2.5">
           <div className="flex items-center justify-between gap-2.5">
             <div className="flex items-center gap-2.5 min-w-0">
               <img
                 src={selectedCity.image}
                 alt={selectedCity.label}
-                className="w-9 h-9 rounded-[4px] object-cover border border-[var(--border-subtle)] shrink-0"
+                className="w-9 h-9 rounded-[4px] object-cover border border-black/10 shrink-0"
               />
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <strong className="text-[14px] font-extrabold text-[var(--text-primary)] truncate">
+                  <strong className="text-[14px] font-extrabold text-[#111116] truncate">
                     {selectedCity.label}
                   </strong>
-                  <span className="px-1.5 py-0.5 rounded-[2px] bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[8.5px] font-extrabold uppercase text-[var(--accent)] shrink-0">
+                  <span className="px-1.5 py-0.5 rounded-[2px] bg-[#c81e32]/10 border border-[#c81e32]/30 text-[8.5px] font-extrabold uppercase text-[#c81e32] shrink-0">
                     {selectedCity.tier}
                   </span>
                 </div>
-                <span className="block text-[10.5px] text-[var(--text-tertiary)] truncate">
+                <span className="block text-[10.5px] text-[#5d5f6e] truncate">
                   {selectedCity.tagline}
                 </span>
               </div>
             </div>
-            <span className="px-2 py-0.5 rounded-full bg-[var(--emerald-soft)] text-[var(--emerald)] text-[10.5px] font-bold tabular shrink-0">
+            <span className="px-2 py-0.5 rounded-full bg-[#0d7a3e]/10 text-[#0d7a3e] text-[10.5px] font-bold tabular shrink-0">
               {selectedCity.yoyGrowth} YoY
             </span>
           </div>
 
-          <div className="p-2.5 rounded-[4px] bg-[var(--bg-subtle)] border border-[var(--border-subtle)] flex items-center justify-between gap-2">
+          <div className="p-2.5 rounded-[4px] bg-[#f8fafc] border border-black/[0.07] flex items-center justify-between gap-2">
             <div>
-              <span className="block text-[9px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+              <span className="block text-[9px] font-bold uppercase tracking-wider text-[#5d5f6e]">
                 Avg Price · {selectedCity.inventory} Listings
               </span>
-              <strong className="text-[14.5px] font-extrabold text-[var(--text-primary)] tabular">
+              <strong className="text-[14.5px] font-extrabold text-[#111116] tabular">
                 {selectedCity.avgPrice}
               </strong>
             </div>
@@ -279,27 +287,27 @@ export function MobileDiscover({
 
         <div
           onClick={onProject}
-          className="ios-card p-3 rounded-[4px] border-[var(--accent-border)] bg-gradient-to-r from-[var(--accent-soft)]/30 via-[var(--bg-glass-card)] to-[var(--bg-glass-card)] flex items-center gap-3"
+          className="bg-white p-3 rounded-[4px] border border-black/[0.08] shadow-[var(--shadow-sm)] text-[#111116] flex items-center gap-3"
         >
           <img
             src={FEATURED_MARKET_AD.image}
             alt={FEATURED_MARKET_AD.title}
-            className="w-16 h-16 rounded-[4px] object-cover border border-[var(--border-subtle)] shrink-0"
+            className="w-16 h-16 rounded-[4px] object-cover border border-black/10 shrink-0"
           />
           <div className="min-w-0 flex-1 space-y-0.5">
             <div className="flex items-center gap-1.5">
-              <span className="px-1.5 py-0.5 rounded-[2px] rv-accent-fill text-white text-[8.5px] font-extrabold tracking-wider uppercase shrink-0">
+              <span className="px-1.5 py-0.5 rounded-[2px] bg-white border border-[#c81e32]/35 text-[#c81e32] text-[8.5px] font-extrabold tracking-wider uppercase shrink-0">
                 AD
               </span>
-              <span className="text-[10px] font-semibold text-[var(--text-tertiary)] truncate">
+              <span className="text-[10px] font-semibold text-[#5d5f6e] truncate">
                 {FEATURED_MARKET_AD.subtitle}
               </span>
             </div>
-            <strong className="block text-[13.5px] font-extrabold text-[var(--text-primary)] truncate">
+            <strong className="block text-[13.5px] font-extrabold text-[#111116] truncate">
               {FEATURED_MARKET_AD.title}
             </strong>
             <div className="pt-1 flex items-center justify-between gap-2">
-              <span className="text-[12px] font-extrabold text-[var(--accent)] tabular">
+              <span className="text-[12px] font-extrabold text-[#c81e32] tabular">
                 {FEATURED_MARKET_AD.price}
               </span>
               <button
@@ -308,7 +316,7 @@ export function MobileDiscover({
                   e.stopPropagation();
                   onEnquire();
                 }}
-                className="h-7 px-2.5 rounded-[4px] bg-[var(--emerald-soft)] border border-[var(--emerald)]/35 text-[var(--emerald)] text-[10.5px] font-bold"
+                className="h-7 px-2.5 rounded-[4px] bg-[#0d7a3e]/10 border border-[#0d7a3e]/35 text-[#0d7a3e] text-[10.5px] font-bold"
               >
                 {FEATURED_MARKET_AD.cta}
               </button>
@@ -346,12 +354,12 @@ export function MobileDiscover({
       </nav>
 
       <div className="space-y-3.5">
-        {filtered.map((item) => {
+        {infiniteItems.map(({ item, renderKey }) => {
           const isSaved = saved.has(item.id);
           const detailFn = item.market === "Secondary Market" ? onProperty : onProject;
 
           return (
-            <article key={item.id} onClick={detailFn} className="group ios-card overflow-hidden">
+            <article key={renderKey} onClick={detailFn} className="group ios-card overflow-hidden">
               <div className="relative aspect-[16/10] bg-black">
                 <img
                   src={item.image}
@@ -395,9 +403,11 @@ export function MobileDiscover({
                       },
                     );
                   }}
-                  className="absolute bottom-1.5 left-1.5 h-7 px-2.5 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-white text-[10.5px] font-semibold inline-flex items-center gap-1 tabular"
+                  className="absolute bottom-1.5 left-1.5 h-7 pl-1.5 pr-2.5 rounded-full bg-black/75 backdrop-blur-md border border-white/25 text-white text-[10.5px] font-semibold inline-flex items-center gap-1.5 tabular"
                 >
-                  <Icon name="playTriangle" size={10} className="text-[#c81e32]" />
+                  <span className="w-4 h-4 rounded-full bg-[#c81e32] grid place-items-center shrink-0">
+                    <Icon name="playTriangle" size={10} className="text-white" />
+                  </span>
                   <span>Tour · {item.duration}</span>
                 </button>
               </div>
@@ -448,6 +458,16 @@ export function MobileDiscover({
             </article>
           );
         })}
+      </div>
+
+      <div ref={sentinelRef} className="py-3 flex items-center justify-center">
+        <button
+          type="button"
+          onClick={loadMore}
+          className="h-8 px-4 rounded-full rv-glass-pill text-[11.5px] font-bold text-[var(--text-secondary)]"
+        >
+          {loadingMore ? "Loading more..." : "Load More"}
+        </button>
       </div>
     </section>
   );

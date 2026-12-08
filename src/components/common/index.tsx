@@ -25,7 +25,7 @@ import {
   MobileVideoCard,
 } from "./mobile";
 
-export { formatRadiusKm, RV_EASE, RV_SPRING } from "./data";
+export { formatRadiusKm, RV_EASE, RV_SPRING, useHorizontalScrollArrows } from "./data";
 export { CloudUploadGlyph, PerimeterRedProgress, ShaderUploadButton } from "./ShaderUploadButton";
 export { Modern3DTabIcon, type Tab3DIconId } from "./ThreeDTabIcon";
 export {

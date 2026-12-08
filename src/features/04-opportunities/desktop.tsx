@@ -1,29 +1,16 @@
 import { useMemo, useState } from "react";
-import { m, useReducedMotion } from "framer-motion";
-import {
-  FeaturedVideoBanner,
-  GlassReveal,
-  Icon,
-  Modern3DTabIcon,
-  RV_EASE,
-} from "../../components/common";
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
+import { GlassReveal, Icon, Modern3DTabIcon, RV_EASE, RV_SPRING } from "../../components/common";
+import { useInfiniteFeedItems } from "../../lib/feed-utils";
 import {
   OPPORTUNITY_CATEGORIES,
   OPPORTUNITY_COPY,
+  OPPORTUNITY_MODES,
+  OPPORTUNITY_SPOTLIGHT,
   VERIFIED_DEALS_LEDGER,
   type OpportunitiesProps,
-  type VerifiedDealEntry,
+  type OpportunityMode,
 } from "./data";
-
-function badgeClass(tone: VerifiedDealEntry["advantageTone"]) {
-  if (tone === "emerald") {
-    return "bg-[var(--emerald-soft)] text-[var(--emerald)] border-[var(--emerald)]/35";
-  }
-  if (tone === "save") {
-    return "bg-[var(--save-soft)] text-[var(--save)] border-[var(--save-border)]";
-  }
-  return "bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent-border)]";
-}
 
 export function DesktopOpportunities({
   saved,
@@ -31,111 +18,103 @@ export function DesktopOpportunities({
   onVideo,
   onOpportunity,
   onEnquire,
-  previewPaused,
 }: OpportunitiesProps) {
   const reduceMotion = useReducedMotion();
+  const [mode, setMode] = useState<OpportunityMode>("all");
   const [activeCategory, setActiveCategory] = useState<string>("Hot Deals");
-  const [showAllDeals, setShowAllDeals] = useState(true);
+  const [showAllCategories, setShowAllCategories] = useState(true);
 
   const hero = OPPORTUNITY_COPY[activeCategory] ?? OPPORTUNITY_COPY["Hot Deals"];
 
   const filteredDeals = useMemo(() => {
-    if (showAllDeals) return VERIFIED_DEALS_LEDGER;
-    const matches = VERIFIED_DEALS_LEDGER.filter((d) => d.category === activeCategory);
-    return matches.length > 0 ? matches : VERIFIED_DEALS_LEDGER;
-  }, [activeCategory, showAllDeals]);
+    const base = VERIFIED_DEALS_LEDGER.filter((deal) => {
+      if (mode === "high-yield" && !deal.highYield) return false;
+      if (!showAllCategories && deal.category !== activeCategory) return false;
+      return true;
+    });
+    return base.length > 0 ? base : VERIFIED_DEALS_LEDGER;
+  }, [activeCategory, mode, showAllCategories]);
+
+  const { entries: infiniteDeals, loadingMore, sentinelRef, loadMore } = useInfiniteFeedItems(
+    filteredDeals,
+    `${mode}-${activeCategory}-${showAllCategories}`,
+    6,
+    6,
+  );
 
   return (
-    <section className="rv-page">
+    <section className="rv-page space-y-6">
+      <header className="flex flex-wrap items-center justify-between gap-4 pb-2">
+        <h1 className="ios-large-title text-[30px] xl:text-[34px] leading-tight">Opportunities</h1>
+
+        <div
+          className="inline-flex items-center p-1 rounded-full rv-glass-tile border border-[var(--border-subtle)]"
+          role="group"
+          aria-label="Opportunity filter mode"
+        >
+          {OPPORTUNITY_MODES.map((item) => {
+            const active = mode === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setMode(item.id)}
+                className={`relative isolate h-9 px-4 rounded-full text-[13px] font-semibold transition cursor-pointer ${
+                  active
+                    ? "text-white font-bold"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                {active && (
+                  <m.span
+                    layoutId="opp-mode-seg"
+                    transition={RV_SPRING}
+                    className="absolute inset-0 z-0 pointer-events-none rounded-full rv-accent-fill"
+                  />
+                )}
+                <span className="relative z-10">{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </header>
+
       <div
-        className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-6"
+        className="flex flex-wrap items-center gap-2.5"
         role="tablist"
         aria-label="Opportunity categories"
       >
         {OPPORTUNITY_CATEGORIES.map((cat) => {
-          const isActive = activeCategory === cat.label;
+          const active = activeCategory === cat.label;
           return (
             <button
               key={cat.label}
               type="button"
               role="tab"
-              aria-selected={isActive}
+              aria-selected={active}
               onClick={() => {
                 setActiveCategory(cat.label);
-                setShowAllDeals(false);
+                setShowAllCategories(false);
               }}
-              className={`group relative h-[108px] p-3.5 rounded-[4px] border text-left flex flex-col justify-between overflow-hidden transition-all cursor-pointer rv-pressable ${
-                isActive
-                  ? "bg-gradient-to-br from-[#8f0d1e] via-[#c81e32] to-[#e11d48] text-white border-[#ff7a85]/40 shadow-[var(--accent-glow)]"
-                  : "ios-card hover:border-[var(--accent-border)]"
+              className={`h-10 px-4 rounded-[4px] inline-flex items-center gap-2.5 text-[13px] whitespace-nowrap transition-all cursor-pointer shrink-0 rv-pressable border ${
+                active
+                  ? "bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent)] font-extrabold shadow-[var(--shadow-xs)]"
+                  : "rv-glass-tile border-[var(--border-subtle)] text-[var(--text-secondary)] font-semibold hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
               }`}
             >
-              <svg
-                viewBox="0 0 120 120"
-                aria-hidden="true"
-                className={`pointer-events-none absolute -right-6 -bottom-6 w-28 h-28 ${
-                  isActive
-                    ? "text-white/25"
-                    : "text-[var(--text-tertiary)]/18 group-hover:text-[var(--accent)]/25"
-                } transition-colors`}
-              >
-                <circle
-                  cx="68"
-                  cy="68"
-                  r="48"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.2"
-                />
-              </svg>
-
-              <span
-                className={`relative z-10 w-9 h-9 rounded-[4px] grid place-items-center transition ${
-                  isActive
-                    ? "bg-white/18 border border-white/30"
-                    : "rv-glass-tile"
-                }`}
-              >
-                <Modern3DTabIcon name={cat.icon} active={isActive} size={23} />
-              </span>
-
-              <div className="relative z-10">
-                <strong
-                  className={`block text-[13.5px] font-extrabold leading-tight ${
-                    isActive ? "text-white" : "text-[var(--text-primary)]"
-                  }`}
-                >
-                  {cat.label}
-                </strong>
-                <span
-                  className={`block mt-0.5 text-[10.5px] font-medium truncate ${
-                    isActive ? "text-white/80" : "text-[var(--text-tertiary)]"
-                  }`}
-                >
-                  {cat.detail}
-                </span>
-              </div>
+              <Modern3DTabIcon name={cat.icon} active={active} size={20} />
+              <span>{cat.label}</span>
             </button>
           );
         })}
       </div>
 
-      <div className="mb-7">
-        <FeaturedVideoBanner
-          image={hero.image}
-          videoSrc={hero.videoSrc}
-          eyebrow={`FEATURED VERIFIED OPPORTUNITY · ${activeCategory.toUpperCase()}`}
-          title={hero.title}
-          creator="Realty Vids Verification Desk"
-          category={hero.location}
-          duration={hero.duration}
-          summary={hero.summary}
-          badge={`${hero.badge} ${hero.label}`}
-          verified
-          previewPaused={previewPaused}
-          onWatch={() =>
+      <GlassReveal className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+        <div
+          onClick={() =>
             onVideo("opportunity", "landscape", {
-              title: hero.title.replace("\n", " "),
+              title: hero.title,
               creator: "Realty Vids Verification Desk",
               creatorMeta: hero.location,
               poster: hero.image,
@@ -143,37 +122,136 @@ export function DesktopOpportunities({
               videoSrc: hero.videoSrc,
             })
           }
-          onDetails={onOpportunity}
-          detailsLabel="View Opportunity"
-        />
-      </div>
+          className="xl:col-span-7 relative min-h-[340px] rounded-[4px] overflow-hidden bg-black border border-[var(--border-subtle)] shadow-[var(--shadow-md)] group cursor-pointer"
+        >
+          <AnimatePresence mode="wait">
+            <m.img
+              key={activeCategory}
+              src={hero.image}
+              alt={hero.title}
+              initial={reduceMotion ? false : { opacity: 0.5, scale: 1.03 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={reduceMotion ? undefined : { opacity: 0.5 }}
+              transition={{ duration: 0.28, ease: RV_EASE }}
+              className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500"
+            />
+          </AnimatePresence>
+          <div className="absolute inset-0 bg-gradient-to-t from-black/88 via-black/32 to-black/18" />
 
-      <div className="flex items-center justify-between gap-4 mb-5 flex-wrap">
-        <div>
-          <span className="ios-eyebrow">VERIFIED INVESTMENT DESK</span>
-          <h1 className="ios-section-title text-[24px] mt-0.5">
-            See the project, understand the advantage, then decide.
-          </h1>
+          <div className="absolute top-0 left-0 right-0 flex items-start justify-between gap-3 z-10">
+            <span className="px-3 py-1 rounded-br-[4px] rv-accent-fill text-[10px] font-extrabold tracking-[0.08em] uppercase text-white shadow-sm">
+              Verified Deal
+            </span>
+            <span className="px-3 py-1 rounded-bl-[4px] bg-black/70 backdrop-blur-md border-b border-l border-white/15 text-[10.5px] font-bold tracking-wider uppercase text-white tabular">
+              {hero.badge} · {hero.label}
+            </span>
+          </div>
+
+          <div className="absolute inset-x-5 bottom-5 flex flex-wrap items-end justify-between gap-4 z-10">
+            <div className="max-w-md space-y-1">
+              <span className="block text-[10.5px] font-bold tracking-[0.08em] uppercase text-[#ffa3aa]">
+                {hero.location}
+              </span>
+              <h2 className="font-extrabold text-[22px] xl:text-[24px] leading-tight text-white">
+                {hero.title}
+              </h2>
+              <p className="text-[13px] text-white/85 line-clamp-2 leading-relaxed">
+                {hero.summary}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpportunity();
+              }}
+              className="btn-ios-primary !w-auto !min-h-[38px] h-[38px] px-4 rounded-[4px] text-[12.5px] font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+            >
+              <span>Inspect Deal</span>
+              <Icon name="arrow" size={15} />
+            </button>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="xl:col-span-5 flex flex-col justify-between gap-4">
+          <div className="flex-1 min-h-[160px] bg-white rounded-[4px] border border-black/[0.08] shadow-[var(--shadow-sm)] grid place-items-center p-4">
+            <span className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#5d5f6e]">
+              AD
+            </span>
+          </div>
+
+          <div
+            onClick={onOpportunity}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onOpportunity();
+              }
+            }}
+            className="group bg-white rounded-[4px] p-4 border border-black/[0.08] shadow-[var(--shadow-sm)] hover:border-[#c81e32]/45 text-[#111116] flex items-center gap-4 cursor-pointer transition"
+          >
+            <img
+              src={OPPORTUNITY_SPOTLIGHT.image}
+              alt={OPPORTUNITY_SPOTLIGHT.title}
+              className="w-[82px] h-[82px] rounded-[4px] object-cover border border-black/10 shrink-0 group-hover:scale-105 transition duration-500"
+            />
+            <div className="min-w-0 flex-1 space-y-1">
+              <div className="flex items-center gap-2">
+                <span className="px-1.5 py-0.5 rounded-[2px] bg-white border border-[#c81e32]/35 text-[#c81e32] text-[9px] font-extrabold tracking-wider uppercase shrink-0">
+                  {OPPORTUNITY_SPOTLIGHT.badge}
+                </span>
+                <span className="text-[11px] font-semibold text-[#5d5f6e] truncate">
+                  {OPPORTUNITY_SPOTLIGHT.subtitle}
+                </span>
+              </div>
+              <h4 className="text-[15px] font-extrabold text-[#111116] leading-snug truncate">
+                {OPPORTUNITY_SPOTLIGHT.title}
+              </h4>
+              <p className="text-[11.5px] text-[#3f4150] truncate">
+                {OPPORTUNITY_SPOTLIGHT.offer}
+              </p>
+              <div className="pt-1.5 flex items-center justify-between gap-2">
+                <span className="text-[13.5px] font-extrabold text-[#c81e32] tabular">
+                  {OPPORTUNITY_SPOTLIGHT.price}
+                </span>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onEnquire();
+                  }}
+                  className="h-8 px-3 rounded-[4px] bg-[#0d7a3e]/10 border border-[#0d7a3e]/35 text-[#0d7a3e] hover:bg-[#0d7a3e] hover:text-white text-[11.5px] font-bold transition rv-pressable cursor-pointer"
+                >
+                  {OPPORTUNITY_SPOTLIGHT.cta}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </GlassReveal>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
-            onClick={() => setShowAllDeals(true)}
-            className={`h-9 px-4 rounded-full text-[12px] font-bold transition cursor-pointer rv-pressable ${
-              showAllDeals
-                ? "rv-accent-fill text-white border-0 shadow-[var(--accent-glow)]"
+            onClick={() => setShowAllCategories(true)}
+            className={`h-9 px-4 rounded-full text-[13px] font-semibold transition cursor-pointer rv-pressable ${
+              showAllCategories
+                ? "rv-accent-fill text-white font-bold border-0"
                 : "rv-glass-pill text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             }`}
           >
-            All ({VERIFIED_DEALS_LEDGER.length})
+            All Verified
           </button>
           <button
             type="button"
-            onClick={() => setShowAllDeals(false)}
-            className={`h-9 px-4 rounded-full text-[12px] font-bold transition cursor-pointer rv-pressable ${
-              !showAllDeals
-                ? "rv-accent-fill text-white border-0 shadow-[var(--accent-glow)]"
+            onClick={() => setShowAllCategories(false)}
+            className={`h-9 px-4 rounded-full text-[13px] font-semibold transition cursor-pointer rv-pressable ${
+              !showAllCategories
+                ? "rv-accent-fill text-white font-bold border-0"
                 : "rv-glass-pill text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             }`}
           >
@@ -182,31 +260,31 @@ export function DesktopOpportunities({
         </div>
       </div>
 
-      <GlassReveal className="grid grid-cols-1 lg:grid-cols-2 gap-5 rv-stagger">
-        {filteredDeals.map((deal) => {
+      <GlassReveal className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 rv-stagger">
+        {infiniteDeals.map(({ item: deal, renderKey }) => {
           const isSaved = saved.has(deal.id);
+
           return (
             <m.article
-              key={deal.id}
+              key={renderKey}
               onClick={onOpportunity}
               whileHover={reduceMotion ? undefined : { y: -3 }}
               transition={{ duration: 0.2, ease: RV_EASE }}
-              className="group ios-card ios-card-interactive p-5 flex flex-col justify-between gap-4 cursor-pointer"
+              className="group ios-card ios-card-interactive overflow-hidden flex flex-col justify-between cursor-pointer"
             >
-              <div className="space-y-3.5">
-                <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span
-                      className={`px-2.5 py-1 rounded-[4px] border text-[11px] font-extrabold uppercase tracking-wider ${badgeClass(
-                        deal.advantageTone,
-                      )}`}
-                    >
-                      {deal.advantageBadge}
-                    </span>
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] bg-[var(--emerald-soft)] text-[var(--emerald)] text-[11px] font-extrabold tabular">
-                      Score {deal.investmentScore}/100
-                    </span>
-                  </div>
+              <div>
+                <div className="relative aspect-[16/10] bg-black overflow-hidden">
+                  <img
+                    src={deal.image}
+                    alt={deal.title}
+                    loading="lazy"
+                    className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/72 via-transparent to-black/20" />
+
+                  <span className="absolute top-0 left-0 px-3 py-1 rounded-br-[8px] bg-black/70 backdrop-blur-md border-b border-r border-white/15 text-[10.5px] font-bold text-white">
+                    {deal.advantageBadge}
+                  </span>
 
                   <button
                     type="button"
@@ -215,16 +293,15 @@ export function DesktopOpportunities({
                       toggle(deal.id);
                     }}
                     aria-label={isSaved ? "Unsave opportunity" : "Save opportunity"}
-                    className={`rv-save-pill h-8 px-3 rounded-full inline-flex items-center gap-1.5 text-[12px] font-semibold rv-pressable cursor-pointer ${
-                      isSaved ? "is-saved" : ""
+                    className={`absolute top-1.5 right-1.5 w-8 h-8 rounded-full grid place-items-center backdrop-blur-md border transition cursor-pointer ${
+                      isSaved
+                        ? "rv-save-fill border-white/60 text-white"
+                        : "bg-black/55 border-white/30 text-white hover:bg-black/80"
                     }`}
                   >
                     <Icon name={isSaved ? "bookmarkFilled" : "bookmark"} size={15} />
-                    <span>{isSaved ? "Saved" : "Save"}</span>
                   </button>
-                </div>
 
-                <div className="flex items-start gap-4">
                   <button
                     type="button"
                     onClick={(e) => {
@@ -238,78 +315,76 @@ export function DesktopOpportunities({
                         videoSrc: deal.videoSrc,
                       });
                     }}
-                    className="relative w-32 aspect-[16/10] rounded-[4px] overflow-hidden bg-black shrink-0 border border-white/15 p-0 cursor-pointer"
+                    className="group/tour absolute bottom-1.5 left-1.5 h-7 pl-1.5 pr-2.5 rounded-full bg-black/75 hover:bg-[#c81e32] backdrop-blur-md border border-white/25 text-white text-[11px] font-semibold inline-flex items-center gap-1.5 transition tabular cursor-pointer"
                   >
-                    <img
-                      src={deal.image}
-                      alt=""
-                      className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                    />
-                    <span className="absolute inset-0 bg-black/30 grid place-items-center">
-                      <span className="w-9 h-9 rounded-full bg-[#c81e32]/90 border border-white/45 group-hover:scale-110 text-white grid place-items-center transition-all duration-200 shadow-md">
-                        <Icon name="playTriangle" size={18} />
-                      </span>
+                    <span className="w-4 h-4 rounded-full bg-[#c81e32] group-hover/tour:bg-white/20 grid place-items-center shrink-0">
+                      <Icon name="playTriangle" size={10} className="text-white" />
                     </span>
-                    <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded-[2px] bg-black/75 text-[10px] font-bold text-white tabular">
-                      {deal.duration}
-                    </span>
+                    <span>Review · {deal.duration}</span>
                   </button>
-
-                  <div className="min-w-0 flex-1">
-                    <span className="ios-eyebrow">{deal.location}</span>
-                    <h2 className="mt-0.5 font-extrabold text-[17.5px] text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors leading-snug">
-                      {deal.title}
-                    </h2>
-                    <p className="mt-1 text-[12px] text-[var(--text-secondary)] leading-snug">
-                      {deal.recommendationInsight}
-                    </p>
-                  </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-3 flex-wrap pt-1">
-                  <div className="flex items-baseline gap-2">
-                    <strong className="text-[18px] font-extrabold text-[var(--text-primary)] tabular">
-                      {deal.offerValue}
-                    </strong>
-                    <span className="text-[12.5px] font-semibold text-[var(--text-tertiary)] line-through tabular">
-                      {deal.benchmarkValue}
+                <div className="p-4 space-y-1.5">
+                  <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[var(--text-tertiary)] uppercase tracking-wider">
+                    <span className="truncate">{deal.location}</span>
+                    <span className="shrink-0 text-[var(--emerald)] font-bold">
+                      {deal.roiPotential}
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="px-2 py-0.5 rounded-[2px] rv-glass-tile text-[11px] font-bold text-[var(--emerald)]">
-                      {deal.roiPotential}
-                    </span>
-                    <span className="px-2 py-0.5 rounded-[2px] rv-glass-tile text-[11px] font-bold text-[var(--text-primary)]">
-                      {deal.growthIndicator}
-                    </span>
-                    <span className="px-2 py-0.5 rounded-[2px] rv-glass-tile text-[11px] font-semibold text-[var(--text-secondary)]">
-                      {deal.demandSignal}
-                    </span>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <h3 className="font-bold text-[16px] text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors truncate">
+                      {deal.title}
+                    </h3>
+                    <strong className="font-extrabold text-[15.5px] text-[var(--accent)] tabular shrink-0">
+                      {deal.offerValue}
+                    </strong>
                   </div>
+
+                  <p className="text-[12px] text-[var(--text-secondary)] truncate">
+                    {deal.growthIndicator} · {deal.demandSignal} · Comp{" "}
+                    <span className="line-through">{deal.benchmarkValue}</span>
+                  </p>
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-end gap-2">
+              <div className="px-4 pb-3.5 pt-2.5 border-t border-[var(--border-subtle)] flex items-center gap-2.5">
                 <button
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
                     onEnquire();
                   }}
-                  className="h-8 px-3 rounded-[4px] rv-glass-tile text-[12px] font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition cursor-pointer"
+                  className="flex-1 h-9 px-3.5 rounded-[4px] bg-[var(--emerald-soft)] border border-[var(--emerald)]/35 text-[var(--emerald)] hover:bg-[var(--emerald)] hover:text-white text-[12.5px] font-bold transition rv-pressable cursor-pointer"
                 >
                   Enquire
                 </button>
-                <span className="h-8 px-3.5 rounded-[4px] rv-glass-tile group-hover:bg-[var(--accent)] group-hover:border-transparent text-[var(--text-primary)] group-hover:text-white inline-flex items-center gap-1.5 text-[12px] font-bold transition-all duration-200">
-                  <span>View Opportunity</span>
-                  <Icon name="arrow" size={14} />
-                </span>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onOpportunity();
+                  }}
+                  className="flex-1 btn-ios-primary !min-h-[36px] h-9 px-3.5 rounded-[4px] text-[12.5px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <span>View Deal</span>
+                  <Icon name="arrow" size={15} />
+                </button>
               </div>
             </m.article>
           );
         })}
       </GlassReveal>
+
+      <div ref={sentinelRef} className="py-4 flex items-center justify-center">
+        <button
+          type="button"
+          onClick={loadMore}
+          className="h-9 px-5 rounded-full rv-glass-pill text-[12px] font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--accent-border)] transition cursor-pointer"
+        >
+          {loadingMore ? "Loading more opportunities..." : "Load More Opportunities"}
+        </button>
+      </div>
     </section>
   );
 }
