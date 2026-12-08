@@ -66,7 +66,7 @@ function ViewSelectDropdown({
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="h-10 min-w-[210px] pl-4 pr-3 rounded-full rv-glass-pill flex items-center justify-between gap-3 text-[13px] font-semibold text-[var(--text-primary)] hover:border-[var(--accent-border)] transition rv-pressable"
+        className="h-10 min-w-[210px] pl-4 pr-3 rounded-full rv-glass-pill flex items-center justify-between gap-3 text-[13px] font-medium text-[var(--text-primary)] hover:border-[var(--accent-border)] transition rv-pressable"
       >
         <span className="truncate">{selectedPage.label}</span>
         <span
@@ -183,7 +183,7 @@ export function DesktopPreviewBar({
           type="button"
           onClick={() => onThemeChange(theme === "light" ? "dark" : "light")}
           aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
-          className="h-10 px-3.5 rounded-full rv-glass-pill inline-flex items-center gap-2 text-[13px] font-semibold text-[var(--text-primary)] rv-pressable"
+          className="h-10 px-3.5 rounded-full rv-glass-pill inline-flex items-center gap-2 text-[13px] font-medium text-[var(--text-primary)] rv-pressable"
         >
           <Icon name={theme === "light" ? "dark" : "light"} size={20} />
           <span>{theme === "light" ? "Dark" : "Light"}</span>

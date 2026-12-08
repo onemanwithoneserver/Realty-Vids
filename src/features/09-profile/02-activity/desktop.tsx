@@ -17,7 +17,7 @@ export function DesktopProfileActivity({
         <button
           type="button"
           onClick={onOpenLists}
-          className="rv-save-pill is-saved h-9 px-4 rounded-full inline-flex items-center gap-2 text-[13px] font-semibold rv-pressable tabular"
+          className="rv-save-pill is-saved h-9 px-4 rounded-full inline-flex items-center gap-2 text-[13px] font-medium rv-pressable tabular"
         >
           <Icon name="bookmarkFilled" size={17} />
           <span>{savedCount + 7} Saved Items</span>
@@ -41,7 +41,7 @@ export function DesktopProfileActivity({
               <span className="absolute inset-0 grid place-items-center">
                 <PlayButton small />
               </span>
-              <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-black/55 backdrop-blur-xl border border-white/20 text-white text-[11px] font-semibold tabular">
+              <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-black/55 backdrop-blur-xl border border-white/20 text-white text-[11px] font-medium tabular">
                 {item.progress}
               </span>
             </div>

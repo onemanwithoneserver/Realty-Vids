@@ -93,7 +93,7 @@ export function MobileVideoStage({
             className="mt-3 w-full p-2.5 rounded-[4px] rv-glass-tile flex items-center justify-between gap-2.5 text-left transition cursor-pointer group/creator rv-pressable"
           >
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[var(--accent)]/20 via-[var(--bg-glass-heavy)] to-[var(--accent)]/5 text-[var(--accent)] font-extrabold text-[12px] grid place-items-center shrink-0 border border-[var(--accent-border)]">
+              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[var(--accent)]/20 via-[var(--bg-glass-heavy)] to-[var(--accent)]/5 text-[var(--accent)] font-bold text-[12px] grid place-items-center shrink-0 border border-[var(--accent-border)]">
                 {initials}
               </div>
               <div className="min-w-0">
@@ -115,7 +115,7 @@ export function MobileVideoStage({
             <button
               type="button"
               onClick={() => toggle(videoSaveId)}
-              className={`rv-save-pill flex-1 h-10 rounded-[4px] inline-flex items-center justify-center gap-1.5 text-[12px] font-semibold transition rv-pressable ${
+              className={`rv-save-pill flex-1 h-10 rounded-[4px] inline-flex items-center justify-center gap-1.5 text-[12px] font-medium transition rv-pressable ${
                 saved.has(videoSaveId) ? "is-saved" : ""
               }`}
             >
@@ -125,7 +125,7 @@ export function MobileVideoStage({
             <button
               type="button"
               onClick={() => onShareFeedback(`Shared "${content.title}"`)}
-              className="flex-1 h-10 rounded-[4px] rv-glass-tile text-[12px] font-semibold text-[var(--text-secondary)] inline-flex items-center justify-center gap-1.5 transition rv-pressable"
+              className="flex-1 h-10 rounded-[4px] rv-glass-tile text-[12px] font-medium text-[var(--text-secondary)] inline-flex items-center justify-center gap-1.5 transition rv-pressable"
             >
               <Icon name="share" size={16} />
               <span>Share</span>

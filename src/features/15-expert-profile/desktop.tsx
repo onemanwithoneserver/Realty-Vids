@@ -42,7 +42,7 @@ export function DesktopExpertProfile({
 
       <div className="ios-card p-8 flex flex-wrap items-center justify-between gap-8">
         <div className="flex items-center gap-6 flex-wrap">
-          <div className="w-24 h-24 rounded-[var(--radius-xl)] rv-accent-fill text-white font-extrabold text-[30px] grid place-items-center shrink-0 ring-4 ring-[var(--accent-soft)] shadow-[var(--accent-glow)]">
+          <div className="w-24 h-24 rounded-[var(--radius-xl)] rv-accent-fill text-white font-bold text-[30px] grid place-items-center shrink-0 ring-4 ring-[var(--accent-soft)] shadow-[var(--accent-glow)]">
             RM
           </div>
           <div>
@@ -60,7 +60,7 @@ export function DesktopExpertProfile({
                   key={label}
                   className="px-3.5 py-2 rounded-[4px] rv-glass-tile tabular inline-flex items-baseline gap-1.5"
                 >
-                  <strong className="font-extrabold text-[18px] text-[var(--text-primary)]">
+                  <strong className="font-bold text-[18px] text-[var(--text-primary)]">
                     {num}
                   </strong>
                   <span className="text-[12px] text-[var(--text-secondary)]">{label}</span>
@@ -74,7 +74,7 @@ export function DesktopExpertProfile({
           <button
             type="button"
             onClick={() => toggle("expert-rhea")}
-            className={`rv-save-pill min-h-[46px] px-5 rounded-full inline-flex items-center justify-center gap-2 text-[14px] font-semibold rv-pressable ${
+            className={`rv-save-pill min-h-[46px] px-5 rounded-full inline-flex items-center justify-center gap-2 text-[14px] font-medium rv-pressable ${
               isSaved ? "is-saved" : ""
             }`}
           >

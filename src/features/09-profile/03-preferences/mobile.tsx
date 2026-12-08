@@ -27,7 +27,7 @@ export function MobileProfilePreferences() {
                 key={item}
                 type="button"
                 onClick={() => setBudget(item)}
-                className={`h-8 px-3 rounded-full text-[12px] font-semibold border transition tabular rv-pressable ${
+                className={`h-8 px-3 rounded-full text-[12px] font-medium border transition tabular rv-pressable ${
                   active
                     ? "rv-accent-fill border-transparent text-white"
                     : "rv-glass-pill text-[var(--text-secondary)]"
@@ -50,7 +50,7 @@ export function MobileProfilePreferences() {
                 key={area}
                 type="button"
                 onClick={() => toggleArea(area)}
-                className={`h-8 px-3 rounded-full text-[12px] font-semibold border transition rv-pressable ${
+                className={`h-8 px-3 rounded-full text-[12px] font-medium border transition rv-pressable ${
                   active
                     ? "rv-save-fill border-transparent text-white"
                     : "rv-glass-pill text-[var(--text-secondary)]"

@@ -530,7 +530,7 @@ function SearchDialogContent({
               key={item}
               type="button"
               onClick={() => setCategory(item)}
-              className={`h-8 px-3 rounded-[4px] text-[12px] font-semibold border transition shrink-0 ${
+              className={`h-8 px-3 rounded-[4px] text-[12px] font-medium border transition shrink-0 ${
                 active
                   ? "rv-accent-fill border-transparent text-white font-bold shadow-[var(--accent-glow)]"
                   : "bg-[var(--bg-subtle)] border-[var(--border-strong)] text-[var(--text-secondary)] hover:bg-[var(--bg-chip)] hover:text-[var(--text-primary)]"
@@ -564,7 +564,7 @@ function SearchDialogContent({
                   className="w-12 h-12 rounded-[4px] object-cover shrink-0"
                 />
               ) : "monogram" in item ? (
-                <div className="w-12 h-12 rounded-[4px] bg-[var(--accent-soft)] text-[var(--accent)] font-extrabold text-[15px] grid place-items-center shrink-0">
+                <div className="w-12 h-12 rounded-[4px] bg-[var(--accent-soft)] text-[var(--accent)] font-bold text-[15px] grid place-items-center shrink-0">
                   {item.monogram}
                 </div>
               ) : (
@@ -740,7 +740,7 @@ export function SheetBodyContent({
               </span>
               <input
                 defaultValue="₹3 Cr"
-                className="w-full h-11 px-3.5 rounded-[4px] bg-[var(--bg-subtle)] border border-[var(--border-strong)] text-[14px] font-semibold"
+                className="w-full h-11 px-3.5 rounded-[4px] bg-[var(--bg-subtle)] border border-[var(--border-strong)] text-[14px] font-medium"
               />
             </label>
             <label className="block">
@@ -749,7 +749,7 @@ export function SheetBodyContent({
               </span>
               <input
                 defaultValue="₹9 Cr"
-                className="w-full h-11 px-3.5 rounded-[4px] bg-[var(--bg-subtle)] border border-[var(--border-strong)] text-[14px] font-semibold"
+                className="w-full h-11 px-3.5 rounded-[4px] bg-[var(--bg-subtle)] border border-[var(--border-strong)] text-[14px] font-medium"
               />
             </label>
           </div>
@@ -1060,7 +1060,7 @@ export function SheetBodyContent({
       )}
 
       {error && (
-        <p className="text-[13px] font-semibold text-[var(--accent)] bg-[var(--accent-soft)] px-3.5 py-2 rounded-[4px]">
+        <p className="text-[13px] font-medium text-[var(--accent)] bg-[var(--accent-soft)] px-3.5 py-2 rounded-[4px]">
           {error}
         </p>
       )}
@@ -1070,7 +1070,7 @@ export function SheetBodyContent({
           <button
             type="button"
             onClick={close}
-            className="btn-ios-secondary !w-auto !min-h-[38px] px-4 text-[13px] font-semibold rounded-[4px]"
+            className="btn-ios-secondary !w-auto !min-h-[38px] px-4 text-[13px] font-medium rounded-[4px]"
           >
             Cancel
           </button>

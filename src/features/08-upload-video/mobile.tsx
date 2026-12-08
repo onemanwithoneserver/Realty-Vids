@@ -32,7 +32,7 @@ import {
 import { UploadFlightStage } from "./UploadFlightStage";
 
 const MOBILE_INPUT_CLASS =
-  "w-full h-10 px-3 rounded-[4px] bg-[var(--bg-glass-tile)] border border-[var(--border-strong)] focus:border-[#c81e32] focus:shadow-[0_0_0_2px_rgba(200,30,50,0.14)] focus:outline-none text-[12.5px] font-semibold text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] transition-all";
+  "w-full h-10 px-3 rounded-[4px] bg-[var(--bg-glass-tile)] border border-[var(--border-strong)] focus:border-[#c81e32] focus:shadow-[0_0_0_2px_rgba(200,30,50,0.14)] focus:outline-none text-[12.5px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] transition-all";
 
 const MOBILE_CTA_CLASS =
   "h-10 rounded-full bg-gradient-to-r from-[#8f0d1e] via-[#c81e32] to-[#e11d48] text-white text-[12.5px] font-bold inline-flex items-center justify-center gap-1.5 shadow-[0_8px_22px_rgba(200,30,50,0.28)]";
@@ -74,7 +74,7 @@ function MobilePresetSelect({
       >
         <span className="inline-flex items-center gap-2 min-w-0">
           <Icon name="building" size={14} className="text-[var(--accent)] shrink-0" />
-          <span className="text-[12.5px] font-semibold text-[var(--text-primary)] truncate">
+          <span className="text-[12.5px] font-medium text-[var(--text-primary)] truncate">
             {activePreset ? activePreset.label : "Custom Residence Address"}
           </span>
         </span>
@@ -233,7 +233,7 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
               <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--accent)]">
                 Realty Vids Atelier
               </span>
-              <h1 className="text-[26px] font-extrabold tracking-[-0.025em] text-[var(--text-primary)] leading-tight">
+              <h1 className="text-[26px] font-bold tracking-[-0.025em] text-[var(--text-primary)] leading-tight">
                 Upload a Property Film
               </h1>
               <p className="text-[12.5px] text-[var(--text-secondary)]">
@@ -287,7 +287,7 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
                 <DropzoneFilmIcon size={24} />
               </div>
 
-              <h2 className="text-[17px] font-extrabold text-[var(--text-primary)]">
+              <h2 className="text-[17px] font-bold text-[var(--text-primary)]">
                 Drag &amp; drop or browse video
               </h2>
               <p className="text-[12px] text-[var(--text-secondary)] mt-1">
@@ -301,7 +301,7 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
               {flow.fileError && (
                 <p
                   role="alert"
-                  className="mt-3 px-3 py-1 rounded-[4px] bg-[var(--accent-soft)] text-[11.5px] font-semibold text-[var(--accent)]"
+                  className="mt-3 px-3 py-1 rounded-[4px] bg-[var(--accent-soft)] text-[11.5px] font-medium text-[var(--accent)]"
                 >
                   {flow.fileError}
                 </p>
@@ -314,10 +314,10 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
                   key={item.code}
                   className="px-3 py-2.5 rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-glass-tile)]/50 flex items-center gap-2 opacity-75"
                 >
-                  <span className="text-[10px] font-extrabold text-[var(--text-tertiary)] tabular">
+                  <span className="text-[10px] font-bold text-[var(--text-tertiary)] tabular">
                     {item.code}
                   </span>
-                  <span className="text-[11.5px] font-semibold text-[var(--text-secondary)] truncate">
+                  <span className="text-[11.5px] font-medium text-[var(--text-secondary)] truncate">
                     {item.label}
                   </span>
                 </div>
@@ -351,7 +351,7 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
               <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--emerald)]">
                 {activeReleaseMeta.label} · {flow.topic}
               </span>
-              <h2 className="text-[20px] font-extrabold text-[var(--text-primary)] mt-0.5">
+              <h2 className="text-[20px] font-bold text-[var(--text-primary)] mt-0.5">
                 {flow.title.trim() || flow.video.name}
               </h2>
               <p className="text-[12px] text-[var(--text-secondary)] mt-1">
@@ -419,7 +419,7 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
                           className="flex flex-col items-center gap-1 shrink-0 bg-transparent border-0 p-0"
                         >
                           <span
-                            className={`w-8 h-8 rounded-full text-[11px] font-extrabold grid place-items-center tabular transition-all ${
+                            className={`w-8 h-8 rounded-full text-[11px] font-bold grid place-items-center tabular transition-all ${
                               done
                                 ? "bg-[#10b981] text-white shadow-[0_4px_12px_rgba(16,185,129,0.34)] ring-2 ring-[#10b981]/20"
                                 : active
@@ -521,7 +521,7 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
                     <span className="text-[9.5px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
                       Step 01 · Format &amp; Cut
                     </span>
-                    <h2 className="text-[16px] font-extrabold text-[var(--text-primary)]">
+                    <h2 className="text-[16px] font-bold text-[var(--text-primary)]">
                       Frame your film
                     </h2>
                   </div>
@@ -631,7 +631,7 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
                     <span className="text-[9.5px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
                       Step 02 · Title &amp; Story
                     </span>
-                    <h2 className="text-[16px] font-extrabold text-[var(--text-primary)]">
+                    <h2 className="text-[16px] font-bold text-[var(--text-primary)]">
                       Add title &amp; channel
                     </h2>
                   </div>
@@ -659,7 +659,7 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
                         key={tag}
                         type="button"
                         onClick={() => flow.appendHashtag(tag)}
-                        className="h-6 px-2.5 rounded-full rv-glass-pill text-[10.5px] font-semibold text-[var(--text-secondary)]"
+                        className="h-6 px-2.5 rounded-full rv-glass-pill text-[10.5px] font-medium text-[var(--text-secondary)]"
                       >
                         {tag}
                       </button>
@@ -731,7 +731,7 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
                               }
                             }}
                             placeholder="New channel name…"
-                            className="flex-1 min-w-0 bg-transparent border-0 focus:outline-none text-[12px] font-semibold text-[var(--text-primary)]"
+                            className="flex-1 min-w-0 bg-transparent border-0 focus:outline-none text-[12px] font-medium text-[var(--text-primary)]"
                           />
                           <button
                             type="button"
@@ -791,7 +791,7 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
                     <span className="text-[9.5px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
                       Step 03 · Property &amp; Address
                     </span>
-                    <h2 className="text-[16px] font-extrabold text-[var(--text-primary)]">
+                    <h2 className="text-[16px] font-bold text-[var(--text-primary)]">
                       Connect this film to a listing
                     </h2>
                   </div>
@@ -896,7 +896,7 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
                     <span className="text-[9.5px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
                       Step 04 · Final Release
                     </span>
-                    <h2 className="text-[16px] font-extrabold text-[var(--text-primary)]">
+                    <h2 className="text-[16px] font-bold text-[var(--text-primary)]">
                       Audience &amp; premiere
                     </h2>
                   </div>
@@ -941,13 +941,13 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
                         type="date"
                         value={flow.scheduleDate}
                         onChange={(e) => flow.setScheduleDate(e.target.value)}
-                        className="h-9 px-2 rounded-[4px] bg-[var(--bg-page)] border border-[var(--border-strong)] text-[11.5px] font-semibold text-[var(--text-primary)]"
+                        className="h-9 px-2 rounded-[4px] bg-[var(--bg-page)] border border-[var(--border-strong)] text-[11.5px] font-medium text-[var(--text-primary)]"
                       />
                       <input
                         type="time"
                         value={flow.scheduleTime}
                         onChange={(e) => flow.setScheduleTime(e.target.value)}
-                        className="h-9 px-2 rounded-[4px] bg-[var(--bg-page)] border border-[var(--border-strong)] text-[11.5px] font-semibold text-[var(--text-primary)]"
+                        className="h-9 px-2 rounded-[4px] bg-[var(--bg-page)] border border-[var(--border-strong)] text-[11.5px] font-medium text-[var(--text-primary)]"
                       />
                     </div>
                   )}

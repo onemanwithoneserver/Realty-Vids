@@ -83,7 +83,7 @@ export function MobileNotifications(props: NotificationsPageProps) {
                     key={freq}
                     type="button"
                     onClick={() => state.setDigest(freq)}
-                    className={`h-7 px-2.5 rounded-full text-[11px] font-semibold border-0 transition ${
+                    className={`h-7 px-2.5 rounded-full text-[11px] font-medium border-0 transition ${
                       state.digest === freq
                         ? "rv-accent-fill text-white"
                         : "bg-transparent text-[var(--text-secondary)]"
@@ -175,7 +175,7 @@ export function MobileNotifications(props: NotificationsPageProps) {
                       key={src}
                       type="button"
                       onClick={() => state.toggleMuteSource(src)}
-                      className="h-7 px-2.5 rounded-full rv-glass-tile border border-[var(--border-subtle)] text-[11px] font-semibold text-[var(--text-secondary)] inline-flex items-center gap-1"
+                      className="h-7 px-2.5 rounded-full rv-glass-tile border border-[var(--border-subtle)] text-[11px] font-medium text-[var(--text-secondary)] inline-flex items-center gap-1"
                     >
                       <span>{src}</span>
                       <Icon name="close" size={10} />
@@ -297,7 +297,7 @@ export function MobileNotifications(props: NotificationsPageProps) {
                     <button
                       type="button"
                       onClick={() => state.setOnlyUnread((v) => !v)}
-                      className="w-full h-9 px-2.5 rounded-[4px] flex items-center gap-2.5 text-[12.5px] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-glass-tile)] transition"
+                      className="w-full h-9 px-2.5 rounded-[4px] flex items-center gap-2.5 text-[12.5px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-glass-tile)] transition"
                     >
                       <span
                         className={`w-4 h-4 rounded-[4px] border-2 grid place-items-center shrink-0 transition ${
@@ -329,7 +329,7 @@ export function MobileNotifications(props: NotificationsPageProps) {
                             state.setReasonFilter(opt.id);
                             setFilterDropdownOpen(false);
                           }}
-                          className="w-full h-9 px-2.5 rounded-[4px] flex items-center gap-2.5 text-[12.5px] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-glass-tile)] transition"
+                          className="w-full h-9 px-2.5 rounded-[4px] flex items-center gap-2.5 text-[12.5px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-glass-tile)] transition"
                         >
                           <span
                             className={`w-4 h-4 rounded-[4px] border-2 grid place-items-center shrink-0 transition ${
@@ -369,7 +369,7 @@ export function MobileNotifications(props: NotificationsPageProps) {
                                 state.setActiveFilterId(checked ? null : filter.id);
                                 setFilterDropdownOpen(false);
                               }}
-                              className="w-full h-9 px-2.5 rounded-[4px] flex items-center gap-2.5 text-[12.5px] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-glass-tile)] transition"
+                              className="w-full h-9 px-2.5 rounded-[4px] flex items-center gap-2.5 text-[12.5px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-glass-tile)] transition"
                             >
                               <span
                                 className={`w-4 h-4 rounded-[4px] border-2 grid place-items-center shrink-0 transition ${
@@ -407,7 +407,7 @@ export function MobileNotifications(props: NotificationsPageProps) {
           <button
             type="button"
             onClick={state.resetAllFilters}
-            className="mb-3 w-full h-8 rounded-full text-[12px] font-semibold text-[var(--accent)] border border-[var(--accent-border)] bg-[var(--accent-soft)] rv-pressable"
+            className="mb-3 w-full h-8 rounded-full text-[12px] font-medium text-[var(--accent)] border border-[var(--accent-border)] bg-[var(--accent-soft)] rv-pressable"
           >
             Clear all filters
           </button>
@@ -500,7 +500,7 @@ export function MobileNotifications(props: NotificationsPageProps) {
                             className={`block text-[14px] leading-snug ${
                               item.unread
                                 ? "font-bold text-[var(--text-primary)]"
-                                : "font-semibold text-[var(--text-secondary)]"
+                                : "font-medium text-[var(--text-secondary)]"
                             }`}
                           >
                             {item.title}
@@ -578,7 +578,7 @@ export function MobileNotifications(props: NotificationsPageProps) {
                                             onVideo();
                                             setMoreMenuId(null);
                                           }}
-                                          className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2 text-[12px] font-semibold text-[var(--text-primary)] border-0 transition hover:bg-[var(--bg-glass-tile)] rv-pressable text-left"
+                                          className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2 text-[12px] font-medium text-[var(--text-primary)] border-0 transition hover:bg-[var(--bg-glass-tile)] rv-pressable text-left"
                                         >
                                           <Icon
                                             name="play"
@@ -594,7 +594,7 @@ export function MobileNotifications(props: NotificationsPageProps) {
                                           state.toggleUnread(item.id);
                                           setMoreMenuId(null);
                                         }}
-                                        className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2 text-[12px] font-semibold text-[var(--text-primary)] border-0 transition hover:bg-[var(--bg-glass-tile)] rv-pressable text-left"
+                                        className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2 text-[12px] font-medium text-[var(--text-primary)] border-0 transition hover:bg-[var(--bg-glass-tile)] rv-pressable text-left"
                                       >
                                         <Icon
                                           name="clock"
@@ -609,7 +609,7 @@ export function MobileNotifications(props: NotificationsPageProps) {
                                           state.toggleDone(item.id);
                                           setMoreMenuId(null);
                                         }}
-                                        className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2 text-[12px] font-semibold text-[var(--text-primary)] border-0 transition hover:bg-[var(--bg-glass-tile)] rv-pressable text-left"
+                                        className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2 text-[12px] font-medium text-[var(--text-primary)] border-0 transition hover:bg-[var(--bg-glass-tile)] rv-pressable text-left"
                                       >
                                         <Icon
                                           name="check"
@@ -629,7 +629,7 @@ export function MobileNotifications(props: NotificationsPageProps) {
                                           state.toggleMuteSource(item.source);
                                           setMoreMenuId(null);
                                         }}
-                                        className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2 text-[12px] font-semibold text-[var(--text-secondary)] border-0 transition hover:bg-[var(--bg-glass-tile)] rv-pressable text-left"
+                                        className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2 text-[12px] font-medium text-[var(--text-secondary)] border-0 transition hover:bg-[var(--bg-glass-tile)] rv-pressable text-left"
                                       >
                                         <Icon name="bell" size={14} />
                                         <span className="truncate">Mute source</span>

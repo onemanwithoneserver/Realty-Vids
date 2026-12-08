@@ -59,7 +59,7 @@ export function MobileProjectDetail({ saved, toggle, onBack, onEnquire }: Projec
           <Icon name="back" size={14} />
           <span>Back</span>
         </button>
-        <span className="text-[11px] font-extrabold tracking-[0.08em] uppercase text-[var(--text-secondary)] truncate">
+        <span className="text-[11px] font-bold tracking-[0.08em] uppercase text-[var(--text-secondary)] truncate">
           {PROJECT_HERO.eyebrow}
         </span>
         <div className="flex items-center gap-1.5">
@@ -105,7 +105,7 @@ export function MobileProjectDetail({ saved, toggle, onBack, onEnquire }: Projec
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-[var(--accent)] animate-pulse shrink-0" />
-                    <span className="text-[10px] font-extrabold tracking-wider uppercase text-[var(--accent)]">
+                    <span className="text-[10px] font-bold tracking-wider uppercase text-[var(--accent)]">
                       Now Playing · {activeVideo.duration}
                     </span>
                   </div>
@@ -130,7 +130,7 @@ export function MobileProjectDetail({ saved, toggle, onBack, onEnquire }: Projec
                       key={vid.id}
                       type="button"
                       onClick={() => setActiveVideo(vid)}
-                      className={`h-7 px-2.5 rounded-[4px] text-[11px] font-semibold border whitespace-nowrap transition cursor-pointer ${
+                      className={`h-7 px-2.5 rounded-[4px] text-[11px] font-medium border whitespace-nowrap transition cursor-pointer ${
                         current
                           ? "rv-accent-fill border-transparent text-white font-bold"
                           : "rv-glass-tile text-[var(--text-secondary)]"
@@ -158,7 +158,7 @@ export function MobileProjectDetail({ saved, toggle, onBack, onEnquire }: Projec
               </span>
             </div>
             <div className="absolute bottom-3.5 left-3.5 right-3.5 z-10 p-3.5 rounded-[4px] bg-black/38 backdrop-blur-xl border border-white/20">
-              <h1 className="font-extrabold text-[26px] leading-tight text-white">
+              <h1 className="font-bold text-[26px] leading-tight text-white">
                 {PROJECT_HERO.title}
               </h1>
               <p className="mt-1 text-[12px] text-white/90 leading-snug">
@@ -183,7 +183,7 @@ export function MobileProjectDetail({ saved, toggle, onBack, onEnquire }: Projec
             <span className="block text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
               {label}
             </span>
-            <strong className="block mt-1 font-extrabold text-[15px] text-[var(--text-primary)] truncate tabular">
+            <strong className="block mt-1 font-bold text-[15px] text-[var(--text-primary)] truncate tabular">
               {val}
             </strong>
           </div>
@@ -203,7 +203,7 @@ export function MobileProjectDetail({ saved, toggle, onBack, onEnquire }: Projec
         <div className="flex items-center justify-between gap-2 mb-3">
           <div>
             <span className="ios-eyebrow block">Walkthrough Studio</span>
-            <strong className="text-[16px] font-extrabold text-[var(--text-primary)]">
+            <strong className="text-[16px] font-bold text-[var(--text-primary)]">
               Project Films
             </strong>
           </div>
@@ -270,7 +270,7 @@ export function MobileProjectDetail({ saved, toggle, onBack, onEnquire }: Projec
                   key={cat}
                   type="button"
                   onClick={() => setGalleryCategory(cat)}
-                  className={`h-7 px-2.5 rounded-[4px] text-[11px] font-semibold border whitespace-nowrap transition cursor-pointer ${
+                  className={`h-7 px-2.5 rounded-[4px] text-[11px] font-medium border whitespace-nowrap transition cursor-pointer ${
                     selected
                       ? "rv-accent-fill border-transparent text-white font-bold"
                       : "rv-glass-tile text-[var(--text-secondary)]"
@@ -325,7 +325,7 @@ export function MobileProjectDetail({ saved, toggle, onBack, onEnquire }: Projec
                 </small>
               </div>
               <div className="flex items-center gap-1.5">
-                <strong className="text-[13px] font-extrabold text-[var(--accent)] tabular">
+                <strong className="text-[13px] font-bold text-[var(--accent)] tabular">
                   {cfg.price}
                 </strong>
                 <Icon name="arrow" size={14} className="text-[var(--text-tertiary)]" />
@@ -341,7 +341,7 @@ export function MobileProjectDetail({ saved, toggle, onBack, onEnquire }: Projec
           {PROJECT_AMENITIES.map((a) => (
             <div
               key={a}
-              className="p-2.5 rounded-[4px] rv-glass-tile text-[12px] font-semibold text-[var(--text-primary)] inline-flex items-center gap-2"
+              className="p-2.5 rounded-[4px] rv-glass-tile text-[12px] font-medium text-[var(--text-primary)] inline-flex items-center gap-2"
             >
               <Icon name="check" size={14} className="text-[var(--accent)] shrink-0" />
               <span className="truncate">{a}</span>

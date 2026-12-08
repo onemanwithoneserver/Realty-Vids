@@ -61,7 +61,7 @@ export function MobileOpportunities({
                 type="button"
                 aria-pressed={active}
                 onClick={() => setMode(item.id)}
-                className={`relative isolate h-8 px-2.5 rounded-full text-[11px] font-semibold transition rv-pressable ${
+                className={`relative isolate h-8 px-2.5 rounded-full text-[11px] font-medium transition rv-pressable ${
                   active ? "text-white font-bold" : "text-[var(--text-secondary)]"
                 }`}
               >
@@ -92,8 +92,8 @@ export function MobileOpportunities({
               }}
               className={`h-9 px-3 rounded-[4px] inline-flex items-center gap-1.5 text-[12px] whitespace-nowrap shrink-0 border transition rv-pressable ${
                 active
-                  ? "bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent)] font-extrabold"
-                  : "rv-glass-tile border-[var(--border-subtle)] text-[var(--text-secondary)] font-semibold"
+                  ? "bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent)] font-bold"
+                  : "rv-glass-tile border-[var(--border-subtle)] text-[var(--text-secondary)] font-medium"
               }`}
             >
               <Modern3DTabIcon name={cat.icon} active={active} size={17} />
@@ -120,7 +120,7 @@ export function MobileOpportunities({
           <img src={hero.image} alt={hero.title} className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/88 via-black/30 to-black/20" />
           <div className="absolute top-0 left-0 right-0 flex items-start justify-between gap-2">
-            <span className="px-2.5 py-1 rounded-br-[4px] rv-accent-fill text-[9.5px] font-extrabold tracking-wider uppercase text-white">
+            <span className="px-2.5 py-1 rounded-br-[4px] rv-accent-fill text-[9.5px] font-bold tracking-wider uppercase text-white">
               Verified Deal
             </span>
             <span className="px-2.5 py-1 rounded-bl-[4px] bg-black/70 backdrop-blur-md border-b border-l border-white/15 text-[9.5px] font-bold uppercase text-white tabular truncate">
@@ -132,7 +132,7 @@ export function MobileOpportunities({
               <span className="block text-[9.5px] font-bold uppercase tracking-wider text-[#ffa3aa] truncate">
                 {hero.location}
               </span>
-              <strong className="block text-[15px] font-extrabold text-white leading-tight truncate">
+              <strong className="block text-[15px] font-bold text-white leading-tight truncate">
                 {hero.title}
               </strong>
             </div>
@@ -156,7 +156,7 @@ export function MobileOpportunities({
               <Modern3DTabIcon name={selectedCatCard.icon} active size={20} />
             </span>
             <div className="min-w-0">
-              <strong className="block text-[13.5px] font-extrabold text-[#111116] truncate">
+              <strong className="block text-[13.5px] font-bold text-[#111116] truncate">
                 {selectedCatCard.label} · {selectedCatCard.avgRoi}
               </strong>
               <span className="block text-[10.5px] text-[#5d5f6e] truncate">
@@ -180,18 +180,18 @@ export function MobileOpportunities({
           />
           <div className="min-w-0 flex-1 space-y-0.5">
             <div className="flex items-center gap-1.5">
-              <span className="px-1.5 py-0.5 rounded-[2px] bg-white border border-[#c81e32]/35 text-[#c81e32] text-[8.5px] font-extrabold tracking-wider uppercase shrink-0">
+              <span className="px-1.5 py-0.5 rounded-[2px] bg-white border border-[#c81e32]/35 text-[#c81e32] text-[8.5px] font-bold tracking-wider uppercase shrink-0">
                 {OPPORTUNITY_SPOTLIGHT.badge}
               </span>
-              <span className="text-[10px] font-semibold text-[#5d5f6e] truncate">
+              <span className="text-[10px] font-medium text-[#5d5f6e] truncate">
                 {OPPORTUNITY_SPOTLIGHT.subtitle}
               </span>
             </div>
-            <strong className="block text-[13.5px] font-extrabold text-[#111116] truncate">
+            <strong className="block text-[13.5px] font-bold text-[#111116] truncate">
               {OPPORTUNITY_SPOTLIGHT.title}
             </strong>
             <div className="pt-1 flex items-center justify-between gap-2">
-              <span className="text-[12px] font-extrabold text-[#c81e32] tabular">
+              <span className="text-[12px] font-bold text-[#c81e32] tabular">
                 {OPPORTUNITY_SPOTLIGHT.price}
               </span>
               <button
@@ -234,7 +234,7 @@ export function MobileOpportunities({
             {activeCategory}
           </button>
         </div>
-        <span className="text-[11px] font-semibold text-[var(--text-secondary)] tabular">
+        <span className="text-[11px] font-medium text-[var(--text-secondary)] tabular">
           {filteredDeals.length} cases
         </span>
       </div>
@@ -283,7 +283,7 @@ export function MobileOpportunities({
                       videoSrc: deal.videoSrc,
                     });
                   }}
-                  className="absolute bottom-1.5 left-1.5 h-7 pl-1.5 pr-2.5 rounded-full bg-black/75 backdrop-blur-md border border-white/25 text-white text-[10.5px] font-semibold inline-flex items-center gap-1.5 tabular"
+                  className="absolute bottom-1.5 left-1.5 h-7 pl-1.5 pr-2.5 rounded-full bg-black/75 backdrop-blur-md border border-white/25 text-white text-[10.5px] font-medium inline-flex items-center gap-1.5 tabular"
                 >
                   <span className="w-4 h-4 rounded-full bg-[#c81e32] grid place-items-center shrink-0">
                     <Icon name="playTriangle" size={10} className="text-white" />
@@ -293,7 +293,7 @@ export function MobileOpportunities({
               </div>
 
               <div className="p-3.5 space-y-1">
-                <div className="flex items-center justify-between gap-2 text-[10.5px] font-semibold text-[var(--text-tertiary)] uppercase tracking-wider">
+                <div className="flex items-center justify-between gap-2 text-[10.5px] font-medium text-[var(--text-tertiary)] uppercase tracking-wider">
                   <span className="truncate">{deal.location}</span>
                   <span className="shrink-0 text-[var(--emerald)] font-bold">{deal.roiPotential}</span>
                 </div>
@@ -301,7 +301,7 @@ export function MobileOpportunities({
                   <h2 className="font-bold text-[15.5px] text-[var(--text-primary)] truncate">
                     {deal.title}
                   </h2>
-                  <strong className="text-[14.5px] font-extrabold text-[var(--accent)] tabular shrink-0">
+                  <strong className="text-[14.5px] font-bold text-[var(--accent)] tabular shrink-0">
                     {deal.offerValue}
                   </strong>
                 </div>

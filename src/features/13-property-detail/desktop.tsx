@@ -135,7 +135,7 @@ export function DesktopPropertyDetail({
               </div>
               <div className="text-right">
                 <span className="block ios-label">Asking Price</span>
-                <strong className="font-extrabold text-[34px] tracking-[-0.03em] text-[var(--accent)] tabular">
+                <strong className="font-bold text-[34px] tracking-[-0.03em] text-[var(--accent)] tabular">
                   ₹9.4 Cr
                 </strong>
               </div>
@@ -196,7 +196,7 @@ export function DesktopPropertyDetail({
                   <Icon name="pin" size={20} />
                 </span>
                 <div>
-                  <strong className="block text-[15px] font-extrabold text-[var(--text-primary)]">
+                  <strong className="block text-[15px] font-bold text-[var(--text-primary)]">
                     Altamount Road, Cumballa Hill
                   </strong>
                   <span className="block text-[12px] text-[var(--text-secondary)]">
@@ -216,7 +216,7 @@ export function DesktopPropertyDetail({
                   className="ios-stat hover:border-[var(--accent-border)] transition"
                 >
                   <div className="flex items-center justify-between gap-2 mb-1">
-                    <span className="text-[10px] font-extrabold text-[var(--text-tertiary)] tabular">
+                    <span className="text-[10px] font-bold text-[var(--text-tertiary)] tabular">
                       0{idx + 1}
                     </span>
                     <span className="w-2 h-2 rounded-full bg-[var(--accent)] shadow-[0_0_8px_var(--accent)]" />
@@ -224,7 +224,7 @@ export function DesktopPropertyDetail({
                   <strong className="block text-[13px] font-bold text-[var(--text-primary)] truncate">
                     {place}
                   </strong>
-                  <span className="block mt-0.5 text-[12.5px] font-extrabold text-[var(--accent)] tabular">
+                  <span className="block mt-0.5 text-[12.5px] font-bold text-[var(--accent)] tabular">
                     {time}
                   </span>
                 </div>
@@ -268,7 +268,7 @@ export function DesktopPropertyDetail({
             <button
               type="button"
               onClick={() => toggle("altamount-property")}
-              className={`rv-save-pill w-full min-h-[46px] px-4 rounded-full inline-flex items-center justify-center gap-2 text-[14px] font-semibold rv-pressable ${
+              className={`rv-save-pill w-full min-h-[46px] px-4 rounded-full inline-flex items-center justify-center gap-2 text-[14px] font-medium rv-pressable ${
                 isSaved ? "is-saved" : ""
               }`}
             >

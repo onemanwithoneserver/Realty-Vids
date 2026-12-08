@@ -108,7 +108,7 @@ export function FeedPostCard({
             style={{ backgroundImage: post.avatarTone }}
             className={`${
               compact ? "w-8 h-8 text-[12px]" : "w-9 h-9 text-[13px]"
-            } rounded-full text-white font-extrabold grid place-items-center shrink-0 shadow-xs`}
+            } rounded-full text-white font-bold grid place-items-center shrink-0 shadow-xs`}
           >
             {post.creatorInitials}
           </div>
@@ -126,7 +126,7 @@ export function FeedPostCard({
             <div className="flex items-center gap-1.5 mt-0.5">
               <span className="text-[10px] text-[var(--text-tertiary)]">{post.postedAgo}</span>
               {post.isUserUpload && (
-                <span className="px-1.5 py-0.5 rounded-full bg-[#c81e32]/12 border border-[#c81e32]/30 text-[#c81e32] dark:text-[#ff7a85] text-[9px] font-extrabold uppercase tracking-wider">
+                <span className="px-1.5 py-0.5 rounded-full bg-[#c81e32]/12 border border-[#c81e32]/30 text-[#c81e32] dark:text-[#ff7a85] text-[9px] font-bold uppercase tracking-wider">
                   Your Film · {post.topic}
                 </span>
               )}
@@ -169,7 +169,7 @@ export function FeedPostCard({
                     setMenuOpen(false);
                     onStartPlay();
                   }}
-                  className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2 text-left text-[12px] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-glass-tile)] border-0 transition cursor-pointer"
+                  className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2 text-left text-[12px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-glass-tile)] border-0 transition cursor-pointer"
                 >
                   <Icon
                     name="expandFull"
@@ -187,7 +187,7 @@ export function FeedPostCard({
                     setDismissed(true);
                     onShareFeedback("Marked as not interested");
                   }}
-                  className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2 text-left text-[12px] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-glass-tile)] border-0 transition cursor-pointer"
+                  className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2 text-left text-[12px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-glass-tile)] border-0 transition cursor-pointer"
                 >
                   <Icon name="close" size={14} className="text-[var(--text-secondary)] shrink-0" />
                   <span>Not Interested</span>
@@ -515,7 +515,7 @@ export function ManageFeedTabsDialog({
                     className={`text-[13px] truncate ${
                       isSelected
                         ? "font-bold text-[var(--text-primary)]"
-                        : "font-semibold text-[var(--text-secondary)]"
+                        : "font-medium text-[var(--text-secondary)]"
                     }`}
                   >
                     {tab}
@@ -777,7 +777,7 @@ export function FeedReelsSlider({
               className="absolute right-0 bottom-12 w-56 p-2 rounded-[4px] bg-[#161822]/95 backdrop-blur-xl border border-white/15 shadow-2xl z-40 space-y-1"
             >
               <div className="px-2.5 py-1.5 rounded-[4px] bg-white/5 space-y-1.5">
-                <div className="flex items-center justify-between text-[11px] font-semibold text-white/90">
+                <div className="flex items-center justify-between text-[11px] font-medium text-white/90">
                   <span>Playback Speed</span>
                   <span className="tabular font-bold text-[#ffa3aa]">{playbackRate}x</span>
                 </div>
@@ -799,7 +799,7 @@ export function FeedReelsSlider({
                   role="switch"
                   aria-checked={autoScroll}
                   onClick={() => setAutoScroll((v) => !v)}
-                  className="w-full h-8 px-2.5 rounded-[4px] flex items-center justify-between gap-2 text-left text-[12px] font-semibold text-white hover:bg-white/10 border-0 cursor-pointer"
+                  className="w-full h-8 px-2.5 rounded-[4px] flex items-center justify-between gap-2 text-left text-[12px] font-medium text-white hover:bg-white/10 border-0 cursor-pointer"
                 >
                   <span>Auto Scroll</span>
                   <span
@@ -818,7 +818,7 @@ export function FeedReelsSlider({
                   setMenuOpen(false);
                   toggleFullscreen();
                 }}
-                className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2 text-left text-[12px] font-semibold text-white hover:bg-white/10 border-0 cursor-pointer"
+                className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2 text-left text-[12px] font-medium text-white hover:bg-white/10 border-0 cursor-pointer"
               >
                 <Icon name="expandFull" size={14} className="text-white/80 shrink-0" />
                 <span>{isFullscreen ? "Exit Full Screen" : "View Full Screen"}</span>
@@ -831,7 +831,7 @@ export function FeedReelsSlider({
                     setMenuOpen(false);
                     setClearView((v) => !v);
                   }}
-                  className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2 text-left text-[12px] font-semibold text-white hover:bg-white/10 border-0 cursor-pointer"
+                  className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2 text-left text-[12px] font-medium text-white hover:bg-white/10 border-0 cursor-pointer"
                 >
                   <Icon name="eye" size={14} className="text-white/80 shrink-0" />
                   <span>{clearView ? "Exit Clear View" : "Clear View"}</span>
@@ -849,7 +849,7 @@ export function FeedReelsSlider({
                       onClose();
                       onProject();
                     }}
-                    className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2 text-left text-[12px] font-semibold text-white hover:bg-white/10 border-0 cursor-pointer"
+                    className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2 text-left text-[12px] font-medium text-white hover:bg-white/10 border-0 cursor-pointer"
                   >
                     <Icon name="arrow" size={14} className="text-white/80 shrink-0" />
                     <span>{ctaLabel}</span>
@@ -860,7 +860,7 @@ export function FeedReelsSlider({
                       setMenuOpen(false);
                       onShareFeedback(`Shared "${post.title}"`);
                     }}
-                    className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2 text-left text-[12px] font-semibold text-white hover:bg-white/10 border-0 cursor-pointer"
+                    className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2 text-left text-[12px] font-medium text-white hover:bg-white/10 border-0 cursor-pointer"
                   >
                     <Icon name="share" size={14} className="text-white/80 shrink-0" />
                     <span>Copy Share Link</span>
@@ -970,7 +970,7 @@ export function FeedReelsSlider({
             }`}
           >
             <div className="flex items-center gap-2 min-w-0">
-              <span className="text-[16px] font-extrabold text-white tracking-tight truncate">
+              <span className="text-[16px] font-bold text-white tracking-tight truncate">
                 {post.topic}
               </span>
             </div>
@@ -1015,7 +1015,7 @@ export function FeedReelsSlider({
               >
                 <span
                   style={{ backgroundImage: post.avatarTone }}
-                  className="w-8 h-8 rounded-full text-white font-extrabold text-[12px] grid place-items-center shrink-0 ring-1 ring-white/40"
+                  className="w-8 h-8 rounded-full text-white font-bold text-[12px] grid place-items-center shrink-0 ring-1 ring-white/40"
                 >
                   {post.creatorInitials}
                 </span>
@@ -1040,7 +1040,7 @@ export function FeedReelsSlider({
                   onClose();
                   onProject();
                 }}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/15 text-[11px] font-semibold text-white/95 cursor-pointer max-w-full"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/15 text-[11px] font-medium text-white/95 cursor-pointer max-w-full"
               >
                 <span className="truncate">{post.contextTitle}</span>
                 <Icon name="arrow" size={12} className="shrink-0" />
@@ -1152,7 +1152,7 @@ export function FeedReelsSlider({
             >
               <span
                 style={{ backgroundImage: post.avatarTone }}
-                className="w-9 h-9 rounded-full text-white font-extrabold text-[13px] grid place-items-center shrink-0 ring-1 ring-white/30"
+                className="w-9 h-9 rounded-full text-white font-bold text-[13px] grid place-items-center shrink-0 ring-1 ring-white/30"
               >
                 {post.creatorInitials}
               </span>
@@ -1171,7 +1171,7 @@ export function FeedReelsSlider({
               </div>
             </button>
 
-            <p className="text-[14px] font-semibold text-white/95 leading-snug">{post.title}</p>
+            <p className="text-[14px] font-medium text-white/95 leading-snug">{post.title}</p>
 
             <p className="text-[12px] text-white/65 leading-relaxed">
               {post.contextTitle} · {post.contextMeta}
@@ -1273,7 +1273,7 @@ export function FeedReelsSlider({
                 />
               </div>
 
-              <span className="text-[11px] font-semibold text-white/90 tabular shrink-0">
+              <span className="text-[11px] font-medium text-white/90 tabular shrink-0">
                 {formatVideoClock(player.currentTime)} /{" "}
                 {player.duration > 0 ? formatVideoClock(player.duration) : post.duration}
               </span>
@@ -1343,7 +1343,7 @@ export function LiveHomeUploadCard({
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex items-center justify-between gap-2">
             <span
-              className={`text-[10px] font-extrabold uppercase tracking-[0.16em] ${
+              className={`text-[10px] font-bold uppercase tracking-[0.16em] ${
                 isBlast ? "text-[#10b981]" : "text-[#c81e32] dark:text-[#ff7a85]"
               }`}
             >
@@ -1351,7 +1351,7 @@ export function LiveHomeUploadCard({
                 ? "Upload Complete · Going Live"
                 : `Uploading to ${job.topic}`}
             </span>
-            <span className="text-[12px] font-extrabold text-[var(--text-primary)] tabular shrink-0">
+            <span className="text-[12px] font-bold text-[var(--text-primary)] tabular shrink-0">
               {job.progress}%
             </span>
           </div>
@@ -1443,7 +1443,7 @@ export function DesktopFeed({
               size={18}
               className="text-[var(--accent)] shrink-0 group-hover:scale-110 transition-transform"
             />
-            <span className="text-[14px] font-extrabold text-[var(--text-primary)] tracking-tight">
+            <span className="text-[14px] font-bold text-[var(--text-primary)] tracking-tight">
               {locationLabel}
             </span>
             <Icon
@@ -1471,7 +1471,7 @@ export function DesktopFeed({
                   setFeed(item);
                   setSliderIndex(null);
                 }}
-                className={`relative isolate h-9 px-4 rounded-full text-[13px] font-semibold inline-flex items-center gap-1.5 transition shrink-0 rv-pressable cursor-pointer ${
+                className={`relative isolate h-9 px-4 rounded-full text-[13px] font-medium inline-flex items-center gap-1.5 transition shrink-0 rv-pressable cursor-pointer ${
                   active
                     ? "text-white font-bold border-0"
                     : "rv-glass-pill text-[var(--text-secondary)] hover:text-[var(--text-primary)]"

@@ -169,11 +169,11 @@ export function MobileFeaturedBanner(props: FeaturedBannerProps) {
         <span className="text-[10px] font-bold tracking-[0.12em] uppercase text-[#ffa3aa]">
           {eyebrow}
         </span>
-        <h2 className="mt-1 font-extrabold text-[22px] leading-[1.08] tracking-[-0.025em] text-white line-clamp-3">
+        <h2 className="mt-1 font-bold text-[22px] leading-[1.08] tracking-[-0.025em] text-white line-clamp-3">
           {title.replace("\n", " ")}
         </h2>
         <p className="mt-1 text-[12px] text-white/90 truncate">
-          <strong className="text-white font-semibold">{creator}</strong> · {category}
+          <strong className="text-white font-medium">{creator}</strong> · {category}
         </p>
         <div className="grid grid-cols-2 gap-2 mt-3">
           <button
@@ -250,7 +250,7 @@ export function MobileVideoCard({
         <div className="absolute inset-0 grid place-items-center pointer-events-none">
           <PlayOrb small />
         </div>
-        <span className="absolute bottom-3 right-3 px-2.5 py-0.5 rounded-full bg-black/55 border border-white/20 backdrop-blur-xl text-white text-[11px] font-semibold tabular">
+        <span className="absolute bottom-3 right-3 px-2.5 py-0.5 rounded-full bg-black/55 border border-white/20 backdrop-blur-xl text-white text-[11px] font-medium tabular">
           {duration}
         </span>
       </div>
@@ -323,7 +323,7 @@ function MobileVerticalCard({
       <div className="p-4">
         <div className="flex items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[var(--accent)]/20 via-[var(--bg-glass-tile)] to-[var(--accent)]/5 text-[var(--accent)] font-extrabold text-[13px] grid place-items-center shrink-0 border border-[var(--accent-border)]">
+            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[var(--accent)]/20 via-[var(--bg-glass-tile)] to-[var(--accent)]/5 text-[var(--accent)] font-bold text-[13px] grid place-items-center shrink-0 border border-[var(--accent-border)]">
               {initials}
             </div>
             <div className="min-w-0 flex-1">
@@ -349,7 +349,7 @@ function MobileVerticalCard({
           </span>
         </div>
 
-        <h3 className="mt-3 font-extrabold text-[18px] leading-snug tracking-[-0.024em] text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">
+        <h3 className="mt-3 font-bold text-[18px] leading-snug tracking-[-0.024em] text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">
           {item.title}
         </h3>
 
@@ -380,7 +380,7 @@ function MobileVerticalCard({
             <button
               type="button"
               onClick={() => setLiked((v) => !v)}
-              className={`inline-flex items-center gap-1.5 h-8 px-2.5 rounded-full text-[12px] font-semibold border transition rv-pressable tabular ${
+              className={`inline-flex items-center gap-1.5 h-8 px-2.5 rounded-full text-[12px] font-medium border transition rv-pressable tabular ${
                 liked
                   ? "rv-pink-fill border-transparent text-white font-bold"
                   : "rv-glass-pill text-[var(--text-secondary)]"
@@ -527,16 +527,16 @@ export function MobileResultsToolbar({ market, count, onBack, onFilters }: Resul
           <button
             type="button"
             onClick={onFilters}
-            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full rv-accent-fill text-white text-[12px] font-semibold border-0 shrink-0"
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full rv-accent-fill text-white text-[12px] font-medium border-0 shrink-0"
           >
             <SharedIcon name="tune" size={17} />
             <span>Filters (2)</span>
           </button>
-          <label className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full rv-glass-pill text-[12px] font-semibold shrink-0">
+          <label className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full rv-glass-pill text-[12px] font-medium shrink-0">
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value)}
-              className="bg-transparent border-0 focus:outline-none font-semibold text-[var(--text-primary)]"
+              className="bg-transparent border-0 focus:outline-none font-medium text-[var(--text-primary)]"
             >
               <option>Sort: Recommended</option>
               <option>Sort: Newest</option>

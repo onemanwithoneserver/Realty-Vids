@@ -29,7 +29,7 @@ export function DesktopProfilePreferences() {
                   key={item}
                   type="button"
                   onClick={() => setBudget(item)}
-                  className={`relative isolate h-9 px-3.5 rounded-full text-[13px] font-semibold transition tabular rv-pressable ${
+                  className={`relative isolate h-9 px-3.5 rounded-full text-[13px] font-medium transition tabular rv-pressable ${
                     active
                       ? "text-white font-bold border-0"
                       : "rv-glass-pill text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -59,7 +59,7 @@ export function DesktopProfilePreferences() {
                   key={area}
                   type="button"
                   onClick={() => toggleArea(area)}
-                  className={`h-9 px-3.5 rounded-full text-[13px] font-semibold border transition rv-pressable ${
+                  className={`h-9 px-3.5 rounded-full text-[13px] font-medium border transition rv-pressable ${
                     active
                       ? "rv-save-fill border-transparent text-white"
                       : "rv-glass-pill text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -105,7 +105,7 @@ export function DesktopProfilePreferences() {
         })}
       </div>
 
-      <div className="p-3.5 rounded-[4px] bg-[var(--accent-soft)] backdrop-blur-md border border-[var(--accent-border)] flex items-center gap-2.5 text-[13px] font-semibold text-[var(--accent)]">
+      <div className="p-3.5 rounded-[4px] bg-[var(--accent-soft)] backdrop-blur-md border border-[var(--accent-border)] flex items-center gap-2.5 text-[13px] font-medium text-[var(--accent)]">
         <Icon name="spark" size={18} />
         <span>My Feed automatically prioritizes films matching your active preferences.</span>
       </div>

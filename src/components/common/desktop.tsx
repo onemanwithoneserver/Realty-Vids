@@ -209,11 +209,11 @@ export function DesktopFeaturedBanner(props: FeaturedBannerProps) {
 
       <div className="absolute bottom-6 left-7 right-7 flex items-end justify-between gap-8 z-10">
         <div className="max-w-2xl p-5 rounded-[4px] bg-black/32 backdrop-blur-xl border border-white/18 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_16px_40px_rgba(0,0,0,0.32)]">
-          <h2 className="font-extrabold text-[clamp(28px,3vw,42px)] leading-[1.06] tracking-[-0.03em] text-white whitespace-pre-line drop-shadow-sm">
+          <h2 className="font-bold text-[clamp(28px,3vw,42px)] leading-[1.06] tracking-[-0.03em] text-white whitespace-pre-line drop-shadow-sm">
             {title}
           </h2>
           <div className="flex items-center gap-2.5 mt-2.5 text-[13px] text-white/95 font-medium">
-            <span className="font-semibold text-white">{creator}</span>
+            <span className="font-medium text-white">{creator}</span>
             <span className="opacity-65">•</span>
             <span>{category}</span>
           </div>
@@ -304,7 +304,7 @@ export function DesktopVideoCard({
         <div className="absolute inset-0 grid place-items-center pointer-events-none opacity-90 group-hover:opacity-100 transition">
           <PlayOrb small />
         </div>
-        <span className="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-black/55 border border-white/20 backdrop-blur-xl text-white text-[11px] font-semibold tracking-wide tabular">
+        <span className="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-black/55 border border-white/20 backdrop-blur-xl text-white text-[11px] font-medium tracking-wide tabular">
           {duration}
         </span>
       </div>
@@ -384,7 +384,7 @@ function DesktopVerticalCard({
         <div>
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-11 h-11 rounded-full bg-gradient-to-br from-[var(--accent)]/20 via-[var(--bg-glass-tile)] to-[var(--accent)]/5 text-[var(--accent)] font-extrabold text-[14px] grid place-items-center shrink-0 border border-[var(--accent-border)] shadow-[inset_0_1px_0_var(--glass-edge)]">
+              <div className="w-11 h-11 rounded-full bg-gradient-to-br from-[var(--accent)]/20 via-[var(--bg-glass-tile)] to-[var(--accent)]/5 text-[var(--accent)] font-bold text-[14px] grid place-items-center shrink-0 border border-[var(--accent-border)] shadow-[inset_0_1px_0_var(--glass-edge)]">
                 {initials}
               </div>
               <div className="min-w-0 flex-1">
@@ -410,7 +410,7 @@ function DesktopVerticalCard({
             </span>
           </div>
 
-          <h3 className="mt-4 font-extrabold text-[21px] xl:text-[23px] leading-[1.3] tracking-[-0.03em] text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">
+          <h3 className="mt-4 font-bold text-[21px] xl:text-[23px] leading-[1.3] tracking-[-0.03em] text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">
             {item.title}
           </h3>
 
@@ -448,7 +448,7 @@ function DesktopVerticalCard({
               <button
                 type="button"
                 onClick={() => setLiked((v) => !v)}
-                className={`inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-[13px] font-semibold border transition rv-pressable tabular ${
+                className={`inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-[13px] font-medium border transition rv-pressable tabular ${
                   liked
                     ? "rv-pink-fill border-transparent text-white font-bold"
                     : "rv-glass-pill text-[var(--text-secondary)] hover:text-[#ec4899] hover:border-[#ec4899]/45 hover:bg-[#ec4899]/10"
@@ -460,7 +460,7 @@ function DesktopVerticalCard({
               <button
                 type="button"
                 onClick={() => onShareFeedback(`Shared "${item.title}"`)}
-                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-[13px] font-semibold rv-glass-pill text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition rv-pressable"
+                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-[13px] font-medium rv-glass-pill text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition rv-pressable"
               >
                 <SharedIcon name="share" size={17} />
                 <span>Share</span>
@@ -469,7 +469,7 @@ function DesktopVerticalCard({
                 type="button"
                 onClick={() => toggle(saveId)}
                 aria-label={isSaved ? "Remove saved video" : "Save video"}
-                className={`rv-save-pill inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-[13px] font-semibold transition rv-pressable ${
+                className={`rv-save-pill inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-[13px] font-medium transition rv-pressable ${
                   isSaved ? "is-saved" : ""
                 }`}
               >
@@ -532,7 +532,7 @@ export function DesktopVerticalFeed(props: VerticalFeedProps) {
           <h2 className="ios-section-title text-[26px] xl:text-[28px] mt-1.5">{title}</h2>
           <p className="mt-1.5 ios-meta max-w-xl">{description}</p>
         </div>
-        <span className="text-[12px] font-semibold text-[var(--text-secondary)] px-3.5 py-1.5 rounded-full rv-glass-pill tabular shrink-0">
+        <span className="text-[12px] font-medium text-[var(--text-secondary)] px-3.5 py-1.5 rounded-full rv-glass-pill tabular shrink-0">
           Showing {visibleItems.length} of {total} films
         </span>
       </header>
@@ -631,7 +631,7 @@ export function DesktopResultsToolbar({ market, count, onBack, onFilters }: Resu
               {chips.length}
             </span>
           </button>
-          <label className="inline-flex items-center gap-2.5 h-11 px-4 rounded-full rv-glass-pill text-[13px] font-semibold text-[var(--text-secondary)]">
+          <label className="inline-flex items-center gap-2.5 h-11 px-4 rounded-full rv-glass-pill text-[13px] font-medium text-[var(--text-secondary)]">
             <span>Sort</span>
             <select
               value={sort}
@@ -667,7 +667,7 @@ export function DesktopResultsToolbar({ market, count, onBack, onFilters }: Resu
         <button
           type="button"
           onClick={onFilters}
-          className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent-border)] backdrop-blur-md text-[13px] font-semibold hover:brightness-105 transition"
+          className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent-border)] backdrop-blur-md text-[13px] font-medium hover:brightness-105 transition"
         >
           <SharedIcon name="plus" size={17} />
           <span>Add filter</span>

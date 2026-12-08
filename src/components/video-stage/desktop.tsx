@@ -84,7 +84,7 @@ export function DesktopVideoStage({
             <div className="mt-5 flex flex-wrap items-start justify-between gap-4">
               <div className="flex-1 min-w-[280px]">
                 <span className="ios-eyebrow">{content.eyebrow}</span>
-                <h2 className="text-[22px] font-extrabold tracking-[-0.03em] text-[var(--text-primary)] mt-1 leading-tight">
+                <h2 className="text-[22px] font-bold tracking-[-0.03em] text-[var(--text-primary)] mt-1 leading-tight">
                   {content.title}
                 </h2>
               </div>
@@ -92,7 +92,7 @@ export function DesktopVideoStage({
                 <button
                   type="button"
                   onClick={() => toggle(videoSaveId)}
-                  className={`rv-save-pill inline-flex items-center gap-2 h-10 px-4 rounded-[4px] text-[13px] font-semibold transition rv-pressable ${
+                  className={`rv-save-pill inline-flex items-center gap-2 h-10 px-4 rounded-[4px] text-[13px] font-medium transition rv-pressable ${
                     saved.has(videoSaveId) ? "is-saved" : ""
                   }`}
                 >
@@ -102,7 +102,7 @@ export function DesktopVideoStage({
                 <button
                   type="button"
                   onClick={() => onShareFeedback(`Shared "${content.title}"`)}
-                  className="h-10 px-4 rounded-[4px] rv-glass-tile hover:border-[var(--border-strong)] text-[13px] font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center gap-2 transition cursor-pointer rv-pressable"
+                  className="h-10 px-4 rounded-[4px] rv-glass-tile hover:border-[var(--border-strong)] text-[13px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center gap-2 transition cursor-pointer rv-pressable"
                 >
                   <Icon name="share" size={17} />
                   <span>Share</span>
@@ -116,7 +116,7 @@ export function DesktopVideoStage({
               className="mt-4 w-full p-3.5 rounded-[4px] rv-glass-tile hover:border-[var(--border-strong)] flex items-center justify-between gap-3 text-left transition cursor-pointer group/creator rv-pressable"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--accent)]/20 via-[var(--bg-glass-heavy)] to-[var(--accent)]/5 text-[var(--accent)] font-extrabold text-[13px] grid place-items-center shrink-0 border border-[var(--accent-border)] shadow-2xs">
+                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--accent)]/20 via-[var(--bg-glass-heavy)] to-[var(--accent)]/5 text-[var(--accent)] font-bold text-[13px] grid place-items-center shrink-0 border border-[var(--accent-border)] shadow-2xs">
                   {initials}
                 </div>
                 <div className="min-w-0">
@@ -160,7 +160,7 @@ export function DesktopVideoStage({
                 </button>
               </div>
 
-              <h3 className="text-[20px] font-extrabold text-[var(--text-primary)] tracking-[-0.03em] mt-3 leading-tight">
+              <h3 className="text-[20px] font-bold text-[var(--text-primary)] tracking-[-0.03em] mt-3 leading-tight">
                 {content.record}
               </h3>
               <p className="mt-1.5 text-[12px] text-[var(--text-secondary)] leading-relaxed">
@@ -173,7 +173,7 @@ export function DesktopVideoStage({
                     <span className="block text-[10px] font-bold tracking-[0.08em] uppercase text-[var(--text-tertiary)]">
                       {label}
                     </span>
-                    <strong className="block mt-1 text-[13px] font-extrabold text-[var(--text-primary)] truncate tabular">
+                    <strong className="block mt-1 text-[13px] font-bold text-[var(--text-primary)] truncate tabular">
                       {value}
                     </strong>
                   </div>

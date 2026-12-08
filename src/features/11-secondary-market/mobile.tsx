@@ -48,7 +48,7 @@ export function MobileSecondaryMarket({
               key={tab}
               type="button"
               onClick={() => setQuickFilter(tab)}
-              className={`relative isolate h-8 px-3.5 rounded-full text-[11.5px] font-semibold shrink-0 transition rv-pressable ${
+              className={`relative isolate h-8 px-3.5 rounded-full text-[11.5px] font-medium shrink-0 transition rv-pressable ${
                 active
                   ? "text-white font-bold border-0"
                   : "rv-glass-pill text-[var(--text-secondary)]"
@@ -101,7 +101,7 @@ export function MobileSecondaryMarket({
                     e.stopPropagation();
                     onVideo();
                   }}
-                  className="absolute bottom-3 left-3 h-8 px-3 rounded-full bg-black/55 group-hover:bg-[var(--accent-fill)] group-hover:border-transparent group-hover:shadow-[var(--accent-glow)] backdrop-blur-xl border border-white/30 text-white text-[11px] font-semibold inline-flex items-center gap-1.5 transition-all duration-200"
+                  className="absolute bottom-3 left-3 h-8 px-3 rounded-full bg-black/55 group-hover:bg-[var(--accent-fill)] group-hover:border-transparent group-hover:shadow-[var(--accent-glow)] backdrop-blur-xl border border-white/30 text-white text-[11px] font-medium inline-flex items-center gap-1.5 transition-all duration-200"
                 >
                   <Icon name="play" size={16} />
                   <span>Walkthrough</span>
@@ -111,14 +111,14 @@ export function MobileSecondaryMarket({
                 <span className="ios-eyebrow">{prop.place}</span>
                 <div className="flex items-baseline justify-between gap-2 mt-1">
                   <h2 className="font-bold text-[17px] text-[var(--text-primary)]">{prop.title}</h2>
-                  <strong className="text-[16px] font-extrabold text-[var(--accent)] shrink-0 tabular">
+                  <strong className="text-[16px] font-bold text-[var(--accent)] shrink-0 tabular">
                     {prop.price}
                   </strong>
                 </div>
                 <p className="mt-1 ios-caption tabular">
                   {prop.type} · {prop.size} · {prop.detail}
                 </p>
-                <span className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--emerald)]">
+                <span className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--emerald)]">
                   <span className="w-1.5 h-1.5 rounded-full bg-[var(--emerald)]" />
                   {prop.availability}
                 </span>

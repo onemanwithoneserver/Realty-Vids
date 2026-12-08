@@ -130,10 +130,10 @@ export function DesktopProjectDetail({ saved, toggle, onBack, onEnquire }: Proje
                 <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent)] animate-pulse shadow-[0_0_8px_var(--accent)] shrink-0" />
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-extrabold tracking-[0.1em] uppercase text-[var(--accent)]">
+                    <span className="text-[11px] font-bold tracking-[0.1em] uppercase text-[var(--accent)]">
                       Now Playing · {activeVideo.category}
                     </span>
-                    <span className="text-[11px] font-semibold text-[var(--text-tertiary)] tabular">
+                    <span className="text-[11px] font-medium text-[var(--text-tertiary)] tabular">
                       {activeVideo.duration}
                     </span>
                   </div>
@@ -151,7 +151,7 @@ export function DesktopProjectDetail({ saved, toggle, onBack, onEnquire }: Proje
                       key={vid.id}
                       type="button"
                       onClick={() => setActiveVideo(vid)}
-                      className={`h-8 px-3 rounded-[4px] text-[12px] font-semibold border transition cursor-pointer ${
+                      className={`h-8 px-3 rounded-[4px] text-[12px] font-medium border transition cursor-pointer ${
                         current
                           ? "rv-accent-fill border-transparent text-white font-bold"
                           : "rv-glass-tile text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -190,7 +190,7 @@ export function DesktopProjectDetail({ saved, toggle, onBack, onEnquire }: Proje
 
             <div className="absolute bottom-6 left-7 right-7 flex flex-wrap items-end justify-between gap-6 z-10">
               <div className="max-w-2xl p-5 rounded-[4px] bg-black/35 backdrop-blur-xl border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]">
-                <h1 className="font-extrabold text-[40px] xl:text-[46px] leading-none tracking-[-0.03em] text-white">
+                <h1 className="font-bold text-[40px] xl:text-[46px] leading-none tracking-[-0.03em] text-white">
                   {PROJECT_HERO.title}
                 </h1>
                 <p className="mt-2.5 text-[15px] text-white/90 leading-relaxed">
@@ -228,7 +228,7 @@ export function DesktopProjectDetail({ saved, toggle, onBack, onEnquire }: Proje
             <span className="block text-[11px] font-bold tracking-[0.08em] uppercase text-[var(--text-tertiary)]">
               {label}
             </span>
-            <strong className="block mt-1 font-extrabold text-[19px] text-[var(--text-primary)] tabular">
+            <strong className="block mt-1 font-bold text-[19px] text-[var(--text-primary)] tabular">
               {val}
             </strong>
           </div>
@@ -358,7 +358,7 @@ export function DesktopProjectDetail({ saved, toggle, onBack, onEnquire }: Proje
                       key={cat}
                       type="button"
                       onClick={() => setGalleryCategory(cat)}
-                      className={`relative isolate h-8 px-3 rounded-[4px] text-[12px] font-semibold border transition cursor-pointer ${
+                      className={`relative isolate h-8 px-3 rounded-[4px] text-[12px] font-medium border transition cursor-pointer ${
                         selected
                           ? "text-white font-bold border-transparent"
                           : "rv-glass-tile text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -416,10 +416,10 @@ export function DesktopProjectDetail({ saved, toggle, onBack, onEnquire }: Proje
                   key={item}
                   className="p-3.5 rounded-[4px] rv-glass-tile flex items-center gap-3"
                 >
-                  <span className="w-8 h-8 rounded-[4px] bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent)] font-extrabold text-[12px] grid place-items-center shrink-0 tabular">
+                  <span className="w-8 h-8 rounded-[4px] bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent)] font-bold text-[12px] grid place-items-center shrink-0 tabular">
                     0{idx + 1}
                   </span>
-                  <strong className="text-[13px] font-semibold text-[var(--text-primary)]">
+                  <strong className="text-[13px] font-medium text-[var(--text-primary)]">
                     {item}
                   </strong>
                 </div>
@@ -446,7 +446,7 @@ export function DesktopProjectDetail({ saved, toggle, onBack, onEnquire }: Proje
                     </small>
                   </div>
                   <div className="flex items-center gap-3">
-                    <strong className="font-extrabold text-[17px] text-[var(--accent)] tabular">
+                    <strong className="font-bold text-[17px] text-[var(--accent)] tabular">
                       {cfg.price}
                     </strong>
                     <Icon name="arrow" size={18} className="text-[var(--text-tertiary)]" />
@@ -476,7 +476,7 @@ export function DesktopProjectDetail({ saved, toggle, onBack, onEnquire }: Proje
                   <Icon name="pin" size={20} />
                 </span>
                 <div>
-                  <strong className="block text-[15px] font-extrabold text-[var(--text-primary)]">
+                  <strong className="block text-[15px] font-bold text-[var(--text-primary)]">
                     The Reserve · Mandwa Coastal Belt, Alibaug
                   </strong>
                   <span className="block text-[12px] text-[var(--text-secondary)]">
@@ -496,7 +496,7 @@ export function DesktopProjectDetail({ saved, toggle, onBack, onEnquire }: Proje
                   className="p-3.5 rounded-[4px] rv-glass-tile hover:border-[var(--accent-border)] transition"
                 >
                   <div className="flex items-center justify-between gap-2 mb-1.5">
-                    <span className="text-[10px] font-extrabold text-[var(--text-tertiary)] tabular">
+                    <span className="text-[10px] font-bold text-[var(--text-tertiary)] tabular">
                       0{idx + 1}
                     </span>
                     <span className="w-2 h-2 rounded-full bg-[var(--accent)] shadow-[0_0_8px_var(--accent)]" />
@@ -504,7 +504,7 @@ export function DesktopProjectDetail({ saved, toggle, onBack, onEnquire }: Proje
                   <strong className="block text-[12.5px] font-bold text-[var(--text-primary)] truncate">
                     {place}
                   </strong>
-                  <span className="block mt-0.5 text-[12.5px] font-extrabold text-[var(--accent)] tabular">
+                  <span className="block mt-0.5 text-[12.5px] font-bold text-[var(--accent)] tabular">
                     {time}
                   </span>
                 </div>
@@ -555,7 +555,7 @@ export function DesktopProjectDetail({ saved, toggle, onBack, onEnquire }: Proje
                 <Icon name={isSaved ? "bookmarkFilled" : "bookmark"} size={18} />
               </button>
             </div>
-            <h3 className="text-[22px] font-extrabold text-[var(--text-primary)] tracking-[-0.03em] mt-2.5">
+            <h3 className="text-[22px] font-bold text-[var(--text-primary)] tracking-[-0.03em] mt-2.5">
               Experience The Reserve
             </h3>
             <p className="mt-1.5 text-[13px] text-[var(--text-secondary)] leading-relaxed">
@@ -569,7 +569,7 @@ export function DesktopProjectDetail({ saved, toggle, onBack, onEnquire }: Proje
               <span className="block text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
                 Starting Price
               </span>
-              <strong className="block text-[15px] font-extrabold text-[var(--text-primary)] mt-0.5 tabular">
+              <strong className="block text-[15px] font-bold text-[var(--text-primary)] mt-0.5 tabular">
                 ₹4.25 Cr
               </strong>
             </div>
@@ -577,7 +577,7 @@ export function DesktopProjectDetail({ saved, toggle, onBack, onEnquire }: Proje
               <span className="block text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
                 Possession
               </span>
-              <strong className="block text-[15px] font-extrabold text-[var(--text-primary)] mt-0.5 tabular">
+              <strong className="block text-[15px] font-bold text-[var(--text-primary)] mt-0.5 tabular">
                 Dec 2027
               </strong>
             </div>
@@ -592,7 +592,7 @@ export function DesktopProjectDetail({ saved, toggle, onBack, onEnquire }: Proje
           </button>
 
           <div className="p-3.5 rounded-[4px] rv-glass-tile flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--accent)]/20 via-[var(--bg-glass-heavy)] to-[var(--accent)]/5 border border-[var(--accent-border)] text-[var(--accent)] font-extrabold text-[13px] grid place-items-center shrink-0">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--accent)]/20 via-[var(--bg-glass-heavy)] to-[var(--accent)]/5 border border-[var(--accent-border)] text-[var(--accent)] font-bold text-[13px] grid place-items-center shrink-0">
               NS
             </div>
             <div>

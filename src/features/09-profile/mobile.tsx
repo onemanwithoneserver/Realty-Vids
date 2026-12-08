@@ -81,7 +81,7 @@ export function MobileProfile({
     <section className="rv-page-mobile !pt-1.5">
       <div className="ios-card px-3.5 py-2.5 mb-3 flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 min-w-0">
-          <strong className="text-[15px] font-extrabold text-[var(--text-primary)] truncate">
+          <strong className="text-[15px] font-bold text-[var(--text-primary)] truncate">
             {profile.handle}
           </strong>
           <Icon name="verified" size={15} className="text-[var(--emerald)] shrink-0" />
@@ -115,7 +115,7 @@ export function MobileProfile({
           <div className="relative shrink-0">
             <div className="p-[3px] rounded-full bg-gradient-to-tr from-[#fde047] via-[#f43f5e] to-[#9333ea]">
               <div className="p-[2px] rounded-full bg-[var(--bg-app)]">
-                <div className="w-[74px] h-[74px] rounded-full rv-accent-fill text-white font-extrabold text-[24px] grid place-items-center">
+                <div className="w-[74px] h-[74px] rounded-full rv-accent-fill text-white font-bold text-[24px] grid place-items-center">
                   {profile.initials}
                 </div>
               </div>
@@ -128,7 +128,7 @@ export function MobileProfile({
               onClick={() => profile.setActiveTab("reels")}
               className="p-1.5 rounded-[4px] bg-transparent border-0"
             >
-              <strong className="block text-[16px] font-extrabold text-[var(--text-primary)] tabular">
+              <strong className="block text-[16px] font-bold text-[var(--text-primary)] tabular">
                 {allProfileReels.length}
               </strong>
               <span className="block text-[11px] text-[var(--text-secondary)]">Reels</span>
@@ -138,7 +138,7 @@ export function MobileProfile({
               onClick={() => profile.setActiveTab("connections")}
               className="p-1.5 rounded-[4px] bg-transparent border-0"
             >
-              <strong className="block text-[16px] font-extrabold text-[var(--text-primary)] tabular">
+              <strong className="block text-[16px] font-bold text-[var(--text-primary)] tabular">
                 {profile.connectedCount}
               </strong>
               <span className="block text-[11px] text-[var(--text-secondary)]">Network</span>
@@ -148,7 +148,7 @@ export function MobileProfile({
               onClick={() => profile.setActiveTab("saved")}
               className="p-1.5 rounded-[4px] bg-transparent border-0"
             >
-              <strong className="block text-[16px] font-extrabold text-[var(--text-primary)] tabular">
+              <strong className="block text-[16px] font-bold text-[var(--text-primary)] tabular">
                 {totalSavedCount}
               </strong>
               <span className="block text-[11px] text-[var(--text-secondary)]">Saved</span>
@@ -158,7 +158,7 @@ export function MobileProfile({
 
         <div className="space-y-1">
           <div className="flex items-center gap-1.5 flex-wrap">
-            <h1 className="text-[15px] font-extrabold text-[var(--text-primary)]">
+            <h1 className="text-[15px] font-bold text-[var(--text-primary)]">
               {profile.displayName}
             </h1>
             <span className="text-[11px] font-bold text-[var(--accent)]">
@@ -323,7 +323,7 @@ export function MobileProfile({
                   <span className="block text-[11px] text-[var(--text-secondary)] truncate">
                     {item.subtitle}
                   </span>
-                  <strong className="block mt-0.5 text-[12.5px] font-extrabold text-[var(--accent)] tabular">
+                  <strong className="block mt-0.5 text-[12.5px] font-bold text-[var(--accent)] tabular">
                     {item.price}
                   </strong>
                 </div>
@@ -452,7 +452,7 @@ export function MobileProfile({
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span
                     style={{ backgroundImage: person.tone }}
-                    className="w-10 h-10 rounded-full text-white font-extrabold text-[12px] grid place-items-center shrink-0"
+                    className="w-10 h-10 rounded-full text-white font-bold text-[12px] grid place-items-center shrink-0"
                   >
                     {person.initials}
                   </span>

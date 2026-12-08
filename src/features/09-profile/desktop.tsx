@@ -120,7 +120,7 @@ export function EditProfileModal({
             <div className="px-5 py-4 border-b border-[var(--border-subtle)] flex items-center justify-between gap-3">
               <div>
                 <span className="ios-eyebrow">Profile Identity</span>
-                <h2 className="font-extrabold text-[18px] text-[var(--text-primary)] mt-0.5">
+                <h2 className="font-bold text-[18px] text-[var(--text-primary)] mt-0.5">
                   Edit Profile
                 </h2>
               </div>
@@ -153,7 +153,7 @@ export function EditProfileModal({
                 <input
                   value={draftName}
                   onChange={(e) => setDraftName(e.target.value)}
-                  className="w-full h-10 px-3.5 rounded-[4px] rv-glass-tile border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none text-[13.5px] font-semibold text-[var(--text-primary)]"
+                  className="w-full h-10 px-3.5 rounded-[4px] rv-glass-tile border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none text-[13.5px] font-medium text-[var(--text-primary)]"
                 />
               </div>
 
@@ -164,7 +164,7 @@ export function EditProfileModal({
                 <input
                   value={draftHandle}
                   onChange={(e) => setDraftHandle(e.target.value)}
-                  className="w-full h-10 px-3.5 rounded-[4px] rv-glass-tile border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none text-[13.5px] font-semibold text-[var(--text-primary)]"
+                  className="w-full h-10 px-3.5 rounded-[4px] rv-glass-tile border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none text-[13.5px] font-medium text-[var(--text-primary)]"
                 />
               </div>
 
@@ -187,7 +187,7 @@ export function EditProfileModal({
                 <input
                   value={draftBudget}
                   onChange={(e) => setDraftBudget(e.target.value)}
-                  className="w-full h-10 px-3.5 rounded-[4px] rv-glass-tile border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none text-[13px] font-semibold text-[var(--text-primary)]"
+                  className="w-full h-10 px-3.5 rounded-[4px] rv-glass-tile border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none text-[13px] font-medium text-[var(--text-primary)]"
                 />
               </div>
 
@@ -258,7 +258,7 @@ export function DesktopProfile({
             <div className="relative shrink-0">
               <div className="p-[3.5px] rounded-full bg-gradient-to-tr from-[#fde047] via-[#f43f5e] to-[#9333ea] shadow-[var(--accent-glow)]">
                 <div className="p-[3px] rounded-full bg-[var(--bg-app)]">
-                  <div className="w-24 h-24 lg:w-28 lg:h-28 rounded-full rv-accent-fill text-white font-extrabold text-[32px] grid place-items-center select-none">
+                  <div className="w-24 h-24 lg:w-28 lg:h-28 rounded-full rv-accent-fill text-white font-bold text-[32px] grid place-items-center select-none">
                     {profile.initials}
                   </div>
                 </div>
@@ -274,7 +274,7 @@ export function DesktopProfile({
             <div className="flex-1 min-w-0 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 flex-wrap">
-                  <h1 className="font-extrabold text-[22px] lg:text-[25px] tracking-[-0.025em] text-[var(--text-primary)]">
+                  <h1 className="font-bold text-[22px] lg:text-[25px] tracking-[-0.025em] text-[var(--text-primary)]">
                     {profile.handle}
                   </h1>
                   <span className="rv-badge-verified !py-0.5 !px-2.5 !text-[10.5px]">
@@ -326,7 +326,7 @@ export function DesktopProfile({
                   onClick={() => profile.setActiveTab("reels")}
                   className="bg-transparent border-0 p-0 text-left cursor-pointer group"
                 >
-                  <strong className="text-[17px] font-extrabold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors tabular">
+                  <strong className="text-[17px] font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors tabular">
                     {allProfileReels.length}
                   </strong>{" "}
                   <span className="text-[13.5px] text-[var(--text-secondary)]">reels</span>
@@ -336,7 +336,7 @@ export function DesktopProfile({
                   onClick={() => profile.setActiveTab("connections")}
                   className="bg-transparent border-0 p-0 text-left cursor-pointer group"
                 >
-                  <strong className="text-[17px] font-extrabold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors tabular">
+                  <strong className="text-[17px] font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors tabular">
                     {profile.connectedCount}
                   </strong>{" "}
                   <span className="text-[13.5px] text-[var(--text-secondary)]">connections</span>
@@ -346,7 +346,7 @@ export function DesktopProfile({
                   onClick={() => profile.setActiveTab("saved")}
                   className="bg-transparent border-0 p-0 text-left cursor-pointer group"
                 >
-                  <strong className="text-[17px] font-extrabold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors tabular">
+                  <strong className="text-[17px] font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors tabular">
                     {totalSavedCount}
                   </strong>{" "}
                   <span className="text-[13.5px] text-[var(--text-secondary)]">saved</span>
@@ -356,7 +356,7 @@ export function DesktopProfile({
                   onClick={() => profile.setActiveTab("history")}
                   className="bg-transparent border-0 p-0 text-left cursor-pointer group"
                 >
-                  <strong className="text-[17px] font-extrabold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors tabular">
+                  <strong className="text-[17px] font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors tabular">
                     {profile.historyItems.length}
                   </strong>{" "}
                   <span className="text-[13.5px] text-[var(--text-secondary)]">watched</span>
@@ -365,10 +365,10 @@ export function DesktopProfile({
 
               <div className="space-y-1.5">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <strong className="text-[15px] font-extrabold text-[var(--text-primary)]">
+                  <strong className="text-[15px] font-bold text-[var(--text-primary)]">
                     {profile.displayName}
                   </strong>
-                  <span className="text-[12px] font-semibold text-[var(--accent)]">
+                  <span className="text-[12px] font-medium text-[var(--accent)]">
                     · {profile.buyingIntent}
                   </span>
                 </div>
@@ -386,7 +386,7 @@ export function DesktopProfile({
                       {locationLabel} · {radiusKm} km
                     </span>
                   </button>
-                  <span className="h-7 px-2.5 rounded-full rv-glass-pill text-[11.5px] font-semibold text-[var(--text-secondary)] inline-flex items-center">
+                  <span className="h-7 px-2.5 rounded-full rv-glass-pill text-[11.5px] font-medium text-[var(--text-secondary)] inline-flex items-center">
                     {profile.budgetRange}
                   </span>
                   <button
@@ -484,7 +484,7 @@ export function DesktopProfile({
                   <span>{tab.label}</span>
                   {count !== null && (
                     <span
-                      className={`px-1.5 py-0.5 rounded-full text-[10px] font-extrabold tabular ${
+                      className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular ${
                         active
                           ? "bg-white/25 text-white"
                           : "bg-[var(--bg-subtle)] text-[var(--text-secondary)]"
@@ -546,10 +546,10 @@ export function DesktopProfile({
                   </span>
 
                   <div className="absolute inset-x-3 bottom-3 p-2.5 rounded-[4px] bg-black/45 backdrop-blur-xl border border-white/20 space-y-1">
-                    <strong className="block text-[13px] font-extrabold text-white leading-snug line-clamp-2 group-hover:text-[#ffa3aa] transition-colors">
+                    <strong className="block text-[13px] font-bold text-white leading-snug line-clamp-2 group-hover:text-[#ffa3aa] transition-colors">
                       {reel.title}
                     </strong>
-                    <div className="flex items-center justify-between text-[11px] text-white/80 font-semibold tabular">
+                    <div className="flex items-center justify-between text-[11px] text-white/80 font-medium tabular">
                       <span className="truncate">{reel.location}</span>
                       <span className="inline-flex items-center gap-2 shrink-0">
                         <span className="inline-flex items-center gap-0.5">
@@ -663,11 +663,11 @@ export function DesktopProfile({
                       <div className="p-4">
                         <div className="flex items-center justify-between gap-2">
                           <span className="ios-eyebrow">{item.collection}</span>
-                          <strong className="text-[13.5px] font-extrabold text-[var(--accent)] tabular">
+                          <strong className="text-[13.5px] font-bold text-[var(--accent)] tabular">
                             {item.price}
                           </strong>
                         </div>
-                        <h3 className="mt-1 font-extrabold text-[16px] text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors truncate">
+                        <h3 className="mt-1 font-bold text-[16px] text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors truncate">
                           {item.title}
                         </h3>
                         <p className="mt-0.5 text-[12px] text-[var(--text-secondary)] truncate">
@@ -794,7 +794,7 @@ export function DesktopProfile({
                           </div>
 
                           <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-2 text-[11px] text-[var(--text-tertiary)] font-semibold">
+                            <div className="flex items-center gap-2 text-[11px] text-[var(--text-tertiary)] font-medium">
                               <span className="text-[var(--accent)] font-bold uppercase">
                                 {entry.kind}
                               </span>
@@ -891,13 +891,13 @@ export function DesktopProfile({
                   <div className="flex items-center gap-3 min-w-0">
                     <span
                       style={{ backgroundImage: person.tone }}
-                      className="w-12 h-12 rounded-full text-white font-extrabold text-[14px] grid place-items-center shrink-0 shadow-xs"
+                      className="w-12 h-12 rounded-full text-white font-bold text-[14px] grid place-items-center shrink-0 shadow-xs"
                     >
                       {person.initials}
                     </span>
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <strong className="text-[14px] font-extrabold text-[var(--text-primary)] truncate">
+                        <strong className="text-[14px] font-bold text-[var(--text-primary)] truncate">
                           {person.name}
                         </strong>
                         {person.verified && (
@@ -908,7 +908,7 @@ export function DesktopProfile({
                           />
                         )}
                       </div>
-                      <span className="block text-[11.5px] font-semibold text-[var(--text-secondary)] truncate">
+                      <span className="block text-[11.5px] font-medium text-[var(--text-secondary)] truncate">
                         {person.role} · {person.city}
                       </span>
                       <span className="block text-[10.5px] text-[var(--text-tertiary)] truncate">
@@ -950,7 +950,7 @@ export function DesktopProfile({
             <aside className="lg:col-span-4 ios-card p-3 space-y-1">
               <div className="px-3 py-2">
                 <span className="ios-eyebrow">Settings Center</span>
-                <h2 className="font-extrabold text-[17px] text-[var(--text-primary)] mt-0.5">
+                <h2 className="font-bold text-[17px] text-[var(--text-primary)] mt-0.5">
                   Preferences & Sync
                 </h2>
               </div>

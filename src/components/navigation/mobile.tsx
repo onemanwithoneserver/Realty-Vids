@@ -37,7 +37,7 @@ export function MobileTopBar({
           <button
             type="button"
             onClick={onOpenLocation}
-            className="inline-flex items-center gap-1 h-9 px-2.5 rounded-full rv-glass-pill text-[11.5px] font-extrabold text-[var(--text-primary)] max-w-[116px] rv-pressable group"
+            className="inline-flex items-center gap-1 h-9 px-2.5 rounded-full rv-glass-pill text-[11.5px] font-bold text-[var(--text-primary)] max-w-[116px] rv-pressable group"
             aria-label={`Current location: ${locationLabel}. Click to change location.`}
           >
             <Icon
@@ -90,7 +90,7 @@ export function MobileTopBar({
           }`}
         >
           <span
-            className={`w-full h-full rounded-full text-[11px] font-extrabold grid place-items-center ${
+            className={`w-full h-full rounded-full text-[11px] font-bold grid place-items-center ${
               isProfileActive ? "text-white" : "rv-accent-fill text-white"
             }`}
           >
@@ -150,7 +150,7 @@ export function MobileTabBar({
               className={`group/nav relative isolate h-full rounded-full flex flex-col items-center justify-center gap-0.5 border-0 bg-transparent transition rv-pressable ${
                 isActive
                   ? "text-white font-bold"
-                  : "text-[var(--text-secondary)] font-semibold hover:text-[var(--text-primary)]"
+                  : "text-[var(--text-secondary)] font-medium hover:text-[var(--text-primary)]"
               }`}
             >
               {isActive && (
@@ -179,7 +179,7 @@ export function MobileTabBar({
           className={`group/nav relative isolate h-full rounded-full flex flex-col items-center justify-center gap-0.5 border-0 bg-transparent transition rv-pressable ${
             isNotificationsActive
               ? "text-white font-bold"
-              : "text-[var(--text-secondary)] font-semibold hover:text-[var(--text-primary)]"
+              : "text-[var(--text-secondary)] font-medium hover:text-[var(--text-primary)]"
           }`}
         >
           {isNotificationsActive && (

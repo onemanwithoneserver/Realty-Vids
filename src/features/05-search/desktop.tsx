@@ -153,7 +153,7 @@ export function DesktopSearch({
 
                     <div className="absolute inset-x-3 bottom-2.5 flex items-end justify-between gap-2 z-10">
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1 text-[10px] font-semibold text-white/80 truncate drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]">
+                        <div className="flex items-center gap-1 text-[10px] font-medium text-white/80 truncate drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]">
                           <span className="text-[#ffa3aa] font-bold tabular">{item.metric}</span>
                           <span>·</span>
                           <span className="truncate">{item.meta}</span>

@@ -350,7 +350,7 @@ export function ShaderUploadButton({
       ? "h-12 px-7 text-[13.5px] gap-2.5"
       : "h-10 px-5 text-[12.5px] gap-2";
 
-  const sharedClasses = `group/shader relative isolate inline-flex items-center justify-center rounded-full font-extrabold tracking-[-0.01em] text-white select-none transition-transform duration-200 ${sizeClass} ${
+  const sharedClasses = `group/shader relative isolate inline-flex items-center justify-center rounded-full font-bold tracking-[-0.01em] text-white select-none transition-transform duration-200 ${sizeClass} ${
     fullWidth ? "w-full" : ""
   } ${
     disabled

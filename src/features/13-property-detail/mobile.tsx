@@ -29,7 +29,7 @@ export function MobilePropertyDetail({
           <Icon name="back" size={14} />
           <span>Back</span>
         </button>
-        <span className="text-[11px] font-extrabold tracking-[0.08em] uppercase text-[var(--text-secondary)] truncate">
+        <span className="text-[11px] font-bold tracking-[0.08em] uppercase text-[var(--text-secondary)] truncate">
           Verified Resale
         </span>
         <div className="flex items-center gap-1.5">
@@ -78,7 +78,7 @@ export function MobilePropertyDetail({
         <span className="ios-eyebrow">Altamount Road · Mumbai</span>
         <div className="flex items-baseline justify-between gap-2 mt-1">
           <h1 className="ios-section-title text-[21px] leading-snug">Sea-facing residence</h1>
-          <strong className="font-extrabold text-[20px] text-[var(--accent)] shrink-0 tabular">
+          <strong className="font-bold text-[20px] text-[var(--accent)] shrink-0 tabular">
             ₹9.4 Cr
           </strong>
         </div>
@@ -101,7 +101,7 @@ export function MobilePropertyDetail({
         {PROPERTY_VERIFICATIONS.map((v) => (
           <div
             key={v}
-            className="flex items-center gap-2 text-[12px] font-semibold text-[var(--emerald)]"
+            className="flex items-center gap-2 text-[12px] font-medium text-[var(--emerald)]"
           >
             <Icon name="checkCircle" size={16} />
             <span>{v}</span>
@@ -117,7 +117,7 @@ export function MobilePropertyDetail({
               <strong className="block text-[12px] font-bold text-[var(--text-primary)] truncate">
                 {place}
               </strong>
-              <span className="text-[11px] font-semibold text-[var(--accent)] tabular">{time}</span>
+              <span className="text-[11px] font-medium text-[var(--accent)] tabular">{time}</span>
             </div>
           ))}
         </div>
@@ -127,7 +127,7 @@ export function MobilePropertyDetail({
         <button
           type="button"
           onClick={() => toggle("altamount-property")}
-          className={`rv-save-pill min-h-[44px] px-4 rounded-full inline-flex items-center justify-center gap-2 text-[13px] font-semibold rv-pressable ${
+          className={`rv-save-pill min-h-[44px] px-4 rounded-full inline-flex items-center justify-center gap-2 text-[13px] font-medium rv-pressable ${
             isSaved ? "is-saved" : ""
           }`}
         >

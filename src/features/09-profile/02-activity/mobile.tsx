@@ -17,7 +17,7 @@ export function MobileProfileActivity({
         <button
           type="button"
           onClick={onOpenLists}
-          className="rv-save-pill is-saved h-8 px-3 rounded-full inline-flex items-center gap-1.5 text-[12px] font-semibold tabular rv-pressable"
+          className="rv-save-pill is-saved h-8 px-3 rounded-full inline-flex items-center gap-1.5 text-[12px] font-medium tabular rv-pressable"
         >
           <Icon name="bookmarkFilled" size={15} />
           <span>{savedCount + 7} Saved</span>

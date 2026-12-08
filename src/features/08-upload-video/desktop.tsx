@@ -31,7 +31,7 @@ import {
 import { UploadFlightStage } from "./UploadFlightStage";
 
 const ATELIER_INPUT_CLASS =
-  "w-full h-11 px-4 rounded-[4px] bg-[var(--bg-glass-tile)] border border-[var(--border-strong)] focus:border-[#c81e32] focus:shadow-[0_0_0_3px_rgba(200,30,50,0.14)] focus:outline-none text-[13px] font-semibold text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] transition-all";
+  "w-full h-11 px-4 rounded-[4px] bg-[var(--bg-glass-tile)] border border-[var(--border-strong)] focus:border-[#c81e32] focus:shadow-[0_0_0_3px_rgba(200,30,50,0.14)] focus:outline-none text-[13px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] transition-all";
 
 const ATELIER_PRIMARY_CTA_CLASS =
   "h-11 px-6 rounded-full bg-gradient-to-r from-[#8f0d1e] via-[#c81e32] to-[#e11d48] text-white text-[13px] font-bold inline-flex items-center gap-2 cursor-pointer rv-pressable shadow-[0_10px_26px_rgba(200,30,50,0.3)] hover:shadow-[0_12px_32px_rgba(200,30,50,0.42)] transition-all";
@@ -83,7 +83,7 @@ function AtelierPresetSelect({
           <span className="w-6 h-6 rounded-[4px] bg-[#c81e32]/12 text-[#c81e32] grid place-items-center shrink-0">
             <Icon name="building" size={14} />
           </span>
-          <span className="text-[13px] font-semibold text-[var(--text-primary)] truncate">
+          <span className="text-[13px] font-medium text-[var(--text-primary)] truncate">
             {activePreset ? activePreset.label : "Custom Residence Address"}
           </span>
         </span>
@@ -247,7 +247,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                 Realty Vids Atelier
                 <span className="w-5 h-px bg-[var(--accent)]/60" />
               </span>
-              <h1 className="text-[34px] lg:text-[42px] font-extrabold tracking-[-0.03em] text-[var(--text-primary)] leading-[1.08]">
+              <h1 className="text-[34px] lg:text-[42px] font-bold tracking-[-0.03em] text-[var(--text-primary)] leading-[1.08]">
                 Upload a Property Film
               </h1>
             </header>
@@ -334,7 +334,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                   <DropzoneFilmIcon size={30} />
                 </m.div>
 
-                <h2 className="text-[22px] font-extrabold tracking-[-0.02em] text-[var(--text-primary)]">
+                <h2 className="text-[22px] font-bold tracking-[-0.02em] text-[var(--text-primary)]">
                   {dragging ? "Release to upload your film" : "Drag & drop your video here"}
                 </h2>
                 <div className="mt-7">
@@ -344,13 +344,13 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                 {flow.fileError && (
                   <p
                     role="alert"
-                    className="mt-4 px-3.5 py-1.5 rounded-[4px] bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[12px] font-semibold text-[var(--accent)]"
+                    className="mt-4 px-3.5 py-1.5 rounded-[4px] bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[12px] font-medium text-[var(--accent)]"
                   >
                     {flow.fileError}
                   </p>
                 )}
 
-                <div className="mt-8 pt-6 border-t border-[var(--border-subtle)] w-full flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] font-semibold tracking-[0.06em] uppercase text-[var(--text-tertiary)]">
+                <div className="mt-8 pt-6 border-t border-[var(--border-subtle)] w-full flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] font-medium tracking-[0.06em] uppercase text-[var(--text-tertiary)]">
                   <span>MP4 · MOV · WebM</span>
                   <span aria-hidden="true">·</span>
                   <span>9:16 Short &amp; 16:9 Cinema</span>
@@ -366,10 +366,10 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                   key={item.code}
                   className="px-4 py-3 rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-glass-tile)]/50 flex items-center gap-2.5 opacity-75"
                 >
-                  <span className="text-[10.5px] font-extrabold tracking-[0.14em] text-[var(--text-tertiary)] tabular">
+                  <span className="text-[10.5px] font-bold tracking-[0.14em] text-[var(--text-tertiary)] tabular">
                     {item.code}
                   </span>
-                  <span className="text-[12px] font-semibold text-[var(--text-secondary)] truncate">
+                  <span className="text-[12px] font-medium text-[var(--text-secondary)] truncate">
                     {item.label}
                   </span>
                 </div>
@@ -405,7 +405,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                 <span className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-[var(--emerald)]">
                   {activeReleaseMeta.label} · {flow.topic}
                 </span>
-                <h1 className="text-[28px] font-extrabold tracking-[-0.025em] text-[var(--text-primary)]">
+                <h1 className="text-[28px] font-bold tracking-[-0.025em] text-[var(--text-primary)]">
                   {flow.title.trim() || flow.video.name}
                 </h1>
                 <p className="text-[13px] text-[var(--text-secondary)] max-w-[540px] mx-auto">
@@ -458,7 +458,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                   <span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--accent)]">
                     Realty Vids Atelier · Step {String(flow.activeStep).padStart(2, "0")} of 04
                   </span>
-                  <h1 className="text-[21px] font-extrabold tracking-[-0.02em] text-[var(--text-primary)] truncate mt-0.5">
+                  <h1 className="text-[21px] font-bold tracking-[-0.02em] text-[var(--text-primary)] truncate mt-0.5">
                     {flow.title.trim() || flow.video.name}
                   </h1>
                 </div>
@@ -504,7 +504,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                             }`}
                         >
                           <span
-                            className={`w-10 h-10 rounded-full text-[13px] font-extrabold grid place-items-center tabular transition-all duration-200 ${done
+                            className={`w-10 h-10 rounded-full text-[13px] font-bold grid place-items-center tabular transition-all duration-200 ${done
                                 ? "bg-[#10b981] text-white shadow-[0_6px_16px_rgba(16,185,129,0.34)] ring-4 ring-[#10b981]/15 group-hover:scale-105"
                                 : active
                                   ? "bg-[#c81e32] text-white shadow-[0_6px_18px_rgba(200,30,50,0.38)] ring-4 ring-[#c81e32]/20"
@@ -609,7 +609,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                     )}
 
                     <div className="pointer-events-none absolute inset-x-0 bottom-0 p-3.5 pt-10 bg-gradient-to-t from-black/88 via-black/40 to-transparent">
-                      <span className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-white/75 truncate">
+                      <span className="block text-[10px] font-medium uppercase tracking-[0.12em] text-white/75 truncate">
                         {flow.topic} · {flow.shortAddress}
                       </span>
                       <p className="text-[13.5px] font-bold text-white leading-snug line-clamp-2 mt-0.5">
@@ -623,7 +623,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                       <span className="block text-[9.5px] font-bold uppercase tracking-[0.12em] text-[var(--text-tertiary)]">
                         Length
                       </span>
-                      <strong className="block text-[12px] font-extrabold text-[var(--text-primary)] tabular mt-0.5">
+                      <strong className="block text-[12px] font-bold text-[var(--text-primary)] tabular mt-0.5">
                         {formatDuration(flow.video.durationSec || flow.trimEnd)}
                       </strong>
                     </div>
@@ -631,7 +631,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                       <span className="block text-[9.5px] font-bold uppercase tracking-[0.12em] text-[var(--text-tertiary)]">
                         Quality
                       </span>
-                      <strong className="block text-[12px] font-extrabold text-[var(--text-primary)] tabular mt-0.5">
+                      <strong className="block text-[12px] font-bold text-[var(--text-primary)] tabular mt-0.5">
                         {flow.video.width && flow.video.height
                           ? `${flow.video.width}×${flow.video.height}`
                           : "HD Ready"}
@@ -641,7 +641,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                       <span className="block text-[9.5px] font-bold uppercase tracking-[0.12em] text-[var(--text-tertiary)]">
                         Size
                       </span>
-                      <strong className="block text-[12px] font-extrabold text-[var(--text-primary)] tabular mt-0.5">
+                      <strong className="block text-[12px] font-bold text-[var(--text-primary)] tabular mt-0.5">
                         {formatFileSize(flow.video.sizeBytes)}
                       </strong>
                     </div>
@@ -733,7 +733,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                             {flow.activeStep === 3 ? "Editing" : "Edit"}
                           </span>
                         </div>
-                        <p className="text-[12px] font-semibold text-[var(--text-primary)] leading-snug mt-1">
+                        <p className="text-[12px] font-medium text-[var(--text-primary)] leading-snug mt-1">
                           {flow.completeAddress || "Add complete property address"}
                         </p>
                       </m.button>
@@ -795,7 +795,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                         <span className="text-[10.5px] font-bold uppercase tracking-[0.18em] text-[var(--accent)] tabular">
                           Working Step 01 · Format &amp; Cut
                         </span>
-                        <h2 className="text-[24px] font-extrabold tracking-[-0.025em] text-[var(--text-primary)] mt-1">
+                        <h2 className="text-[24px] font-bold tracking-[-0.025em] text-[var(--text-primary)] mt-1">
                           Frame your property film
                         </h2>
                         <p className="text-[13px] text-[var(--text-secondary)] mt-1">
@@ -834,7 +834,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                                   {fmt.aspectLabel}
                                 </span>
                               </div>
-                              <strong className="block text-[14.5px] font-extrabold text-[var(--text-primary)]">
+                              <strong className="block text-[14.5px] font-bold text-[var(--text-primary)]">
                                 {fmt.label}
                               </strong>
                               <span className="block text-[12px] text-[var(--text-secondary)] mt-0.5">
@@ -923,7 +923,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                         <span className="text-[10.5px] font-bold uppercase tracking-[0.18em] text-[var(--accent)] tabular">
                           Working Step 02 · Title &amp; Story
                         </span>
-                        <h2 className="text-[24px] font-extrabold tracking-[-0.025em] text-[var(--text-primary)] mt-1">
+                        <h2 className="text-[24px] font-bold tracking-[-0.025em] text-[var(--text-primary)] mt-1">
                           Craft the editorial narrative
                         </h2>
                         <p className="text-[13px] text-[var(--text-secondary)] mt-1">
@@ -958,7 +958,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                             >
                               Description &amp; Highlights
                             </label>
-                            <span className="text-[11px] font-semibold text-[var(--text-tertiary)] tabular">
+                            <span className="text-[11px] font-medium text-[var(--text-tertiary)] tabular">
                               {flow.caption.length} / 280
                             </span>
                           </div>
@@ -977,7 +977,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                                 key={tag}
                                 type="button"
                                 onClick={() => flow.appendHashtag(tag)}
-                                className="h-7 px-2.5 rounded-full rv-glass-pill text-[11px] font-semibold text-[var(--text-secondary)] hover:text-[var(--accent)] hover:border-[var(--accent-border)] cursor-pointer transition"
+                                className="h-7 px-2.5 rounded-full rv-glass-pill text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--accent)] hover:border-[var(--accent-border)] cursor-pointer transition"
                               >
                                 {tag}
                               </button>
@@ -1056,7 +1056,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                                     }
                                   }}
                                   placeholder="Channel name…"
-                                  className="w-36 bg-transparent border-0 focus:outline-none text-[12.5px] font-semibold text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)]"
+                                  className="w-36 bg-transparent border-0 focus:outline-none text-[12.5px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)]"
                                 />
                                 <button
                                   type="button"
@@ -1117,7 +1117,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                         <span className="text-[10.5px] font-bold uppercase tracking-[0.18em] text-[var(--accent)] tabular">
                           Working Step 03 · Property &amp; Address
                         </span>
-                        <h2 className="text-[24px] font-extrabold tracking-[-0.025em] text-[var(--text-primary)] mt-1">
+                        <h2 className="text-[24px] font-bold tracking-[-0.025em] text-[var(--text-primary)] mt-1">
                           Connect this film to a listing
                         </h2>
                         <p className="text-[13px] text-[var(--text-secondary)] mt-1">
@@ -1290,7 +1290,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                         <span className="text-[10.5px] font-bold uppercase tracking-[0.18em] text-[var(--accent)] tabular">
                           Working Step 04 · Final Preferences &amp; Release
                         </span>
-                        <h2 className="text-[24px] font-extrabold tracking-[-0.025em] text-[var(--text-primary)] mt-1">
+                        <h2 className="text-[24px] font-bold tracking-[-0.025em] text-[var(--text-primary)] mt-1">
                           Audience, quality &amp; premiere
                         </h2>
                         <p className="text-[13px] text-[var(--text-secondary)] mt-1">
@@ -1323,7 +1323,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                                 >
                                   {mode.badge}
                                 </span>
-                                <strong className="block text-[13.5px] font-extrabold text-[var(--text-primary)]">
+                                <strong className="block text-[13.5px] font-bold text-[var(--text-primary)]">
                                   {mode.label}
                                 </strong>
                                 <span className="block text-[11px] text-[var(--text-secondary)] mt-1 leading-snug">
@@ -1348,7 +1348,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                                 type="date"
                                 value={flow.scheduleDate}
                                 onChange={(e) => flow.setScheduleDate(e.target.value)}
-                                className="w-full h-10 px-3 rounded-[4px] bg-[var(--bg-page)] border border-[var(--border-strong)] text-[12.5px] font-semibold text-[var(--text-primary)]"
+                                className="w-full h-10 px-3 rounded-[4px] bg-[var(--bg-page)] border border-[var(--border-strong)] text-[12.5px] font-medium text-[var(--text-primary)]"
                               />
                             </div>
                             <div>
@@ -1363,7 +1363,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                                 type="time"
                                 value={flow.scheduleTime}
                                 onChange={(e) => flow.setScheduleTime(e.target.value)}
-                                className="w-full h-10 px-3 rounded-[4px] bg-[var(--bg-page)] border border-[var(--border-strong)] text-[12.5px] font-semibold text-[var(--text-primary)]"
+                                className="w-full h-10 px-3 rounded-[4px] bg-[var(--bg-page)] border border-[var(--border-strong)] text-[12.5px] font-medium text-[var(--text-primary)]"
                               />
                             </div>
                           </div>

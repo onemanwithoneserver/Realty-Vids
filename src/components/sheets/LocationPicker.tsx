@@ -218,7 +218,7 @@ function InteractiveLocationMap({
             type="button"
             onClick={handleUseCurrentGps}
             aria-label="Center on current location"
-            className="h-9 px-3 rounded-full bg-[#0f172a]/85 backdrop-blur-xl border border-white/20 text-white text-[11.5px] font-semibold inline-flex items-center gap-1.5 hover:border-[#c81e32] transition cursor-pointer"
+            className="h-9 px-3 rounded-full bg-[#0f172a]/85 backdrop-blur-xl border border-white/20 text-white text-[11.5px] font-medium inline-flex items-center gap-1.5 hover:border-[#c81e32] transition cursor-pointer"
           >
             <Icon name="compass" size={14} className="text-[#c81e32]" />
             <span className="hidden sm:inline">My Location</span>
@@ -251,7 +251,7 @@ function InteractiveLocationMap({
             <div className="text-[10px] font-bold uppercase tracking-wider text-[#fda4af]">
               Pinned Location · {selectedLoc.coords}
             </div>
-            <div className="text-[13.5px] font-extrabold text-white truncate">
+            <div className="text-[13.5px] font-bold text-white truncate">
               {selectedLoc.name}
             </div>
           </div>
@@ -493,14 +493,14 @@ export function LocationPicker({
               </span>
               <div className="flex items-center gap-2">
                 {saveFeedback && (
-                  <span className="text-[11px] font-semibold text-[var(--emerald)]">
+                  <span className="text-[11px] font-medium text-[var(--emerald)]">
                     {saveFeedback}
                   </span>
                 )}
                 <button
                   type="button"
                   onClick={() => setIsSavingName((prev) => !prev)}
-                  className="inline-flex items-center gap-1 h-7 px-2.5 rounded-full rv-glass-pill text-[11.5px] font-semibold text-[var(--text-primary)] hover:border-[var(--accent-border)] transition cursor-pointer"
+                  className="inline-flex items-center gap-1 h-7 px-2.5 rounded-full rv-glass-pill text-[11.5px] font-medium text-[var(--text-primary)] hover:border-[var(--accent-border)] transition cursor-pointer"
                 >
                   <Icon name={isSavingName ? "close" : "bookmark"} size={13} className="text-[var(--accent)]" />
                   <span>{isSavingName ? "Cancel" : "Save location name"}</span>
@@ -575,7 +575,7 @@ export function LocationPicker({
           <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[var(--border-subtle)]">
             <div className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--text-secondary)] min-w-0">
               <Icon name="pin" size={14} className="text-[var(--accent)] shrink-0" />
-              <span className="truncate font-semibold text-[var(--text-primary)]">
+              <span className="truncate font-medium text-[var(--text-primary)]">
                 {locationQuery.split(",")[0]?.trim() || "Mumbai"}
               </span>
               <span className="text-[var(--text-tertiary)]">·</span>
@@ -587,7 +587,7 @@ export function LocationPicker({
               <button
                 type="button"
                 onClick={close}
-                className="btn-ios-secondary !w-auto !min-h-[38px] px-4 text-[13px] font-semibold rounded-[4px]"
+                className="btn-ios-secondary !w-auto !min-h-[38px] px-4 text-[13px] font-medium rounded-[4px]"
               >
                 Cancel
               </button>

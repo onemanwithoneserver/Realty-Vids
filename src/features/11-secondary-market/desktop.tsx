@@ -56,7 +56,7 @@ export function DesktopSecondaryMarket({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setQuickFilter(tab)}
-                className={`relative isolate h-9 px-4 rounded-full text-[12.5px] font-semibold transition shrink-0 rv-pressable cursor-pointer ${
+                className={`relative isolate h-9 px-4 rounded-full text-[12.5px] font-medium transition shrink-0 rv-pressable cursor-pointer ${
                   active
                     ? "text-white font-bold border-0"
                     : "rv-glass-pill text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -75,7 +75,7 @@ export function DesktopSecondaryMarket({
           })}
         </div>
 
-        <span className="px-3 py-1.5 rounded-full rv-glass-pill text-[12px] font-semibold text-[var(--text-secondary)] tabular">
+        <span className="px-3 py-1.5 rounded-full rv-glass-pill text-[12px] font-medium text-[var(--text-secondary)] tabular">
           Showing {items.length} of {filtered.length} verified homes
         </span>
       </div>
@@ -120,7 +120,7 @@ export function DesktopSecondaryMarket({
                     e.stopPropagation();
                     onVideo();
                   }}
-                  className="absolute bottom-4 left-4 h-10 px-4 rounded-full bg-black/55 group-hover:bg-[var(--accent-fill)] group-hover:border-transparent group-hover:shadow-[var(--accent-glow)] backdrop-blur-xl border border-white/30 text-white text-[13px] font-semibold inline-flex items-center gap-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] transition-all duration-200 cursor-pointer"
+                  className="absolute bottom-4 left-4 h-10 px-4 rounded-full bg-black/55 group-hover:bg-[var(--accent-fill)] group-hover:border-transparent group-hover:shadow-[var(--accent-glow)] backdrop-blur-xl border border-white/30 text-white text-[13px] font-medium inline-flex items-center gap-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] transition-all duration-200 cursor-pointer"
                 >
                   <Icon name="play" size={19} />
                   <span>Watch Walkthrough</span>
@@ -132,13 +132,13 @@ export function DesktopSecondaryMarket({
                   <span className="ios-eyebrow">{prop.place}</span>
                   <div className="flex items-start justify-between gap-4 mt-1">
                     <div>
-                      <h2 className="font-extrabold text-[22px] tracking-[-0.02em] text-[var(--text-primary)] group-hover:text-[var(--accent)] transition">
+                      <h2 className="font-bold text-[22px] tracking-[-0.02em] text-[var(--text-primary)] group-hover:text-[var(--accent)] transition">
                         {prop.title}
                       </h2>
                       <p className="mt-0.5 ios-meta">{prop.type}</p>
                     </div>
                     <div className="text-right shrink-0">
-                      <strong className="block font-extrabold text-[22px] text-[var(--text-primary)] tabular">
+                      <strong className="block font-bold text-[22px] text-[var(--text-primary)] tabular">
                         {prop.price}
                       </strong>
                       <span className="ios-caption tabular">{prop.size}</span>
@@ -149,7 +149,7 @@ export function DesktopSecondaryMarket({
                 <div className="pt-4 border-t border-[var(--border-subtle)] flex items-center justify-between gap-3 text-[13px]">
                   <div>
                     <span className="block text-[var(--text-secondary)]">{prop.detail}</span>
-                    <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--emerald)] text-[12px] mt-0.5">
+                    <span className="inline-flex items-center gap-1.5 font-medium text-[var(--emerald)] text-[12px] mt-0.5">
                       <span className="w-2 h-2 rounded-full bg-[var(--emerald)]" />
                       {prop.availability}
                     </span>

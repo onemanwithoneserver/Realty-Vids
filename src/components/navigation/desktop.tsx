@@ -125,7 +125,7 @@ export function DesktopSidebar({
             )}
             <span className="relative z-10 inline-flex items-center justify-center shrink-0 transition-transform duration-150 group-hover/nav:scale-105">
               <NavIcon name="notifications" active={currentView === "notifications"} size={24} />
-              <span className="absolute -top-1 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#ff3040] text-white text-[10px] font-extrabold grid place-items-center ring-2 ring-[var(--bg-page)] tabular">
+              <span className="absolute -top-1 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#ff3040] text-white text-[10px] font-bold grid place-items-center ring-2 ring-[var(--bg-page)] tabular">
                 4
               </span>
             </span>
@@ -168,7 +168,7 @@ export function DesktopSidebar({
                   {activeJob ? "Uploading…" : "Upload Video"}
                 </span>
                 {activeJob && (
-                  <span className="relative z-10 text-[11px] font-extrabold text-[#c81e32] dark:text-[#ff7a85] tabular">
+                  <span className="relative z-10 text-[11px] font-bold text-[#c81e32] dark:text-[#ff7a85] tabular">
                     {activeJob.progress}%
                   </span>
                 )}
@@ -194,7 +194,7 @@ export function DesktopSidebar({
               />
             )}
             <span
-              className={`relative z-10 w-6 h-6 rounded-full rv-accent-fill text-white font-extrabold text-[10px] grid place-items-center shrink-0 transition-transform duration-150 group-hover/nav:scale-105 ${
+              className={`relative z-10 w-6 h-6 rounded-full rv-accent-fill text-white font-bold text-[10px] grid place-items-center shrink-0 transition-transform duration-150 group-hover/nav:scale-105 ${
                 currentView === "profile" ? "ring-2 ring-[var(--text-primary)] ring-offset-1 ring-offset-[var(--bg-page)]" : ""
               }`}
             >
@@ -230,7 +230,7 @@ export function DesktopTopbar({ headerVisible, onOpenLocation }: NavigationProps
           size={18}
           className="text-[var(--accent)] shrink-0 group-hover:scale-110 transition-transform"
         />
-        <span className="text-[14px] font-extrabold text-[var(--text-primary)] tracking-tight">
+        <span className="text-[14px] font-bold text-[var(--text-primary)] tracking-tight">
           {locationLabel}
         </span>
         <Icon

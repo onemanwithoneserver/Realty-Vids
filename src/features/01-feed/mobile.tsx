@@ -88,7 +88,7 @@ export function MobileFeed({ saved, toggle, onVideo, onProject, onCreateFeed }: 
                 setFeed(item);
                 setSliderIndex(null);
               }}
-              className={`relative isolate min-h-[34px] px-3.5 rounded-full text-[12px] font-semibold shrink-0 transition rv-pressable ${
+              className={`relative isolate min-h-[34px] px-3.5 rounded-full text-[12px] font-medium shrink-0 transition rv-pressable ${
                 active
                   ? "text-white font-bold border-0"
                   : "rv-glass-pill text-[var(--text-secondary)]"

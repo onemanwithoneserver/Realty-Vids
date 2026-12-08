@@ -143,7 +143,7 @@ export function UploadFlightStage({
           <h2
             className={`${
               compact ? "text-[22px]" : "text-[30px]"
-            } font-extrabold tracking-[-0.03em] text-[var(--text-primary)]`}
+            } font-bold tracking-[-0.03em] text-[var(--text-primary)]`}
           >
             Film Live on Home Feed
           </h2>
@@ -182,7 +182,7 @@ export function UploadFlightStage({
           <h2
             className={`${
               compact ? "text-[20px]" : "text-[28px]"
-            } font-extrabold tracking-[-0.025em] text-[var(--text-primary)]`}
+            } font-bold tracking-[-0.025em] text-[var(--text-primary)]`}
           >
             Uploading your property film
           </h2>
@@ -193,7 +193,7 @@ export function UploadFlightStage({
           <span
             className={`${
               compact ? "text-[32px]" : "text-[44px]"
-            } font-extrabold tracking-[-0.04em] text-[var(--text-primary)] tabular leading-none`}
+            } font-bold tracking-[-0.04em] text-[var(--text-primary)] tabular leading-none`}
           >
             {progress}
             <span className="text-[18px] text-[#c81e32] ml-0.5">%</span>
@@ -262,7 +262,7 @@ export function UploadFlightStage({
       </div>
 
       <div className="relative z-10 pt-4 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3 text-[11.5px] text-[var(--text-secondary)]">
-        <span className="truncate font-semibold">
+        <span className="truncate font-medium">
           {title || fileName} · {formatFileSize(fileSize)}
         </span>
         {onBrowseHome && (

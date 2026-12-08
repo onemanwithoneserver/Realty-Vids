@@ -91,7 +91,7 @@ export function MobileDiscover({
                 type="button"
                 aria-pressed={active}
                 onClick={() => setMarket(item.id)}
-                className={`relative isolate h-9 rounded-full text-[12.5px] font-semibold transition rv-pressable ${
+                className={`relative isolate h-9 rounded-full text-[12.5px] font-medium transition rv-pressable ${
                   active ? "text-white font-bold" : "text-[var(--text-secondary)]"
                 }`}
               >
@@ -117,7 +117,7 @@ export function MobileDiscover({
               key={tier.id}
               type="button"
               onClick={() => handleSelectTier(tier.id)}
-              className={`relative isolate h-7 px-3 rounded-full text-[11.5px] font-semibold shrink-0 transition rv-pressable ${
+              className={`relative isolate h-7 px-3 rounded-full text-[11.5px] font-medium shrink-0 transition rv-pressable ${
                 active ? "text-white font-bold" : "text-[var(--text-secondary)]"
               }`}
             >
@@ -174,7 +174,7 @@ export function MobileDiscover({
                 </div>
                 <div className="px-2 py-1.5 flex items-center justify-between gap-1">
                   <strong
-                    className={`text-[12px] font-extrabold truncate ${
+                    className={`text-[12px] font-bold truncate ${
                       active ? "text-[var(--accent)]" : "text-[var(--text-primary)]"
                     }`}
                   >
@@ -207,7 +207,7 @@ export function MobileDiscover({
           <img src={hero.image} alt={hero.title} className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/88 via-black/30 to-black/20" />
           <div className="absolute top-0 left-0 right-0 flex items-start justify-between gap-2">
-            <span className="px-2.5 py-1 rounded-br-[4px] rv-accent-fill text-[9.5px] font-extrabold tracking-wider uppercase text-white">
+            <span className="px-2.5 py-1 rounded-br-[4px] rv-accent-fill text-[9.5px] font-bold tracking-wider uppercase text-white">
               Sponsored
             </span>
             <span className="px-2.5 py-1 rounded-bl-[4px] bg-black/60 backdrop-blur-md border-b border-l border-white/15 text-[9.5px] font-bold uppercase text-white tabular truncate">
@@ -219,7 +219,7 @@ export function MobileDiscover({
               <span className="block text-[9.5px] font-bold uppercase tracking-wider text-[#ffa3aa] truncate">
                 {hero.facts}
               </span>
-              <strong className="block text-[15px] font-extrabold text-white leading-tight truncate">
+              <strong className="block text-[15px] font-bold text-white leading-tight truncate">
                 {hero.title}
               </strong>
             </div>
@@ -247,10 +247,10 @@ export function MobileDiscover({
               />
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <strong className="text-[14px] font-extrabold text-[#111116] truncate">
+                  <strong className="text-[14px] font-bold text-[#111116] truncate">
                     {selectedCity.label}
                   </strong>
-                  <span className="px-1.5 py-0.5 rounded-[2px] bg-[#c81e32]/10 border border-[#c81e32]/30 text-[8.5px] font-extrabold uppercase text-[#c81e32] shrink-0">
+                  <span className="px-1.5 py-0.5 rounded-[2px] bg-[#c81e32]/10 border border-[#c81e32]/30 text-[8.5px] font-bold uppercase text-[#c81e32] shrink-0">
                     {selectedCity.tier}
                   </span>
                 </div>
@@ -269,7 +269,7 @@ export function MobileDiscover({
               <span className="block text-[9px] font-bold uppercase tracking-wider text-[#5d5f6e]">
                 Avg Price · {selectedCity.inventory} Listings
               </span>
-              <strong className="text-[14.5px] font-extrabold text-[#111116] tabular">
+              <strong className="text-[14.5px] font-bold text-[#111116] tabular">
                 {selectedCity.avgPrice}
               </strong>
             </div>
@@ -296,18 +296,18 @@ export function MobileDiscover({
           />
           <div className="min-w-0 flex-1 space-y-0.5">
             <div className="flex items-center gap-1.5">
-              <span className="px-1.5 py-0.5 rounded-[2px] bg-white border border-[#c81e32]/35 text-[#c81e32] text-[8.5px] font-extrabold tracking-wider uppercase shrink-0">
+              <span className="px-1.5 py-0.5 rounded-[2px] bg-white border border-[#c81e32]/35 text-[#c81e32] text-[8.5px] font-bold tracking-wider uppercase shrink-0">
                 AD
               </span>
-              <span className="text-[10px] font-semibold text-[#5d5f6e] truncate">
+              <span className="text-[10px] font-medium text-[#5d5f6e] truncate">
                 {FEATURED_MARKET_AD.subtitle}
               </span>
             </div>
-            <strong className="block text-[13.5px] font-extrabold text-[#111116] truncate">
+            <strong className="block text-[13.5px] font-bold text-[#111116] truncate">
               {FEATURED_MARKET_AD.title}
             </strong>
             <div className="pt-1 flex items-center justify-between gap-2">
-              <span className="text-[12px] font-extrabold text-[#c81e32] tabular">
+              <span className="text-[12px] font-bold text-[#c81e32] tabular">
                 {FEATURED_MARKET_AD.price}
               </span>
               <button
@@ -336,7 +336,7 @@ export function MobileDiscover({
               key={item}
               type="button"
               onClick={() => setCategory(item)}
-              className={`relative isolate h-8 px-3.5 rounded-full text-[12px] font-semibold shrink-0 transition rv-pressable ${
+              className={`relative isolate h-8 px-3.5 rounded-full text-[12px] font-medium shrink-0 transition rv-pressable ${
                 active ? "text-white font-bold" : "rv-glass-pill text-[var(--text-secondary)]"
               }`}
             >
@@ -403,7 +403,7 @@ export function MobileDiscover({
                       },
                     );
                   }}
-                  className="absolute bottom-1.5 left-1.5 h-7 pl-1.5 pr-2.5 rounded-full bg-black/75 backdrop-blur-md border border-white/25 text-white text-[10.5px] font-semibold inline-flex items-center gap-1.5 tabular"
+                  className="absolute bottom-1.5 left-1.5 h-7 pl-1.5 pr-2.5 rounded-full bg-black/75 backdrop-blur-md border border-white/25 text-white text-[10.5px] font-medium inline-flex items-center gap-1.5 tabular"
                 >
                   <span className="w-4 h-4 rounded-full bg-[#c81e32] grid place-items-center shrink-0">
                     <Icon name="playTriangle" size={10} className="text-white" />
@@ -413,7 +413,7 @@ export function MobileDiscover({
               </div>
 
               <div className="p-3.5 space-y-1">
-                <div className="flex items-center justify-between gap-2 text-[10.5px] font-semibold text-[var(--text-tertiary)] uppercase tracking-wider">
+                <div className="flex items-center justify-between gap-2 text-[10.5px] font-medium text-[var(--text-tertiary)] uppercase tracking-wider">
                   <span className="truncate">
                     {item.city} · {item.corridor}
                   </span>
@@ -423,7 +423,7 @@ export function MobileDiscover({
                   <h2 className="font-bold text-[15.5px] text-[var(--text-primary)] truncate">
                     {item.title}
                   </h2>
-                  <strong className="text-[14.5px] font-extrabold text-[var(--accent)] tabular shrink-0">
+                  <strong className="text-[14.5px] font-bold text-[var(--accent)] tabular shrink-0">
                     {item.price}
                   </strong>
                 </div>

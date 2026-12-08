@@ -23,7 +23,7 @@ export function MobileOpportunityDetail({
           <Icon name="back" size={14} />
           <span>Back</span>
         </button>
-        <span className="text-[11px] font-extrabold tracking-[0.08em] uppercase text-[var(--text-secondary)] truncate">
+        <span className="text-[11px] font-bold tracking-[0.08em] uppercase text-[var(--text-secondary)] truncate">
           Verified Deal
         </span>
         <div className="flex items-center gap-1.5">
@@ -53,7 +53,7 @@ export function MobileOpportunityDetail({
           <Icon name="verified" size={14} />
           Realty Vids Verified
         </span>
-        <h1 className="mt-2 font-extrabold text-[28px] leading-tight">Parkside Residences</h1>
+        <h1 className="mt-2 font-bold text-[28px] leading-tight">Parkside Residences</h1>
         <p className="mt-1 text-[13px] text-white/95">
           Lower Parel · Ready 3 BHK · 6 days remaining
         </p>
@@ -61,7 +61,7 @@ export function MobileOpportunityDetail({
           <span className="text-[11px] font-bold uppercase tracking-wider text-white/95">
             Documented Advantage
           </span>
-          <strong className="font-extrabold text-[28px] tabular">₹80L (12%)</strong>
+          <strong className="font-bold text-[28px] tabular">₹80L (12%)</strong>
         </div>
       </div>
 
@@ -76,7 +76,7 @@ export function MobileOpportunityDetail({
               <span className="block ios-label">{ev.label}</span>
               <small className="ios-meta">{ev.note}</small>
             </div>
-            <strong className="font-extrabold text-[18px] text-[var(--text-primary)] tabular shrink-0">
+            <strong className="font-bold text-[18px] text-[var(--text-primary)] tabular shrink-0">
               {ev.value}
             </strong>
           </div>
@@ -88,7 +88,7 @@ export function MobileOpportunityDetail({
         {OPPORTUNITY_CHECKS.map((c) => (
           <div
             key={c}
-            className="flex items-center gap-2 text-[12px] font-semibold text-[var(--text-primary)]"
+            className="flex items-center gap-2 text-[12px] font-medium text-[var(--text-primary)]"
           >
             <Icon name="checkCircle" size={17} className="text-[var(--emerald)] shrink-0" />
             <span>{c}</span>
@@ -100,7 +100,7 @@ export function MobileOpportunityDetail({
         <button
           type="button"
           onClick={() => toggle("deal1")}
-          className={`rv-save-pill min-h-[44px] px-4 rounded-full inline-flex items-center justify-center gap-2 text-[13px] font-semibold rv-pressable ${
+          className={`rv-save-pill min-h-[44px] px-4 rounded-full inline-flex items-center justify-center gap-2 text-[13px] font-medium rv-pressable ${
             isSaved ? "is-saved" : ""
           }`}
         >

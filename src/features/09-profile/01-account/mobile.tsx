@@ -15,7 +15,7 @@ export function MobileProfileAccount({ onEditLocation }: ProfileAccountProps) {
         <button
           type="button"
           onClick={onEditLocation}
-          className="h-8 px-3 rounded-full rv-glass-pill inline-flex items-center gap-1.5 text-[12px] font-semibold text-[var(--text-primary)] tabular rv-pressable"
+          className="h-8 px-3 rounded-full rv-glass-pill inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--text-primary)] tabular rv-pressable"
         >
           <Icon name="pin" size={15} className="text-[var(--accent)]" />
           <span>

@@ -521,7 +521,7 @@ function ShellOuter({
             exit={{ opacity: 0, y: 12, scale: 0.95 }}
             transition={{ type: "spring", stiffness: 460, damping: 32 }}
             role="status"
-            className="fixed bottom-24 lg:bottom-7 left-1/2 -translate-x-1/2 z-[150] px-5 py-3 rounded-full bg-[#12141e]/82 backdrop-blur-2xl text-white border border-white/22 shadow-[0_18px_48px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.22)] inline-flex items-center gap-2.5 text-[13px] font-semibold whitespace-nowrap max-w-[92vw]"
+            className="fixed bottom-24 lg:bottom-7 left-1/2 -translate-x-1/2 z-[150] px-5 py-3 rounded-full bg-[#12141e]/82 backdrop-blur-2xl text-white border border-white/22 shadow-[0_18px_48px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.22)] inline-flex items-center gap-2.5 text-[13px] font-medium whitespace-nowrap max-w-[92vw]"
           >
             <Icon name="checkCircle" size={19} className="text-[#34d661] shrink-0" />
             <span className="truncate">{toast}</span>

@@ -270,7 +270,7 @@ function Tab3DIconBody({
           <path d="M4.2 11L12 4.6L19.8 11V19.2C19.8 20 19.1 20.6 18.3 20.6H5.7C4.9 20.6 4.2 20 4.2 19.2V11Z" fill={`url(#${uid}-ri-w)`} stroke={RIM_STROKE} strokeWidth="0.8" />
           <path d="M2.8 10.8L12 3.6L21.2 10.8" stroke="#d97706" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
           <circle cx="12" cy="14.5" r="3.8" fill={`url(#${uid}-ri-c)`} />
-          <text x="12" y="16.2" textAnchor="middle" fontSize="5.4" fontWeight="800" fill="#ffffff">₹</text>
+          <text x="12" y="16.2" textAnchor="middle" fontSize="5.4" fontWeight="700" fill="#ffffff">₹</text>
         </>
       );
 

@@ -60,7 +60,7 @@ export function DesktopOpportunities({
                 type="button"
                 aria-pressed={active}
                 onClick={() => setMode(item.id)}
-                className={`relative isolate h-9 px-4 rounded-full text-[13px] font-semibold transition cursor-pointer ${
+                className={`relative isolate h-9 px-4 rounded-full text-[13px] font-medium transition cursor-pointer ${
                   active
                     ? "text-white font-bold"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -99,8 +99,8 @@ export function DesktopOpportunities({
               }}
               className={`h-10 px-4 rounded-[4px] inline-flex items-center gap-2.5 text-[13px] whitespace-nowrap transition-all cursor-pointer shrink-0 rv-pressable border ${
                 active
-                  ? "bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent)] font-extrabold shadow-[var(--shadow-xs)]"
-                  : "rv-glass-tile border-[var(--border-subtle)] text-[var(--text-secondary)] font-semibold hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+                  ? "bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent)] font-bold shadow-[var(--shadow-xs)]"
+                  : "rv-glass-tile border-[var(--border-subtle)] text-[var(--text-secondary)] font-medium hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
               }`}
             >
               <Modern3DTabIcon name={cat.icon} active={active} size={20} />
@@ -139,7 +139,7 @@ export function DesktopOpportunities({
           <div className="absolute inset-0 bg-gradient-to-t from-black/88 via-black/32 to-black/18" />
 
           <div className="absolute top-0 left-0 right-0 flex items-start justify-between gap-3 z-10">
-            <span className="px-3 py-1 rounded-br-[4px] rv-accent-fill text-[10px] font-extrabold tracking-[0.08em] uppercase text-white shadow-sm">
+            <span className="px-3 py-1 rounded-br-[4px] rv-accent-fill text-[10px] font-bold tracking-[0.08em] uppercase text-white shadow-sm">
               Verified Deal
             </span>
             <span className="px-3 py-1 rounded-bl-[4px] bg-black/70 backdrop-blur-md border-b border-l border-white/15 text-[10.5px] font-bold tracking-wider uppercase text-white tabular">
@@ -152,7 +152,7 @@ export function DesktopOpportunities({
               <span className="block text-[10.5px] font-bold tracking-[0.08em] uppercase text-[#ffa3aa]">
                 {hero.location}
               </span>
-              <h2 className="font-extrabold text-[22px] xl:text-[24px] leading-tight text-white">
+              <h2 className="font-bold text-[22px] xl:text-[24px] leading-tight text-white">
                 {hero.title}
               </h2>
               <p className="text-[13px] text-white/85 line-clamp-2 leading-relaxed">
@@ -176,7 +176,7 @@ export function DesktopOpportunities({
 
         <div className="xl:col-span-5 flex flex-col justify-between gap-4">
           <div className="flex-1 min-h-[160px] bg-white rounded-[4px] border border-black/[0.08] shadow-[var(--shadow-sm)] grid place-items-center p-4">
-            <span className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#5d5f6e]">
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#5d5f6e]">
               AD
             </span>
           </div>
@@ -200,21 +200,21 @@ export function DesktopOpportunities({
             />
             <div className="min-w-0 flex-1 space-y-1">
               <div className="flex items-center gap-2">
-                <span className="px-1.5 py-0.5 rounded-[2px] bg-white border border-[#c81e32]/35 text-[#c81e32] text-[9px] font-extrabold tracking-wider uppercase shrink-0">
+                <span className="px-1.5 py-0.5 rounded-[2px] bg-white border border-[#c81e32]/35 text-[#c81e32] text-[9px] font-bold tracking-wider uppercase shrink-0">
                   {OPPORTUNITY_SPOTLIGHT.badge}
                 </span>
-                <span className="text-[11px] font-semibold text-[#5d5f6e] truncate">
+                <span className="text-[11px] font-medium text-[#5d5f6e] truncate">
                   {OPPORTUNITY_SPOTLIGHT.subtitle}
                 </span>
               </div>
-              <h4 className="text-[15px] font-extrabold text-[#111116] leading-snug truncate">
+              <h4 className="text-[15px] font-bold text-[#111116] leading-snug truncate">
                 {OPPORTUNITY_SPOTLIGHT.title}
               </h4>
               <p className="text-[11.5px] text-[#3f4150] truncate">
                 {OPPORTUNITY_SPOTLIGHT.offer}
               </p>
               <div className="pt-1.5 flex items-center justify-between gap-2">
-                <span className="text-[13.5px] font-extrabold text-[#c81e32] tabular">
+                <span className="text-[13.5px] font-bold text-[#c81e32] tabular">
                   {OPPORTUNITY_SPOTLIGHT.price}
                 </span>
                 <button
@@ -238,7 +238,7 @@ export function DesktopOpportunities({
           <button
             type="button"
             onClick={() => setShowAllCategories(true)}
-            className={`h-9 px-4 rounded-full text-[13px] font-semibold transition cursor-pointer rv-pressable ${
+            className={`h-9 px-4 rounded-full text-[13px] font-medium transition cursor-pointer rv-pressable ${
               showAllCategories
                 ? "rv-accent-fill text-white font-bold border-0"
                 : "rv-glass-pill text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -249,7 +249,7 @@ export function DesktopOpportunities({
           <button
             type="button"
             onClick={() => setShowAllCategories(false)}
-            className={`h-9 px-4 rounded-full text-[13px] font-semibold transition cursor-pointer rv-pressable ${
+            className={`h-9 px-4 rounded-full text-[13px] font-medium transition cursor-pointer rv-pressable ${
               !showAllCategories
                 ? "rv-accent-fill text-white font-bold border-0"
                 : "rv-glass-pill text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -315,7 +315,7 @@ export function DesktopOpportunities({
                         videoSrc: deal.videoSrc,
                       });
                     }}
-                    className="group/tour absolute bottom-1.5 left-1.5 h-7 pl-1.5 pr-2.5 rounded-full bg-black/75 hover:bg-[#c81e32] backdrop-blur-md border border-white/25 text-white text-[11px] font-semibold inline-flex items-center gap-1.5 transition tabular cursor-pointer"
+                    className="group/tour absolute bottom-1.5 left-1.5 h-7 pl-1.5 pr-2.5 rounded-full bg-black/75 hover:bg-[#c81e32] backdrop-blur-md border border-white/25 text-white text-[11px] font-medium inline-flex items-center gap-1.5 transition tabular cursor-pointer"
                   >
                     <span className="w-4 h-4 rounded-full bg-[#c81e32] group-hover/tour:bg-white/20 grid place-items-center shrink-0">
                       <Icon name="playTriangle" size={10} className="text-white" />
@@ -325,7 +325,7 @@ export function DesktopOpportunities({
                 </div>
 
                 <div className="p-4 space-y-1.5">
-                  <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[var(--text-tertiary)] uppercase tracking-wider">
+                  <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-[var(--text-tertiary)] uppercase tracking-wider">
                     <span className="truncate">{deal.location}</span>
                     <span className="shrink-0 text-[var(--emerald)] font-bold">
                       {deal.roiPotential}
@@ -336,7 +336,7 @@ export function DesktopOpportunities({
                     <h3 className="font-bold text-[16px] text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors truncate">
                       {deal.title}
                     </h3>
-                    <strong className="font-extrabold text-[15.5px] text-[var(--accent)] tabular shrink-0">
+                    <strong className="font-bold text-[15.5px] text-[var(--accent)] tabular shrink-0">
                       {deal.offerValue}
                     </strong>
                   </div>

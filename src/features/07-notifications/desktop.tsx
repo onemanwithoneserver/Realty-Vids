@@ -68,7 +68,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                 setSourceOpen(false);
               }}
               aria-expanded={typeOpen}
-              className={`h-9 px-3.5 rounded-[4px] flex items-center gap-2 text-[12.5px] font-semibold border transition rv-pressable cursor-pointer ${
+              className={`h-9 px-3.5 rounded-[4px] flex items-center gap-2 text-[12.5px] font-medium border transition rv-pressable cursor-pointer ${
                 state.reasonFilter !== "all"
                   ? "rv-accent-fill text-white border-transparent"
                   : "rv-glass-pill text-[var(--text-primary)]"
@@ -105,7 +105,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                           state.setReasonFilter(opt.id);
                           setTypeOpen(false);
                         }}
-                        className="w-full h-9 px-2.5 rounded-[4px] flex items-center gap-2.5 text-[13px] font-semibold border-0 transition hover:bg-[var(--bg-glass-tile)] rv-pressable"
+                        className="w-full h-9 px-2.5 rounded-[4px] flex items-center gap-2.5 text-[13px] font-medium border-0 transition hover:bg-[var(--bg-glass-tile)] rv-pressable"
                       >
                         <span
                           className={`w-4 h-4 rounded-[4px] border-2 grid place-items-center shrink-0 transition ${
@@ -140,7 +140,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                 setTypeOpen(false);
               }}
               aria-expanded={sourceOpen}
-              className={`h-9 px-3.5 rounded-[4px] flex items-center gap-2 text-[12.5px] font-semibold border transition rv-pressable cursor-pointer ${
+              className={`h-9 px-3.5 rounded-[4px] flex items-center gap-2 text-[12.5px] font-medium border transition rv-pressable cursor-pointer ${
                 state.sourceFilter !== "All"
                   ? "rv-accent-fill text-white border-transparent"
                   : "rv-glass-pill text-[var(--text-primary)]"
@@ -171,7 +171,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                       state.setSourceFilter("All");
                       setSourceOpen(false);
                     }}
-                    className="w-full h-9 px-2.5 rounded-[4px] flex items-center gap-2.5 text-[13px] font-semibold border-0 transition hover:bg-[var(--bg-glass-tile)] rv-pressable"
+                    className="w-full h-9 px-2.5 rounded-[4px] flex items-center gap-2.5 text-[13px] font-medium border-0 transition hover:bg-[var(--bg-glass-tile)] rv-pressable"
                   >
                     <span
                       className={`w-4 h-4 rounded-[4px] border-2 grid place-items-center shrink-0 transition ${
@@ -198,7 +198,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                           state.setSourceFilter(checked ? "All" : src);
                           setSourceOpen(false);
                         }}
-                        className={`w-full h-9 px-2.5 rounded-[4px] flex items-center gap-2.5 text-[12px] font-semibold border-0 transition hover:bg-[var(--bg-glass-tile)] rv-pressable ${muted ? "opacity-40" : ""}`}
+                        className={`w-full h-9 px-2.5 rounded-[4px] flex items-center gap-2.5 text-[12px] font-medium border-0 transition hover:bg-[var(--bg-glass-tile)] rv-pressable ${muted ? "opacity-40" : ""}`}
                       >
                         <span
                           className={`w-4 h-4 rounded-[4px] border-2 grid place-items-center shrink-0 transition ${
@@ -224,7 +224,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
           <button
             type="button"
             onClick={() => setFilterDialogOpen(true)}
-            className={`h-9 px-3.5 rounded-[4px] flex items-center gap-2 text-[12.5px] font-semibold border transition rv-pressable cursor-pointer ${
+            className={`h-9 px-3.5 rounded-[4px] flex items-center gap-2 text-[12.5px] font-medium border transition rv-pressable cursor-pointer ${
               state.activeFilterId
                 ? "rv-accent-fill text-white border-transparent"
                 : "rv-glass-pill text-[var(--text-primary)]"
@@ -242,7 +242,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
           <button
             type="button"
             onClick={() => state.setCustomiseOpen(true)}
-            className={`h-9 px-3.5 rounded-[4px] flex items-center gap-2 text-[12.5px] font-semibold border transition rv-pressable cursor-pointer ${
+            className={`h-9 px-3.5 rounded-[4px] flex items-center gap-2 text-[12.5px] font-medium border transition rv-pressable cursor-pointer ${
               state.customiseOpen
                 ? "rv-accent-fill text-white border-transparent"
                 : "rv-glass-pill text-[var(--text-primary)]"
@@ -256,7 +256,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
             <button
               type="button"
               onClick={state.resetAllFilters}
-              className="h-9 px-3 rounded-[4px] text-[12px] font-semibold text-[var(--accent)] border border-[var(--accent-border)] bg-[var(--accent-soft)] rv-pressable cursor-pointer"
+              className="h-9 px-3 rounded-[4px] text-[12px] font-medium text-[var(--accent)] border border-[var(--accent-border)] bg-[var(--accent-soft)] rv-pressable cursor-pointer"
             >
               Clear filters
             </button>
@@ -322,7 +322,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                           key={freq}
                           type="button"
                           onClick={() => state.setDigest(freq)}
-                          className={`h-8 px-3.5 rounded-full text-[12px] font-semibold border-0 transition ${
+                          className={`h-8 px-3.5 rounded-full text-[12px] font-medium border-0 transition ${
                             state.digest === freq
                               ? "rv-accent-fill text-white shadow-xs"
                               : "bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -389,7 +389,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                         <button
                           type="button"
                           onClick={state.clearMutedSources}
-                          className="text-[12px] font-semibold text-[var(--accent)] hover:underline bg-transparent border-0 p-0 cursor-pointer"
+                          className="text-[12px] font-medium text-[var(--accent)] hover:underline bg-transparent border-0 p-0 cursor-pointer"
                         >
                           Unmute all
                         </button>
@@ -400,7 +400,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                             key={src}
                             type="button"
                             onClick={() => state.toggleMuteSource(src)}
-                            className="h-7 px-2.5 rounded-full rv-glass-tile border border-[var(--border-subtle)] text-[11.5px] font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer rv-pressable"
+                            className="h-7 px-2.5 rounded-full rv-glass-tile border border-[var(--border-subtle)] text-[11.5px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer rv-pressable"
                           >
                             <span>{src}</span>
                             <Icon name="close" size={11} />
@@ -472,7 +472,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                               state.setActiveFilterId(active ? null : filter.id);
                               setFilterDialogOpen(false);
                             }}
-                            className={`flex-1 h-10 px-3 text-left text-[13px] font-semibold bg-transparent border-0 truncate ${
+                            className={`flex-1 h-10 px-3 text-left text-[13px] font-medium bg-transparent border-0 truncate ${
                               active
                                 ? "text-[var(--accent)] font-bold"
                                 : "text-[var(--text-secondary)]"
@@ -507,7 +507,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                       <button
                         type="button"
                         onClick={() => setNewReasonOpen((v) => !v)}
-                        className="h-10 px-3 rounded-[4px] rv-glass-tile text-[12.5px] font-semibold text-[var(--text-primary)] flex items-center gap-2 border border-transparent hover:border-[var(--border-subtle)] transition rv-pressable shrink-0"
+                        className="h-10 px-3 rounded-[4px] rv-glass-tile text-[12.5px] font-medium text-[var(--text-primary)] flex items-center gap-2 border border-transparent hover:border-[var(--border-subtle)] transition rv-pressable shrink-0"
                       >
                         {state.newFilterReason !== "all" && REASON_META[state.newFilterReason] && (
                           <Icon
@@ -557,7 +557,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                                       state.setNewFilterReason(opt.id);
                                       setNewReasonOpen(false);
                                     }}
-                                    className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2 text-[12px] font-semibold border-0 transition hover:bg-[var(--bg-glass-tile)] rv-pressable text-left"
+                                    className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2 text-[12px] font-medium border-0 transition hover:bg-[var(--bg-glass-tile)] rv-pressable text-left"
                                   >
                                     <span
                                       className={`w-3.5 h-3.5 rounded-[4px] border grid place-items-center shrink-0 transition ${
@@ -606,7 +606,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
       <div className="ios-card">
         <div className="sticky top-0 z-10 p-3.5 flex flex-wrap items-center justify-between gap-3 rv-liquid-bar rounded-t-[inherit]">
           <div className="flex items-center gap-3">
-            <label className="inline-flex items-center gap-2 text-[13px] font-semibold text-[var(--text-primary)] cursor-pointer">
+            <label className="inline-flex items-center gap-2 text-[13px] font-medium text-[var(--text-primary)] cursor-pointer">
               <input
                 type="checkbox"
                 checked={allSelected}
@@ -623,14 +623,14 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                 <button
                   type="button"
                   onClick={() => state.applyBulk("read")}
-                  className="h-8 px-3 rounded-full rv-glass-pill text-[12px] font-semibold text-[var(--text-primary)] cursor-pointer rv-pressable"
+                  className="h-8 px-3 rounded-full rv-glass-pill text-[12px] font-medium text-[var(--text-primary)] cursor-pointer rv-pressable"
                 >
                   Mark Read
                 </button>
                 <button
                   type="button"
                   onClick={() => state.applyBulk("save")}
-                  className="h-8 px-3 rounded-full rv-save-fill text-white text-[12px] font-semibold border-0 cursor-pointer rv-pressable"
+                  className="h-8 px-3 rounded-full rv-save-fill text-white text-[12px] font-medium border-0 cursor-pointer rv-pressable"
                 >
                   Save
                 </button>
@@ -648,7 +648,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                   type="button"
                   onClick={() => state.setOnlyUnread((v) => !v)}
                   aria-pressed={state.onlyUnread}
-                  className={`h-8 px-3 rounded-full text-[12px] font-semibold border transition cursor-pointer rv-pressable inline-flex items-center gap-1.5 ${
+                  className={`h-8 px-3 rounded-full text-[12px] font-medium border transition cursor-pointer rv-pressable inline-flex items-center gap-1.5 ${
                     state.onlyUnread
                       ? "bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent)] font-bold"
                       : "rv-glass-pill text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -668,7 +668,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                   <button
                     type="button"
                     onClick={state.markAllRead}
-                    className="h-8 px-3 rounded-full rv-glass-pill text-[12px] font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer rv-pressable transition"
+                    className="h-8 px-3 rounded-full rv-glass-pill text-[12px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer rv-pressable transition"
                   >
                     Mark all read
                   </button>
@@ -700,7 +700,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                       state.setBox(item.id);
                       state.setActiveFilterId(null);
                     }}
-                    className={`relative isolate h-7 px-2.5 rounded-[4px] flex items-center gap-1.5 text-[12px] font-semibold border-0 transition rv-pressable cursor-pointer ${
+                    className={`relative isolate h-7 px-2.5 rounded-[4px] flex items-center gap-1.5 text-[12px] font-medium border-0 transition rv-pressable cursor-pointer ${
                       active
                         ? "text-white"
                         : "bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-glass-heavy)] hover:text-[var(--text-primary)]"
@@ -864,7 +864,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                             className={`block text-[14px] leading-snug truncate transition-colors group-hover/btn:text-[var(--accent)] ${
                               item.unread
                                 ? "font-bold text-[var(--text-primary)]"
-                                : "font-semibold text-[var(--text-secondary)]"
+                                : "font-medium text-[var(--text-secondary)]"
                             }`}
                           >
                             {item.title}
@@ -936,7 +936,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                                           onVideo();
                                           setMoreMenuId(null);
                                         }}
-                                        className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2.5 text-[12.5px] font-semibold text-[var(--text-primary)] border-0 transition hover:bg-[var(--bg-glass-tile)] rv-pressable text-left"
+                                        className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2.5 text-[12.5px] font-medium text-[var(--text-primary)] border-0 transition hover:bg-[var(--bg-glass-tile)] rv-pressable text-left"
                                       >
                                         <Icon
                                           name="play"
@@ -952,7 +952,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                                         state.toggleUnread(item.id);
                                         setMoreMenuId(null);
                                       }}
-                                      className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2.5 text-[12.5px] font-semibold text-[var(--text-primary)] border-0 transition hover:bg-[var(--bg-glass-tile)] rv-pressable text-left"
+                                      className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2.5 text-[12.5px] font-medium text-[var(--text-primary)] border-0 transition hover:bg-[var(--bg-glass-tile)] rv-pressable text-left"
                                     >
                                       <Icon
                                         name="clock"
@@ -967,7 +967,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                                         state.toggleDone(item.id);
                                         setMoreMenuId(null);
                                       }}
-                                      className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2.5 text-[12.5px] font-semibold text-[var(--text-primary)] border-0 transition hover:bg-[var(--bg-glass-tile)] rv-pressable text-left"
+                                      className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2.5 text-[12.5px] font-medium text-[var(--text-primary)] border-0 transition hover:bg-[var(--bg-glass-tile)] rv-pressable text-left"
                                     >
                                       <Icon
                                         name="check"
@@ -987,7 +987,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                                         state.toggleMuteSource(item.source);
                                         setMoreMenuId(null);
                                       }}
-                                      className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2.5 text-[12.5px] font-semibold text-[var(--text-secondary)] hover:text-[var(--accent)] border-0 transition hover:bg-[var(--bg-glass-tile)] rv-pressable text-left cursor-pointer"
+                                      className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2.5 text-[12.5px] font-medium text-[var(--text-secondary)] hover:text-[var(--accent)] border-0 transition hover:bg-[var(--bg-glass-tile)] rv-pressable text-left cursor-pointer"
                                     >
                                       <Icon name="bell" size={15} />
                                       <span className="truncate">Mute source</span>

@@ -55,7 +55,7 @@ export function MobilePreviewBar({
           aria-label="Navigate to a view"
           value={view}
           onChange={(e) => onViewChange(e.target.value)}
-          className="h-9 max-w-[132px] px-2.5 rounded-full rv-glass-pill text-[12px] font-semibold text-[var(--text-primary)]"
+          className="h-9 max-w-[132px] px-2.5 rounded-full rv-glass-pill text-[12px] font-medium text-[var(--text-primary)]"
         >
           {routes.map((page) => (
             <option key={page.path} value={page.path}>

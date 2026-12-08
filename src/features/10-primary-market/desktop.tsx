@@ -65,7 +65,7 @@ export function DesktopPrimaryMarket({
                       e.stopPropagation();
                       onVideo();
                     }}
-                    className="absolute bottom-3 left-3 h-9 pl-1.5 pr-3.5 rounded-full bg-black/55 group-hover:bg-[var(--accent-fill)] group-hover:border-transparent group-hover:shadow-[var(--accent-glow)] backdrop-blur-xl border border-white/30 text-white text-[12px] font-semibold inline-flex items-center gap-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] transition-all duration-200 tabular cursor-pointer"
+                    className="absolute bottom-3 left-3 h-9 pl-1.5 pr-3.5 rounded-full bg-black/55 group-hover:bg-[var(--accent-fill)] group-hover:border-transparent group-hover:shadow-[var(--accent-glow)] backdrop-blur-xl border border-white/30 text-white text-[12px] font-medium inline-flex items-center gap-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] transition-all duration-200 tabular cursor-pointer"
                   >
                     <span className="scale-75 -ml-1">
                       <PlayButton small />
@@ -86,7 +86,7 @@ export function DesktopPrimaryMarket({
                           e.stopPropagation();
                           toggle(proj.id);
                         }}
-                        className={`rv-save-pill inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-[12px] font-semibold shrink-0 rv-pressable cursor-pointer ${
+                        className={`rv-save-pill inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-[12px] font-medium shrink-0 rv-pressable cursor-pointer ${
                           isSaved ? "is-saved" : ""
                         }`}
                       >
@@ -94,7 +94,7 @@ export function DesktopPrimaryMarket({
                         <span>{isSaved ? "Saved" : "Save"}</span>
                       </button>
                     </div>
-                    <h2 className="mt-1.5 font-extrabold text-[22px] tracking-[-0.02em] text-[var(--text-primary)] group-hover:text-[var(--accent)] transition">
+                    <h2 className="mt-1.5 font-bold text-[22px] tracking-[-0.02em] text-[var(--text-primary)] group-hover:text-[var(--accent)] transition">
                       {proj.title}
                     </h2>
                     <p className="mt-1 font-bold text-[18px] text-[var(--text-primary)] tabular">
@@ -159,16 +159,16 @@ export function DesktopPrimaryMarket({
             <div className="grid grid-cols-2 gap-2.5">
               <div className="p-3.5 rounded-[4px] rv-glass-tile">
                 <span className="ios-label block">RERA Verified</span>
-                <strong className="mt-1 block text-[20px] font-extrabold text-[var(--text-primary)] tabular">
+                <strong className="mt-1 block text-[20px] font-bold text-[var(--text-primary)] tabular">
                   42 Towers
                 </strong>
-                <span className="text-[11px] font-semibold text-[var(--emerald)]">
+                <span className="text-[11px] font-medium text-[var(--emerald)]">
                   100% film audited
                 </span>
               </div>
               <div className="p-3.5 rounded-[4px] rv-glass-tile">
                 <span className="ios-label block">Avg Possession</span>
-                <strong className="mt-1 block text-[20px] font-extrabold text-[var(--accent)] tabular">
+                <strong className="mt-1 block text-[20px] font-bold text-[var(--accent)] tabular">
                   2027–28
                 </strong>
                 <span className="text-[11px] text-[var(--text-secondary)]">
@@ -195,7 +195,7 @@ export function DesktopPrimaryMarket({
                     <div className="flex items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-2.5">
                         <span
-                          className={`w-8 h-8 rounded-[4px] grid place-items-center text-[11px] font-extrabold tabular ${
+                          className={`w-8 h-8 rounded-[4px] grid place-items-center text-[11px] font-bold tabular ${
                             active
                               ? "rv-accent-fill text-white"
                               : "bg-[var(--bg-subtle)] text-[var(--accent)]"

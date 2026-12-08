@@ -40,7 +40,7 @@ export function MobilePrimaryMarket({
               key={area}
               type="button"
               onClick={() => setSelectedCorridor(area)}
-              className={`relative isolate h-9 px-3.5 rounded-full text-[12px] font-semibold inline-flex items-center gap-1.5 shrink-0 transition rv-pressable ${
+              className={`relative isolate h-9 px-3.5 rounded-full text-[12px] font-medium inline-flex items-center gap-1.5 shrink-0 transition rv-pressable ${
                 active
                   ? "text-white font-bold border-0"
                   : "rv-glass-pill text-[var(--text-secondary)]"
@@ -106,7 +106,7 @@ export function MobilePrimaryMarket({
                     e.stopPropagation();
                     onVideo();
                   }}
-                  className="absolute bottom-3 left-3 h-8 px-3 rounded-full bg-black/55 group-hover:bg-[var(--accent-fill)] group-hover:border-transparent group-hover:shadow-[var(--accent-glow)] backdrop-blur-xl text-white text-[11px] font-semibold inline-flex items-center gap-1.5 border border-white/25 transition-all duration-200 tabular"
+                  className="absolute bottom-3 left-3 h-8 px-3 rounded-full bg-black/55 group-hover:bg-[var(--accent-fill)] group-hover:border-transparent group-hover:shadow-[var(--accent-glow)] backdrop-blur-xl text-white text-[11px] font-medium inline-flex items-center gap-1.5 border border-white/25 transition-all duration-200 tabular"
                 >
                   <Icon name="play" size={16} />
                   <span>{proj.videos}</span>
@@ -118,7 +118,7 @@ export function MobilePrimaryMarket({
                 </span>
                 <div className="flex items-baseline justify-between gap-2 mt-1">
                   <h2 className="font-bold text-[18px] text-[var(--text-primary)]">{proj.title}</h2>
-                  <strong className="text-[15px] font-extrabold text-[var(--accent)] shrink-0 tabular">
+                  <strong className="text-[15px] font-bold text-[var(--accent)] shrink-0 tabular">
                     {proj.price}
                   </strong>
                 </div>

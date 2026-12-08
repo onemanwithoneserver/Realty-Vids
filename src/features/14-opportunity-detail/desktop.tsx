@@ -83,7 +83,7 @@ export function DesktopOpportunityDetail({
           <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/95">
             Your Advantage
           </span>
-          <strong className="block font-extrabold text-[46px] leading-none mt-1.5 tabular">
+          <strong className="block font-bold text-[46px] leading-none mt-1.5 tabular">
             ₹80L
           </strong>
           <small className="block mt-2 text-[13px] text-white/95 font-medium">
@@ -111,7 +111,7 @@ export function DesktopOpportunityDetail({
                 }`}
               >
                 <span className="block ios-label">{ev.label}</span>
-                <strong className="block mt-2 font-extrabold text-[26px] tracking-[-0.025em] text-[var(--text-primary)] tabular">
+                <strong className="block mt-2 font-bold text-[26px] tracking-[-0.025em] text-[var(--text-primary)] tabular">
                   {ev.value}
                 </strong>
                 <small className="block mt-1 ios-meta">{ev.note}</small>
@@ -131,7 +131,7 @@ export function DesktopOpportunityDetail({
               {OPPORTUNITY_CHECKS.map((item) => (
                 <div
                   key={item}
-                  className="p-3.5 rounded-[var(--radius-md)] rv-glass-tile flex items-center gap-3 text-[14px] font-semibold text-[var(--text-primary)]"
+                  className="p-3.5 rounded-[var(--radius-md)] rv-glass-tile flex items-center gap-3 text-[14px] font-medium text-[var(--text-primary)]"
                 >
                   <Icon name="checkCircle" size={20} className="text-[var(--emerald)] shrink-0" />
                   <span>{item}</span>
@@ -158,7 +158,7 @@ export function DesktopOpportunityDetail({
             <button
               type="button"
               onClick={() => toggle("deal1")}
-              className={`rv-save-pill w-full min-h-[46px] px-4 rounded-full inline-flex items-center justify-center gap-2 text-[14px] font-semibold rv-pressable ${
+              className={`rv-save-pill w-full min-h-[46px] px-4 rounded-full inline-flex items-center justify-center gap-2 text-[14px] font-medium rv-pressable ${
                 isSaved ? "is-saved" : ""
               }`}
             >
