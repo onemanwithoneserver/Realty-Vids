@@ -208,7 +208,7 @@ export function DesktopSidebar({
           </button>
       </nav>
 
-      <div className="shrink-0 pt-2">
+      {/* <div className="shrink-0 pt-2">
         <div
           title={!expanded ? "Also from Yard Stack" : undefined}
           aria-label="Also from Yard Stack"
@@ -245,7 +245,7 @@ export function DesktopSidebar({
             </span>
           )}
         </div>
-      </div>
+      </div> */}
     </aside>
   );
 }
