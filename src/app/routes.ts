@@ -13,6 +13,7 @@ import { page as project } from "../features/12-project-detail/data";
 import { page as property } from "../features/13-property-detail/data";
 import { page as opportunity } from "../features/14-opportunity-detail/data";
 import { page as expert } from "../features/15-expert-profile/data";
+import { page as routes } from "../features/routes";
 import type { Section, View } from "../lib/types";
 
 export const pageRoutes = [
@@ -31,6 +32,7 @@ export const pageRoutes = [
   property,
   opportunity,
   expert,
+  routes,
 ] as const;
 
 export const VIEW_PATHS: Record<Exclude<View, null>, string> = {
@@ -43,6 +45,7 @@ export const VIEW_PATHS: Record<Exclude<View, null>, string> = {
   property: "/property",
   opportunity: "/opportunity",
   expert: "/expert",
+  routes: "/routes",
 };
 
 export const PATH_VIEWS: Record<string, Exclude<View, null>> = Object.fromEntries(

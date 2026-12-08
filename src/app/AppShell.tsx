@@ -41,6 +41,7 @@ const ProjectDetail = lazy(() => import("../features/12-project-detail"));
 const PropertyDetail = lazy(() => import("../features/13-property-detail"));
 const OpportunityDetail = lazy(() => import("../features/14-opportunity-detail"));
 const ExpertProfile = lazy(() => import("../features/15-expert-profile"));
+const RoutesPage = lazy(() => import("../features/routes"));
 
 function ShellLayout({
   theme,
@@ -298,6 +299,7 @@ function ShellLayout({
             onConsult={() => setSheet("enquiry")}
           />
         )}
+        {view === "routes" && <RoutesPage onBack={() => setView(null)} />}
         {!view && active === "feed" && (
           <VideoFeedHome
             saved={saved}

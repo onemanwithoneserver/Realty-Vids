@@ -19,6 +19,7 @@ export type View =
   | "property"
   | "opportunity"
   | "expert"
+  | "routes"
   | null;
 
 export type Sheet = "location" | "filters" | "feed" | "list" | "enquiry" | "search" | null;
