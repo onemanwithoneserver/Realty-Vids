@@ -48,8 +48,15 @@ export function DesktopNotifications(props: NotificationsPageProps) {
   return (
     <section className="rv-page">
       <div className="flex items-center justify-between gap-4 mb-6 flex-wrap">
-        <div>
-          <h1 className="ios-large-title text-[22px] mt-0.5">Notifications</h1>
+        <div className="flex items-center gap-3">
+          <h1 className="ios-large-title text-[30px] xl:text-[34px] leading-tight">
+            Notifications
+          </h1>
+          {state.counts.unread > 0 && (
+            <span className="px-2.5 py-0.5 rounded-full bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent)] text-[11.5px] font-bold tabular">
+              {state.counts.unread} unread
+            </span>
+          )}
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
@@ -60,7 +67,8 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                 setTypeOpen((v) => !v);
                 setSourceOpen(false);
               }}
-              className={`h-9 px-3.5 rounded-[4px] flex items-center gap-2 text-[12.5px] font-semibold border transition rv-pressable ${
+              aria-expanded={typeOpen}
+              className={`h-9 px-3.5 rounded-[4px] flex items-center gap-2 text-[12.5px] font-semibold border transition rv-pressable cursor-pointer ${
                 state.reasonFilter !== "all"
                   ? "rv-accent-fill text-white border-transparent"
                   : "rv-glass-pill text-[var(--text-primary)]"
@@ -68,6 +76,13 @@ export function DesktopNotifications(props: NotificationsPageProps) {
             >
               <Icon name="filter" size={14} />
               <span>{activeTypeLabel}</span>
+              <Icon
+                name="expand"
+                size={13}
+                className={`transition-transform ${typeOpen ? "rotate-180" : ""} ${
+                  state.reasonFilter !== "all" ? "text-white/80" : "text-[var(--text-tertiary)]"
+                }`}
+              />
             </button>
             <AnimatePresence>
               {typeOpen && (
@@ -124,14 +139,22 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                 setSourceOpen((v) => !v);
                 setTypeOpen(false);
               }}
-              className={`h-9 px-3.5 rounded-[4px] flex items-center gap-2 text-[12.5px] font-semibold border transition rv-pressable ${
+              aria-expanded={sourceOpen}
+              className={`h-9 px-3.5 rounded-[4px] flex items-center gap-2 text-[12.5px] font-semibold border transition rv-pressable cursor-pointer ${
                 state.sourceFilter !== "All"
                   ? "rv-accent-fill text-white border-transparent"
                   : "rv-glass-pill text-[var(--text-primary)]"
               }`}
             >
               <Icon name="apartment" size={14} />
-              <span className="max-w-[120px] truncate">{activeSourceLabel}</span>
+              <span className="max-w-[130px] truncate">{activeSourceLabel}</span>
+              <Icon
+                name="expand"
+                size={13}
+                className={`transition-transform ${sourceOpen ? "rotate-180" : ""} ${
+                  state.sourceFilter !== "All" ? "text-white/80" : "text-[var(--text-tertiary)]"
+                }`}
+              />
             </button>
             <AnimatePresence>
               {sourceOpen && (
@@ -201,7 +224,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
           <button
             type="button"
             onClick={() => setFilterDialogOpen(true)}
-            className={`h-9 px-3.5 rounded-[4px] flex items-center gap-2 text-[12.5px] font-semibold border transition rv-pressable ${
+            className={`h-9 px-3.5 rounded-[4px] flex items-center gap-2 text-[12.5px] font-semibold border transition rv-pressable cursor-pointer ${
               state.activeFilterId
                 ? "rv-accent-fill text-white border-transparent"
                 : "rv-glass-pill text-[var(--text-primary)]"
@@ -219,7 +242,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
           <button
             type="button"
             onClick={() => state.setCustomiseOpen(true)}
-            className={`h-9 px-3.5 rounded-[4px] flex items-center gap-2 text-[12.5px] font-semibold border transition rv-pressable ${
+            className={`h-9 px-3.5 rounded-[4px] flex items-center gap-2 text-[12.5px] font-semibold border transition rv-pressable cursor-pointer ${
               state.customiseOpen
                 ? "rv-accent-fill text-white border-transparent"
                 : "rv-glass-pill text-[var(--text-primary)]"
@@ -233,7 +256,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
             <button
               type="button"
               onClick={state.resetAllFilters}
-              className="h-9 px-3 rounded-[4px] text-[12px] font-semibold text-[var(--accent)] border border-[var(--accent-border)] bg-[var(--accent-soft)] rv-pressable"
+              className="h-9 px-3 rounded-[4px] text-[12px] font-semibold text-[var(--accent)] border border-[var(--accent-border)] bg-[var(--accent-soft)] rv-pressable cursor-pointer"
             >
               Clear filters
             </button>
@@ -356,6 +379,36 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                       })}
                     </div>
                   </div>
+
+                  {state.mutedSources.size > 0 && (
+                    <div className="space-y-2.5 pt-2 border-t border-[var(--border-subtle)]">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="block ios-label">
+                          Muted Sources ({state.mutedSources.size})
+                        </span>
+                        <button
+                          type="button"
+                          onClick={state.clearMutedSources}
+                          className="text-[12px] font-semibold text-[var(--accent)] hover:underline bg-transparent border-0 p-0 cursor-pointer"
+                        >
+                          Unmute all
+                        </button>
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {Array.from(state.mutedSources).map((src) => (
+                          <button
+                            key={src}
+                            type="button"
+                            onClick={() => state.toggleMuteSource(src)}
+                            className="h-7 px-2.5 rounded-full rv-glass-tile border border-[var(--border-subtle)] text-[11.5px] font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer rv-pressable"
+                          >
+                            <span>{src}</span>
+                            <Icon name="close" size={11} />
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             </m.div>
@@ -590,15 +643,37 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                 </button>
               </div>
             ) : (
-              state.counts.unread > 0 && (
+              <div className="flex items-center gap-1.5">
                 <button
                   type="button"
-                  onClick={state.markAllRead}
-                  className="h-8 px-3 rounded-full rv-glass-pill text-[12px] font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer rv-pressable transition"
+                  onClick={() => state.setOnlyUnread((v) => !v)}
+                  aria-pressed={state.onlyUnread}
+                  className={`h-8 px-3 rounded-full text-[12px] font-semibold border transition cursor-pointer rv-pressable inline-flex items-center gap-1.5 ${
+                    state.onlyUnread
+                      ? "bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent)] font-bold"
+                      : "rv-glass-pill text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  }`}
                 >
-                  Mark all read
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${
+                      state.onlyUnread ? "bg-[var(--accent)]" : "bg-[var(--text-tertiary)]"
+                    }`}
+                  />
+                  <span>Unread</span>
+                  {state.counts.unread > 0 && (
+                    <span className="tabular opacity-80">{state.counts.unread}</span>
+                  )}
                 </button>
-              )
+                {state.counts.unread > 0 && (
+                  <button
+                    type="button"
+                    onClick={state.markAllRead}
+                    className="h-8 px-3 rounded-full rv-glass-pill text-[12px] font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer rv-pressable transition"
+                  >
+                    Mark all read
+                  </button>
+                )}
+              </div>
             )}
           </div>
 
@@ -710,7 +785,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                   groupIndex === state.groupedItems.length - 1 ? "rounded-b-[inherit]" : ""
                 }
               >
-                <div className="px-5 py-2.5 bg-[var(--bg-glass-tile)]/60 border-b border-[var(--border-subtle)]">
+                <div className="px-5 py-2 bg-[var(--bg-glass-tile)]/60 border-b border-[var(--border-subtle)]">
                   <span className="ios-eyebrow text-[10px]">{group.label}</span>
                 </div>
                 <div className="divide-y divide-[var(--border-subtle)]">
@@ -725,73 +800,75 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                         key={item.id}
                         layout
                         transition={RV_SPRING}
-                        className={`group flex items-start gap-3.5 p-4 transition hover:bg-[var(--bg-glass-tile)] ${
+                        className={`group flex items-center gap-3.5 px-4 py-3 transition hover:bg-[var(--bg-glass-tile)] ${
                           isLast ? "rounded-b-[inherit]" : ""
-                        } ${item.unread ? "bg-[var(--accent-soft)]/20" : ""}`}
+                        } ${
+                          item.unread
+                            ? "bg-[var(--accent-soft)]/18 border-l-2 border-l-[var(--accent)]"
+                            : "border-l-2 border-l-transparent"
+                        }`}
                       >
-                        <div className="pt-1 shrink-0">
-                          <input
-                            type="checkbox"
-                            checked={checked}
-                            onChange={() => state.toggleSelect(item.id)}
-                            aria-label={`Select ${item.title}`}
-                            className="accent-[var(--accent)] w-4 h-4 rounded-[2px]"
-                          />
-                        </div>
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => state.toggleSelect(item.id)}
+                          aria-label={`Select ${item.title}`}
+                          className="accent-[var(--accent)] w-4 h-4 rounded-[2px] shrink-0 cursor-pointer"
+                        />
 
-                        <div className="relative shrink-0">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            item.hasVideo ? onVideo() : state.openNotificationTarget(item)
+                          }
+                          aria-label={item.hasVideo ? `Play ${item.title}` : item.source}
+                          className="relative w-14 h-14 rounded-[4px] overflow-hidden border border-black/[0.08] shrink-0 bg-black/10 p-0 cursor-pointer group/thumb"
+                        >
                           <img
                             src={item.thumbnail}
                             alt={item.source}
-                            className="w-14 h-14 rounded-[4px] object-cover"
+                            className="w-full h-full object-cover group-hover/thumb:scale-105 transition duration-300"
                           />
                           {item.hasVideo && (
-                            <span className="absolute bottom-1 right-1 w-5 h-5 rounded-full bg-black/60 grid place-items-center">
+                            <span className="absolute bottom-1 right-1 w-5 h-5 rounded-full bg-black/70 border border-white/25 backdrop-blur-sm grid place-items-center">
                               <Icon name="playTriangle" size={9} className="text-white" />
                             </span>
                           )}
-                        </div>
+                        </button>
 
                         <button
                           type="button"
                           onClick={() => state.openNotificationTarget(item)}
                           className="flex-1 min-w-0 text-left bg-transparent border-0 p-0 group/btn cursor-pointer"
                         >
-                          <div className="flex items-center gap-2 flex-wrap mb-0.5">
-                            <span className="text-[12px] font-bold text-[var(--text-secondary)]">
+                          <div className="flex items-center gap-2 mb-0.5">
+                            {item.unread && (
+                              <span
+                                className="w-2 h-2 rounded-full bg-[var(--accent)] shrink-0"
+                                aria-label="Unread"
+                              />
+                            )}
+                            <span className="text-[12px] font-bold text-[var(--text-secondary)] truncate">
                               {item.source}
                             </span>
-                            <span className="ios-caption text-[var(--text-tertiary)]">·</span>
-                            <span className="ios-caption text-[var(--text-tertiary)]">
-                              {item.sourceMeta}
+                            <span
+                              className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${meta.pillClass}`}
+                            >
+                              {item.reasonLabel}
                             </span>
-                            <span className="ios-caption tabular ml-auto text-[var(--text-tertiary)]">
+                            <span className="ios-caption tabular ml-auto text-[var(--text-tertiary)] shrink-0">
                               {item.time}
                             </span>
                           </div>
                           <strong
-                            className={`block text-[14.5px] leading-snug transition-colors group-hover/btn:text-[var(--accent)] ${
+                            className={`block text-[14px] leading-snug truncate transition-colors group-hover/btn:text-[var(--accent)] ${
                               item.unread
                                 ? "font-bold text-[var(--text-primary)]"
-                                : "font-semibold text-[var(--text-primary)]"
+                                : "font-semibold text-[var(--text-secondary)]"
                             }`}
                           >
                             {item.title}
                           </strong>
-                          <p className="mt-0.5 ios-meta line-clamp-1">{item.summary}</p>
-                          <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-                            <span
-                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold ${meta.pillClass}`}
-                            >
-                              <Icon name={meta.icon} size={11} />
-                              {item.reasonLabel}
-                            </span>
-                            {item.metric && (
-                              <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold rv-glass-tile text-[var(--text-secondary)]">
-                                {item.metric}
-                              </span>
-                            )}
-                          </div>
                         </button>
 
                         <div className="flex items-center gap-1.5 shrink-0">
@@ -800,11 +877,11 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                             onClick={() => state.toggleSave(item.id)}
                             aria-label={item.saved ? "Remove saved" : "Save"}
                             title={item.saved ? "Saved" : "Save"}
-                            className={`rv-save-pill w-9 h-9 rounded-full grid place-items-center rv-pressable ${
+                            className={`rv-save-pill w-8 h-8 rounded-full grid place-items-center rv-pressable cursor-pointer ${
                               item.saved ? "is-saved" : ""
                             }`}
                           >
-                            <Icon name={item.saved ? "bookmarkFilled" : "bookmark"} size={17} />
+                            <Icon name={item.saved ? "bookmarkFilled" : "bookmark"} size={15} />
                           </button>
 
                           <div className="relative">
@@ -813,18 +890,18 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                               onClick={(e) => {
                                 const rect = e.currentTarget.getBoundingClientRect();
                                 const spaceBelow = window.innerHeight - rect.bottom;
-                                setMoreMenuPlacement(spaceBelow < 150 ? "top" : "bottom");
+                                setMoreMenuPlacement(spaceBelow < 180 ? "top" : "bottom");
                                 setMoreMenuId((cur) => (cur === item.id ? null : item.id));
                               }}
                               aria-label="More options"
                               title="More options"
-                              className={`w-9 h-9 rounded-full grid place-items-center transition rv-pressable ${
+                              className={`w-8 h-8 rounded-full grid place-items-center transition rv-pressable cursor-pointer ${
                                 moreMenuId === item.id
                                   ? "rv-accent-fill text-white"
                                   : "rv-glass-pill text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                               }`}
                             >
-                              <Icon name="moreVert" size={17} />
+                              <Icon name="moreVert" size={15} />
                             </button>
                             <AnimatePresence>
                               {moreMenuId === item.id && (
@@ -902,6 +979,18 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                                         }
                                       />
                                       <span>{item.done ? "Move to inbox" : "Mark as done"}</span>
+                                    </button>
+                                    <div className="h-px bg-[var(--border-subtle)] my-1 mx-1.5" />
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        state.toggleMuteSource(item.source);
+                                        setMoreMenuId(null);
+                                      }}
+                                      className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2.5 text-[12.5px] font-semibold text-[var(--text-secondary)] hover:text-[var(--accent)] border-0 transition hover:bg-[var(--bg-glass-tile)] rv-pressable text-left cursor-pointer"
+                                    >
+                                      <Icon name="bell" size={15} />
+                                      <span className="truncate">Mute source</span>
                                     </button>
                                   </m.div>
                                 </>

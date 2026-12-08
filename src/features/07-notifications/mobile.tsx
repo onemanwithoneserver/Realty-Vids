@@ -44,8 +44,13 @@ export function MobileNotifications(props: NotificationsPageProps) {
   return (
     <section className="rv-page-mobile !px-1.5">
       <div className="px-1.5 flex items-center justify-between gap-2 mb-4">
-        <div>
-          <h1 className="ios-large-title text-[26px] mt-0.5">Notifications</h1>
+        <div className="flex items-center gap-2.5 min-w-0">
+          <h1 className="ios-large-title text-[26px] mt-0.5 truncate">Notifications</h1>
+          {state.counts.unread > 0 && (
+            <span className="px-2 py-0.5 rounded-full bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent)] text-[10.5px] font-bold tabular shrink-0">
+              {state.counts.unread} unread
+            </span>
+          )}
         </div>
         <button
           type="button"
@@ -149,6 +154,36 @@ export function MobileNotifications(props: NotificationsPageProps) {
                 <span>Add</span>
               </button>
             </div>
+
+            {state.mutedSources.size > 0 && (
+              <div className="pt-2 border-t border-[var(--border-subtle)] space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="ios-eyebrow text-[10px]">
+                    Muted Sources ({state.mutedSources.size})
+                  </span>
+                  <button
+                    type="button"
+                    onClick={state.clearMutedSources}
+                    className="text-[11px] font-bold text-[var(--accent)] bg-transparent border-0 p-0"
+                  >
+                    Unmute all
+                  </button>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {Array.from(state.mutedSources).map((src) => (
+                    <button
+                      key={src}
+                      type="button"
+                      onClick={() => state.toggleMuteSource(src)}
+                      className="h-7 px-2.5 rounded-full rv-glass-tile border border-[var(--border-subtle)] text-[11px] font-semibold text-[var(--text-secondary)] inline-flex items-center gap-1"
+                    >
+                      <span>{src}</span>
+                      <Icon name="close" size={10} />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </m.div>
         )}
       </AnimatePresence>
@@ -357,13 +392,15 @@ export function MobileNotifications(props: NotificationsPageProps) {
             </AnimatePresence>
           </div>
 
-          <button
-            type="button"
-            onClick={state.markAllRead}
-            className="h-10 px-3 rounded-full rv-glass-pill text-[12px] font-bold text-[var(--text-primary)] shrink-0 rv-pressable"
-          >
-            Read All
-          </button>
+          {state.counts.unread > 0 && (
+            <button
+              type="button"
+              onClick={state.markAllRead}
+              className="h-10 px-3 rounded-full rv-glass-pill text-[12px] font-bold text-[var(--text-primary)] shrink-0 rv-pressable"
+            >
+              Read All
+            </button>
+          )}
         </div>
 
         {state.hasActiveFilters && (
@@ -398,7 +435,7 @@ export function MobileNotifications(props: NotificationsPageProps) {
         <div className="space-y-5">
           {state.groupedItems.map((group) => (
             <div key={group.label} className="space-y-3">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 px-1">
                 <span className="ios-eyebrow text-[10px]">{group.label}</span>
                 <div className="flex-1 h-px bg-[var(--border-subtle)]" />
               </div>
@@ -429,11 +466,6 @@ export function MobileNotifications(props: NotificationsPageProps) {
                             {item.reasonLabel}
                           </span>
                           <div className="flex items-center gap-1.5">
-                            {item.metric && (
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-black/50 text-white backdrop-blur-sm">
-                                {item.metric}
-                              </span>
-                            )}
                             {item.hasVideo && (
                               <span className="w-6 h-6 rounded-full bg-black/60 grid place-items-center backdrop-blur-sm">
                                 <Icon name="playTriangle" size={10} className="text-white" />
@@ -446,6 +478,12 @@ export function MobileNotifications(props: NotificationsPageProps) {
                       <div className="p-3.5">
                         <div className="flex items-center justify-between gap-2 mb-1">
                           <div className="flex items-center gap-1.5 min-w-0">
+                            {item.unread && (
+                              <span
+                                className="w-2 h-2 rounded-full bg-[var(--accent)] shrink-0"
+                                aria-label="Unread"
+                              />
+                            )}
                             <span className="text-[11px] font-bold text-[var(--text-secondary)] truncate">
                               {item.source}
                             </span>
@@ -462,19 +500,23 @@ export function MobileNotifications(props: NotificationsPageProps) {
                             className={`block text-[14px] leading-snug ${
                               item.unread
                                 ? "font-bold text-[var(--text-primary)]"
-                                : "font-semibold text-[var(--text-primary)]"
+                                : "font-semibold text-[var(--text-secondary)]"
                             }`}
                           >
                             {item.title}
                           </strong>
-                          <p className="mt-1 ios-caption line-clamp-2">{item.summary}</p>
                         </button>
 
-                        <div className="flex items-center justify-between gap-2 mt-3 pt-2.5 border-t border-[var(--border-subtle)]">
-                          <span className="ios-caption text-[var(--text-tertiary)]">
-                            {item.sourceMeta}
-                          </span>
-                          <div className="flex items-center gap-1.5">
+                        <div className="flex items-center justify-between gap-2 mt-2.5 pt-2.5 border-t border-[var(--border-subtle)]">
+                          <button
+                            type="button"
+                            onClick={() => state.openNotificationTarget(item)}
+                            className="h-8 px-2.5 rounded-[4px] rv-glass-pill border border-[var(--border-subtle)] text-[11px] font-bold text-[var(--text-primary)] inline-flex items-center gap-1 rv-pressable"
+                          >
+                            <span>{item.actionLabel}</span>
+                            <Icon name="arrow" size={11} />
+                          </button>
+                          <div className="flex items-center gap-1.5 shrink-0">
                             <button
                               type="button"
                               onClick={() => state.toggleSave(item.id)}
@@ -579,6 +621,18 @@ export function MobileNotifications(props: NotificationsPageProps) {
                                           }
                                         />
                                         <span>{item.done ? "Restore" : "Done"}</span>
+                                      </button>
+                                      <div className="h-px bg-[var(--border-subtle)] my-1 mx-1.5" />
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          state.toggleMuteSource(item.source);
+                                          setMoreMenuId(null);
+                                        }}
+                                        className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2 text-[12px] font-semibold text-[var(--text-secondary)] border-0 transition hover:bg-[var(--bg-glass-tile)] rv-pressable text-left"
+                                      >
+                                        <Icon name="bell" size={14} />
+                                        <span className="truncate">Mute source</span>
                                       </button>
                                     </m.div>
                                   </>
