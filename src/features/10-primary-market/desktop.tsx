@@ -55,7 +55,7 @@ export function DesktopPrimaryMarket({
                     alt=""
                     className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/25 pointer-events-none" />
+                  <div className="absolute inset-0 bg-black/45 pointer-events-none" />
                   <span className="rv-badge-glass absolute top-3 left-3 !bg-[var(--accent-fill)]/90 !border-white/30">
                     {proj.status}
                   </span>

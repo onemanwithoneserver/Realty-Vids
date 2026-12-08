@@ -78,7 +78,7 @@ export function UploadFlightStage({
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_46%,rgba(200,30,50,0.2),rgba(16,185,129,0.09)_42%,transparent_72%)]"
+          className="pointer-events-none absolute inset-0 bg-[#c81e32]/5"
         />
 
         <div className="relative flex items-center justify-center w-52 h-52">
@@ -170,7 +170,7 @@ export function UploadFlightStage({
 
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(200,30,50,0.16),transparent_65%)]"
+        className="pointer-events-none absolute inset-0 bg-[#c81e32]/5"
       />
 
       <div className="relative z-10 flex flex-wrap items-end justify-between gap-4">
@@ -223,7 +223,7 @@ export function UploadFlightStage({
               initial={{ width: "0%" }}
               animate={{ width: `${progress}%` }}
               transition={{ duration: 0.14, ease: "linear" }}
-              className="h-full rounded-full bg-gradient-to-r from-[#8f0d1e] via-[#c81e32] to-[#ff2e4c] shadow-[0_0_16px_#c81e32]"
+              className="h-full rounded-full bg-[#c81e32] shadow-[0_0_16px_#c81e32]"
             />
           </div>
 
@@ -251,10 +251,10 @@ export function UploadFlightStage({
               <m.div
                 animate={{ y: [-2, 2, -2], rotate: [-2, 2, -2] }}
                 transition={{ duration: 1.1, repeat: Infinity, ease: "easeInOut" }}
-                className="relative w-12 h-12 rounded-[4px] bg-gradient-to-br from-[#ff2e4c] via-[#c81e32] to-[#8f0d1e] text-white grid place-items-center shadow-[0_10px_30px_rgba(200,30,50,0.52)] ring-2 ring-white/40"
+                className="relative w-12 h-12 rounded-[4px] bg-[#c81e32] text-white grid place-items-center shadow-[0_10px_30px_rgba(200,30,50,0.52)] ring-2 ring-white/40"
               >
                 <VideoFileSymbol size={22} />
-                <span className="pointer-events-none absolute -left-5 top-1/2 -translate-y-1/2 w-5 h-1 rounded-full bg-gradient-to-l from-[#c81e32] to-transparent opacity-85" />
+                <span className="pointer-events-none absolute -left-5 top-1/2 -translate-y-1/2 w-5 h-1 rounded-full bg-[#c81e32] opacity-85" />
               </m.div>
             </m.div>
           </div>

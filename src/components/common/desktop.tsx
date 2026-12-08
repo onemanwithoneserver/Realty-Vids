@@ -284,7 +284,7 @@ export function DesktopVideoCard({
           loading="lazy"
           className="w-full h-full object-cover transition duration-500 group-hover:scale-105"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-black/25 pointer-events-none" />
+        <div className="absolute inset-0 bg-black/45 pointer-events-none" />
         <span className="rv-badge-glass absolute top-3 left-3 !py-1 !px-2.5">{label}</span>
         <button
           type="button"
@@ -370,7 +370,7 @@ function DesktopVerticalCard({
           loading="lazy"
           className="w-full h-full object-cover transition duration-500 group-hover:scale-105"
         />
-        <span className="absolute inset-0 bg-gradient-to-t from-black/68 via-transparent to-black/25" />
+        <span className="absolute inset-0 bg-black/45" />
         <span className="rv-badge-glass absolute top-4 left-4">{item.category}</span>
         <span className="rv-badge-glass absolute bottom-4 right-4 tabular">
           {item.eyebrow.split(" · ").at(-1)}
@@ -384,7 +384,7 @@ function DesktopVerticalCard({
         <div>
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-11 h-11 rounded-full bg-gradient-to-br from-[var(--accent)]/20 via-[var(--bg-glass-tile)] to-[var(--accent)]/5 text-[var(--accent)] font-bold text-[14px] grid place-items-center shrink-0 border border-[var(--accent-border)] shadow-[inset_0_1px_0_var(--glass-edge)]">
+              <div className="w-11 h-11 rounded-full bg-[var(--accent)] text-[var(--accent)] font-bold text-[14px] grid place-items-center shrink-0 border border-[var(--accent-border)] shadow-[inset_0_1px_0_var(--glass-edge)]">
                 {initials}
               </div>
               <div className="min-w-0 flex-1">

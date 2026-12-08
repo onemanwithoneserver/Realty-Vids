@@ -93,7 +93,7 @@ export function MobileVideoStage({
             className="mt-3 w-full p-2.5 rounded-[4px] rv-glass-tile flex items-center justify-between gap-2.5 text-left transition cursor-pointer group/creator rv-pressable"
           >
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[var(--accent)]/20 via-[var(--bg-glass-heavy)] to-[var(--accent)]/5 text-[var(--accent)] font-bold text-[12px] grid place-items-center shrink-0 border border-[var(--accent-border)]">
+              <div className="w-9 h-9 rounded-full bg-[var(--accent)] text-[var(--accent)] font-bold text-[12px] grid place-items-center shrink-0 border border-[var(--accent-border)]">
                 {initials}
               </div>
               <div className="min-w-0">

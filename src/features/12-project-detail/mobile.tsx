@@ -292,7 +292,7 @@ export function MobileProjectDetail({ saved, toggle, onBack, onEnquire }: Projec
               className="group relative aspect-[4/3] rounded-[4px] overflow-hidden bg-black border border-[var(--border-subtle)] p-0 text-left cursor-pointer"
             >
               <img src={photo.image} alt={photo.title} className="w-full h-full object-cover" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent" />
+              <div className="absolute inset-0 bg-black/45" />
               <div className="absolute bottom-2 left-2 right-2">
                 <span className="block text-[9px] font-bold uppercase tracking-wider text-white/75">
                   {photo.category}

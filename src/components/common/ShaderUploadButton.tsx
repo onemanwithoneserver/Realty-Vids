@@ -362,7 +362,7 @@ export function ShaderUploadButton({
 
   const inner = (
     <>
-      <span className="pointer-events-none absolute inset-0 rounded-full overflow-hidden bg-[linear-gradient(135deg,#8f0d1e_0%,#c81e32_52%,#e11d48_100%)]">
+      <span className="pointer-events-none absolute inset-0 rounded-full overflow-hidden bg-[#c81e32]">
         {!reduceMotion && (
           <canvas
             ref={canvasRef}

@@ -457,7 +457,7 @@ export function MobileNotifications(props: NotificationsPageProps) {
                           alt={item.source}
                           className="w-full h-full object-cover"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+                        <div className="absolute inset-0 bg-black/45" />
                         <div className="absolute bottom-2 left-3 right-3 flex items-end justify-between gap-2">
                           <span
                             className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold backdrop-blur-sm ${meta.pillClass}`}

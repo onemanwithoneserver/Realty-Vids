@@ -78,7 +78,7 @@ export function MobileSecondaryMarket({
             >
               <div className="relative aspect-[16/10] bg-black">
                 <img src={prop.image} alt="" className="w-full h-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/25 pointer-events-none" />
+                <div className="absolute inset-0 bg-black/45 pointer-events-none" />
                 <span className="rv-badge-glass absolute top-3 left-3">{prop.source} LISTING</span>
                 <button
                   type="button"

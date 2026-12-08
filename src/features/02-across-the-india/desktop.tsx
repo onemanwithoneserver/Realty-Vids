@@ -196,7 +196,7 @@ export function DesktopDiscover({
                       alt={city.label}
                       className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-black/10 pointer-events-none" />
+                    <div className="absolute inset-0 bg-black/45 pointer-events-none" />
                     {active && (
                       <m.span
                         initial={reduceMotion ? false : { scale: 0.6, opacity: 0 }}
@@ -252,7 +252,7 @@ export function DesktopDiscover({
               className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500"
             />
           </AnimatePresence>
-          <div className="absolute inset-0 bg-gradient-to-t from-black/88 via-black/32 to-black/18" />
+          <div className="absolute inset-0 bg-black/45" />
 
           <div className="absolute top-0 left-0 right-0 flex items-start justify-between gap-3 z-10">
             <span className="px-3 py-1 rounded-br-[4px] rv-accent-fill text-[10px] font-bold tracking-[0.08em] uppercase text-white shadow-sm">
@@ -514,7 +514,7 @@ export function DesktopDiscover({
                     loading="lazy"
                     className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20" />
+                  <div className="absolute inset-0 bg-black/45" />
 
                   <span className="absolute top-0 left-0 px-3 py-1 rounded-br-[8px] bg-black/70 backdrop-blur-md border-b border-r border-white/15 text-[10.5px] font-bold text-white">
                     {item.statusTag}

@@ -256,7 +256,7 @@ export function DesktopProfile({
         <div className="ios-card p-6 lg:p-8 space-y-7">
           <div className="flex flex-col md:flex-row items-start md:items-center gap-7">
             <div className="relative shrink-0">
-              <div className="p-[3.5px] rounded-full bg-gradient-to-tr from-[#fde047] via-[#f43f5e] to-[#9333ea] shadow-[var(--accent-glow)]">
+              <div className="p-[3.5px] rounded-full bg-[var(--accent)] shadow-[var(--accent-glow)]">
                 <div className="p-[3px] rounded-full bg-[var(--bg-app)]">
                   <div className="w-24 h-24 lg:w-28 lg:h-28 rounded-full rv-accent-fill text-white font-bold text-[32px] grid place-items-center select-none">
                     {profile.initials}
@@ -411,7 +411,7 @@ export function DesktopProfile({
                   onClick={() => profile.setActiveTab(hl.tab)}
                   className="group flex flex-col items-center gap-1.5 shrink-0 bg-transparent border-0 p-0 cursor-pointer rv-pressable"
                 >
-                  <span className="p-[2.5px] rounded-full bg-gradient-to-tr from-[var(--border-strong)] via-[var(--accent-border)] to-[var(--accent)]/60 group-hover:from-[#fde047] group-hover:via-[#f43f5e] group-hover:to-[#9333ea] transition">
+                  <span className="p-[2.5px] rounded-full bg-[var(--border-strong)] group-hover:bg-[var(--accent)] transition">
                     <span className="block p-[2px] rounded-full bg-[var(--bg-app)]">
                       <img
                         src={hl.image}
@@ -529,7 +529,7 @@ export function DesktopProfile({
                     loading="lazy"
                     className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/88 via-black/15 to-black/30" />
+                  <div className="absolute inset-0 bg-black/45" />
 
                   <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
                     <span className="rv-badge-glass">
@@ -633,7 +633,7 @@ export function DesktopProfile({
                           loading="lazy"
                           className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/25" />
+                        <div className="absolute inset-0 bg-black/45" />
                         <span className="rv-badge-glass absolute top-3 left-3">{item.badge}</span>
                         <button
                           type="button"

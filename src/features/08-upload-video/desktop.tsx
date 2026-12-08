@@ -34,7 +34,7 @@ const ATELIER_INPUT_CLASS =
   "w-full h-11 px-4 rounded-[4px] bg-[var(--bg-glass-tile)] border border-[var(--border-strong)] focus:border-[#c81e32] focus:shadow-[0_0_0_3px_rgba(200,30,50,0.14)] focus:outline-none text-[13px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] transition-all";
 
 const ATELIER_PRIMARY_CTA_CLASS =
-  "h-11 px-6 rounded-full bg-gradient-to-r from-[#8f0d1e] via-[#c81e32] to-[#e11d48] text-white text-[13px] font-bold inline-flex items-center gap-2 cursor-pointer rv-pressable shadow-[0_10px_26px_rgba(200,30,50,0.3)] hover:shadow-[0_12px_32px_rgba(200,30,50,0.42)] transition-all";
+  "h-11 px-6 rounded-full bg-[#c81e32] text-white text-[13px] font-bold inline-flex items-center gap-2 cursor-pointer rv-pressable shadow-[0_10px_26px_rgba(200,30,50,0.3)] hover:shadow-[0_12px_32px_rgba(200,30,50,0.42)] transition-all";
 
 function AtelierPresetSelect({
   value,
@@ -152,7 +152,7 @@ function AtelierSwitch({
       aria-checked={checked}
       onClick={onToggle}
       className={`w-full px-4 py-3.5 rounded-[4px] border flex items-center justify-between gap-4 text-left transition cursor-pointer ${checked
-          ? "bg-gradient-to-r from-[#c81e32]/10 via-[#c81e32]/5 to-transparent border-[#c81e32]/40 shadow-[0_6px_18px_rgba(200,30,50,0.08)]"
+          ? "bg-[#c81e32] border-[#c81e32]/40 shadow-[0_6px_18px_rgba(200,30,50,0.08)]"
           : "rv-glass-tile border-[var(--border-subtle)] hover:border-[var(--border-strong)]"
         }`}
     >
@@ -162,7 +162,7 @@ function AtelierSwitch({
       </div>
       <span
         className={`w-10 h-6 rounded-full p-0.5 transition-all shrink-0 flex items-center ${checked
-            ? "bg-gradient-to-r from-[#8f0d1e] via-[#c81e32] to-[#e11d48] justify-end shadow-[0_3px_12px_rgba(200,30,50,0.34)]"
+            ? "bg-[#c81e32] justify-end shadow-[0_3px_12px_rgba(200,30,50,0.34)]"
             : "bg-[var(--bg-chip-hover)] justify-start"
           }`}
       >
@@ -289,7 +289,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
             >
               <div
                 aria-hidden="true"
-                className={`pointer-events-none absolute inset-0 transition-opacity duration-500 bg-[radial-gradient(circle_at_50%_0%,rgba(200,30,50,0.16),transparent_62%)] ${dragging ? "opacity-100" : "opacity-45 group-hover:opacity-80"
+                className={`pointer-events-none absolute inset-0 transition-opacity duration-500 bg-[#c81e32]/5 ${dragging ? "opacity-100" : "opacity-0 group-hover:opacity-60"
                   }`}
               />
 
@@ -327,7 +327,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                   animate={dragging ? { y: -6, scale: 1.06 } : { y: 0, scale: 1 }}
                   transition={{ duration: 0.22, ease: RV_EASE }}
                   className={`w-20 h-20 rounded-full grid place-items-center mb-6 border transition-all duration-300 ${dragging
-                      ? "bg-gradient-to-br from-[#ff2e4c] via-[#c81e32] to-[#8f0d1e] text-white border-transparent shadow-[0_12px_32px_rgba(200,30,50,0.42)]"
+                      ? "bg-[#c81e32] text-white border-transparent shadow-[0_12px_32px_rgba(200,30,50,0.42)]"
                       : "rv-glass-tile border-[var(--border-strong)] text-[#c81e32] group-hover:border-[var(--accent-border)] shadow-[var(--shadow-md)]"
                     }`}
                 >
@@ -608,7 +608,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                       </button>
                     )}
 
-                    <div className="pointer-events-none absolute inset-x-0 bottom-0 p-3.5 pt-10 bg-gradient-to-t from-black/88 via-black/40 to-transparent">
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 p-3.5 pt-10 bg-black/45">
                       <span className="block text-[10px] font-medium uppercase tracking-[0.12em] text-white/75 truncate">
                         {flow.topic} · {flow.shortAddress}
                       </span>
@@ -812,14 +812,14 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                               type="button"
                               onClick={() => flow.setFormat(fmt.id)}
                               className={`p-4 rounded-[4px] border text-left transition-all cursor-pointer ${active
-                                  ? "bg-gradient-to-br from-[#c81e32]/14 via-[#c81e32]/6 to-transparent border-[#c81e32] shadow-[0_8px_24px_rgba(200,30,50,0.14)]"
+                                  ? "bg-[#c81e32] border-[#c81e32] shadow-[0_8px_24px_rgba(200,30,50,0.14)]"
                                   : "rv-glass-tile border-[var(--border-subtle)] hover:border-[#c81e32]/45"
                                 }`}
                             >
                               <div className="flex items-center justify-between gap-2 mb-2.5">
                                 <span
                                   className={`w-9 h-9 rounded-[4px] grid place-items-center ${active
-                                      ? "bg-gradient-to-br from-[#8f0d1e] via-[#c81e32] to-[#e11d48] text-white shadow-[0_4px_12px_rgba(200,30,50,0.3)]"
+                                      ? "bg-[#c81e32] text-white shadow-[0_4px_12px_rgba(200,30,50,0.3)]"
                                       : "bg-[var(--bg-chip)] text-[var(--text-primary)]"
                                     }`}
                                 >
@@ -860,13 +860,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                             value={Math.min(flow.trimEnd, flow.maxTrim)}
                             onChange={(e) => flow.setTrimEnd(Number(e.target.value))}
                             aria-label="Clip duration"
-                            style={{
-                              background: `linear-gradient(90deg, #c81e32 ${Math.round(
-                                ((Math.min(flow.trimEnd, flow.maxTrim) - 5) /
-                                  Math.max(1, flow.maxTrim - 5)) *
-                                100,
-                              )}%, rgba(148,163,184,0.22) 0%)`,
-                            }}
+                            style={{ background: "rgba(148,163,184,0.22)" }}
                             className="w-full h-1.5 rounded-full appearance-none accent-[#c81e32] cursor-pointer"
                           />
                         </div>
@@ -885,13 +879,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                             value={Math.min(flow.coverTime, flow.maxTrim)}
                             onChange={(e) => seekCoverFrame(Number(e.target.value))}
                             aria-label="Cover frame timestamp"
-                            style={{
-                              background: `linear-gradient(90deg, #c81e32 ${Math.round(
-                                (Math.min(flow.coverTime, flow.maxTrim) /
-                                  Math.max(1, flow.maxTrim)) *
-                                100,
-                              )}%, rgba(148,163,184,0.22) 0%)`,
-                            }}
+                            style={{ background: "rgba(148,163,184,0.22)" }}
                             className="w-full h-1.5 rounded-full appearance-none accent-[#c81e32] cursor-pointer"
                           />
                         </div>
@@ -1006,7 +994,7 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                                     onClick={() => flow.setTopic(ch)}
                                     className={`h-9 px-4 text-[12.5px] font-bold transition cursor-pointer inline-flex items-center gap-1.5 ${isCustom ? "rounded-l-full pr-2.5" : "rounded-full"
                                       } ${active
-                                        ? "bg-gradient-to-r from-[#8f0d1e] via-[#c81e32] to-[#e11d48] text-white border-0 shadow-[0_6px_16px_rgba(200,30,50,0.28)]"
+                                        ? "bg-[#c81e32] text-white border-0 shadow-[0_6px_16px_rgba(200,30,50,0.28)]"
                                         : "rv-glass-pill text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[#c81e32]/45"
                                       }`}
                                   >
@@ -1235,8 +1223,8 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                         </div>
                       </div>
 
-                      <div className="p-4 rounded-[4px] border border-[#c81e32]/30 bg-gradient-to-r from-[#c81e32]/10 via-[#c81e32]/5 to-transparent flex items-start gap-3">
-                        <span className="w-8 h-8 rounded-full bg-gradient-to-br from-[#8f0d1e] via-[#c81e32] to-[#e11d48] text-white grid place-items-center shrink-0 mt-0.5 shadow-[0_4px_12px_rgba(200,30,50,0.3)]">
+                      <div className="p-4 rounded-[4px] border border-[#c81e32]/30 bg-[#c81e32] flex items-start gap-3">
+                        <span className="w-8 h-8 rounded-full bg-[#c81e32] text-white grid place-items-center shrink-0 mt-0.5 shadow-[0_4px_12px_rgba(200,30,50,0.3)]">
                           <Icon name="pin" size={15} />
                         </span>
                         <div className="min-w-0">
@@ -1311,13 +1299,13 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
                                 type="button"
                                 onClick={() => flow.setReleaseMode(mode.id)}
                                 className={`p-4 rounded-[4px] border text-left transition-all cursor-pointer ${active
-                                    ? "bg-gradient-to-br from-[#c81e32]/14 via-[#c81e32]/6 to-transparent border-[#c81e32] shadow-[0_8px_24px_rgba(200,30,50,0.14)]"
+                                    ? "bg-[#c81e32] border-[#c81e32] shadow-[0_8px_24px_rgba(200,30,50,0.14)]"
                                     : "rv-glass-tile border-[var(--border-subtle)] hover:border-[#c81e32]/45"
                                   }`}
                               >
                                 <span
                                   className={`inline-block px-2 py-0.5 rounded-full text-[9.5px] font-bold uppercase tracking-wider mb-2 ${active
-                                      ? "bg-gradient-to-r from-[#8f0d1e] to-[#e11d48] text-white"
+                                      ? "bg-[#c81e32] text-white"
                                       : "bg-[var(--bg-chip)] text-[var(--text-tertiary)]"
                                     }`}
                                 >

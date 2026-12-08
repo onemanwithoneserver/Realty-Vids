@@ -113,7 +113,7 @@ export function MobileProfile({
       <div className="ios-card p-4 space-y-3.5">
         <div className="flex items-center gap-4">
           <div className="relative shrink-0">
-            <div className="p-[3px] rounded-full bg-gradient-to-tr from-[#fde047] via-[#f43f5e] to-[#9333ea]">
+            <div className="p-[3px] rounded-full bg-[var(--accent)]">
               <div className="p-[2px] rounded-full bg-[var(--bg-app)]">
                 <div className="w-[74px] h-[74px] rounded-full rv-accent-fill text-white font-bold text-[24px] grid place-items-center">
                   {profile.initials}
@@ -210,7 +210,7 @@ export function MobileProfile({
               onClick={() => profile.setActiveTab(hl.tab)}
               className="flex flex-col items-center gap-1 shrink-0 bg-transparent border-0 p-0"
             >
-              <span className="p-[2px] rounded-full bg-gradient-to-tr from-[var(--border-strong)] via-[var(--accent-border)] to-[var(--accent)]/60">
+              <span className="p-[2px] rounded-full bg-[var(--border-strong)]">
                 <span className="block p-[2px] rounded-full bg-[var(--bg-app)]">
                   <img
                     src={hl.image}
@@ -268,7 +268,7 @@ export function MobileProfile({
               className="group relative aspect-[9/14] rounded-[4px] overflow-hidden bg-black border border-[var(--border-subtle)] cursor-pointer"
             >
               <img src={reel.image} alt={reel.title} className="w-full h-full object-cover" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20" />
+              <div className="absolute inset-0 bg-black/45" />
               <span className="absolute bottom-1.5 left-1.5 text-[10px] font-bold text-white inline-flex items-center gap-0.5 tabular">
                 <Icon name="playTriangle" size={12} />
                 {reel.views}

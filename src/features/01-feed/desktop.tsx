@@ -256,7 +256,7 @@ export function FeedPostCard({
                 </button>
               )}
 
-              <div className="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/85 via-black/45 to-transparent flex items-center gap-2 z-10">
+              <div className="absolute inset-x-0 bottom-0 p-2.5 bg-black/45 flex items-center gap-2 z-10">
                 <button
                   type="button"
                   onClick={player.togglePlayPause}
@@ -305,7 +305,7 @@ export function FeedPostCard({
                 loading="lazy"
                 className="w-full h-full object-cover group-hover:scale-[1.02] transition duration-500"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/15 pointer-events-none" />
+              <div className="absolute inset-0 bg-black/45 pointer-events-none" />
 
               <span className="absolute inset-0 grid place-items-center pointer-events-none">
                 <PlayButton small={compact || isShort} />
@@ -965,7 +965,7 @@ export function FeedReelsSlider({
           </AnimatePresence>
 
           <header
-            className={`absolute top-0 inset-x-0 z-20 px-4 pt-[max(14px,env(safe-area-inset-top))] pb-8 bg-gradient-to-b from-black/75 via-black/30 to-transparent flex items-center justify-between gap-2 transition-opacity duration-200 ${
+            className={`absolute top-0 inset-x-0 z-20 px-4 pt-[max(14px,env(safe-area-inset-top))] pb-8 bg-black/45 flex items-center justify-between gap-2 transition-opacity duration-200 ${
               clearView ? "opacity-0 pointer-events-none" : "opacity-100"
             }`}
           >
@@ -996,7 +996,7 @@ export function FeedReelsSlider({
           </header>
 
           <div
-            className={`absolute inset-x-0 bottom-0 z-20 px-4 pb-[max(20px,env(safe-area-inset-bottom))] pt-20 bg-gradient-to-t from-black/92 via-black/45 to-transparent flex items-end justify-between gap-3 transition-opacity duration-200 pointer-events-none ${
+            className={`absolute inset-x-0 bottom-0 z-20 px-4 pb-[max(20px,env(safe-area-inset-bottom))] pt-20 bg-black/45 flex items-end justify-between gap-3 transition-opacity duration-200 pointer-events-none ${
               clearView ? "opacity-0" : "opacity-100"
             }`}
           >
@@ -1240,7 +1240,7 @@ export function FeedReelsSlider({
               </button>
             )}
 
-            <div className="absolute inset-x-0 bottom-0 z-20 px-3 pb-2.5 pt-8 bg-gradient-to-t from-black/85 via-black/40 to-transparent flex items-center gap-2.5 opacity-0 group-hover/player:opacity-100 group-focus-within/player:opacity-100 transition-opacity duration-200">
+            <div className="absolute inset-x-0 bottom-0 z-20 px-3 pb-2.5 pt-8 bg-black/45 flex items-center gap-2.5 opacity-0 group-hover/player:opacity-100 group-focus-within/player:opacity-100 transition-opacity duration-200">
               <button
                 type="button"
                 onClick={player.togglePlayPause}

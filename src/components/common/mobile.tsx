@@ -230,7 +230,7 @@ export function MobileVideoCard({
         }`}
       >
         <img src={image} alt="" loading="lazy" className="w-full h-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/25" />
+        <div className="absolute inset-0 bg-black/45" />
         <span className="rv-badge-glass absolute top-3 left-3 !py-1 !px-2.5">{label}</span>
         <button
           type="button"
@@ -310,7 +310,7 @@ function MobileVerticalCard({
         }`}
       >
         <img src={item.poster} alt="" loading="lazy" className="w-full h-full object-cover" />
-        <span className="absolute inset-0 bg-gradient-to-t from-black/72 via-transparent to-black/25" />
+        <span className="absolute inset-0 bg-black/45" />
         <span className="rv-badge-glass absolute top-3 left-3">{item.category}</span>
         <span className="rv-badge-glass absolute bottom-3 right-3 tabular">
           {item.eyebrow.split(" · ").at(-1)}
@@ -323,7 +323,7 @@ function MobileVerticalCard({
       <div className="p-4">
         <div className="flex items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[var(--accent)]/20 via-[var(--bg-glass-tile)] to-[var(--accent)]/5 text-[var(--accent)] font-bold text-[13px] grid place-items-center shrink-0 border border-[var(--accent-border)]">
+            <div className="w-9 h-9 rounded-full bg-[var(--accent)] text-[var(--accent)] font-bold text-[13px] grid place-items-center shrink-0 border border-[var(--accent-border)]">
               {initials}
             </div>
             <div className="min-w-0 flex-1">

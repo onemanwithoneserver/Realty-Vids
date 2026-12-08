@@ -97,7 +97,7 @@ export function DesktopSecondaryMarket({
                   alt=""
                   className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/68 via-transparent to-black/20" />
+                <div className="absolute inset-0 bg-black/45" />
                 <span className="rv-badge-glass absolute top-4 left-4">{prop.source} LISTING</span>
                 <button
                   type="button"

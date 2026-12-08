@@ -116,7 +116,7 @@ export function DesktopVideoStage({
               className="mt-4 w-full p-3.5 rounded-[4px] rv-glass-tile hover:border-[var(--border-strong)] flex items-center justify-between gap-3 text-left transition cursor-pointer group/creator rv-pressable"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--accent)]/20 via-[var(--bg-glass-heavy)] to-[var(--accent)]/5 text-[var(--accent)] font-bold text-[13px] grid place-items-center shrink-0 border border-[var(--accent-border)] shadow-2xs">
+                <div className="w-10 h-10 rounded-full bg-[var(--accent)] text-[var(--accent)] font-bold text-[13px] grid place-items-center shrink-0 border border-[var(--accent-border)] shadow-2xs">
                   {initials}
                 </div>
                 <div className="min-w-0">

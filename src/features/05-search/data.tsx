@@ -685,10 +685,10 @@ export interface SearchPageProps {
 }
 
 const SEARCH_AVATAR_TONES = [
-  "linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%)",
-  "linear-gradient(135deg, #e11d48 0%, #be123c 100%)",
-  "linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%)",
-  "linear-gradient(135deg, #059669 0%, #047857 100%)",
+  "#7c3aed",
+  "#e11d48",
+  "#0284c7",
+  "#059669",
 ] as const;
 
 const SEARCH_LIKE_COUNTS = ["1.4K", "1.1K", "2.3K", "1.6K"] as const;

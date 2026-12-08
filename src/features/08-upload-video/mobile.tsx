@@ -35,7 +35,7 @@ const MOBILE_INPUT_CLASS =
   "w-full h-10 px-3 rounded-[4px] bg-[var(--bg-glass-tile)] border border-[var(--border-strong)] focus:border-[#c81e32] focus:shadow-[0_0_0_2px_rgba(200,30,50,0.14)] focus:outline-none text-[12.5px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] transition-all";
 
 const MOBILE_CTA_CLASS =
-  "h-10 rounded-full bg-gradient-to-r from-[#8f0d1e] via-[#c81e32] to-[#e11d48] text-white text-[12.5px] font-bold inline-flex items-center justify-center gap-1.5 shadow-[0_8px_22px_rgba(200,30,50,0.28)]";
+  "h-10 rounded-full bg-[#c81e32] text-white text-[12.5px] font-bold inline-flex items-center justify-center gap-1.5 shadow-[0_8px_22px_rgba(200,30,50,0.28)]";
 
 function MobilePresetSelect({
   value,
@@ -146,7 +146,7 @@ function MobileSwitch({
       onClick={onToggle}
       className={`w-full px-3.5 py-3 rounded-[4px] border flex items-center justify-between gap-3 text-left transition ${
         checked
-          ? "bg-gradient-to-r from-[#c81e32]/10 via-[#c81e32]/5 to-transparent border-[#c81e32]/40"
+          ? "bg-[#c81e32] border-[#c81e32]/40"
           : "rv-glass-tile border-[var(--border-subtle)]"
       }`}
     >
@@ -161,7 +161,7 @@ function MobileSwitch({
       <span
         className={`w-9 h-5 rounded-full p-0.5 transition-all shrink-0 flex items-center ${
           checked
-            ? "bg-gradient-to-r from-[#8f0d1e] via-[#c81e32] to-[#e11d48] justify-end shadow-[0_3px_10px_rgba(200,30,50,0.3)]"
+            ? "bg-[#c81e32] justify-end shadow-[0_3px_10px_rgba(200,30,50,0.3)]"
             : "bg-[var(--bg-chip-hover)] justify-start"
         }`}
       >
@@ -536,7 +536,7 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
                           onClick={() => flow.setFormat(fmt.id)}
                           className={`p-3 rounded-[4px] border text-left transition ${
                             active
-                              ? "bg-gradient-to-br from-[#c81e32]/14 via-[#c81e32]/6 to-transparent border-[#c81e32] shadow-[0_6px_18px_rgba(200,30,50,0.14)]"
+                              ? "bg-[#c81e32] border-[#c81e32] shadow-[0_6px_18px_rgba(200,30,50,0.14)]"
                               : "rv-glass-tile border-[var(--border-subtle)]"
                           }`}
                         >
@@ -572,13 +572,7 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
                         max={flow.maxTrim}
                         value={Math.min(flow.trimEnd, flow.maxTrim)}
                         onChange={(e) => flow.setTrimEnd(Number(e.target.value))}
-                        style={{
-                          background: `linear-gradient(90deg, #c81e32 ${Math.round(
-                            ((Math.min(flow.trimEnd, flow.maxTrim) - 5) /
-                              Math.max(1, flow.maxTrim - 5)) *
-                              100,
-                          )}%, rgba(148,163,184,0.22) 0%)`,
-                        }}
+                        style={{ background: "rgba(148,163,184,0.22)" }}
                         className="w-full h-1.5 rounded-full appearance-none accent-[#c81e32]"
                       />
                     </div>
@@ -596,12 +590,7 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
                         max={Math.max(1, flow.maxTrim)}
                         value={Math.min(flow.coverTime, flow.maxTrim)}
                         onChange={(e) => seekCoverFrame(Number(e.target.value))}
-                        style={{
-                          background: `linear-gradient(90deg, #c81e32 ${Math.round(
-                            (Math.min(flow.coverTime, flow.maxTrim) / Math.max(1, flow.maxTrim)) *
-                              100,
-                          )}%, rgba(148,163,184,0.22) 0%)`,
-                        }}
+                        style={{ background: "rgba(148,163,184,0.22)" }}
                         className="w-full h-1.5 rounded-full appearance-none accent-[#c81e32]"
                       />
                     </div>
@@ -683,7 +672,7 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
                                 isCustom ? "rounded-l-full pr-2" : "rounded-full"
                               } ${
                                 active
-                                  ? "bg-gradient-to-r from-[#8f0d1e] via-[#c81e32] to-[#e11d48] text-white"
+                                  ? "bg-[#c81e32] text-white"
                                   : "rv-glass-pill text-[var(--text-secondary)]"
                               }`}
                             >
@@ -848,7 +837,7 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
                     </div>
                   </div>
 
-                  <div className="p-3 rounded-[4px] border border-[#c81e32]/30 bg-gradient-to-r from-[#c81e32]/10 via-[#c81e32]/5 to-transparent flex items-start gap-2.5">
+                  <div className="p-3 rounded-[4px] border border-[#c81e32]/30 bg-[#c81e32] flex items-start gap-2.5">
                     <Icon name="pin" size={15} className="text-[#c81e32] shrink-0 mt-0.5" />
                     <p className="text-[11.5px] font-bold text-[var(--text-primary)] leading-snug">
                       {flow.completeAddress || "Enter property address above"}
@@ -911,7 +900,7 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
                           onClick={() => flow.setReleaseMode(mode.id)}
                           className={`w-full p-3 rounded-[4px] border text-left transition ${
                             active
-                              ? "bg-gradient-to-br from-[#c81e32]/14 via-[#c81e32]/6 to-transparent border-[#c81e32]"
+                              ? "bg-[#c81e32] border-[#c81e32]"
                               : "rv-glass-tile border-[var(--border-subtle)]"
                           }`}
                         >

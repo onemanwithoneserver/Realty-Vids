@@ -152,7 +152,7 @@ export function MobileDiscover({
           className="relative h-[196px] rounded-[4px] overflow-hidden bg-black border border-[var(--border-subtle)] shadow-[var(--shadow-sm)]"
         >
           <img src={hero.image} alt={hero.title} className="w-full h-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/88 via-black/30 to-black/20" />
+          <div className="absolute inset-0 bg-black/45" />
           <div className="absolute top-0 left-0 right-0 flex items-start justify-between gap-2">
             <span className="px-2.5 py-1 rounded-br-[4px] rv-accent-fill text-[9.5px] font-bold tracking-wider uppercase text-white">
               {hero.ribbon}
@@ -323,7 +323,7 @@ export function MobileDiscover({
                   loading="lazy"
                   className="w-full h-full object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/72 via-transparent to-black/20" />
+                <div className="absolute inset-0 bg-black/45" />
                 <span className="absolute top-0 left-0 px-2.5 py-1 rounded-br-[8px] bg-black/70 backdrop-blur-md border-b border-r border-white/15 text-[10px] font-bold text-white">
                   {item.badge}
                 </span>

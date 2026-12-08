@@ -120,7 +120,7 @@ export function MobileSearch({
                     loading="lazy"
                     className="w-full h-full object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-black/15 pointer-events-none" />
+                  <div className="absolute inset-0 bg-black/45 pointer-events-none" />
 
                   <div className="absolute top-2 left-2 right-2 flex items-center justify-between gap-1.5 z-10">
                     <span className="px-1.5 py-0.5 rounded-full bg-black/45 backdrop-blur-md border border-white/15 text-[8.5px] font-bold tracking-wider uppercase text-white inline-flex items-center gap-1">

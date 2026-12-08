@@ -8,8 +8,8 @@
   --accent: #c81e32;
   --accent-strong: #ad1729;
   --accent-fill: #c81e32;
-  --accent-gradient: linear-gradient(135deg, #f0334d 0%, #c81e32 48%, #9e1228 100%);
-  --accent-gradient-flow: linear-gradient(110deg, #ff4d6a, #c81e32, #ff7a45, #c81e32, #ff4d6a);
+  --accent-gradient: #c81e32;
+  --accent-gradient-flow: #c81e32;
   --accent-soft: rgba(200, 30, 50, 0.11);
   --accent-border: rgba(200, 30, 50, 0.32);
   --accent-glow: 0 10px 28px rgba(200, 30, 50, 0.3);
@@ -18,43 +18,35 @@
   --save: #1d4ed8;
   --save-strong: #1e40af;
   --save-fill: #2563eb;
-  --save-gradient: linear-gradient(135deg, #5aa2ff 0%, #2563eb 52%, #1b3fbf 100%);
+  --save-gradient: #2563eb;
   --save-soft: rgba(37, 99, 235, 0.11);
   --save-border: rgba(37, 99, 235, 0.34);
   --save-glow: 0 8px 22px rgba(37, 99, 235, 0.3);
 
   --emerald: #0d7a3e;
   --emerald-fill: #10b981;
-  --emerald-gradient: linear-gradient(135deg, #34e3a4 0%, #10b981 50%, #047857 100%);
+  --emerald-gradient: #10b981;
   --emerald-soft: rgba(13, 122, 62, 0.12);
   --emerald-glow: 0 8px 22px rgba(16, 185, 129, 0.32);
 
   --amber: #945200;
   --amber-fill: #f59e0b;
-  --amber-gradient: linear-gradient(135deg, #ffd166 0%, #f59e0b 55%, #d97706 100%);
+  --amber-gradient: #f59e0b;
   --amber-soft: rgba(180, 100, 0, 0.12);
   --amber-glow: 0 8px 22px rgba(245, 158, 11, 0.32);
 
   --violet: #6d28d9;
   --violet-fill: #8b5cf6;
-  --violet-gradient: linear-gradient(135deg, #b794ff 0%, #8b5cf6 50%, #6d28d9 100%);
+  --violet-gradient: #8b5cf6;
   --violet-soft: rgba(109, 40, 217, 0.11);
   --violet-glow: 0 8px 22px rgba(139, 92, 246, 0.32);
 
   --cyan: #0e7490;
   --cyan-fill: #06b6d4;
-  --cyan-gradient: linear-gradient(135deg, #67e8f9 0%, #06b6d4 55%, #0e7490 100%);
+  --cyan-gradient: #06b6d4;
   --cyan-soft: rgba(14, 116, 144, 0.11);
 
-  --spectrum: linear-gradient(
-    100deg,
-    #ff4d6a 0%,
-    #ff8a3d 22%,
-    #f5c518 40%,
-    #22d3a0 60%,
-    #3b82f6 80%,
-    #8b5cf6 100%
-  );
+  --spectrum: #c81e32;
 
   --bg-canvas: #e9edf7;
   --bg-page: #f2f5fc;
@@ -65,22 +57,9 @@
   --bg-chip-hover: rgba(15, 20, 36, 0.1);
   --bg-glass: rgba(255, 255, 255, 0.62);
   --bg-glass-heavy: rgba(255, 255, 255, 0.84);
-  --bg-glass-card: linear-gradient(
-    148deg,
-    rgba(255, 255, 255, 0.84) 0%,
-    rgba(255, 255, 255, 0.62) 52%,
-    rgba(246, 248, 255, 0.54) 100%
-  );
-  --bg-glass-tile: linear-gradient(
-    155deg,
-    rgba(255, 255, 255, 0.68) 0%,
-    rgba(255, 255, 255, 0.44) 100%
-  );
-  --bg-sidebar: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.8) 0%,
-    rgba(248, 250, 255, 0.68) 100%
-  );
+  --bg-glass-card: rgba(255, 255, 255, 0.72);
+  --bg-glass-tile: rgba(255, 255, 255, 0.56);
+  --bg-sidebar: rgba(255, 255, 255, 0.78);
 
   --text-primary: #111116;
   --text-secondary: #3f4150;
@@ -147,18 +126,9 @@
   --bg-chip-hover: rgba(255, 255, 255, 0.145);
   --bg-glass: rgba(16, 19, 32, 0.64);
   --bg-glass-heavy: rgba(20, 24, 40, 0.84);
-  --bg-glass-card: linear-gradient(
-    148deg,
-    rgba(34, 38, 58, 0.74) 0%,
-    rgba(20, 23, 36, 0.62) 55%,
-    rgba(14, 16, 27, 0.54) 100%
-  );
-  --bg-glass-tile: linear-gradient(
-    155deg,
-    rgba(255, 255, 255, 0.085) 0%,
-    rgba(255, 255, 255, 0.035) 100%
-  );
-  --bg-sidebar: linear-gradient(180deg, rgba(16, 19, 32, 0.84) 0%, rgba(10, 12, 22, 0.74) 100%);
+  --bg-glass-card: rgba(22, 25, 40, 0.68);
+  --bg-glass-tile: rgba(255, 255, 255, 0.06);
+  --bg-sidebar: rgba(14, 17, 29, 0.8);
 
   --text-primary: #f6f7fb;
   --text-secondary: #cdcfdc;
@@ -613,19 +583,11 @@
     z-index: 0;
     pointer-events: none;
     overflow: hidden;
-    background:
-      radial-gradient(ellipse 80% 55% at 10% -5%, rgba(200, 30, 50, 0.11), transparent 65%),
-      radial-gradient(ellipse 75% 60% at 92% 8%, rgba(37, 99, 235, 0.11), transparent 60%),
-      radial-gradient(ellipse 60% 50% at 80% 90%, rgba(139, 92, 246, 0.08), transparent 62%),
-      radial-gradient(ellipse 65% 50% at 45% 100%, rgba(16, 185, 129, 0.08), transparent 65%);
+    background: transparent;
   }
 
   .rv-shell[data-theme="dark"] .rv-ambient-canvas {
-    background:
-      radial-gradient(ellipse 75% 50% at 12% -6%, rgba(255, 80, 102, 0.18), transparent 62%),
-      radial-gradient(ellipse 70% 55% at 90% 10%, rgba(59, 130, 246, 0.18), transparent 58%),
-      radial-gradient(ellipse 60% 50% at 82% 92%, rgba(139, 92, 246, 0.13), transparent 60%),
-      radial-gradient(ellipse 65% 50% at 45% 102%, rgba(16, 185, 129, 0.1), transparent 62%);
+    background: transparent;
   }
 
   .rv-ambient-orb {
@@ -640,7 +602,7 @@
     height: 520px;
     top: -120px;
     left: -80px;
-    background: radial-gradient(circle, rgba(225, 38, 64, 0.16), transparent 70%);
+    background: rgba(225, 38, 64, 0.06);
   }
 
   .rv-ambient-orb-2 {
@@ -648,7 +610,7 @@
     height: 600px;
     top: 120px;
     right: -140px;
-    background: radial-gradient(circle, rgba(59, 130, 246, 0.15), transparent 70%);
+    background: rgba(59, 130, 246, 0.06);
     animation-delay: -9s;
     animation-duration: 30s;
   }
@@ -658,21 +620,21 @@
     height: 460px;
     bottom: -140px;
     left: 34%;
-    background: radial-gradient(circle, rgba(16, 185, 129, 0.12), transparent 70%);
+    background: rgba(16, 185, 129, 0.05);
     animation-delay: -16s;
     animation-duration: 34s;
   }
 
   .rv-shell[data-theme="dark"] .rv-ambient-orb-1 {
-    background: radial-gradient(circle, rgba(255, 92, 114, 0.24), transparent 70%);
+    background: rgba(255, 92, 114, 0.08);
   }
 
   .rv-shell[data-theme="dark"] .rv-ambient-orb-2 {
-    background: radial-gradient(circle, rgba(59, 130, 246, 0.24), transparent 70%);
+    background: rgba(59, 130, 246, 0.08);
   }
 
   .rv-shell[data-theme="dark"] .rv-ambient-orb-3 {
-    background: radial-gradient(circle, rgba(16, 185, 129, 0.17), transparent 70%);
+    background: rgba(16, 185, 129, 0.06);
   }
 
   .rv-ambient-orb-4 {
@@ -680,13 +642,13 @@
     height: 420px;
     top: 46%;
     left: 16%;
-    background: radial-gradient(circle, rgba(139, 92, 246, 0.12), transparent 70%);
+    background: rgba(139, 92, 246, 0.05);
     animation-delay: -21s;
     animation-duration: 38s;
   }
 
   .rv-shell[data-theme="dark"] .rv-ambient-orb-4 {
-    background: radial-gradient(circle, rgba(167, 139, 250, 0.2), transparent 70%);
+    background: rgba(167, 139, 250, 0.07);
   }
 
   .rv-liquid-bar {
@@ -727,9 +689,7 @@
     width: min(100%, 430px);
     min-height: calc(100vh - var(--preview-bar-h));
     margin: 0 auto;
-    background:
-      radial-gradient(circle at 18% 8%, rgba(200, 30, 50, 0.07), transparent 45%),
-      radial-gradient(circle at 86% 24%, rgba(37, 99, 235, 0.07), transparent 45%), var(--bg-glass);
+    background: var(--bg-glass);
     backdrop-filter: var(--glass-blur);
     -webkit-backdrop-filter: var(--glass-blur);
     border-inline: 1px solid var(--border-subtle);
@@ -740,10 +700,7 @@
   }
 
   .rv-shell[data-theme="dark"] .rv-device-stage {
-    background:
-      radial-gradient(circle at 18% 8%, rgba(255, 92, 114, 0.13), transparent 45%),
-      radial-gradient(circle at 86% 24%, rgba(59, 130, 246, 0.13), transparent 45%),
-      rgba(10, 12, 20, 0.8);
+    background: rgba(10, 12, 20, 0.8);
   }
 
   .rv-shell.header-hidden .rv-device-stage {
@@ -871,12 +828,7 @@
     left: 0;
     width: 40%;
     height: 100%;
-    background: linear-gradient(
-      100deg,
-      transparent 0%,
-      rgba(255, 255, 255, 0.42) 50%,
-      transparent 100%
-    );
+    background: rgba(255, 255, 255, 0.18);
     transform: translateX(-130%) skewX(-18deg);
     pointer-events: none;
     z-index: 1;
@@ -913,7 +865,6 @@
 
   .rv-accent-fill {
     background-color: var(--accent-fill);
-    background-image: var(--accent-gradient);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.34),
       var(--accent-glow);
@@ -921,7 +872,6 @@
 
   .rv-save-fill {
     background-color: var(--save-fill);
-    background-image: var(--save-gradient);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.34),
       var(--save-glow);
@@ -929,7 +879,6 @@
 
   .rv-emerald-fill {
     background-color: var(--emerald-fill);
-    background-image: var(--emerald-gradient);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.34),
       var(--emerald-glow);
@@ -937,7 +886,6 @@
 
   .rv-violet-fill {
     background-color: var(--violet-fill);
-    background-image: var(--violet-gradient);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.34),
       var(--violet-glow);
@@ -945,7 +893,6 @@
 
   .rv-amber-fill {
     background-color: var(--amber-fill);
-    background-image: var(--amber-gradient);
     color: #2a1700;
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.5),
@@ -954,7 +901,6 @@
 
   .rv-pink-fill {
     background-color: #ec4899;
-    background-image: linear-gradient(135deg, #ff5d8f 0%, #f43f5e 45%, #ec4899 100%);
     border-color: transparent;
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.36),
@@ -989,7 +935,6 @@
 
   .rv-save-pill.is-saved {
     background-color: var(--save-fill);
-    background-image: var(--save-gradient);
     border-color: transparent;
     color: #ffffff;
     font-weight: 700;
@@ -1078,21 +1023,7 @@
     z-index: -1;
     border-radius: inherit;
     padding: 1.5px;
-    background: conic-gradient(
-      from var(--rv-angle),
-      #ff4d6a,
-      #8b5cf6,
-      #3b82f6,
-      #10b981,
-      #f5c518,
-      #ff4d6a
-    );
-    -webkit-mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    animation: rv-border-spin 6s linear infinite;
+    background: var(--accent-border);
     opacity: 0.8;
   }
 
@@ -1127,23 +1058,11 @@
   }
 
   .rv-gradient-text {
-    background: var(--accent-gradient-flow);
-    background-size: 200% 100%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    color: transparent;
-    animation: rv-gradient-flow 6s linear infinite;
+    color: var(--accent);
   }
 
   .rv-spectrum-text {
-    background: var(--spectrum);
-    background-size: 200% 100%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    color: transparent;
-    animation: rv-gradient-flow 9s linear infinite;
+    color: var(--accent);
   }
 
   .btn-ios-primary {
@@ -1361,11 +1280,7 @@
     content: "";
     position: absolute;
     inset: 0;
-    background: radial-gradient(
-      circle at var(--mx, 50%) var(--my, 50%),
-      rgba(255, 255, 255, 0.12),
-      transparent 42%
-    );
+    background: rgba(255, 255, 255, 0.04);
     opacity: 0;
     transition: opacity 400ms ease;
     pointer-events: none;
@@ -1414,15 +1329,7 @@
   .rv-hero-scrim {
     position: absolute;
     inset: 0;
-    background:
-      linear-gradient(
-        180deg,
-        rgba(8, 10, 16, 0.34) 0%,
-        rgba(8, 10, 16, 0.16) 36%,
-        rgba(8, 10, 16, 0.92) 100%
-      ),
-      linear-gradient(90deg, rgba(8, 10, 16, 0.78) 0%, rgba(8, 10, 16, 0.26) 60%, transparent 100%),
-      radial-gradient(circle at 85% 10%, rgba(200, 30, 50, 0.22), transparent 50%);
+    background: rgba(8, 10, 16, 0.5);
     pointer-events: none;
   }
 
@@ -1550,12 +1457,7 @@
     position: relative;
     overflow: hidden;
     border-radius: var(--radius-lg);
-    background:
-      radial-gradient(circle at 50% 50%, rgba(200, 30, 50, 0.18), transparent 62%),
-      radial-gradient(circle at 80% 20%, rgba(59, 130, 246, 0.12), transparent 55%),
-      repeating-linear-gradient(0deg, var(--border-subtle) 0 1px, transparent 1px 36px),
-      repeating-linear-gradient(90deg, var(--border-subtle) 0 1px, transparent 1px 36px),
-      var(--bg-glass);
+    background: var(--bg-glass);
     backdrop-filter: var(--glass-blur);
     -webkit-backdrop-filter: var(--glass-blur);
     border: 1px solid var(--border-strong);
@@ -1569,12 +1471,7 @@
     top: 50%;
     width: 160%;
     aspect-ratio: 1;
-    background: conic-gradient(
-      from 0deg,
-      transparent 0deg,
-      rgba(200, 30, 50, 0.22) 55deg,
-      transparent 60deg
-    );
+    background: rgba(200, 30, 50, 0.08);
     border-radius: 50%;
     transform: translate(-50%, -50%);
     animation: rv-radar-sweep 5s linear infinite;
@@ -1593,14 +1490,7 @@
   }
 
   .rv-skeleton {
-    background: linear-gradient(
-      90deg,
-      var(--bg-glass-tile) 25%,
-      var(--bg-chip-hover) 50%,
-      var(--bg-glass-tile) 75%
-    );
-    background-size: 200% 100%;
-    animation: rv-shimmer 1.4s infinite linear;
+    background: var(--bg-glass-tile);
     border-radius: var(--radius-md);
   }
 

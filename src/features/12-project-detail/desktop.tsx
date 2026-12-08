@@ -263,7 +263,7 @@ export function DesktopProjectDetail({ saved, toggle, onBack, onEnquire }: Proje
                       alt={vid.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/82 via-black/15 to-transparent" />
+                    <div className="absolute inset-0 bg-black/45" />
                     <span className="absolute top-3 left-3 px-2 py-0.5 rounded-[4px] bg-black/55 backdrop-blur-xl border border-white/20 text-[10px] font-bold uppercase tracking-wider text-white">
                       {isPlaying ? "Playing Now" : vid.duration}
                     </span>
@@ -313,7 +313,7 @@ export function DesktopProjectDetail({ saved, toggle, onBack, onEnquire }: Proje
                         alt={vid.title}
                         className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+                      <div className="absolute inset-0 bg-black/45" />
                       <span
                         className={`absolute top-2.5 left-2.5 px-2 py-0.5 rounded-[4px] text-[10px] font-bold uppercase tracking-wider ${
                           isPlaying
@@ -391,7 +391,7 @@ export function DesktopProjectDetail({ saved, toggle, onBack, onEnquire }: Proje
                     alt={photo.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent opacity-85 group-hover:opacity-100 transition" />
+                  <div className="absolute inset-0 bg-black/45 opacity-85 group-hover:opacity-100 transition" />
                   <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-[4px] bg-black/50 backdrop-blur-xl border border-white/20 text-[10px] font-bold uppercase tracking-wider text-white/95">
                     {photo.category}
                   </span>
@@ -592,7 +592,7 @@ export function DesktopProjectDetail({ saved, toggle, onBack, onEnquire }: Proje
           </button>
 
           <div className="p-3.5 rounded-[4px] rv-glass-tile flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--accent)]/20 via-[var(--bg-glass-heavy)] to-[var(--accent)]/5 border border-[var(--accent-border)] text-[var(--accent)] font-bold text-[13px] grid place-items-center shrink-0">
+            <div className="w-10 h-10 rounded-full bg-[var(--accent)] border border-[var(--accent-border)] text-[var(--accent)] font-bold text-[13px] grid place-items-center shrink-0">
               NS
             </div>
             <div>

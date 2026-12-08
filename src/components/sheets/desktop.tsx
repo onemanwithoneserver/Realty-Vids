@@ -323,7 +323,7 @@ function RoadRadiusSlider({
         </m.span>
       </div>
 
-      <div className="relative h-[112px] rounded-[4px] overflow-hidden border border-[var(--border-strong)] bg-gradient-to-b from-[#11172a] via-[#1c233a] to-[#0f1320] shadow-[inset_0_4px_16px_rgba(0,0,0,0.55),0_8px_24px_rgba(15,20,36,0.16)] select-none">
+      <div className="relative h-[112px] rounded-[4px] overflow-hidden border border-[var(--border-strong)] bg-[#11172a] shadow-[inset_0_4px_16px_rgba(0,0,0,0.55),0_8px_24px_rgba(15,20,36,0.16)] select-none">
 
         <m.div
           className="absolute -top-6 left-0 w-44 h-28 rounded-full pointer-events-none blur-2xl"
@@ -333,8 +333,7 @@ function RoadRadiusSlider({
           }}
           transition={trackTransition}
           style={{
-            background:
-              "radial-gradient(circle, rgba(244,63,94,0.55), rgba(147,51,234,0.15) 60%, transparent)",
+            background: "rgba(244,63,94,0.35)",
           }}
         />
 
@@ -347,7 +346,7 @@ function RoadRadiusSlider({
             (h, i) => (
               <span
                 key={i}
-                className="flex-1 rounded-t-[2px] bg-gradient-to-b from-[#33415e] to-[#1a2236] border-t border-white/10"
+                className="flex-1 rounded-t-[2px] bg-[#263149] border-t border-white/10"
                 style={{ height: `${h}px` }}
               />
             ),
@@ -355,13 +354,13 @@ function RoadRadiusSlider({
         </m.div>
 
         <div
-          className="absolute inset-x-0 top-[48px] bottom-0 bg-gradient-to-b from-[#232a3d] via-[#171c2b] to-[#0d1019] border-t border-white/15"
+          className="absolute inset-x-0 top-[48px] bottom-0 bg-[#171c2b] border-t border-white/15"
           style={{
             boxShadow: "inset 0 6px 14px rgba(0,0,0,0.45)",
           }}
         >
           <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-[1px] bg-white/12 pointer-events-none" />
-          <div className="absolute inset-x-0 bottom-0 h-2 bg-gradient-to-t from-black/55 to-transparent border-t border-white/10 pointer-events-none" />
+          <div className="absolute inset-x-0 bottom-0 h-2 bg-black/45 border-t border-white/10 pointer-events-none" />
         </div>
 
         <div className="absolute inset-y-0 left-[40px] right-[40px] pointer-events-none">
@@ -371,8 +370,7 @@ function RoadRadiusSlider({
             animate={{ width: `${pct}%` }}
             transition={trackTransition}
             style={{
-              background:
-                "linear-gradient(90deg, rgba(190,18,60,0.12) 0%, rgba(225,29,72,0.28) 72%, rgba(251,113,133,0.42) 100%)",
+              background: "rgba(225,29,72,0.24)",
             }}
           />
 
@@ -381,7 +379,7 @@ function RoadRadiusSlider({
             animate={{ width: `${pct}%` }}
             transition={trackTransition}
             style={{
-              background: "linear-gradient(90deg, #be123c 0%, #f43f5e 60%, #fda4af 100%)",
+              background: "#f43f5e",
             }}
           />
 
@@ -419,7 +417,7 @@ function RoadRadiusSlider({
               animate={{ width: `${pct}%` }}
               transition={trackTransition}
               style={{
-                background: "linear-gradient(90deg, #be123c 0%, #fb7185 100%)",
+                background: "#e11d48",
               }}
             />
           </div>
