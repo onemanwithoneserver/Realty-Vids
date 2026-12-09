@@ -21,7 +21,7 @@ import {
 type UploadFlowState = ReturnType<typeof useVideoUploadFlow>;
 
 const MOBILE_INPUT_CLASS =
-  "w-full h-10 px-3 rounded-[4px] bg-[#f8fafc] dark:bg-[var(--bg-glass-tile)] border border-[var(--border-strong)] focus:border-[#c81e32] focus:shadow-[0_0_0_2px_rgba(200,30,50,0.12)] focus:outline-none text-[12.5px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] transition-all";
+  "w-full h-10 px-3 rounded-[4px] bg-[#f8fafc] dark:bg-[var(--bg-glass-tile)] border border-[var(--border-strong)] focus:border-[#c81e32] dark:focus:border-[var(--accent)] focus:shadow-[0_0_0_2px_rgba(200,30,50,0.12)] dark:focus:shadow-[0_0_0_2px_rgba(255,122,133,0.16)] focus:outline-none text-[12.5px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] transition-all";
 
 const MOBILE_CTA_CLASS =
   "h-10 px-5 rounded-full bg-[#c81e32] text-white text-[12.5px] font-bold inline-flex items-center justify-center gap-1.5 shadow-[0_6px_18px_rgba(200,30,50,0.26)] cursor-pointer shrink-0";
@@ -51,7 +51,7 @@ function MobileStepSwitch({
       }}
       className={`w-full px-3 py-2.5 rounded-[4px] border flex items-center justify-between gap-2.5 text-left transition cursor-pointer ${
         checked
-          ? "bg-[#fff5f6] dark:bg-[#c81e32]/10 border-[#c81e32]/40"
+          ? "bg-[#fff5f6] dark:bg-[var(--accent-soft)] border-[#c81e32]/40 dark:border-[var(--accent-border)]"
           : "bg-[#f8fafc] dark:bg-[var(--bg-glass-tile)] border-[var(--border-subtle)]"
       }`}
     >
@@ -114,7 +114,7 @@ export function UploadStepsMobile({
     >
       <div className="flex items-center justify-between gap-2 px-0.5">
         <div className="min-w-0">
-          <span className="block text-[9.5px] font-bold uppercase tracking-[0.16em] text-[#c81e32]">
+          <span className="block text-[9.5px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
             Step {String(flow.activeStep).padStart(2, "0")} of 04
           </span>
           <h1 className="text-[17px] font-bold text-[var(--text-primary)] truncate">
@@ -167,9 +167,9 @@ export function UploadStepsMobile({
                 <span
                   className={`text-[9px] font-bold uppercase tracking-wider ${
                     done
-                      ? "text-[#0d7a3e]"
+                      ? "text-[#0d7a3e] dark:text-[#34d399]"
                       : active
-                        ? "text-[#c81e32]"
+                        ? "text-[var(--accent)]"
                         : "text-[var(--text-tertiary)]"
                   }`}
                 >
@@ -185,7 +185,7 @@ export function UploadStepsMobile({
                   }}
                   className={`w-5 h-5 rounded-full grid place-items-center shrink-0 transition ${
                     active
-                      ? "bg-[#fff1f2] dark:bg-[#c81e32]/15 text-[#c81e32]"
+                      ? "bg-[#fff1f2] dark:bg-[var(--accent-soft)] text-[var(--accent)] border border-[#c81e32]/30 dark:border-[var(--accent-border)]"
                       : unlocked
                         ? "bg-white dark:bg-white/10 text-[var(--text-secondary)] border border-[var(--border-subtle)]"
                         : "text-[var(--text-tertiary)]/60"
@@ -277,7 +277,7 @@ export function UploadStepsMobile({
             className="bg-white dark:bg-[var(--bg-elevated)] rounded-[4px] border border-[var(--border-subtle)] p-4 space-y-4"
           >
             <div>
-              <span className="text-[9.5px] font-bold uppercase tracking-[0.16em] text-[#c81e32]">
+              <span className="text-[9.5px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
                 Format &amp; Cut
               </span>
               <h2 className="text-[17px] font-bold text-[var(--text-primary)]">
@@ -295,7 +295,7 @@ export function UploadStepsMobile({
                     onClick={() => flow.setFormat(fmt.id)}
                     className={`relative p-3 rounded-[4px] border text-left transition ${
                       active
-                        ? "bg-[#fff5f6] dark:bg-[#c81e32]/12 border-[#c81e32]"
+                        ? "bg-[#fff5f6] dark:bg-[var(--accent-soft)] border-[#c81e32] dark:border-[var(--accent)]"
                         : "bg-[#f8fafc] dark:bg-[var(--bg-glass-tile)] border-[var(--border-subtle)]"
                     }`}
                   >
@@ -307,7 +307,7 @@ export function UploadStepsMobile({
                     <Icon
                       name={fmt.icon}
                       size={16}
-                      className={active ? "text-[#c81e32]" : "text-[var(--text-secondary)]"}
+                      className={active ? "text-[var(--accent)]" : "text-[var(--text-secondary)]"}
                     />
                     <strong className="block text-[12.5px] font-bold text-[var(--text-primary)] mt-1.5">
                       {fmt.label}
@@ -327,7 +327,7 @@ export function UploadStepsMobile({
                     <span>Clip length</span>
                     <InfoTip text="Trim from the end of your uploaded clip." />
                   </span>
-                  <span className="px-2 py-0.5 rounded-full bg-[#fff1f2] text-[#c81e32] tabular">
+                  <span className="px-2 py-0.5 rounded-full bg-[#fff1f2] dark:bg-[var(--accent-soft)] text-[var(--accent)] tabular">
                     {formatDuration(flow.trimEnd)}
                   </span>
                 </div>
@@ -338,7 +338,7 @@ export function UploadStepsMobile({
                   value={Math.min(flow.trimEnd, flow.maxTrim)}
                   onChange={(e) => flow.setTrimEnd(Number(e.target.value))}
                   style={{ background: "rgba(148,163,184,0.22)" }}
-                  className="w-full h-1.5 rounded-full appearance-none accent-[#c81e32]"
+                  className="w-full h-1.5 rounded-full appearance-none accent-[#c81e32] dark:accent-[#ff7a85]"
                 />
               </div>
 
@@ -348,7 +348,7 @@ export function UploadStepsMobile({
                     <span>Cover frame</span>
                     <InfoTip text="First still shown in feeds." />
                   </span>
-                  <span className="px-2 py-0.5 rounded-full bg-[#fff1f2] text-[#c81e32] tabular">
+                  <span className="px-2 py-0.5 rounded-full bg-[#fff1f2] dark:bg-[var(--accent-soft)] text-[var(--accent)] tabular">
                     {formatDuration(flow.coverTime)}
                   </span>
                 </div>
@@ -359,7 +359,7 @@ export function UploadStepsMobile({
                   value={Math.min(flow.coverTime, flow.maxTrim)}
                   onChange={(e) => seekCoverFrame(Number(e.target.value))}
                   style={{ background: "rgba(148,163,184,0.22)" }}
-                  className="w-full h-1.5 rounded-full appearance-none accent-[#c81e32]"
+                  className="w-full h-1.5 rounded-full appearance-none accent-[#c81e32] dark:accent-[#ff7a85]"
                 />
               </div>
             </div>
@@ -387,7 +387,7 @@ export function UploadStepsMobile({
             className="bg-white dark:bg-[var(--bg-elevated)] rounded-[4px] border border-[var(--border-subtle)] p-4 space-y-4"
           >
             <div>
-              <span className="text-[9.5px] font-bold uppercase tracking-[0.16em] text-[#c81e32]">
+              <span className="text-[9.5px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
                 Title &amp; Story
               </span>
               <h2 className="text-[17px] font-bold text-[var(--text-primary)]">
@@ -467,7 +467,7 @@ export function UploadStepsMobile({
                     <button
                       type="button"
                       onClick={() => flow.updateCapturedPoster(previewVideoRef.current)}
-                      className="h-6 px-2.5 rounded-full bg-white border border-[var(--border-strong)] text-[10.5px] font-bold text-[var(--text-primary)]"
+                      className="h-6 px-2.5 rounded-full bg-white dark:bg-white/10 border border-[var(--border-strong)] text-[10.5px] font-bold text-[var(--text-primary)]"
                     >
                       Capture
                     </button>
@@ -484,7 +484,7 @@ export function UploadStepsMobile({
                     <button
                       type="button"
                       onClick={() => thumbInputRef.current?.click()}
-                      className="h-7 px-3 rounded-full bg-white border border-[var(--border-strong)] text-[11px] font-bold text-[var(--text-primary)]"
+                      className="h-7 px-3 rounded-full bg-white dark:bg-white/10 border border-[var(--border-strong)] text-[11px] font-bold text-[var(--text-primary)]"
                     >
                       Replace
                     </button>
@@ -579,7 +579,7 @@ export function UploadStepsMobile({
                   <button
                     type="button"
                     onClick={() => setAddingChannel(true)}
-                    className="h-8 px-3 rounded-full border border-dashed border-[#c81e32]/45 text-[11px] font-bold text-[#c81e32] inline-flex items-center gap-1"
+                    className="h-8 px-3 rounded-full border border-dashed border-[#c81e32]/45 dark:border-[var(--accent-border)] text-[11px] font-bold text-[var(--accent)] inline-flex items-center gap-1"
                   >
                     <Icon name="plus" size={12} />
                     <span>New</span>
@@ -656,7 +656,7 @@ export function UploadStepsMobile({
             className="bg-white dark:bg-[var(--bg-elevated)] rounded-[4px] border border-[var(--border-subtle)] p-4 space-y-4"
           >
             <div>
-              <span className="text-[9.5px] font-bold uppercase tracking-[0.16em] text-[#c81e32]">
+              <span className="text-[9.5px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
                 Property &amp; Address
               </span>
               <h2 className="text-[17px] font-bold text-[var(--text-primary)]">
@@ -758,7 +758,7 @@ export function UploadStepsMobile({
             className="bg-white dark:bg-[var(--bg-elevated)] rounded-[4px] border border-[var(--border-subtle)] p-4 space-y-4"
           >
             <div>
-              <span className="text-[9.5px] font-bold uppercase tracking-[0.16em] text-[#c81e32]">
+              <span className="text-[9.5px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
                 Final Release
               </span>
               <h2 className="text-[17px] font-bold text-[var(--text-primary)]">
@@ -776,7 +776,7 @@ export function UploadStepsMobile({
                     onClick={() => flow.setReleaseMode(mode.id)}
                     className={`relative w-full p-3 rounded-[4px] border text-left transition ${
                       active
-                        ? "bg-[#fff5f6] dark:bg-[#c81e32]/12 border-[#c81e32]"
+                        ? "bg-[#fff5f6] dark:bg-[var(--accent-soft)] border-[#c81e32] dark:border-[var(--accent)]"
                         : "bg-[#f8fafc] dark:bg-[var(--bg-glass-tile)] border-[var(--border-subtle)]"
                     }`}
                   >
@@ -786,7 +786,7 @@ export function UploadStepsMobile({
                       </strong>
                       <span
                         className={`text-[9.5px] font-bold uppercase ${
-                          active ? "text-[#c81e32]" : "text-[var(--text-tertiary)]"
+                          active ? "text-[var(--accent)]" : "text-[var(--text-tertiary)]"
                         }`}
                       >
                         {mode.badge}

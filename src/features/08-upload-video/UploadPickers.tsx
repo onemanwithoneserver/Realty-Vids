@@ -87,7 +87,7 @@ export function InfoTip({ text }: { text: string }) {
           e.stopPropagation();
           setOpen((v) => !v);
         }}
-        className="w-4 h-4 rounded-full border border-[var(--border-strong)] bg-[var(--bg-glass-tile)] text-[var(--text-tertiary)] hover:border-[var(--accent-border)] hover:text-[var(--accent)] text-[10px] font-bold grid place-items-center cursor-pointer transition shrink-0"
+        className="w-4 h-4 rounded-full border border-[var(--border-strong)] bg-[var(--bg-glass-tile)] text-[var(--text-secondary)] hover:border-[var(--accent-border)] hover:text-[var(--accent)] text-[10px] font-bold grid place-items-center cursor-pointer transition shrink-0"
       >
         i
       </button>
@@ -99,7 +99,7 @@ export function InfoTip({ text }: { text: string }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 3, scale: 0.96 }}
             transition={{ duration: 0.14, ease: RV_EASE }}
-            className="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 z-40 w-52 px-2.5 py-2 rounded-[4px] bg-[#111116] text-white text-[11px] font-medium leading-snug shadow-lg pointer-events-none text-left"
+            className="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 z-40 w-52 px-2.5 py-2 rounded-[4px] bg-[#111116] border border-black/10 dark:border-white/15 text-white text-[11px] font-medium leading-snug shadow-lg pointer-events-none text-left"
           >
             {text}
           </m.span>
@@ -221,7 +221,7 @@ export function ModernDatePicker({
         }`}
       >
         <span className="inline-flex items-center gap-2 min-w-0">
-          <span className="text-[#c81e32] shrink-0">
+          <span className="text-[var(--accent)] shrink-0">
             <CalendarGlyph size={14} />
           </span>
           <span className="text-[12.5px] font-medium text-[var(--text-primary)] truncate tabular">
@@ -232,7 +232,7 @@ export function ModernDatePicker({
           name="expand"
           size={14}
           className={`text-[var(--text-tertiary)] shrink-0 transition-transform ${
-            open ? "rotate-180 text-[#c81e32]" : ""
+            open ? "rotate-180 text-[var(--accent)]" : ""
           }`}
         />
       </button>
@@ -251,7 +251,7 @@ export function ModernDatePicker({
                 type="button"
                 onClick={() => shiftMonth(-1)}
                 aria-label="Previous month"
-                className="w-7 h-7 rounded-full rv-glass-tile text-[var(--text-primary)] grid place-items-center cursor-pointer hover:text-[#c81e32]"
+                className="w-7 h-7 rounded-full rv-glass-tile text-[var(--text-primary)] grid place-items-center cursor-pointer hover:text-[var(--accent)]"
               >
                 <Icon name="back" size={11} />
               </button>
@@ -262,7 +262,7 @@ export function ModernDatePicker({
                 type="button"
                 onClick={() => shiftMonth(1)}
                 aria-label="Next month"
-                className="w-7 h-7 rounded-full rv-glass-tile text-[var(--text-primary)] grid place-items-center cursor-pointer hover:text-[#c81e32]"
+                className="w-7 h-7 rounded-full rv-glass-tile text-[var(--text-primary)] grid place-items-center cursor-pointer hover:text-[var(--accent)]"
               >
                 <Icon name="back" size={11} className="rotate-180" />
               </button>
@@ -293,7 +293,7 @@ export function ModernDatePicker({
                     className={`h-7 rounded-[4px] text-[11.5px] tabular transition cursor-pointer ${
                       isSelected
                         ? "bg-[#c81e32] text-white font-bold"
-                        : "text-[var(--text-primary)] font-medium hover:bg-[var(--accent-soft)] hover:text-[#c81e32]"
+                        : "text-[var(--text-primary)] font-medium hover:bg-[var(--accent-soft)] hover:text-[var(--accent)]"
                     }`}
                   >
                     {day}
@@ -312,7 +312,7 @@ export function ModernDatePicker({
                   key={preset.label}
                   type="button"
                   onClick={() => applyQuickOffset(preset.offset)}
-                  className="flex-1 h-7 rounded-[4px] rv-glass-tile border border-[var(--border-subtle)] text-[10.5px] font-medium text-[var(--text-secondary)] hover:text-[#c81e32] hover:border-[#c81e32]/40 cursor-pointer"
+                  className="flex-1 h-7 rounded-[4px] rv-glass-tile border border-[var(--border-subtle)] text-[10.5px] font-medium text-[var(--text-secondary)] hover:text-[var(--accent)] hover:border-[var(--accent-border)] cursor-pointer"
                 >
                   {preset.label}
                 </button>
@@ -397,7 +397,7 @@ export function ModernTimePicker({
         }`}
       >
         <span className="inline-flex items-center gap-2 min-w-0">
-          <Icon name="clock" size={14} className="text-[#c81e32] shrink-0" />
+          <Icon name="clock" size={14} className="text-[var(--accent)] shrink-0" />
           <span className="text-[12.5px] font-medium text-[var(--text-primary)] truncate tabular">
             {format12Hour(value)}
           </span>
@@ -406,7 +406,7 @@ export function ModernTimePicker({
           name="expand"
           size={14}
           className={`text-[var(--text-tertiary)] shrink-0 transition-transform ${
-            open ? "rotate-180 text-[#c81e32]" : ""
+            open ? "rotate-180 text-[var(--accent)]" : ""
           }`}
         />
       </button>
@@ -424,7 +424,7 @@ export function ModernTimePicker({
               <span className="text-[10.5px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
                 Premiere Time (IST)
               </span>
-              <span className="text-[11px] font-bold text-[#c81e32] tabular">
+              <span className="text-[11px] font-bold text-[var(--accent)] tabular">
                 {format12Hour(value)}
               </span>
             </div>
@@ -443,7 +443,7 @@ export function ModernTimePicker({
                     className={`h-8 rounded-[4px] text-[11px] tabular transition cursor-pointer ${
                       active
                         ? "bg-[#c81e32] text-white font-bold"
-                        : "rv-glass-tile border border-[var(--border-subtle)] text-[var(--text-primary)] font-medium hover:border-[#c81e32]/45 hover:text-[#c81e32]"
+                        : "rv-glass-tile border border-[var(--border-subtle)] text-[var(--text-primary)] font-medium hover:border-[var(--accent-border)] hover:text-[var(--accent)]"
                     }`}
                   >
                     {format12Hour(slot)}

@@ -21,7 +21,7 @@ import {
 type UploadFlowState = ReturnType<typeof useVideoUploadFlow>;
 
 const ATELIER_INPUT_CLASS =
-  "w-full h-10 px-3.5 rounded-[4px] bg-[#f8fafc] dark:bg-[var(--bg-glass-tile)] border border-[var(--border-strong)] focus:border-[#c81e32] focus:shadow-[0_0_0_3px_rgba(200,30,50,0.12)] focus:outline-none text-[13px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] transition-all";
+  "w-full h-10 px-3.5 rounded-[4px] bg-[#f8fafc] dark:bg-[var(--bg-glass-tile)] border border-[var(--border-strong)] focus:border-[#c81e32] dark:focus:border-[var(--accent)] focus:shadow-[0_0_0_3px_rgba(200,30,50,0.12)] dark:focus:shadow-[0_0_0_3px_rgba(255,122,133,0.16)] focus:outline-none text-[13px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] transition-all";
 
 const ATELIER_PRIMARY_CTA_CLASS =
   "min-h-[44px] py-2.5 px-5 rounded-full bg-[#c81e32] text-white text-[13px] font-bold inline-flex items-center justify-center gap-2 cursor-pointer rv-pressable shadow-[0_8px_22px_rgba(200,30,50,0.28)] hover:bg-[#ad1729] transition-all shrink-0";
@@ -50,7 +50,7 @@ function StepSwitchRow({
         }
       }}
       className={`w-full px-3.5 py-2.5 rounded-[4px] border flex items-center justify-between gap-3 text-left transition cursor-pointer ${checked
-          ? "bg-[#fff5f6] dark:bg-[#c81e32]/10 border-[#c81e32]/40"
+          ? "bg-[#fff5f6] dark:bg-[var(--accent-soft)] border-[#c81e32]/40 dark:border-[var(--accent-border)]"
           : "bg-[#f8fafc] dark:bg-[var(--bg-glass-tile)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]"
         }`}
     >
@@ -116,7 +116,7 @@ export function UploadStepsDesktop({
       <header className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0">
-            <span className="block text-[10.5px] font-bold uppercase tracking-[0.18em] text-[#c81e32]">
+            <span className="block text-[10.5px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
               Realty Vids Atelier · Step {String(flow.activeStep).padStart(2, "0")} of 04
             </span>
             <h1 className="text-[24px] lg:text-[28px] font-bold tracking-[-0.025em] text-[var(--text-primary)] truncate mt-0.5">
@@ -138,7 +138,7 @@ export function UploadStepsDesktop({
               onClick={flow.resetUpload}
               aria-label="Discard uploaded video"
               title="Discard video"
-              className="w-9 h-9 rounded-full bg-white dark:bg-[var(--bg-elevated)] border border-[var(--border-strong)] text-[var(--text-secondary)] hover:text-[#c81e32] hover:border-[#c81e32]/50 grid place-items-center cursor-pointer transition rv-pressable shadow-[var(--shadow-xs)]"
+              className="w-9 h-9 rounded-full bg-white dark:bg-[var(--bg-elevated)] border border-[var(--border-strong)] text-[var(--text-secondary)] hover:text-[var(--accent)] hover:border-[var(--accent-border)] grid place-items-center cursor-pointer transition rv-pressable shadow-[var(--shadow-xs)]"
             >
               <Icon name="close" size={15} />
             </button>
@@ -168,7 +168,7 @@ export function UploadStepsDesktop({
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span
                     className={`w-6 h-6 rounded-full text-[11px] font-bold grid place-items-center tabular shrink-0 transition ${done
-                        ? "bg-[#10b981] text-white"
+                        ? "bg-[#0d7a3e] dark:bg-[#10b981] text-white dark:text-[#052e16]"
                         : active
                           ? "bg-[#c81e32] text-white"
                           : "bg-white dark:bg-white/10 text-[var(--text-tertiary)] border border-[var(--border-strong)]"
@@ -181,7 +181,7 @@ export function UploadStepsDesktop({
                       className={`block text-[9.5px] font-bold uppercase tracking-[0.14em] ${done
                           ? "text-[#0d7a3e] dark:text-[#34d399]"
                           : active
-                            ? "text-[#c81e32]"
+                            ? "text-[var(--accent)]"
                             : "text-[var(--text-tertiary)]"
                         }`}
                     >
@@ -208,9 +208,9 @@ export function UploadStepsDesktop({
                     if (unlocked) flow.selectStep(item.step);
                   }}
                   className={`w-7 h-7 rounded-full grid place-items-center shrink-0 transition ${active
-                      ? "bg-[#fff1f2] dark:bg-[#c81e32]/15 text-[#c81e32] border border-[#c81e32]/30 cursor-pointer"
+                      ? "bg-[#fff1f2] dark:bg-[var(--accent-soft)] text-[var(--accent)] border border-[#c81e32]/30 dark:border-[var(--accent-border)] cursor-pointer"
                       : unlocked
-                        ? "bg-white dark:bg-white/10 text-[var(--text-secondary)] border border-[var(--border-subtle)] hover:border-[#c81e32]/50 hover:text-[#c81e32] group-hover:border-[#c81e32]/40 group-hover:text-[#c81e32] cursor-pointer"
+                        ? "bg-white dark:bg-white/10 text-[var(--text-secondary)] border border-[var(--border-subtle)] hover:border-[var(--accent-border)] hover:text-[var(--accent)] group-hover:border-[var(--accent-border)] group-hover:text-[var(--accent)] cursor-pointer"
                         : "bg-transparent text-[var(--text-tertiary)]/50 border border-[var(--border-subtle)] cursor-not-allowed"
                     }`}
                 >
@@ -356,8 +356,8 @@ export function UploadStepsDesktop({
                         type="button"
                         onClick={() => flow.setFormat(fmt.id)}
                         className={`relative min-w-0 p-4 rounded-[4px] border text-left transition-all cursor-pointer ${active
-                            ? "bg-[#fff5f6] dark:bg-[#c81e32]/12 border-[#c81e32]"
-                            : "bg-white dark:bg-[var(--bg-glass-tile)] border-[var(--border-subtle)] hover:border-[#c81e32]/45"
+                            ? "bg-[#fff5f6] dark:bg-[var(--accent-soft)] border-[#c81e32] dark:border-[var(--accent)]"
+                            : "bg-white dark:bg-[var(--bg-glass-tile)] border-[var(--border-subtle)] hover:border-[var(--accent-border)]"
                           }`}
                       >
                         {active && (
@@ -367,7 +367,7 @@ export function UploadStepsDesktop({
                         )}
                         <span
                           className={`w-8 h-8 rounded-[4px] grid place-items-center mb-3 ${active
-                              ? "bg-white dark:bg-white/10 text-[#c81e32] border border-[#c81e32]/20"
+                              ? "bg-white dark:bg-white/10 text-[var(--accent)] border border-[#c81e32]/20 dark:border-[var(--accent-border)]"
                               : "bg-[#f8fafc] dark:bg-white/5 text-[var(--text-secondary)] border border-[var(--border-subtle)]"
                             }`}
                         >
@@ -377,7 +377,7 @@ export function UploadStepsDesktop({
                           {fmt.label}
                         </strong>
                         <span
-                          className={`block text-[10px] font-bold uppercase tracking-wider mt-0.5 ${active ? "text-[#c81e32]" : "text-[var(--text-tertiary)]"
+                          className={`block text-[10px] font-bold uppercase tracking-wider mt-0.5 ${active ? "text-[var(--accent)]" : "text-[var(--text-tertiary)]"
                             }`}
                         >
                           {fmt.aspectLabel}
@@ -397,7 +397,7 @@ export function UploadStepsDesktop({
                         <span>Clip length</span>
                         <InfoTip text={`Trim from the end. Source runs ${formatDuration(sourceLen)}.`} />
                       </span>
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#fff1f2] dark:bg-[#c81e32]/15 text-[#c81e32] text-[11.5px] font-bold tabular">
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#fff1f2] dark:bg-[var(--accent-soft)] text-[var(--accent)] text-[11.5px] font-bold tabular">
                         {formatDuration(flow.trimEnd)}
                       </span>
                     </div>
@@ -409,7 +409,7 @@ export function UploadStepsDesktop({
                       onChange={(e) => flow.setTrimEnd(Number(e.target.value))}
                       aria-label="Clip length"
                       style={{ background: "rgba(148,163,184,0.22)" }}
-                      className="w-full h-1.5 rounded-full appearance-none accent-[#c81e32] cursor-pointer"
+                      className="w-full h-1.5 rounded-full appearance-none accent-[#c81e32] dark:accent-[#ff7a85] cursor-pointer"
                     />
                   </div>
 
@@ -419,7 +419,7 @@ export function UploadStepsDesktop({
                         <span>Cover frame</span>
                         <InfoTip text="First still shown in feeds. You can upload a custom image in Step 2." />
                       </span>
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#fff1f2] dark:bg-[#c81e32]/15 text-[#c81e32] text-[11.5px] font-bold tabular">
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#fff1f2] dark:bg-[var(--accent-soft)] text-[var(--accent)] text-[11.5px] font-bold tabular">
                         {formatDuration(flow.coverTime)}
                       </span>
                     </div>
@@ -431,7 +431,7 @@ export function UploadStepsDesktop({
                       onChange={(e) => seekCoverFrame(Number(e.target.value))}
                       aria-label="Cover frame timestamp"
                       style={{ background: "rgba(148,163,184,0.22)" }}
-                      className="w-full h-1.5 rounded-full appearance-none accent-[#c81e32] cursor-pointer"
+                      className="w-full h-1.5 rounded-full appearance-none accent-[#c81e32] dark:accent-[#ff7a85] cursor-pointer"
                     />
                   </div>
                 </div>
@@ -624,7 +624,7 @@ export function UploadStepsDesktop({
                                     flow.setCustomThumbnail("");
                                     flow.setThumbnailMode("video");
                                   }}
-                                  className="h-7 px-2.5 rounded-full text-[11px] font-medium text-[var(--text-tertiary)] hover:text-[#c81e32] cursor-pointer"
+                                  className="h-7 px-2.5 rounded-full text-[11px] font-medium text-[var(--text-tertiary)] hover:text-[var(--accent)] cursor-pointer"
                                 >
                                   Remove
                                 </button>
@@ -635,7 +635,7 @@ export function UploadStepsDesktop({
                           <button
                             type="button"
                             onClick={() => thumbInputRef.current?.click()}
-                            className="w-full py-3.5 px-4 rounded-[4px] border border-dashed border-[var(--border-strong)] hover:border-[#c81e32] bg-white dark:bg-white/[0.02] flex items-center justify-center gap-2.5 text-[12.5px] font-bold text-[var(--text-primary)] hover:text-[#c81e32] transition cursor-pointer"
+                            className="w-full py-3.5 px-4 rounded-[4px] border border-dashed border-[var(--border-strong)] hover:border-[var(--accent-border)] bg-white dark:bg-white/[0.02] flex items-center justify-center gap-2.5 text-[12.5px] font-bold text-[var(--text-primary)] hover:text-[var(--accent)] transition cursor-pointer"
                           >
                             <UploadImageGlyph size={17} />
                             <span>Upload Custom Image (JPG, PNG, WebP)</span>
@@ -664,7 +664,7 @@ export function UploadStepsDesktop({
                       value={flow.caption}
                       onChange={(e) => flow.setCaption(e.target.value)}
                       placeholder="Carpet area, views, finishes…"
-                      className="w-full p-3 rounded-[4px] bg-[#f8fafc] dark:bg-[var(--bg-glass-tile)] border border-[var(--border-strong)] focus:border-[#c81e32] focus:shadow-[0_0_0_3px_rgba(200,30,50,0.12)] focus:outline-none text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] resize-none leading-relaxed transition-all"
+                      className="w-full p-3 rounded-[4px] bg-[#f8fafc] dark:bg-[var(--bg-glass-tile)] border border-[var(--border-strong)] focus:border-[#c81e32] dark:focus:border-[var(--accent)] focus:shadow-[0_0_0_3px_rgba(200,30,50,0.12)] dark:focus:shadow-[0_0_0_3px_rgba(255,122,133,0.16)] focus:outline-none text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] resize-none leading-relaxed transition-all"
                     />
                     <div className="flex flex-wrap gap-1.5 mt-2">
                       {STUDIO_HASHTAGS.map((tag) => (
@@ -672,7 +672,7 @@ export function UploadStepsDesktop({
                           key={tag}
                           type="button"
                           onClick={() => flow.appendHashtag(tag)}
-                          className="h-6 px-2.5 rounded-full rv-glass-pill text-[11px] font-medium text-[var(--text-secondary)] hover:text-[#c81e32] hover:border-[#c81e32]/40 cursor-pointer transition"
+                          className="h-6 px-2.5 rounded-full rv-glass-pill text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--accent)] hover:border-[var(--accent-border)] cursor-pointer transition"
                         >
                           {tag}
                         </button>
@@ -710,7 +710,7 @@ export function UploadStepsDesktop({
                                 aria-label={`Remove ${ch}`}
                                 className={`h-8 pr-2.5 pl-1 rounded-r-full transition cursor-pointer grid place-items-center ${active
                                     ? "bg-[#ad1729] text-white"
-                                    : "rv-glass-pill border-l-0 text-[var(--text-tertiary)] hover:text-[#c81e32]"
+                                    : "rv-glass-pill border-l-0 text-[var(--text-tertiary)] hover:text-[var(--accent)]"
                                   }`}
                               >
                                 <Icon name="close" size={11} />
@@ -724,13 +724,13 @@ export function UploadStepsDesktop({
                         <button
                           type="button"
                           onClick={() => setAddingChannel(true)}
-                          className="h-8 px-3 rounded-full border border-dashed border-[#c81e32]/45 text-[11.5px] font-bold text-[#c81e32] hover:bg-[#fff5f6] inline-flex items-center gap-1 cursor-pointer transition"
+                          className="h-8 px-3 rounded-full border border-dashed border-[#c81e32]/45 dark:border-[var(--accent-border)] text-[11.5px] font-bold text-[var(--accent)] hover:bg-[#fff5f6] dark:hover:bg-[var(--accent-soft)] inline-flex items-center gap-1 cursor-pointer transition"
                         >
                           <Icon name="plus" size={13} />
                           <span>New</span>
                         </button>
                       ) : (
-                        <div className="inline-flex items-center gap-1 p-0.5 pl-3 rounded-full bg-white dark:bg-[var(--bg-glass-tile)] border border-[#c81e32]">
+                        <div className="inline-flex items-center gap-1 p-0.5 pl-3 rounded-full bg-white dark:bg-[var(--bg-glass-tile)] border border-[#c81e32] dark:border-[var(--accent)]">
                           <input
                             type="text"
                             autoFocus
@@ -977,8 +977,8 @@ export function UploadStepsDesktop({
                           type="button"
                           onClick={() => flow.setReleaseMode(mode.id)}
                           className={`relative p-3.5 rounded-[4px] border text-left transition-all cursor-pointer ${active
-                              ? "bg-[#fff5f6] dark:bg-[#c81e32]/12 border-[#c81e32]"
-                              : "bg-white dark:bg-[var(--bg-glass-tile)] border-[var(--border-subtle)] hover:border-[#c81e32]/45"
+                              ? "bg-[#fff5f6] dark:bg-[var(--accent-soft)] border-[#c81e32] dark:border-[var(--accent)]"
+                              : "bg-white dark:bg-[var(--bg-glass-tile)] border-[var(--border-subtle)] hover:border-[var(--accent-border)]"
                             }`}
                         >
                           {active && (
@@ -987,7 +987,7 @@ export function UploadStepsDesktop({
                             </span>
                           )}
                           <span
-                            className={`inline-block text-[9.5px] font-bold uppercase tracking-wider mb-1.5 ${active ? "text-[#c81e32]" : "text-[var(--text-tertiary)]"
+                            className={`inline-block text-[9.5px] font-bold uppercase tracking-wider mb-1.5 ${active ? "text-[var(--accent)]" : "text-[var(--text-tertiary)]"
                               }`}
                           >
                             {mode.badge}

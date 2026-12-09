@@ -30,7 +30,17 @@ export function DesktopSidebar({
 
   const rowIdleClass =
     "bg-transparent text-[var(--text-primary)] font-medium hover:bg-black/[0.05] dark:hover:bg-white/[0.08]";
-  const rowActiveClass = "text-[var(--text-primary)] font-bold";
+  const rowActiveClass = "text-[var(--accent)] font-bold";
+
+  const activePill = (
+    <m.span
+      layoutId="desktop-sidebar-pill"
+      transition={RV_SPRING}
+      className="absolute inset-0 z-0 pointer-events-none rounded-[4px] bg-[var(--accent-soft)] border border-[var(--accent-border)] overflow-hidden"
+    >
+      <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-[var(--accent)]" />
+    </m.span>
+  );
 
   return (
     <aside
@@ -87,13 +97,7 @@ export function DesktopSidebar({
                 aria-current={isActive ? "page" : undefined}
                 className={`${rowBaseClass} ${isActive ? rowActiveClass : rowIdleClass}`}
               >
-                {isActive && (
-                  <m.span
-                    layoutId="desktop-sidebar-pill"
-                    transition={RV_SPRING}
-                    className="absolute inset-0 z-0 pointer-events-none rounded-[4px] bg-black/[0.06] dark:bg-white/[0.11]"
-                  />
-                )}
+                {isActive && activePill}
                 <span className="relative z-10 inline-flex items-center justify-center shrink-0 transition-transform duration-150 group-hover/nav:scale-105">
                   <NavIcon name={item.icon} active={isActive} size={24} />
                 </span>
@@ -116,13 +120,7 @@ export function DesktopSidebar({
               currentView === "notifications" ? rowActiveClass : rowIdleClass
             }`}
           >
-            {currentView === "notifications" && (
-              <m.span
-                layoutId="desktop-sidebar-pill"
-                transition={RV_SPRING}
-                className="absolute inset-0 z-0 pointer-events-none rounded-[4px] bg-black/[0.06] dark:bg-white/[0.11]"
-              />
-            )}
+            {currentView === "notifications" && activePill}
             <span className="relative z-10 inline-flex items-center justify-center shrink-0 transition-transform duration-150 group-hover/nav:scale-105">
               <NavIcon name="notifications" active={currentView === "notifications"} size={24} />
               <span className="absolute -top-1 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#ff3040] text-white text-[10px] font-bold grid place-items-center ring-2 ring-[var(--bg-page)] tabular">
@@ -152,13 +150,7 @@ export function DesktopSidebar({
                 strokeWidth={2}
               />
             )}
-            {currentView === "lists" && (
-              <m.span
-                layoutId="desktop-sidebar-pill"
-                transition={RV_SPRING}
-                className="absolute inset-0 z-0 pointer-events-none rounded-[4px] bg-black/[0.06] dark:bg-white/[0.11]"
-              />
-            )}
+            {currentView === "lists" && activePill}
             <span className="relative z-10 inline-flex items-center justify-center shrink-0 transition-transform duration-150 group-hover/nav:scale-105">
               <NavIcon name="lists" active={currentView === "lists" || Boolean(activeJob)} size={24} />
             </span>
@@ -186,16 +178,10 @@ export function DesktopSidebar({
               currentView === "profile" ? rowActiveClass : rowIdleClass
             }`}
           >
-            {currentView === "profile" && (
-              <m.span
-                layoutId="desktop-sidebar-pill"
-                transition={RV_SPRING}
-                className="absolute inset-0 z-0 pointer-events-none rounded-[4px] bg-black/[0.06] dark:bg-white/[0.11]"
-              />
-            )}
+            {currentView === "profile" && activePill}
             <span
               className={`relative z-10 w-6 h-6 rounded-full rv-accent-fill text-white font-bold text-[10px] grid place-items-center shrink-0 transition-transform duration-150 group-hover/nav:scale-105 ${
-                currentView === "profile" ? "ring-2 ring-[var(--text-primary)] ring-offset-1 ring-offset-[var(--bg-page)]" : ""
+                currentView === "profile" ? "ring-2 ring-[var(--accent)] ring-offset-1 ring-offset-[var(--bg-page)]" : ""
               }`}
             >
               {USER_PROFILE.initials}

@@ -49,7 +49,7 @@ export function UploadFlightStage({
             initial={{ scale: 0.75, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ duration: 0.3, ease: RV_EASE }}
-            className="w-14 h-14 rounded-full bg-[#10b981] text-white grid place-items-center"
+            className="w-14 h-14 rounded-full bg-[#0d7a3e] dark:bg-[#10b981] text-white dark:text-[#052e16] grid place-items-center"
           >
             <Icon name="check" size={26} />
           </m.div>
@@ -87,8 +87,8 @@ export function UploadFlightStage({
     >
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 space-y-1">
-          <span className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-[#c81e32]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#c81e32] animate-pulse" />
+          <span className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] animate-pulse" />
             <span>Uploading</span>
           </span>
           <h2
@@ -107,7 +107,7 @@ export function UploadFlightStage({
           } font-bold tracking-[-0.03em] text-[var(--text-primary)] tabular leading-none shrink-0`}
         >
           {progress}
-          <span className="text-[16px] text-[#c81e32] ml-0.5">%</span>
+          <span className="text-[16px] text-[var(--accent)] ml-0.5">%</span>
         </span>
       </div>
 
@@ -135,7 +135,7 @@ export function UploadFlightStage({
           <button
             type="button"
             onClick={onBrowseHome}
-            className="h-9 px-4 rounded-full bg-[#f8fafc] dark:bg-white/5 border border-[var(--border-strong)] text-[12px] font-bold text-[var(--text-primary)] hover:border-[#c81e32] hover:text-[#c81e32] inline-flex items-center gap-1.5 cursor-pointer transition rv-pressable"
+            className="h-9 px-4 rounded-full bg-[#f8fafc] dark:bg-white/5 border border-[var(--border-strong)] text-[12px] font-bold text-[var(--text-primary)] hover:border-[var(--accent-border)] hover:text-[var(--accent)] inline-flex items-center gap-1.5 cursor-pointer transition rv-pressable"
           >
             <span>Continue on Home Screen</span>
             <Icon name="arrow" size={13} />

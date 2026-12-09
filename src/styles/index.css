@@ -1,5 +1,6 @@
 @import url("https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700&display=swap");
 @import "tailwindcss";
+@custom-variant dark (&:where(.rv-shell[data-theme="dark"], .rv-shell[data-theme="dark"] *, [data-theme="dark"], [data-theme="dark"] *, .dark, .dark *));
 
 :root {
   --font-sans: "Outfit", sans-serif;
