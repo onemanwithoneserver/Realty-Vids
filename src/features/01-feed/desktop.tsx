@@ -1513,7 +1513,7 @@ export function DesktopFeed({
         </div>
       </header>
 
-      <div className="max-w-[580px] mx-auto pt-4 px-4 space-y-4">
+      <div className="max-w-[580px] mx-auto pt-2 px-2 space-y-2">
         <AnimatePresence>
           {activeJob && <LiveHomeUploadCard key={activeJob.id} job={activeJob} />}
         </AnimatePresence>
