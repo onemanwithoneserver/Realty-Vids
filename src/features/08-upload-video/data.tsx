@@ -13,6 +13,12 @@ export const page = { path: "/lists", label: "Upload Video" } as const;
 
 export type UploadFormatId = "short" | "long";
 export type ReleaseModeId = "public" | "verified" | "scheduled";
+export type ThumbnailModeId = "video" | "custom";
+
+export interface VideoFrameThumb {
+  time: number;
+  url: string;
+}
 
 export const UPLOAD_FORMATS: readonly {
   id: UploadFormatId;
@@ -53,20 +59,20 @@ export const RELEASE_MODES: readonly {
   {
     id: "public",
     label: "Public Premiere",
-    badge: "Recommended",
-    hint: "Live immediately across For You, Discover & Visual Search",
+    badge: "Instant",
+    hint: "Live across feeds & search",
   },
   {
     id: "verified",
-    label: "Verified Buyers Only",
+    label: "Verified Buyers",
     badge: "Private",
-    hint: "Exclusive preview limited to RERA-verified high-intent buyers",
+    hint: "RERA-verified buyers only",
   },
   {
     id: "scheduled",
     label: "Schedule Release",
     badge: "Timed",
-    hint: "Queue your film to premiere automatically at a set date & time",
+    hint: "Auto-publish at set date & time",
   },
 ] as const;
 
@@ -183,7 +189,7 @@ export function formatCompleteAddress(addr: PropertyAddress): string {
 export function formatShortAddress(addr: PropertyAddress): string {
   const parts = [addr.locality.trim(), addr.city.trim()].filter(Boolean);
   if (parts.length > 0) return parts.join(" · ");
-  return addr.building.trim() || "Custom Location";
+  return addr.building.trim() || "Property Location";
 }
 
 export interface UploadedVideoMeta {
@@ -245,14 +251,25 @@ export function useVideoUploadFlow(onShareFeedback: (msg: string) => void) {
   const [coverTime, setCoverTime] = useState<number>(2);
   const [mutedPreview, setMutedPreview] = useState<boolean>(true);
   const [capturedPoster, setCapturedPoster] = useState<string>("");
+  const [thumbnailMode, setThumbnailMode] = useState<ThumbnailModeId>("video");
+  const [customThumbnail, setCustomThumbnail] = useState<string>("");
+  const [videoThumbnails, setVideoThumbnails] = useState<VideoFrameThumb[]>([]);
+  const frameExtractRunRef = useRef<number>(0);
 
   const [title, setTitle] = useState<string>("");
   const [caption, setCaption] = useState<string>("");
   const [customChannels, setCustomChannels] = useState<string[]>(() => loadCustomChannels());
   const [topic, setTopic] = useState<string>(STUDIO_TOPICS[0]);
 
-  const [selectedPresetId, setSelectedPresetId] = useState<string>(ADDRESS_PRESETS[0].id);
-  const [address, setAddress] = useState<PropertyAddress>({ ...ADDRESS_PRESETS[0].address });
+  const [selectedPresetId, setSelectedPresetId] = useState<string>("custom");
+  const [address, setAddress] = useState<PropertyAddress>({
+    building: "",
+    street: "",
+    locality: "",
+    city: "",
+    state: "",
+    postalCode: "",
+  });
   const [showPricePill, setShowPricePill] = useState<boolean>(true);
 
   const [releaseMode, setReleaseMode] = useState<ReleaseModeId>("public");
@@ -286,6 +303,10 @@ export function useVideoUploadFlow(onShareFeedback: (msg: string) => void) {
     }
     setFileError("");
     setCapturedPoster("");
+    setCustomThumbnail("");
+    setThumbnailMode("video");
+    setVideoThumbnails([]);
+    frameExtractRunRef.current += 1;
     setLocalDone(false);
 
     const url = URL.createObjectURL(file);
@@ -326,8 +347,71 @@ export function useVideoUploadFlow(onShareFeedback: (msg: string) => void) {
         const snap = captureVideoFramePoster(videoEl, "");
         if (snap) setCapturedPoster(snap);
       }
+
+      if (durationSec > 0 && video?.url) {
+        const runId = ++frameExtractRunRef.current;
+        const ratios = [0.12, 0.35, 0.6, 0.85];
+        const sampler = document.createElement("video");
+        sampler.muted = true;
+        sampler.playsInline = true;
+        sampler.preload = "auto";
+        sampler.src = video.url;
+
+        const captureSequence = async () => {
+          const collected: VideoFrameThumb[] = [];
+          await new Promise<void>((resolve) => {
+            if (sampler.readyState >= 1) {
+              resolve();
+              return;
+            }
+            const onReady = () => {
+              sampler.removeEventListener("loadeddata", onReady);
+              resolve();
+            };
+            sampler.addEventListener("loadeddata", onReady);
+            window.setTimeout(resolve, 1200);
+          });
+
+          for (const ratio of ratios) {
+            if (frameExtractRunRef.current !== runId) break;
+            const targetSec = Math.max(
+              0.2,
+              Math.min(durationSec - 0.2, Math.round(durationSec * ratio * 10) / 10),
+            );
+            await new Promise<void>((resolve) => {
+              let settled = false;
+              const finish = () => {
+                if (settled) return;
+                settled = true;
+                sampler.removeEventListener("seeked", finish);
+                resolve();
+              };
+              sampler.addEventListener("seeked", finish);
+              try {
+                sampler.currentTime = targetSec;
+              } catch {
+                finish();
+              }
+              window.setTimeout(finish, 900);
+            });
+            if (frameExtractRunRef.current !== runId) break;
+            const frameUrl = captureVideoFramePoster(sampler, "");
+            if (frameUrl) {
+              collected.push({ time: Math.round(targetSec), url: frameUrl });
+            }
+          }
+
+          sampler.removeAttribute("src");
+          sampler.load();
+          if (frameExtractRunRef.current === runId && collected.length > 0) {
+            setVideoThumbnails(collected);
+          }
+        };
+
+        captureSequence().catch(() => {});
+      }
     },
-    [],
+    [video?.url],
   );
 
   const updateCapturedPoster = useCallback((videoEl: HTMLVideoElement | null) => {
@@ -335,7 +419,36 @@ export function useVideoUploadFlow(onShareFeedback: (msg: string) => void) {
     if (snap) setCapturedPoster(snap);
   }, []);
 
+  const handleCustomThumbnailPick = useCallback(
+    (file: File | undefined | null) => {
+      if (!file) return;
+      if (!file.type.startsWith("image/")) {
+        onShareFeedback("Please choose a PNG, JPG, or WebP image.");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === "string") {
+          setCustomThumbnail(reader.result);
+          setThumbnailMode("custom");
+        }
+      };
+      reader.readAsDataURL(file);
+    },
+    [onShareFeedback],
+  );
+
+  const selectVideoThumbnail = useCallback(
+    (thumb: VideoFrameThumb) => {
+      setThumbnailMode("video");
+      setCoverTime(thumb.time);
+      setCapturedPoster(thumb.url);
+    },
+    [],
+  );
+
   const resetUpload = useCallback(() => {
+    frameExtractRunRef.current += 1;
     setVideo((prev) => {
       if (prev?.url && !preservedUrlsRef.current.has(prev.url)) {
         URL.revokeObjectURL(prev.url);
@@ -343,6 +456,9 @@ export function useVideoUploadFlow(onShareFeedback: (msg: string) => void) {
       return null;
     });
     setCapturedPoster("");
+    setCustomThumbnail("");
+    setThumbnailMode("video");
+    setVideoThumbnails([]);
     setFileError("");
     setUnlockedStep(0);
     setActiveStep(0);
@@ -351,17 +467,28 @@ export function useVideoUploadFlow(onShareFeedback: (msg: string) => void) {
     setLocalDone(false);
   }, []);
 
-  const advanceToStep = useCallback((nextStep: number) => {
-    const clamped = Math.max(1, Math.min(4, nextStep));
-    setUnlockedStep((prev) => Math.max(prev, clamped));
-    setActiveStep(clamped);
+  const scrollUploadTop = useCallback(() => {
+    window.scrollTo({ top: 0, behavior: "auto" });
   }, []);
+
+  const advanceToStep = useCallback(
+    (nextStep: number) => {
+      const clamped = Math.max(1, Math.min(4, nextStep));
+      setUnlockedStep((prev) => Math.max(prev, clamped));
+      setActiveStep(clamped);
+      scrollUploadTop();
+    },
+    [scrollUploadTop],
+  );
 
   const selectStep = useCallback(
     (step: number) => {
-      if (step <= unlockedStep) setActiveStep(step);
+      if (step <= unlockedStep) {
+        setActiveStep(step);
+        scrollUploadTop();
+      }
     },
-    [unlockedStep],
+    [unlockedStep, scrollUploadTop],
   );
 
   const addCustomChannel = useCallback(
@@ -431,7 +558,9 @@ export function useVideoUploadFlow(onShareFeedback: (msg: string) => void) {
       }
 
       const freshPoster =
-        captureVideoFramePoster(previewEl ?? null, "") || capturedPoster || IMAGES.tower;
+        thumbnailMode === "custom" && customThumbnail
+          ? customThumbnail
+          : capturedPoster || captureVideoFramePoster(previewEl ?? null, "") || IMAGES.tower;
       const activeMode =
         RELEASE_MODES.find((m) => m.id === releaseMode) ?? RELEASE_MODES[0];
       const finalTitle = title.trim() || cleanFileNameToTitle(video.name) || "Property Film";
@@ -465,6 +594,7 @@ export function useVideoUploadFlow(onShareFeedback: (msg: string) => void) {
           onShareFeedback(`Published "${published.title}" to Home Feed`);
         },
       );
+      scrollUploadTop();
     },
     [
       address.building,
@@ -472,15 +602,18 @@ export function useVideoUploadFlow(onShareFeedback: (msg: string) => void) {
       caption,
       capturedPoster,
       completeAddress,
+      customThumbnail,
       format,
       hideCounts,
       onShareFeedback,
       releaseMode,
       scheduleDate,
       scheduleTime,
+      scrollUploadTop,
       shortAddress,
       showPricePill,
       store.activeJob,
+      thumbnailMode,
       title,
       topic,
       trimEnd,
@@ -510,6 +643,14 @@ export function useVideoUploadFlow(onShareFeedback: (msg: string) => void) {
     setCoverTime,
     mutedPreview,
     setMutedPreview,
+    capturedPoster,
+    thumbnailMode,
+    setThumbnailMode,
+    customThumbnail,
+    setCustomThumbnail,
+    videoThumbnails,
+    handleCustomThumbnailPick,
+    selectVideoThumbnail,
     updateCapturedPoster,
     title,
     setTitle,
