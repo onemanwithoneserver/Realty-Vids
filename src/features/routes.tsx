@@ -26,8 +26,13 @@ const FEATURE_ROUTES = [
   },
   {
     folder: "17-connections",
-    label: "Connections",
+    label: "My Network",
     path: "/connections",
+  },
+  {
+    folder: "18-settings",
+    label: "Settings",
+    path: "/settings",
   },
   { folder: "routes.tsx", label: "Routes", path: "/routes" },
 ] as const;

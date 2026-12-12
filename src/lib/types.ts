@@ -21,6 +21,7 @@ export type View =
   | "expert"
   | "third-party-profile"
   | "connections"
+  | "settings"
   | "routes"
   | null;
 

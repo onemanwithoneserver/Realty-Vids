@@ -44,6 +44,7 @@ export function DesktopProfile({
   onBack,
   onEditLocation,
   onOpenConnections,
+  onOpenSettings,
   onPlayVideo,
 }: ProfilePageProps) {
   const { locationLabel, radiusKm, onShareFeedback } = useViewport();
@@ -85,7 +86,7 @@ export function DesktopProfile({
   }, [publishedFilms]);
 
   return (
-    <section className="rv-page">
+    <section className="rv-page ">
       <div className="max-w-[940px] mx-auto space-y-5">
         <DetailHeader label="PROFILE" onBack={onBack} />
 
@@ -220,16 +221,31 @@ export function DesktopProfile({
                   <button
                     type="button"
                     onClick={onOpenConnections}
-                    className="h-9 px-4 rounded-full bg-[#fff1f2] dark:bg-[var(--accent-soft)] border border-[#c81e32]/25 dark:border-[var(--accent-border)] text-[12.5px] font-bold text-[var(--accent)] hover:bg-[#ffe4e6] dark:hover:bg-[var(--accent-soft)] inline-flex items-center gap-1.5 cursor-pointer transition"
+                    className="h-9 px-4 rounded-full bg-[#c81e32] hover:bg-[#ad1729] text-white text-[12.5px] font-bold shadow-[0_6px_16px_rgba(200,30,50,0.22)] inline-flex items-center gap-1.5 cursor-pointer transition rv-pressable"
                   >
-                    <Icon name="user" size={14} />
-                    <span>Connections</span>
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                      <circle cx="9" cy="7" r="4" />
+                      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                    </svg>
+                    <span>My Network</span>
                   </button>
                 )}
                 <button
                   type="button"
                   onClick={() => profile.setEditOpen(true)}
-                  className="h-9 px-4 rounded-full bg-[#f8fafc] dark:bg-white/[0.06] border border-[var(--border-strong)] hover:border-[var(--accent-border)] text-[12.5px] font-bold text-[var(--text-primary)] hover:text-[var(--accent)] inline-flex items-center gap-1.5 cursor-pointer transition"
+                  className="h-9 px-4 rounded-full bg-white dark:bg-white/[0.08] border border-[var(--border-strong)] hover:border-[#c81e32]/45 dark:hover:border-[var(--accent-border)] text-[12.5px] font-bold text-[var(--text-primary)] hover:text-[var(--accent)] shadow-[0_1px_3px_rgba(15,23,42,0.06)] inline-flex items-center gap-1.5 cursor-pointer transition rv-pressable"
                 >
                   <svg
                     width="14"
@@ -250,12 +266,22 @@ export function DesktopProfile({
                 <div className="relative group">
                   <button
                     type="button"
-                    onClick={() => profile.setSettingsOpen(true)}
+                    onClick={() => {
+                      if (onOpenSettings) {
+                        onOpenSettings();
+                      } else {
+                        profile.setSettingsOpen(true);
+                      }
+                    }}
                     aria-label="Settings"
                     title="Settings"
-                    className="w-9 h-9 rounded-full bg-[#f8fafc] dark:bg-white/[0.06] border border-[var(--border-strong)] hover:border-[var(--accent-border)] text-[var(--text-primary)] hover:text-[var(--accent)] grid place-items-center cursor-pointer transition"
+                    className="w-9 h-9 rounded-full bg-white dark:bg-white/[0.08] border border-[var(--border-strong)] hover:border-[#c81e32]/45 dark:hover:border-[var(--accent-border)] text-[var(--text-primary)] hover:text-[var(--accent)] shadow-[0_1px_3px_rgba(15,23,42,0.06)] grid place-items-center cursor-pointer transition rv-pressable"
                   >
-                    <Icon name="settings" size={16} />
+                    <Icon
+                      name="settings"
+                      size={16}
+                      className="transition-transform duration-300 group-hover:rotate-45"
+                    />
                   </button>
                   <span
                     role="tooltip"

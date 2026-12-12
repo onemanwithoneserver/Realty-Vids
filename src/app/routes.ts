@@ -15,6 +15,7 @@ import { page as opportunity } from "../features/14-opportunity-detail/data";
 import { page as expert } from "../features/15-expert-profile/data";
 import { page as thirdPartyProfile } from "../features/16-third-party-profile/data";
 import { page as connections } from "../features/17-connections/data";
+import { page as settings } from "../features/18-settings/data";
 import { page as routes } from "../features/routes";
 import type { Section, View } from "../lib/types";
 
@@ -36,6 +37,7 @@ export const pageRoutes = [
   expert,
   thirdPartyProfile,
   connections,
+  settings,
   routes,
 ] as const;
 
@@ -51,6 +53,7 @@ export const VIEW_PATHS: Record<Exclude<View, null>, string> = {
   expert: "/expert",
   "third-party-profile": "/third-party-profile",
   connections: "/connections",
+  settings: "/settings",
   routes: "/routes",
 };
 

@@ -173,6 +173,7 @@ export interface ProfilePageProps {
   onOpenLists?: () => void;
   onOpenThirdParty?: () => void;
   onOpenConnections?: () => void;
+  onOpenSettings?: () => void;
   onPlayVideo: () => void;
   onOpenProject: () => void;
   onEnquire: () => void;

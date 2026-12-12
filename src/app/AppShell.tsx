@@ -48,6 +48,7 @@ const OpportunityDetail = lazy(() => import("../features/14-opportunity-detail")
 const ExpertProfile = lazy(() => import("../features/15-expert-profile"));
 const ThirdPartyProfile = lazy(() => import("../features/16-third-party-profile"));
 const ConnectionsPage = lazy(() => import("../features/17-connections"));
+const SettingsPage = lazy(() => import("../features/18-settings"));
 const RoutesPage = lazy(() => import("../features/routes"));
 
 function ShellLayout({
@@ -239,6 +240,7 @@ function ShellLayout({
             onOpenLists={() => setView("lists")}
             onOpenThirdParty={() => setView("third-party-profile")}
             onOpenConnections={() => setView("connections")}
+            onOpenSettings={() => setView("settings")}
             onPlayVideo={() => openVideo("project")}
             onOpenProject={() => setView("project")}
             onEnquire={() => setSheet("enquiry")}
@@ -322,6 +324,12 @@ function ShellLayout({
             onBack={() => setView("profile")}
             onOpenThirdParty={() => setView("third-party-profile")}
             onEnquire={() => setSheet("enquiry")}
+          />
+        )}
+        {view === "settings" && (
+          <SettingsPage
+            onBack={() => setView("profile")}
+            onEditLocation={() => setSheet("location")}
           />
         )}
         {view === "routes" && <RoutesPage onBack={() => setView(null)} />}

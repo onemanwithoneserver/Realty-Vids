@@ -1,0 +1,133 @@
+import { useMemo, useState } from "react";
+
+export const page = { path: "/settings", label: "Settings" } as const;
+
+export type SettingsSectionId =
+  | "edit-profile"
+  | "notifications"
+  | "privacy-blocked"
+  | "messages-enquiries"
+  | "property-preferences"
+  | "rera-verification";
+
+export interface SettingsMenuItem {
+  id: SettingsSectionId;
+  label: string;
+  subtitle: string;
+  keywords: string;
+  icon: "user" | "bell" | "lock" | "mail" | "sliders" | "verified";
+}
+
+export interface SettingsMenuGroup {
+  title: string;
+  items: readonly SettingsMenuItem[];
+}
+
+export const SETTINGS_GROUPS: readonly SettingsMenuGroup[] = [
+  {
+    title: "How you use Realty Vids",
+    items: [
+      {
+        id: "edit-profile",
+        label: "Edit Profile",
+        subtitle: "Name, handle, locality & bio",
+        keywords: "profile name handle bio locality photo",
+        icon: "user",
+      },
+      {
+        id: "notifications",
+        label: "Notifications",
+        subtitle: "RERA filings, price gaps & walkthrough drops",
+        keywords: "notifications alerts rera oc price drop quiet hours",
+        icon: "bell",
+      },
+    ],
+  },
+  {
+    title: "Who can see your activity",
+    items: [
+      {
+        id: "privacy-blocked",
+        label: "Profile Privacy & Blocked",
+        subtitle: "Account visibility, shortlists & blocked brokers",
+        keywords: "privacy private public blocked unblock shortlists locality",
+        icon: "lock",
+      },
+    ],
+  },
+  {
+    title: "How others interact with you",
+    items: [
+      {
+        id: "messages-enquiries",
+        label: "Messages & Enquiries",
+        subtitle: "Advisor proposals, comments, sharing & site visits",
+        keywords: "messages enquiries advisor comments sharing site visits",
+        icon: "mail",
+      },
+    ],
+  },
+  {
+    title: "What you see",
+    items: [
+      {
+        id: "property-preferences",
+        label: "Property & Media Preferences",
+        subtitle: "Segments, search radius, 4K playback & language",
+        keywords: "property segments primary resale villas playback 4k language captions",
+        icon: "sliders",
+      },
+    ],
+  },
+  {
+    title: "For professionals",
+    items: [
+      {
+        id: "rera-verification",
+        label: "RERA & Verification Tools",
+        subtitle: "Verified badge, RERA ID & walkthrough insights",
+        keywords: "rera verification badge advisor developer studio analytics",
+        icon: "verified",
+      },
+    ],
+  },
+] as const;
+
+export const ALL_SETTINGS_ITEMS: readonly SettingsMenuItem[] = SETTINGS_GROUPS.flatMap(
+  (group) => group.items,
+);
+
+export interface SettingsPageProps {
+  onBack: () => void;
+  onEditLocation: () => void;
+}
+
+export function useSettingsState() {
+  const [activeSection, setActiveSection] = useState<SettingsSectionId>("edit-profile");
+  const [mobileDetail, setMobileDetail] = useState<SettingsSectionId | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const filteredGroups = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return SETTINGS_GROUPS;
+    return SETTINGS_GROUPS.map((group) => ({
+      ...group,
+      items: group.items.filter(
+        (item) =>
+          item.label.toLowerCase().includes(q) ||
+          item.subtitle.toLowerCase().includes(q) ||
+          item.keywords.toLowerCase().includes(q),
+      ),
+    })).filter((group) => group.items.length > 0);
+  }, [searchQuery]);
+
+  return {
+    activeSection,
+    setActiveSection,
+    mobileDetail,
+    setMobileDetail,
+    searchQuery,
+    setSearchQuery,
+    filteredGroups,
+  };
+}
