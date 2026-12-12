@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { IMAGES } from "../../lib/assets";
 
 export const page = { path: "/profile", label: "Profile" } as const;
@@ -181,8 +181,38 @@ export interface ProfilePageProps {
 
 export function useInstagramProfile(onFeedback: (msg: string) => void) {
   const [activeTab, setActiveTab] = useState<ProfileTabId>("reels");
+  const [tabLoading, setTabLoading] = useState(false);
+  const tabTimerRef = useRef<number | null>(null);
   const [editOpen, setEditOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      if (tabTimerRef.current !== null) {
+        window.clearTimeout(tabTimerRef.current);
+      }
+    };
+  }, []);
+
+  const selectTab = useCallback(
+    (next: ProfileTabId) => {
+      if (next === activeTab) return;
+      if (tabTimerRef.current !== null) {
+        window.clearTimeout(tabTimerRef.current);
+      }
+      setActiveTab(next);
+      if (next === "reels" || next === "long") {
+        setTabLoading(true);
+        tabTimerRef.current = window.setTimeout(() => {
+          setTabLoading(false);
+          tabTimerRef.current = null;
+        }, 180);
+      } else {
+        setTabLoading(false);
+      }
+    },
+    [activeTab],
+  );
 
   const [displayName, setDisplayName] = useState("Arjun Kapoor");
   const [handle, setHandle] = useState("@arjunkapoor.realty");
@@ -271,7 +301,9 @@ export function useInstagramProfile(onFeedback: (msg: string) => void) {
 
   return {
     activeTab,
-    setActiveTab,
+    setActiveTab: selectTab,
+    tabLoading,
+    networkCount: 5,
     editOpen,
     setEditOpen,
     settingsOpen,

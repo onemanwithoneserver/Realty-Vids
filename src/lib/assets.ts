@@ -27,6 +27,13 @@ export const IMAGES = {
   discover13: publicAsset("media/discover-13.jpg"),
 } as const;
 
+export const AVATARS = {
+  rheaMehta: publicAsset("media/avatars/rhea-mehta.jpg"),
+  miraShah: publicAsset("media/avatars/mira-shah.jpg"),
+  vikramSethi: publicAsset("media/avatars/vikram-sethi.jpg"),
+  arjunKapoor: publicAsset("media/avatars/arjun-kapoor.jpg"),
+} as const;
+
 export const CITY_LANDMARK_IMAGES = {
   mumbai: publicAsset("media/cities/mumbai.jpg"),
   delhiNcr: publicAsset("media/cities/delhi-ncr.jpg"),

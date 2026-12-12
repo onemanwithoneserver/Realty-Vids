@@ -13,9 +13,112 @@ import {
   useInfiniteFeedPosts,
   useInlinePostPlayer,
   useLikedPosts,
+  type CreatorLogoKind,
   type FeedProps,
   type LinkedInVideoPost,
 } from "./data";
+
+function CompanyLogoMark({ logo, size }: { logo: CreatorLogoKind; size: number }) {
+  switch (logo) {
+    case "prime":
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 20V8L10 5V20" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" />
+          <path d="M13 20V4L20 7.5V20" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" />
+          <path d="M2.5 20H21.5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+          <path d="M7 10V11.5M7 14.5V16M16.5 9.5V11M16.5 14V15.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+        </svg>
+      );
+    case "verification":
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 3L19.5 6.2V11.6C19.5 16.4 16.3 20.1 12 21.5C7.7 20.1 4.5 16.4 4.5 11.6V6.2L12 3Z" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" />
+          <path d="M8.8 12.2L11 14.4L15.4 9.8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    case "ardete":
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M5 19.5V11.5C5 7.6 8.1 4.5 12 4.5C15.9 4.5 19 7.6 19 11.5V19.5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+          <path d="M8.5 19.5V12C8.5 10.1 10.1 8.5 12 8.5C13.9 8.5 15.5 10.1 15.5 12V19.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M3.5 19.5H20.5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+        </svg>
+      );
+    case "coastal":
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4.5 12.5L12 5.5L19.5 12.5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M7.5 10.5V15.5H16.5V10.5" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+          <path d="M3.5 18.5C5.5 17.3 7.5 17.3 9.5 18.5C11.5 19.7 13.5 19.7 15.5 18.5C17.2 17.5 18.9 17.4 20.5 18.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+        </svg>
+      );
+    case "atlas":
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="8" stroke="currentColor" strokeWidth="1.8" />
+          <ellipse cx="12" cy="12" rx="3.8" ry="8" stroke="currentColor" strokeWidth="1.7" />
+          <path d="M4.5 12H19.5" stroke="currentColor" strokeWidth="1.7" />
+        </svg>
+      );
+    case "realtyvids":
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="4" y="4.5" width="16" height="15" rx="3.5" stroke="currentColor" strokeWidth="1.9" />
+          <path d="M10 9.2L15.6 12L10 14.8V9.2Z" fill="currentColor" />
+        </svg>
+      );
+  }
+}
+
+function CreatorAvatar({
+  post,
+  size = "md",
+  onDark = false,
+}: {
+  post: LinkedInVideoPost;
+  size?: "sm" | "md";
+  onDark?: boolean;
+}) {
+  const dim = size === "sm" ? "w-8 h-8 text-[12px]" : "w-9 h-9 text-[13px]";
+  const logoSize = size === "sm" ? 16 : 18;
+  const ringClass = onDark ? "ring-1 ring-white/40" : "ring-1 ring-black/10 dark:ring-white/15";
+
+  if (post.avatarImage) {
+    return (
+      <span
+        style={{ backgroundColor: post.avatarTone }}
+        className={`${dim} rounded-full overflow-hidden shrink-0 ${ringClass} shadow-xs`}
+      >
+        <img
+          src={post.avatarImage}
+          alt={post.creator}
+          loading="lazy"
+          className="w-full h-full object-cover object-top"
+        />
+      </span>
+    );
+  }
+
+  if (post.avatarLogo) {
+    return (
+      <span
+        style={{ backgroundColor: post.avatarTone }}
+        className={`${dim} rounded-full text-white grid place-items-center shrink-0 ${ringClass} shadow-xs`}
+      >
+        <CompanyLogoMark logo={post.avatarLogo} size={logoSize} />
+      </span>
+    );
+  }
+
+  return (
+    <span
+      style={{ backgroundColor: post.avatarTone }}
+      className={`${dim} rounded-full text-white font-bold grid place-items-center shrink-0 ${ringClass} shadow-xs`}
+    >
+      {post.creatorInitials}
+    </span>
+  );
+}
 
 export function FeedPostCard({
   post,
@@ -27,6 +130,7 @@ export function FeedPostCard({
   saved,
   toggle,
   onProject,
+  onOpenProfile,
   compact = false,
 }: {
   post: LinkedInVideoPost;
@@ -39,6 +143,7 @@ export function FeedPostCard({
   toggle: (id: string) => void;
   onVideo: FeedProps["onVideo"];
   onProject: () => void;
+  onOpenProfile?: () => void;
   compact?: boolean;
 }) {
   const { onShareFeedback } = useViewport();
@@ -103,24 +208,28 @@ export function FeedPostCard({
           compact ? "px-3 py-2" : "px-3.5 py-2.5"
         } flex items-center justify-between gap-2.5`}
       >
-        <div className="flex items-center gap-2 min-w-0">
-          <div
-            style={{ backgroundImage: post.avatarTone }}
-            className={`${
-              compact ? "w-8 h-8 text-[12px]" : "w-9 h-9 text-[13px]"
-            } rounded-full text-white font-bold grid place-items-center shrink-0 shadow-xs`}
-          >
-            {post.creatorInitials}
-          </div>
+        <button
+          type="button"
+          onClick={onOpenProfile}
+          className="group/creator flex items-center gap-2.5 min-w-0 text-left bg-transparent border-0 p-0 cursor-pointer"
+        >
+          <CreatorAvatar post={post} size={compact ? "sm" : "md"} />
           <div className="min-w-0 leading-tight">
             <div
               className={`flex items-center gap-1.5 flex-wrap ${
                 compact ? "text-[12px]" : "text-[13px]"
               }`}
             >
-              <strong className="font-bold text-[var(--text-primary)] truncate">
+              <strong className="font-bold text-[var(--text-primary)] group-hover/creator:text-[var(--accent)] truncate transition-colors">
                 {post.creator}
               </strong>
+              {post.verified && (
+                <Icon
+                  name="verified"
+                  size={compact ? 12 : 13}
+                  className="text-[#0d7a3e] dark:text-[#34d399] shrink-0"
+                />
+              )}
               <span className="text-[var(--text-tertiary)] font-normal">{post.actionLabel}</span>
             </div>
             <div className="flex items-center gap-1.5 mt-0.5">
@@ -132,7 +241,7 @@ export function FeedPostCard({
               )}
             </div>
           </div>
-        </div>
+        </button>
 
         <div className="relative shrink-0" ref={menuRef}>
           <button
@@ -577,6 +686,8 @@ export function FeedReelsSlider({
   saved,
   toggle,
   onProject,
+  onOpenThirdParty,
+  onOpenOwnProfile,
   onClose,
   ctaLabel = "View Project",
 }: {
@@ -587,6 +698,8 @@ export function FeedReelsSlider({
   saved: Set<string>;
   toggle: (id: string) => void;
   onProject: () => void;
+  onOpenThirdParty?: () => void;
+  onOpenOwnProfile?: () => void;
   onClose: () => void;
   ctaLabel?: string;
 }) {
@@ -1009,16 +1122,15 @@ export function FeedReelsSlider({
                 type="button"
                 onClick={() => {
                   onClose();
-                  onProject();
+                  if (post.isUserUpload) {
+                    (onOpenOwnProfile ?? onProject)();
+                  } else {
+                    (onOpenThirdParty ?? onProject)();
+                  }
                 }}
                 className="inline-flex items-center gap-2 bg-transparent border-0 p-0 text-left cursor-pointer max-w-full"
               >
-                <span
-                  style={{ backgroundImage: post.avatarTone }}
-                  className="w-8 h-8 rounded-full text-white font-bold text-[12px] grid place-items-center shrink-0 ring-1 ring-white/40"
-                >
-                  {post.creatorInitials}
-                </span>
+                <CreatorAvatar post={post} size="sm" onDark />
                 <span className="flex items-center gap-1.5 min-w-0">
                   <strong className="text-[13px] font-bold text-white truncate">
                     {post.creator}
@@ -1146,16 +1258,15 @@ export function FeedReelsSlider({
               type="button"
               onClick={() => {
                 onClose();
-                onProject();
+                if (post.isUserUpload) {
+                  (onOpenOwnProfile ?? onProject)();
+                } else {
+                  (onOpenThirdParty ?? onProject)();
+                }
               }}
               className="inline-flex items-center gap-2.5 bg-transparent border-0 p-0 text-left cursor-pointer group/creator"
             >
-              <span
-                style={{ backgroundImage: post.avatarTone }}
-                className="w-9 h-9 rounded-full text-white font-bold text-[13px] grid place-items-center shrink-0 ring-1 ring-white/30"
-              >
-                {post.creatorInitials}
-              </span>
+              <CreatorAvatar post={post} size="md" onDark />
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
                   <strong className="text-[14px] font-bold text-white group-hover/creator:text-[#fda4af] transition-colors truncate">
@@ -1376,6 +1487,8 @@ export function DesktopFeed({
   onProject,
   onCreateFeed,
   onLocation,
+  onOpenThirdParty,
+  onOpenOwnProfile,
 }: FeedProps) {
   const { locationLabel } = useViewport();
   const { activeJob, publishedFilms } = useUploadStore();
@@ -1531,6 +1644,7 @@ export function DesktopFeed({
             toggle={toggle}
             onVideo={onVideo}
             onProject={onProject}
+            onOpenProfile={post.isUserUpload ? onOpenOwnProfile : onOpenThirdParty}
           />
         ))}
 
@@ -1559,6 +1673,8 @@ export function DesktopFeed({
           saved={saved}
           toggle={toggle}
           onProject={onProject}
+          onOpenThirdParty={onOpenThirdParty}
+          onOpenOwnProfile={onOpenOwnProfile}
           onClose={() => setSliderIndex(null)}
         />
       )}

@@ -1,4 +1,4 @@
-import { m } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { IMAGES } from "../../lib/assets";
 import { useViewport } from "../../lib/viewport";
 import { DetailHeader, Icon, PlayButton, RV_EASE } from "../../components/common";
@@ -17,7 +17,6 @@ import {
 
 export function DesktopThirdPartyProfile({
   onBack,
-  onOpenConnections,
   onPlayVideo,
   onEnquire,
 }: ThirdPartyProfileProps) {
@@ -42,8 +41,12 @@ export function DesktopThirdPartyProfile({
           <div className="px-6 pb-6">
             <div className="flex flex-wrap items-end justify-between gap-4 -mt-14 lg:-mt-16 relative z-10">
               <div className="relative shrink-0">
-                <div className="w-28 h-28 lg:w-32 lg:h-32 rounded-full border-4 border-white dark:border-[#1a1d2c] bg-[#c81e32] text-white font-bold text-[34px] grid place-items-center shadow-[0_10px_28px_rgba(15,23,42,0.18)] select-none">
-                  {THIRD_PARTY_MEMBER.initials}
+                <div className="w-28 h-28 lg:w-32 lg:h-32 rounded-full border-4 border-white dark:border-[#1a1d2c] bg-[#0f766e] text-white font-bold text-[34px] grid place-items-center shadow-[0_10px_28px_rgba(15,23,42,0.18)] overflow-hidden select-none">
+                  <img
+                    src={THIRD_PARTY_MEMBER.avatarImage}
+                    alt={THIRD_PARTY_MEMBER.name}
+                    className="w-full h-full object-cover object-top"
+                  />
                 </div>
                 <span
                   title={THIRD_PARTY_MEMBER.badge}
@@ -92,12 +95,20 @@ export function DesktopThirdPartyProfile({
                       </button>
                     )}
 
-                    {profile.connectionStatus === "connected" && (
-                      <span className="h-9 px-4 rounded-full bg-[#ecfdf5] dark:bg-[#10b981]/15 border border-[#0d7a3e]/30 dark:border-[#10b981]/35 text-[12.5px] font-bold text-[#0d7a3e] dark:text-[#34d399] inline-flex items-center gap-1.5">
-                        <Icon name="check" size={14} />
-                        <span>Connected</span>
-                      </span>
-                    )}
+                    <AnimatePresence>
+                      {profile.connectionStatus === "connected" && profile.showConnectedBadge && (
+                        <m.span
+                          initial={{ opacity: 0, scale: 0.94 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0, scale: 0.94 }}
+                          transition={{ duration: 0.2, ease: RV_EASE }}
+                          className="h-9 px-4 rounded-full bg-[#ecfdf5] dark:bg-[#10b981]/15 border border-[#0d7a3e]/30 dark:border-[#10b981]/35 text-[12.5px] font-bold text-[#0d7a3e] dark:text-[#34d399] inline-flex items-center gap-1.5"
+                        >
+                          <Icon name="check" size={14} />
+                          <span>Connected</span>
+                        </m.span>
+                      )}
+                    </AnimatePresence>
 
                     <button
                       type="button"
@@ -194,17 +205,6 @@ export function DesktopThirdPartyProfile({
                 <span className="h-7 px-3 rounded-full bg-[#f8fafc] dark:bg-white/[0.05] border border-[var(--border-subtle)] text-[11.5px] font-medium text-[var(--text-secondary)] inline-flex items-center">
                   {THIRD_PARTY_MEMBER.specialty}
                 </span>
-                {onOpenConnections && (
-                  <button
-                    type="button"
-                    onClick={onOpenConnections}
-                    className="h-7 px-3 rounded-full bg-[#fff1f2] dark:bg-[var(--accent-soft)] border border-[#c81e32]/25 dark:border-[var(--accent-border)] text-[11.5px] font-bold text-[var(--accent)] hover:bg-[#ffe4e6] dark:hover:bg-[var(--accent-soft)] inline-flex items-center gap-1.5 cursor-pointer transition"
-                  >
-                    <Icon name="user" size={12} />
-                    <span>Connections</span>
-                    <Icon name="arrow" size={11} />
-                  </button>
-                )}
               </div>
             </div>
           </div>

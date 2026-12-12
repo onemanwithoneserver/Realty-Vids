@@ -1,4 +1,4 @@
-import { m } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { IMAGES } from "../../lib/assets";
 import { useViewport } from "../../lib/viewport";
 import { DetailHeader, Icon, RV_EASE } from "../../components/common";
@@ -17,7 +17,6 @@ import {
 
 export function MobileThirdPartyProfile({
   onBack,
-  onOpenConnections,
   onPlayVideo,
   onEnquire,
 }: ThirdPartyProfileProps) {
@@ -43,8 +42,12 @@ export function MobileThirdPartyProfile({
         <div className="px-4 pb-4 space-y-3">
           <div className="flex items-end justify-between gap-3 -mt-10 relative z-10">
             <div className="relative shrink-0">
-              <div className="w-20 h-20 rounded-full border-[3px] border-white dark:border-[#1a1d2c] bg-[#c81e32] text-white font-bold text-[24px] grid place-items-center shadow-md">
-                {THIRD_PARTY_MEMBER.initials}
+              <div className="w-20 h-20 rounded-full border-[3px] border-white dark:border-[#1a1d2c] bg-[#0f766e] text-white font-bold text-[24px] grid place-items-center shadow-md overflow-hidden">
+                <img
+                  src={THIRD_PARTY_MEMBER.avatarImage}
+                  alt={THIRD_PARTY_MEMBER.name}
+                  className="w-full h-full object-cover object-top"
+                />
               </div>
               <span className="absolute bottom-0 right-0 w-6 h-6 rounded-full bg-white border border-[#e2e8f0] grid place-items-center shadow-xs">
                 <Icon name="verified" size={14} className="text-[#0d7a3e]" />
@@ -89,12 +92,20 @@ export function MobileThirdPartyProfile({
                     </button>
                   )}
 
-                  {profile.connectionStatus === "connected" && (
-                    <span className="h-8 px-3 rounded-full bg-[#ecfdf5] dark:bg-[#10b981]/15 border border-[#0d7a3e]/30 text-[11.5px] font-bold text-[#0d7a3e] dark:text-[#34d399] inline-flex items-center gap-1">
-                      <Icon name="check" size={12} />
-                      <span>Connected</span>
-                    </span>
-                  )}
+                  <AnimatePresence>
+                    {profile.connectionStatus === "connected" && profile.showConnectedBadge && (
+                      <m.span
+                        initial={{ opacity: 0, scale: 0.94 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.94 }}
+                        transition={{ duration: 0.2, ease: RV_EASE }}
+                        className="h-8 px-3 rounded-full bg-[#ecfdf5] dark:bg-[#10b981]/15 border border-[#0d7a3e]/30 text-[11.5px] font-bold text-[#0d7a3e] dark:text-[#34d399] inline-flex items-center gap-1"
+                      >
+                        <Icon name="check" size={12} />
+                        <span>Connected</span>
+                      </m.span>
+                    )}
+                  </AnimatePresence>
 
                   <button
                     type="button"
@@ -190,16 +201,6 @@ export function MobileThirdPartyProfile({
                 <Icon name="pin" size={10} className="text-[var(--accent)]" />
                 <span>{THIRD_PARTY_MEMBER.location}</span>
               </span>
-              {onOpenConnections && (
-                <button
-                  type="button"
-                  onClick={onOpenConnections}
-                  className="h-6 px-2.5 rounded-full bg-[#fff1f2] dark:bg-[var(--accent-soft)] border border-[#c81e32]/25 dark:border-[var(--accent-border)] text-[10.5px] font-bold text-[var(--accent)] inline-flex items-center gap-1"
-                >
-                  <span>Connections</span>
-                  <Icon name="arrow" size={10} />
-                </button>
-              )}
             </div>
           </div>
         </div>

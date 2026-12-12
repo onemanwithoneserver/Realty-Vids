@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import type { FeedbackOptions } from "../../lib/viewport";
 
 export const page = { path: "/connections", label: "My Network" } as const;
 
@@ -54,7 +55,9 @@ export interface ConnectionsPageProps {
   onEnquire?: () => void;
 }
 
-export function useConnectionsDirectory(onFeedback?: (msg: string) => void) {
+export function useConnectionsDirectory(
+  onFeedback?: (msg: string, options?: FeedbackOptions) => void,
+) {
   const [search, setSearch] = useState<string>("");
   const [connectedIds, setConnectedIds] = useState<Set<string>>(
     () => new Set(CONNECTED_PEOPLE.map((person) => person.id)),
@@ -74,7 +77,7 @@ export function useConnectionsDirectory(onFeedback?: (msg: string) => void) {
         onFeedback?.(`Disconnected from ${person.name}`);
       } else {
         next.add(person.id);
-        onFeedback?.(`Connected with ${person.name}`);
+        onFeedback?.(`Connected with ${person.name}`, { durationMs: 5000 });
       }
       return next;
     });

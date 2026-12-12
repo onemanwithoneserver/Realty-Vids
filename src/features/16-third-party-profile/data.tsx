@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { IMAGES } from "../../lib/assets";
+import { AVATARS, IMAGES } from "../../lib/assets";
+import type { FeedbackOptions } from "../../lib/viewport";
 
 export const page = { path: "/third-party-profile", label: "3rd Party Profile" } as const;
 
@@ -118,6 +119,7 @@ export const THIRD_PARTY_CERTIFICATIONS = [
 export const THIRD_PARTY_MEMBER = {
   name: "Rhea Mehta",
   initials: "RM",
+  avatarImage: AVATARS.rheaMehta,
   handle: "@rheamehta.econ",
   badge: "Verified Advisor",
   headline: "Lead Property Economist · Registered comps, RERA audits & coastal villa advisory.",
@@ -131,16 +133,18 @@ export const THIRD_PARTY_MEMBER = {
 
 export interface ThirdPartyProfileProps {
   onBack: () => void;
-  onOpenConnections?: () => void;
   onPlayVideo: () => void;
   onEnquire: () => void;
 }
 
 export type ConnectionStatus = "none" | "requested" | "connected";
 
-export function useThirdPartyProfile(onFeedback: (msg: string) => void) {
+export function useThirdPartyProfile(
+  onFeedback: (msg: string, options?: FeedbackOptions) => void,
+) {
   const [activeTab, setActiveTab] = useState<ThirdPartyTabId>("reels");
   const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>("none");
+  const [showConnectedBadge, setShowConnectedBadge] = useState(false);
   const [blocked, setBlocked] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
 
@@ -148,10 +152,21 @@ export function useThirdPartyProfile(onFeedback: (msg: string) => void) {
     if (connectionStatus !== "requested" || blocked) return;
     const timer = window.setTimeout(() => {
       setConnectionStatus("connected");
-      onFeedback(`${THIRD_PARTY_MEMBER.name} accepted your connection request`);
+      setShowConnectedBadge(true);
+      onFeedback(`${THIRD_PARTY_MEMBER.name} accepted your connection request`, {
+        durationMs: 5000,
+      });
     }, 2200);
     return () => window.clearTimeout(timer);
   }, [blocked, connectionStatus, onFeedback]);
+
+  useEffect(() => {
+    if (!showConnectedBadge) return;
+    const timer = window.setTimeout(() => {
+      setShowConnectedBadge(false);
+    }, 5000);
+    return () => window.clearTimeout(timer);
+  }, [showConnectedBadge]);
 
   const handleConnectAction = () => {
     if (blocked) return;
@@ -168,6 +183,7 @@ export function useThirdPartyProfile(onFeedback: (msg: string) => void) {
 
   const disconnect = () => {
     setConnectionStatus("none");
+    setShowConnectedBadge(false);
     setMoreOpen(false);
     onFeedback(`Removed connection with ${THIRD_PARTY_MEMBER.name}`);
   };
@@ -177,6 +193,7 @@ export function useThirdPartyProfile(onFeedback: (msg: string) => void) {
       const next = !prev;
       if (next) {
         setConnectionStatus("none");
+        setShowConnectedBadge(false);
       }
       setMoreOpen(false);
       onFeedback(
@@ -190,6 +207,7 @@ export function useThirdPartyProfile(onFeedback: (msg: string) => void) {
     activeTab,
     setActiveTab,
     connectionStatus,
+    showConnectedBadge,
     blocked,
     moreOpen,
     setMoreOpen,

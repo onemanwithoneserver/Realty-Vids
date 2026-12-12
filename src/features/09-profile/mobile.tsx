@@ -1,5 +1,5 @@
 import { useMemo, useRef } from "react";
-import { AnimatePresence, m } from "framer-motion";
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import {
   dismissPublishStatus,
   undoPublishedFilm,
@@ -13,6 +13,12 @@ import { ProfileAboutSection } from "./06-about";
 import { ProfileSettingsModal } from "./07-settings";
 import { ProfileTabIcon } from "./08-tab-icon";
 import { EditProfileModal } from "./09-edit-profile";
+import {
+  AnimatedCounter,
+  MagneticButton,
+  ProfileMediaSkeleton,
+  TiltCard,
+} from "./10-motion-primitives";
 import {
   PROFILE_LONG_VIDEOS,
   PROFILE_REELS,
@@ -46,6 +52,7 @@ export function MobileProfile({
   onOpenSettings,
   onPlayVideo,
 }: ProfilePageProps) {
+  const reduceMotion = useReducedMotion();
   const { locationLabel, radiusKm, onShareFeedback } = useViewport();
   const { publishedFilms, recentPublishedId } = useUploadStore();
   const profile = useInstagramProfile(onShareFeedback);
@@ -115,10 +122,10 @@ export function MobileProfile({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.22, ease: RV_EASE }}
-            className="mx-4 mt-3 bg-white dark:bg-[var(--bg-elevated)] rounded-[4px] border border-[#0d7a3e]/30 dark:border-[#10b981]/35 p-3 flex items-center justify-between gap-2.5"
+            className="mx-4 mt-3 bg-white dark:bg-[#1a1f30] rounded-[8px] border border-[#0d7a3e]/30 dark:border-[#10b981]/35 p-3 flex items-center justify-between gap-2.5"
           >
             <div className="flex items-center gap-2.5 min-w-0">
-              <span className="w-8 h-8 rounded-full bg-white border border-[#0d7a3e]/25 text-[#0d7a3e] grid place-items-center shrink-0">
+              <span className="w-8 h-8 rounded-full bg-white dark:bg-[#141724] border border-[#0d7a3e]/25 text-[#0d7a3e] dark:text-[#34d399] grid place-items-center shrink-0">
                 <Icon name="check" size={14} />
               </span>
               <div className="min-w-0">
@@ -158,32 +165,48 @@ export function MobileProfile({
       </AnimatePresence>
 
       <article className="bg-white dark:bg-[var(--bg-elevated)] border-b border-[var(--border-subtle)] overflow-hidden">
-        <div className="relative h-24 w-full overflow-hidden bg-[#141926]">
+        <div
+          aria-hidden="true"
+          style={{
+            background:
+              "linear-gradient(90deg, #c81e32 0%, #e11d48 50%, rgba(200,30,50,0.2) 100%)",
+          }}
+          className="h-[2px] w-full"
+        />
+
+        <div className="relative h-28 w-full overflow-hidden bg-[#111522]">
           <img
             src={profile.coverImage}
             alt="Profile background cover"
-            className="w-full h-full object-cover opacity-90"
+            className="w-full h-full object-cover opacity-92"
           />
-          <div className="absolute inset-0 bg-[#0d1220]/25" />
+          <div
+            aria-hidden="true"
+            style={{
+              background:
+                "linear-gradient(180deg, rgba(11,15,25,0.08) 0%, rgba(11,15,25,0.52) 100%)",
+            }}
+            className="absolute inset-0"
+          />
           <button
             type="button"
             onClick={() => coverInputRef.current?.click()}
             aria-label="Upload background cover"
-            className="absolute top-2.5 right-2.5 h-7 px-2.5 rounded-full bg-white text-[#111116] inline-flex items-center gap-1 text-[10.5px] font-bold shadow-sm"
+            className="absolute top-2.5 right-2.5 h-7 px-2.5 rounded-full bg-white/90 dark:bg-[#141724]/85 backdrop-blur-md border border-white/60 dark:border-white/15 text-[#111116] dark:text-white inline-flex items-center gap-1 text-[10.5px] font-bold shadow-sm"
           >
             <MobileCameraSvg size={11} />
             <span>Cover</span>
           </button>
         </div>
 
-        <div className="px-4 pb-4 space-y-3">
-          <div className="flex items-end justify-between gap-3 -mt-10 relative z-10">
+        <div className="px-4 pb-4 space-y-3.5">
+          <div className="flex items-end justify-between gap-2.5 -mt-10 relative z-10">
             <div className="relative shrink-0">
               <button
                 type="button"
                 onClick={() => profile.setPhotoSourceOpen(true)}
                 aria-label="Open camera or upload profile photo"
-                className="w-20 h-20 rounded-full border-[3px] border-white dark:border-[#1a1d2c] bg-[#c81e32] text-white font-bold text-[24px] grid place-items-center shadow-md overflow-hidden"
+                className="w-20 h-20 rounded-full border-[3px] border-white dark:border-[#141724] ring-1 ring-black/10 dark:ring-white/15 bg-[#c81e32] text-white font-bold text-[24px] grid place-items-center shadow-[0_10px_24px_-6px_rgba(15,23,42,0.3)] overflow-hidden"
               >
                 {profile.avatarImage ? (
                   <img
@@ -197,7 +220,7 @@ export function MobileProfile({
               </button>
               <span
                 aria-label="Verified profile"
-                className="pointer-events-none absolute bottom-0 right-0 w-6 h-6 rounded-full bg-white dark:bg-[#1a1d2c] border border-[var(--border-subtle)] text-[#0d7a3e] dark:text-[#34d399] grid place-items-center shadow-xs"
+                className="pointer-events-none absolute bottom-0 right-0 w-6 h-6 rounded-full bg-white dark:bg-[#1a1f30] border border-[var(--border-subtle)] text-[#0d7a3e] dark:text-[#34d399] grid place-items-center shadow-xs"
               >
                 <Icon name="verified" size={14} />
               </span>
@@ -205,10 +228,9 @@ export function MobileProfile({
 
             <div className="flex items-center gap-1.5 flex-wrap justify-end">
               {onOpenConnections && (
-                <button
-                  type="button"
+                <MagneticButton
                   onClick={onOpenConnections}
-                  className="h-8 px-3 rounded-full bg-[#c81e32] hover:bg-[#ad1729] text-white text-[11px] font-bold shadow-[0_4px_12px_rgba(200,30,50,0.22)] inline-flex items-center gap-1.5 rv-pressable"
+                  className="h-8 px-3 rounded-full bg-[#c81e32] text-white text-[11px] font-bold shadow-[0_6px_14px_-3px_rgba(200,30,50,0.36)] inline-flex items-center gap-1.5"
                 >
                   <svg
                     width="12"
@@ -227,12 +249,12 @@ export function MobileProfile({
                     <path d="M16 3.13a4 4 0 0 1 0 7.75" />
                   </svg>
                   <span>My Network</span>
-                </button>
+                </MagneticButton>
               )}
-              <button
-                type="button"
+
+              <MagneticButton
                 onClick={() => profile.setEditOpen(true)}
-                className="h-8 px-3 rounded-full bg-white dark:bg-white/[0.08] border border-[var(--border-strong)] text-[11px] font-bold text-[var(--text-primary)] shadow-[0_1px_2px_rgba(15,23,42,0.06)] inline-flex items-center gap-1.5 rv-pressable"
+                className="h-8 px-3 rounded-full bg-white dark:bg-white/[0.08] border border-[var(--border-strong)] text-[11px] font-bold text-[var(--text-primary)] shadow-[0_1px_4px_rgba(15,23,42,0.06)] inline-flex items-center gap-1.5"
               >
                 <svg
                   width="11"
@@ -249,10 +271,10 @@ export function MobileProfile({
                   <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" />
                 </svg>
                 <span>Edit Profile</span>
-              </button>
+              </MagneticButton>
+
               <div className="relative group">
-                <button
-                  type="button"
+                <MagneticButton
                   onClick={() => {
                     if (onOpenSettings) {
                       onOpenSettings();
@@ -260,12 +282,12 @@ export function MobileProfile({
                       profile.setSettingsOpen(true);
                     }
                   }}
-                  aria-label="Settings"
+                  ariaLabel="Settings"
                   title="Settings"
-                  className="w-8 h-8 rounded-full bg-white dark:bg-white/[0.08] border border-[var(--border-strong)] text-[var(--text-primary)] shadow-[0_1px_2px_rgba(15,23,42,0.06)] grid place-items-center rv-pressable"
+                  className="w-8 h-8 rounded-full bg-white dark:bg-white/[0.08] border border-[var(--border-strong)] text-[var(--text-primary)] shadow-[0_1px_4px_rgba(15,23,42,0.06)] grid place-items-center"
                 >
                   <Icon name="settings" size={14} />
-                </button>
+                </MagneticButton>
                 <span
                   role="tooltip"
                   className="pointer-events-none absolute top-full right-0 mt-1.5 px-2 py-0.5 rounded-[4px] bg-[#111116] dark:bg-white text-white dark:text-[#111116] text-[10px] font-bold whitespace-nowrap opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition shadow-sm z-20"
@@ -276,32 +298,81 @@ export function MobileProfile({
             </div>
           </div>
 
-          <div className="space-y-2.5">
+          <div className="space-y-3">
             <div className="space-y-1">
               <span className="inline-block px-2 py-0.5 rounded-full bg-[#f8fafc] dark:bg-white/[0.06] border border-[var(--border-subtle)] text-[10.5px] font-medium text-[var(--text-secondary)]">
                 {profile.handle}
               </span>
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <h1 className="text-[18px] font-bold text-[var(--text-primary)]">
-                  {profile.displayName}
-                </h1>
-              </div>
+              <h1 className="text-[20px] font-bold tracking-[-0.025em] text-[var(--text-primary)] leading-tight">
+                {profile.displayName}
+              </h1>
             </div>
-            <p className="border-l-2 border-[#c81e32] dark:border-[var(--accent)] pl-2.5 text-[12.5px] font-medium text-[var(--text-secondary)] leading-snug">
+
+            <p className="border-l-2 border-[#c81e32] dark:border-[var(--accent)] pl-3 text-[12.5px] font-medium text-[var(--text-secondary)] leading-relaxed">
               {profile.bio}
             </p>
-            <div className="pt-2.5 border-t border-[var(--border-subtle)] flex flex-wrap items-center gap-1.5">
-              <span className="h-6 px-2.5 rounded-full bg-[#f8fafc] dark:bg-white/[0.05] border border-[var(--border-subtle)] text-[10.5px] font-medium text-[var(--text-primary)] inline-flex items-center gap-1">
-                <Icon name="pin" size={10} className="text-[var(--accent)]" />
+
+            <div className="pt-2.5 border-t border-[var(--border-subtle)] space-y-2.5">
+              <button
+                type="button"
+                onClick={onEditLocation}
+                className="h-7 px-2.5 rounded-full bg-[#f8fafc] dark:bg-white/[0.05] border border-[var(--border-subtle)] text-[11px] font-medium text-[var(--text-primary)] inline-flex items-center gap-1"
+              >
+                <Icon name="pin" size={11} className="text-[var(--accent)]" />
                 <span>{displayedLocation}</span>
-              </span>
+              </button>
+
+              <div className="grid grid-cols-3 gap-2">
+                <button
+                  type="button"
+                  onClick={() => profile.setActiveTab("reels")}
+                  className="p-2 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] text-center"
+                >
+                  <AnimatedCounter
+                    value={shortReels.length}
+                    className="block text-[14px] font-bold text-[var(--text-primary)]"
+                  />
+                  <span className="block text-[10px] font-medium text-[var(--text-secondary)]">
+                    Short Reels
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => profile.setActiveTab("long")}
+                  className="p-2 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] text-center"
+                >
+                  <AnimatedCounter
+                    value={longVideos.length}
+                    className="block text-[14px] font-bold text-[var(--text-primary)]"
+                  />
+                  <span className="block text-[10px] font-medium text-[var(--text-secondary)]">
+                    Video Tours
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={onOpenConnections}
+                  className="p-2 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] text-center"
+                >
+                  <AnimatedCounter
+                    value={profile.networkCount}
+                    className="block text-[14px] font-bold text-[var(--accent)]"
+                  />
+                  <span className="block text-[10px] font-medium text-[var(--text-secondary)]">
+                    Network
+                  </span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
       </article>
 
       <div className="bg-white dark:bg-[var(--bg-elevated)] overflow-hidden">
-        <div className="grid grid-cols-3 border-b border-[var(--border-subtle)]" role="tablist">
+        <div
+          className="grid grid-cols-3 border-b border-[var(--border-subtle)] bg-[#f8fafc]/40 dark:bg-white/[0.02]"
+          role="tablist"
+        >
           {PROFILE_TABS.map((tab) => {
             const active = profile.activeTab === tab.id;
             return (
@@ -311,7 +382,7 @@ export function MobileProfile({
                 role="tab"
                 aria-selected={active}
                 onClick={() => profile.setActiveTab(tab.id)}
-                className={`relative py-3 flex items-center justify-center gap-1.5 text-[11.5px] font-bold transition ${
+                className={`relative py-3.5 flex items-center justify-center gap-1.5 text-[11.5px] font-bold transition ${
                   active ? "text-[var(--accent)]" : "text-[var(--text-secondary)]"
                 }`}
               >
@@ -334,85 +405,136 @@ export function MobileProfile({
           })}
         </div>
 
-        <div className="p-2.5">
-          {profile.activeTab === "reels" && (
-            <div className="grid grid-cols-3 gap-1.5">
-              {shortReels.map((reel) => (
-                <article
-                  key={reel.id}
-                  onClick={onPlayVideo}
-                  className="relative aspect-[9/16] rounded-[4px] overflow-hidden bg-black cursor-pointer"
-                >
-                  <img src={reel.image} alt={reel.title} className="w-full h-full object-cover" />
-                  <div className="absolute inset-0 bg-black/25" />
-                  {reel.uploaded && (
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        const removed = undoPublishedFilm(reel.id);
-                        if (removed) {
-                          onShareFeedback(`Upload undone for "${removed.title}"`);
-                        }
-                      }}
-                      className="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full bg-white text-[#c81e32] text-[9.5px] font-bold shadow-sm"
-                    >
-                      Undo
-                    </button>
-                  )}
-                  <div className="absolute inset-x-0 bottom-0 px-2 py-1.5 bg-black/60 flex items-center justify-between gap-1">
-                    <span className="text-[10px] font-bold text-white truncate">{reel.title}</span>
+        <div className="p-3">
+          <AnimatePresence mode="wait">
+            {profile.tabLoading && (profile.activeTab === "reels" || profile.activeTab === "long") ? (
+              <m.div
+                key={`mobile-skeleton-${profile.activeTab}`}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.14 }}
+              >
+                <ProfileMediaSkeleton variant={profile.activeTab} />
+              </m.div>
+            ) : (
+              <m.div
+                key={`mobile-${profile.activeTab}`}
+                initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduceMotion ? undefined : { opacity: 0, y: -4 }}
+                transition={{ duration: 0.2, ease: RV_EASE }}
+              >
+                {profile.activeTab === "reels" && (
+                  <div className="grid grid-cols-3 gap-2">
+                    {shortReels.map((reel) => (
+                      <TiltCard
+                        key={reel.id}
+                        onClick={onPlayVideo}
+                        className="relative aspect-[9/16] rounded-[8px] overflow-hidden bg-[#0e111a] border border-black/10 dark:border-white/10 cursor-pointer"
+                      >
+                        <img
+                          src={reel.image}
+                          alt={reel.title}
+                          loading="lazy"
+                          className="w-full h-full object-cover"
+                        />
+                        <div
+                          aria-hidden="true"
+                          style={{
+                            background:
+                              "linear-gradient(180deg, rgba(0,0,0,0.06) 0%, rgba(0,0,0,0.75) 100%)",
+                          }}
+                          className="absolute inset-0"
+                        />
+                        {reel.uploaded && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              const removed = undoPublishedFilm(reel.id);
+                              if (removed) {
+                                onShareFeedback(`Upload undone for "${removed.title}"`);
+                              }
+                            }}
+                            className="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full bg-white text-[#c81e32] text-[9.5px] font-bold shadow-sm"
+                          >
+                            Undo
+                          </button>
+                        )}
+                        <div className="absolute inset-x-0 bottom-0 px-2 py-1.5 flex items-center justify-between gap-1">
+                          <span className="text-[10px] font-bold text-white truncate">
+                            {reel.title}
+                          </span>
+                        </div>
+                      </TiltCard>
+                    ))}
                   </div>
-                </article>
-              ))}
-            </div>
-          )}
+                )}
 
-          {profile.activeTab === "long" && (
-            <div className="space-y-2">
-              {longVideos.map((vid) => (
-                <article
-                  key={vid.id}
-                  onClick={onPlayVideo}
-                  className="relative aspect-video rounded-[4px] overflow-hidden bg-black cursor-pointer"
-                >
-                  <img src={vid.image} alt={vid.title} className="w-full h-full object-cover" />
-                  <div className="absolute inset-0 bg-black/25" />
-                  {vid.uploaded && (
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        const removed = undoPublishedFilm(vid.id);
-                        if (removed) {
-                          onShareFeedback(`Upload undone for "${removed.title}"`);
-                        }
-                      }}
-                      className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-white text-[#c81e32] text-[9.5px] font-bold shadow-sm"
-                    >
-                      Undo
-                    </button>
-                  )}
-                  <div className="absolute inset-x-0 bottom-0 px-2.5 py-1.5 bg-black/60 flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-bold text-white truncate">{vid.title}</span>
-                    <span className="text-[10px] font-bold text-white/85 tabular shrink-0">
-                      {vid.duration}
-                    </span>
+                {profile.activeTab === "long" && (
+                  <div className="space-y-2.5">
+                    {longVideos.map((vid) => (
+                      <TiltCard
+                        key={vid.id}
+                        onClick={onPlayVideo}
+                        className="relative aspect-video rounded-[8px] overflow-hidden bg-[#0e111a] border border-black/10 dark:border-white/10 cursor-pointer"
+                      >
+                        <img
+                          src={vid.image}
+                          alt={vid.title}
+                          loading="lazy"
+                          className="w-full h-full object-cover"
+                        />
+                        <div
+                          aria-hidden="true"
+                          style={{
+                            background:
+                              "linear-gradient(180deg, rgba(0,0,0,0.06) 0%, rgba(0,0,0,0.78) 100%)",
+                          }}
+                          className="absolute inset-0"
+                        />
+                        {vid.uploaded && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              const removed = undoPublishedFilm(vid.id);
+                              if (removed) {
+                                onShareFeedback(`Upload undone for "${removed.title}"`);
+                              }
+                            }}
+                            className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-white text-[#c81e32] text-[9.5px] font-bold shadow-sm"
+                          >
+                            Undo
+                          </button>
+                        )}
+                        <div className="absolute inset-x-0 bottom-0 px-3 py-2 flex items-center justify-between gap-2">
+                          <span className="text-[11.5px] font-bold text-white truncate">
+                            {vid.title}
+                          </span>
+                          <span className="px-1.5 py-0.5 rounded-[4px] bg-black/50 text-[10px] font-bold text-white/90 tabular shrink-0">
+                            {vid.duration}
+                          </span>
+                        </div>
+                      </TiltCard>
+                    ))}
                   </div>
-                </article>
-              ))}
-            </div>
-          )}
+                )}
 
-          {profile.activeTab === "about" && (
-            <ProfileAboutSection
-              bio={profile.bio}
-              displayedLocation={displayedLocation}
-              onEditBio={() => profile.setEditOpen(true)}
-              onEditLocation={onEditLocation}
-              onPlayVideo={onPlayVideo}
-            />
-          )}
+                {profile.activeTab === "about" && (
+                  <ProfileAboutSection
+                    bio={profile.bio}
+                    displayedLocation={displayedLocation}
+                    onEditBio={() => profile.setEditOpen(true)}
+                    onEditLocation={onEditLocation}
+                    onPlayVideo={onPlayVideo}
+                    onFeedback={onShareFeedback}
+                  />
+                )}
+              </m.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
 

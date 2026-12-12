@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { IMAGES, VIDEOS } from "../../lib/assets";
+import { AVATARS, IMAGES, VIDEOS } from "../../lib/assets";
 import { buildVerticalPool } from "../../lib/feed-utils";
 import type { PublishedUserFilm } from "../../lib/upload-store";
 import { discoverVideoRails } from "../02-across-the-india/data";
@@ -64,11 +64,21 @@ export function deleteFeedTab(tabName: string): string[] {
   return next;
 }
 
+export type CreatorLogoKind =
+  | "prime"
+  | "verification"
+  | "ardete"
+  | "coastal"
+  | "atlas"
+  | "realtyvids";
+
 export interface LinkedInVideoPost {
   id: string;
   creator: string;
   creatorInitials: string;
   avatarTone: string;
+  avatarImage?: string;
+  avatarLogo?: CreatorLogoKind;
   actionLabel: string;
   postedAgo: string;
   verified: boolean;
@@ -94,6 +104,7 @@ export function mapPublishedFilmsToFeedPosts(
     creator: "Arjun Kapoor",
     creatorInitials: "AK",
     avatarTone: "#c81e32",
+    avatarImage: AVATARS.arjunKapoor,
     actionLabel: "published a property film",
     postedAgo: film.createdAt,
     verified: true,
@@ -117,7 +128,8 @@ export const LINKEDIN_VIDEO_POSTS: readonly LinkedInVideoPost[] = [
     id: "feed-post-01",
     creator: "Prime Infra",
     creatorInitials: "P",
-    avatarTone: "#7c3aed",
+    avatarTone: "#1e3a8a",
+    avatarLogo: "prime",
     actionLabel: "posted a video",
     postedAgo: "5h ago",
     verified: true,
@@ -137,7 +149,8 @@ export const LINKEDIN_VIDEO_POSTS: readonly LinkedInVideoPost[] = [
     id: "feed-post-02",
     creator: "Rhea Mehta",
     creatorInitials: "R",
-    avatarTone: "#6d28d9",
+    avatarTone: "#0f766e",
+    avatarImage: AVATARS.rheaMehta,
     actionLabel: "shared a podcast",
     postedAgo: "3 days ago",
     verified: true,
@@ -157,7 +170,8 @@ export const LINKEDIN_VIDEO_POSTS: readonly LinkedInVideoPost[] = [
     id: "feed-post-03",
     creator: "Mira Shah",
     creatorInitials: "M",
-    avatarTone: "#e11d48",
+    avatarTone: "#be123c",
+    avatarImage: AVATARS.miraShah,
     actionLabel: "posted a video",
     postedAgo: "8h ago",
     verified: true,
@@ -177,7 +191,8 @@ export const LINKEDIN_VIDEO_POSTS: readonly LinkedInVideoPost[] = [
     id: "feed-post-04",
     creator: "Verification Desk",
     creatorInitials: "V",
-    avatarTone: "#059669",
+    avatarTone: "#047857",
+    avatarLogo: "verification",
     actionLabel: "shared a walkthrough",
     postedAgo: "1 day ago",
     verified: true,
@@ -198,6 +213,7 @@ export const LINKEDIN_VIDEO_POSTS: readonly LinkedInVideoPost[] = [
     creator: "Studio Ardete",
     creatorInitials: "S",
     avatarTone: "#2563eb",
+    avatarLogo: "ardete",
     actionLabel: "posted a video",
     postedAgo: "2 days ago",
     verified: true,
@@ -217,7 +233,8 @@ export const LINKEDIN_VIDEO_POSTS: readonly LinkedInVideoPost[] = [
     id: "feed-post-06",
     creator: "Vikram Sethi",
     creatorInitials: "V",
-    avatarTone: "#d97706",
+    avatarTone: "#b45309",
+    avatarImage: AVATARS.vikramSethi,
     actionLabel: "shared a briefing",
     postedAgo: "4 days ago",
     verified: true,
@@ -237,7 +254,8 @@ export const LINKEDIN_VIDEO_POSTS: readonly LinkedInVideoPost[] = [
     id: "feed-post-07",
     creator: "Coastal Estates",
     creatorInitials: "C",
-    avatarTone: "#0ea5e9",
+    avatarTone: "#0284c7",
+    avatarLogo: "coastal",
     actionLabel: "posted a tour",
     postedAgo: "5 days ago",
     verified: true,
@@ -257,7 +275,8 @@ export const LINKEDIN_VIDEO_POSTS: readonly LinkedInVideoPost[] = [
     id: "feed-post-08",
     creator: "Corridor Atlas",
     creatorInitials: "A",
-    avatarTone: "#10b981",
+    avatarTone: "#4338ca",
+    avatarLogo: "atlas",
     actionLabel: "shared an analysis",
     postedAgo: "6 days ago",
     verified: true,
@@ -277,7 +296,8 @@ export const LINKEDIN_VIDEO_POSTS: readonly LinkedInVideoPost[] = [
     id: "feed-post-09",
     creator: "Design Desk",
     creatorInitials: "D",
-    avatarTone: "#ec4899",
+    avatarTone: "#9333ea",
+    avatarImage: IMAGES.lounge,
     actionLabel: "posted a reel",
     postedAgo: "1 week ago",
     verified: true,
@@ -297,7 +317,8 @@ export const LINKEDIN_VIDEO_POSTS: readonly LinkedInVideoPost[] = [
     id: "feed-post-10",
     creator: "Bengaluru Desk",
     creatorInitials: "B",
-    avatarTone: "#6366f1",
+    avatarTone: "#334155",
+    avatarLogo: "realtyvids",
     actionLabel: "posted a walkthrough",
     postedAgo: "1 week ago",
     verified: true,
@@ -605,5 +626,7 @@ export interface FeedProps {
   onProject: () => void;
   onCreateFeed: () => void;
   onLocation?: () => void;
+  onOpenThirdParty?: () => void;
+  onOpenOwnProfile?: () => void;
   previewPaused: boolean;
 }

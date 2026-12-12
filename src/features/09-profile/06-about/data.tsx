@@ -4,4 +4,5 @@ export interface ProfileAboutSectionProps {
   onEditBio: () => void;
   onEditLocation: () => void;
   onPlayVideo: () => void;
+  onFeedback?: (msg: string) => void;
 }

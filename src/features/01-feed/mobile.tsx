@@ -18,7 +18,15 @@ import {
   ManageFeedTabsDialog,
 } from "./desktop";
 
-export function MobileFeed({ saved, toggle, onVideo, onProject, onCreateFeed }: FeedProps) {
+export function MobileFeed({
+  saved,
+  toggle,
+  onVideo,
+  onProject,
+  onCreateFeed,
+  onOpenThirdParty,
+  onOpenOwnProfile,
+}: FeedProps) {
   const { activeJob, publishedFilms } = useUploadStore();
   const [tabs, setTabs] = useState<string[]>(() => loadFeedTabs());
   const [feed, setFeed] = useState<string>("All");
@@ -158,6 +166,7 @@ export function MobileFeed({ saved, toggle, onVideo, onProject, onCreateFeed }: 
             toggle={toggle}
             onVideo={onVideo}
             onProject={onProject}
+            onOpenProfile={post.isUserUpload ? onOpenOwnProfile : onOpenThirdParty}
             compact
           />
         ))}
@@ -187,6 +196,8 @@ export function MobileFeed({ saved, toggle, onVideo, onProject, onCreateFeed }: 
           saved={saved}
           toggle={toggle}
           onProject={onProject}
+          onOpenThirdParty={onOpenThirdParty}
+          onOpenOwnProfile={onOpenOwnProfile}
           onClose={() => setSliderIndex(null)}
         />
       )}

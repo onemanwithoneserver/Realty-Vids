@@ -73,6 +73,7 @@ function ShellLayout({
     location.pathname.replace(/^\/(?:light|dark)\/(?:desktop|mobile)(?=\/|$)/, "") || "/feed";
   const routeSection = routePath.slice(1);
   const previousSection = (location.state as { active?: unknown } | null)?.active;
+  const fromView = (location.state as { fromView?: View } | null)?.fromView;
   const active: Section = isSection(routeSection)
     ? routeSection
     : isSection(previousSection)
@@ -98,6 +99,15 @@ function ShellLayout({
         return;
       }
       navigate(`/${theme}/${viewMode}${VIEW_PATHS[destination]}`, { state: { active } });
+    },
+    [active, navigate, theme, viewMode],
+  );
+
+  const openThirdParty = useCallback(
+    (origin: View) => {
+      navigate(`/${theme}/${viewMode}${VIEW_PATHS["third-party-profile"]}`, {
+        state: { active, fromView: origin },
+      });
     },
     [active, navigate, theme, viewMode],
   );
@@ -313,8 +323,7 @@ function ShellLayout({
         )}
         {view === "third-party-profile" && (
           <ThirdPartyProfile
-            onBack={() => setView("profile")}
-            onOpenConnections={() => setView("connections")}
+            onBack={() => setView(fromView === undefined ? "profile" : fromView)}
             onPlayVideo={() => openVideo("education")}
             onEnquire={() => setSheet("enquiry")}
           />
@@ -341,6 +350,8 @@ function ShellLayout({
             onProject={() => setView("project")}
             onLocation={() => setSheet("location")}
             onCreateFeed={() => setSheet("feed")}
+            onOpenThirdParty={() => openThirdParty(null)}
+            onOpenOwnProfile={() => setView("profile")}
             previewPaused={Boolean(inlineVideo)}
           />
         )}
