@@ -22,7 +22,12 @@ import type {
   View,
   ViewMode,
 } from "../lib/types";
-import { ViewportProvider, useViewport } from "../lib/viewport";
+import {
+  ViewportProvider,
+  useViewport,
+  type FeedbackAction,
+  type FeedbackOptions,
+} from "../lib/viewport";
 import { isSection, pageRoutes, PATH_VIEWS, VIEW_PATHS } from "./routes";
 
 import VideoFeedHome from "../features/01-feed";
@@ -41,6 +46,8 @@ const ProjectDetail = lazy(() => import("../features/12-project-detail"));
 const PropertyDetail = lazy(() => import("../features/13-property-detail"));
 const OpportunityDetail = lazy(() => import("../features/14-opportunity-detail"));
 const ExpertProfile = lazy(() => import("../features/15-expert-profile"));
+const ThirdPartyProfile = lazy(() => import("../features/16-third-party-profile"));
+const ConnectionsPage = lazy(() => import("../features/17-connections"));
 const RoutesPage = lazy(() => import("../features/routes"));
 
 function ShellLayout({
@@ -221,6 +228,7 @@ function ShellLayout({
             onCreate={() => setSheet("list")}
             onProject={() => setView("project")}
             onVideo={() => openVideo("project")}
+            onPublished={() => setView("profile")}
           />
         )}
         {view === "profile" && (
@@ -229,6 +237,8 @@ function ShellLayout({
             onBack={() => setView(null)}
             onEditLocation={() => setSheet("location")}
             onOpenLists={() => setView("lists")}
+            onOpenThirdParty={() => setView("third-party-profile")}
+            onOpenConnections={() => setView("connections")}
             onPlayVideo={() => openVideo("project")}
             onOpenProject={() => setView("project")}
             onEnquire={() => setSheet("enquiry")}
@@ -297,6 +307,21 @@ function ShellLayout({
             onBack={() => setView(null)}
             onVideo={() => openVideo("education")}
             onConsult={() => setSheet("enquiry")}
+          />
+        )}
+        {view === "third-party-profile" && (
+          <ThirdPartyProfile
+            onBack={() => setView("profile")}
+            onOpenConnections={() => setView("connections")}
+            onPlayVideo={() => openVideo("education")}
+            onEnquire={() => setSheet("enquiry")}
+          />
+        )}
+        {view === "connections" && (
+          <ConnectionsPage
+            onBack={() => setView("profile")}
+            onOpenThirdParty={() => setView("third-party-profile")}
+            onEnquire={() => setSheet("enquiry")}
           />
         )}
         {view === "routes" && <RoutesPage onBack={() => setView(null)} />}
@@ -436,18 +461,31 @@ function ShellLayout({
   );
 }
 
+interface ToastState {
+  message: string;
+  action?: FeedbackAction;
+}
+
 export default function AppShell({ theme, viewMode }: { theme: AppTheme; viewMode: ViewMode }) {
   const [headerVisible, setHeaderVisible] = useState(true);
   const [locationLabel, setLocationLabel] = useState("Mumbai");
   const [radiusKm, setRadiusKm] = useState(25);
-  const [toast, setToast] = useState("");
+  const [toast, setToast] = useState<ToastState | null>(null);
   const toastTimerRef = useRef<number | undefined>(undefined);
 
-  const showToast = useCallback((message: string) => {
-    setToast(message);
+  const showToast = useCallback((message: string, options?: FeedbackOptions) => {
+    setToast({ message, action: options?.action });
     if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = window.setTimeout(() => setToast(""), 3200);
+    const duration = options?.durationMs ?? (options?.action ? 7000 : 3200);
+    toastTimerRef.current = window.setTimeout(() => setToast(null), duration);
   }, []);
+
+  const handleToastAction = useCallback(() => {
+    const fn = toast?.action?.onAction;
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    setToast(null);
+    fn?.();
+  }, [toast]);
 
   return (
     <LazyMotion features={domAnimation}>
@@ -465,6 +503,7 @@ export default function AppShell({ theme, viewMode }: { theme: AppTheme; viewMod
           headerVisible={headerVisible}
           setHeaderVisible={setHeaderVisible}
           toast={toast}
+          onToastAction={handleToastAction}
           onLocationApplied={(city, radius) => {
             setLocationLabel(city);
             setRadiusKm(radius);
@@ -481,13 +520,15 @@ function ShellOuter({
   headerVisible,
   setHeaderVisible,
   toast,
+  onToastAction,
   onLocationApplied,
 }: {
   theme: AppTheme;
   viewMode: ViewMode;
   headerVisible: boolean;
   setHeaderVisible: React.Dispatch<React.SetStateAction<boolean>>;
-  toast: string;
+  toast: ToastState | null;
+  onToastAction: () => void;
   onLocationApplied: (city: string, radius: number) => void;
 }) {
   const { isPreviewFrame } = useViewport();
@@ -518,15 +559,41 @@ function ShellOuter({
       <AnimatePresence>
         {toast && (
           <m.div
+            key={toast.message}
             initial={{ opacity: 0, y: 20, scale: 0.94 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.95 }}
             transition={{ type: "spring", stiffness: 460, damping: 32 }}
             role="status"
-            className="fixed bottom-24 lg:bottom-7 left-1/2 -translate-x-1/2 z-[150] px-5 py-3 rounded-full bg-[#12141e]/82 backdrop-blur-2xl text-white border border-white/22 shadow-[0_18px_48px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.22)] inline-flex items-center gap-2.5 text-[13px] font-medium whitespace-nowrap max-w-[92vw]"
+            className="fixed bottom-24 lg:bottom-7 left-1/2 -translate-x-1/2 z-[150] pl-4 pr-3 py-2.5 rounded-full bg-[#12141e]/88 backdrop-blur-2xl text-white border border-white/22 shadow-[0_18px_48px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.22)] inline-flex items-center gap-3 text-[13px] font-medium whitespace-nowrap max-w-[92vw]"
           >
-            <Icon name="checkCircle" size={19} className="text-[#34d661] shrink-0" />
-            <span className="truncate">{toast}</span>
+            <span className="w-5 h-5 rounded-full bg-white text-[#0d7a3e] grid place-items-center shrink-0">
+              <Icon name="check" size={12} />
+            </span>
+            <span className="truncate pr-1">{toast.message}</span>
+            {toast.action && (
+              <button
+                type="button"
+                onClick={onToastAction}
+                className="h-7 px-3 rounded-full bg-white text-[#c81e32] hover:bg-[#fff5f6] text-[11.5px] font-bold inline-flex items-center gap-1 cursor-pointer transition shrink-0"
+              >
+                <svg
+                  width="11"
+                  height="11"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M3 7v6h6" />
+                  <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" />
+                </svg>
+                <span>{toast.action.label}</span>
+              </button>
+            )}
           </m.div>
         )}
       </AnimatePresence>

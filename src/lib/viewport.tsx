@@ -1,6 +1,16 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { AppTheme, ViewMode } from "./types";
 
+export interface FeedbackAction {
+  label: string;
+  onAction: () => void;
+}
+
+export interface FeedbackOptions {
+  action?: FeedbackAction;
+  durationMs?: number;
+}
+
 interface ViewportContextValue {
   viewMode: ViewMode;
   theme: AppTheme;
@@ -9,7 +19,7 @@ interface ViewportContextValue {
   headerVisible: boolean;
   locationLabel: string;
   radiusKm: number;
-  onShareFeedback: (message: string) => void;
+  onShareFeedback: (message: string, options?: FeedbackOptions) => void;
 }
 
 const ViewportContext = createContext<ViewportContextValue>({
@@ -37,7 +47,7 @@ export function ViewportProvider({
   headerVisible: boolean;
   locationLabel: string;
   radiusKm: number;
-  onShareFeedback: (message: string) => void;
+  onShareFeedback: (message: string, options?: FeedbackOptions) => void;
   children: ReactNode;
 }) {
   const [narrowScreen, setNarrowScreen] = useState(() =>

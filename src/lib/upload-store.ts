@@ -41,6 +41,7 @@ export interface ActiveUploadJob {
 interface UploadStoreSnapshot {
   activeJob: ActiveUploadJob | null;
   publishedFilms: readonly PublishedUserFilm[];
+  recentPublishedId: string | null;
 }
 
 export const UPLOAD_DURATION_MS = 10_000;
@@ -48,6 +49,7 @@ export const UPLOAD_DURATION_MS = 10_000;
 let snapshot: UploadStoreSnapshot = {
   activeJob: null,
   publishedFilms: [],
+  recentPublishedId: null,
 };
 
 const listeners = new Set<() => void>();
@@ -94,6 +96,27 @@ export function captureVideoFramePoster(
   } catch {
     return fallback;
   }
+}
+
+export function undoPublishedFilm(id: string): PublishedUserFilm | null {
+  const removed = snapshot.publishedFilms.find((film) => film.id === id) ?? null;
+  if (!removed) return null;
+  snapshot = {
+    ...snapshot,
+    publishedFilms: snapshot.publishedFilms.filter((film) => film.id !== id),
+    recentPublishedId: snapshot.recentPublishedId === id ? null : snapshot.recentPublishedId,
+  };
+  emit();
+  return removed;
+}
+
+export function dismissPublishStatus() {
+  if (!snapshot.recentPublishedId) return;
+  snapshot = {
+    ...snapshot,
+    recentPublishedId: null,
+  };
+  emit();
 }
 
 export function startGlobalFilmUpload(
@@ -186,10 +209,11 @@ export function startGlobalFilmUpload(
       snapshot = {
         activeJob: null,
         publishedFilms: [published, ...snapshot.publishedFilms],
+        recentPublishedId: published.id,
       };
       emit();
       onFinished?.(published);
-    }, 1050);
+    }, 260);
   };
 
   activeRaf = window.requestAnimationFrame(tick);

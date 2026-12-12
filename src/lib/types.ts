@@ -19,6 +19,8 @@ export type View =
   | "property"
   | "opportunity"
   | "expert"
+  | "third-party-profile"
+  | "connections"
   | "routes"
   | null;
 

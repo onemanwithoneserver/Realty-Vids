@@ -19,6 +19,16 @@ const FEATURE_ROUTES = [
   { folder: "13-property-detail", label: "Property Detail", path: "/property" },
   { folder: "14-opportunity-detail", label: "Opportunity Detail", path: "/opportunity" },
   { folder: "15-expert-profile", label: "Expert Profile", path: "/expert" },
+  {
+    folder: "16-third-party-profile",
+    label: "3rd Party Profile",
+    path: "/third-party-profile",
+  },
+  {
+    folder: "17-connections",
+    label: "Connections",
+    path: "/connections",
+  },
   { folder: "routes.tsx", label: "Routes", path: "/routes" },
 ] as const;
 

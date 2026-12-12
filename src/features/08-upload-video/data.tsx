@@ -3,9 +3,11 @@ import { IMAGES } from "../../lib/assets";
 import {
   captureVideoFramePoster,
   startGlobalFilmUpload,
+  undoPublishedFilm,
   UPLOAD_DURATION_MS,
   useUploadStore,
 } from "../../lib/upload-store";
+import type { FeedbackOptions } from "../../lib/viewport";
 import { saveCustomFeedTab } from "../01-feed/data";
 import type { IconName } from "../../components/common/data";
 
@@ -236,15 +238,29 @@ function loadCustomChannels(): string[] {
   return [];
 }
 
-export function useVideoUploadFlow(onShareFeedback: (msg: string) => void) {
+export function useVideoUploadFlow(
+  onShareFeedback: (msg: string, options?: FeedbackOptions) => void,
+  onPublished?: () => void,
+) {
   const store = useUploadStore();
   const [video, setVideo] = useState<UploadedVideoMeta | null>(null);
   const [fileError, setFileError] = useState<string>("");
 
   const preservedUrlsRef = useRef<Set<string>>(new Set());
+  const mountedRef = useRef<boolean>(true);
+  const onPublishedRef = useRef(onPublished);
+  onPublishedRef.current = onPublished;
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   const [unlockedStep, setUnlockedStep] = useState<number>(0);
   const [activeStep, setActiveStep] = useState<number>(0);
+  const [stepDirection, setStepDirection] = useState<1 | -1>(1);
 
   const [format, setFormat] = useState<UploadFormatId>("short");
   const [trimEnd, setTrimEnd] = useState<number>(45);
@@ -462,6 +478,7 @@ export function useVideoUploadFlow(onShareFeedback: (msg: string) => void) {
     setFileError("");
     setUnlockedStep(0);
     setActiveStep(0);
+    setStepDirection(1);
     setTitle("");
     setCaption("");
     setLocalDone(false);
@@ -474,21 +491,25 @@ export function useVideoUploadFlow(onShareFeedback: (msg: string) => void) {
   const advanceToStep = useCallback(
     (nextStep: number) => {
       const clamped = Math.max(1, Math.min(4, nextStep));
+      setStepDirection(clamped >= activeStep ? 1 : -1);
       setUnlockedStep((prev) => Math.max(prev, clamped));
       setActiveStep(clamped);
       scrollUploadTop();
     },
-    [scrollUploadTop],
+    [activeStep, scrollUploadTop],
   );
 
   const selectStep = useCallback(
     (step: number) => {
       if (step <= unlockedStep) {
+        if (step !== activeStep) {
+          setStepDirection(step >= activeStep ? 1 : -1);
+        }
         setActiveStep(step);
         scrollUploadTop();
       }
     },
-    [unlockedStep, scrollUploadTop],
+    [activeStep, unlockedStep, scrollUploadTop],
   );
 
   const addCustomChannel = useCallback(
@@ -590,8 +611,22 @@ export function useVideoUploadFlow(onShareFeedback: (msg: string) => void) {
           fileSizeLabel: formatFileSize(video.sizeBytes),
         },
         (published) => {
-          setLocalDone(true);
-          onShareFeedback(`Published "${published.title}" to Home Feed`);
+          onShareFeedback(`Published "${published.title}" to Profile & Home Feed`, {
+            durationMs: 7000,
+            action: {
+              label: "Undo",
+              onAction: () => {
+                const removed = undoPublishedFilm(published.id);
+                if (removed) {
+                  onShareFeedback(`Upload undone for "${removed.title}"`);
+                }
+              },
+            },
+          });
+          if (mountedRef.current) {
+            setLocalDone(true);
+            onPublishedRef.current?.();
+          }
         },
       );
       scrollUploadTop();
@@ -634,6 +669,7 @@ export function useVideoUploadFlow(onShareFeedback: (msg: string) => void) {
     fileError,
     unlockedStep,
     activeStep,
+    stepDirection,
     format,
     setFormat,
     trimEnd,
@@ -702,4 +738,5 @@ export interface SavedListsProps {
   onCreate: () => void;
   onProject: () => void;
   onVideo: () => void;
+  onPublished?: () => void;
 }

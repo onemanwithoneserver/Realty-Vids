@@ -1,710 +1,442 @@
-import { useMemo } from "react";
-import { m } from "framer-motion";
-import { useUploadStore } from "../../lib/upload-store";
-import { useViewport } from "../../lib/viewport";
-import { Icon, RV_SPRING } from "../../components/common";
+import { useMemo, useRef } from "react";
+import { AnimatePresence, m } from "framer-motion";
 import {
-  BUYING_INTENT_OPTIONS,
-  DIGEST_CADENCE_OPTIONS,
-  PROFILE_HIGHLIGHTS,
+  dismissPublishStatus,
+  undoPublishedFilm,
+  useUploadStore,
+} from "../../lib/upload-store";
+import { useViewport } from "../../lib/viewport";
+import { Icon, RV_EASE } from "../../components/common";
+import { ImageCropModal } from "./04-image-crop";
+import { PhotoSourceModal } from "./05-photo-source";
+import { ProfileAboutSection } from "./06-about";
+import { ProfileSettingsModal } from "./07-settings";
+import { ProfileTabIcon } from "./08-tab-icon";
+import { EditProfileModal } from "./09-edit-profile";
+import {
+  PROFILE_LONG_VIDEOS,
   PROFILE_REELS,
   PROFILE_TABS,
-  SETTINGS_CATEGORIES,
   useInstagramProfile,
   type ProfilePageProps,
 } from "./data";
-import { EditProfileModal } from "./desktop";
 
-function MobileSwitchRow({
-  label,
-  hint,
-  checked,
-  onToggle,
-}: {
-  label: string;
-  hint: string;
-  checked: boolean;
-  onToggle: () => void;
-}) {
+function MobileCameraSvg({ size = 12 }: { size?: number }) {
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      onClick={onToggle}
-      className="w-full p-3 rounded-[4px] rv-glass-tile flex items-center justify-between gap-3 text-left"
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.1"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
     >
-      <div className="min-w-0">
-        <strong className="block text-[13px] font-bold text-[var(--text-primary)]">{label}</strong>
-        <span className="block text-[11px] text-[var(--text-secondary)] mt-0.5">{hint}</span>
-      </div>
-      <span
-        className={`w-10 h-6 rounded-full p-0.5 transition-colors shrink-0 flex items-center ${
-          checked ? "rv-accent-fill justify-end" : "bg-[var(--bg-chip-hover)] justify-start"
-        }`}
-      >
-        <span className="w-5 h-5 rounded-full bg-white shadow-sm" />
-      </span>
-    </button>
+      <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+      <circle cx="12" cy="13" r="3" />
+    </svg>
   );
 }
 
 export function MobileProfile({
-  saved,
   onEditLocation,
-  onOpenLists,
+  onOpenConnections,
   onPlayVideo,
-  onOpenProject,
-  onEnquire,
 }: ProfilePageProps) {
   const { locationLabel, radiusKm, onShareFeedback } = useViewport();
-  const { publishedFilms } = useUploadStore();
+  const { publishedFilms, recentPublishedId } = useUploadStore();
   const profile = useInstagramProfile(onShareFeedback);
-  const totalSavedCount = profile.savedItems.length + saved.size;
+  const displayedLocation = profile.location || `${locationLabel} · ${radiusKm} km`;
+  const coverInputRef = useRef<HTMLInputElement>(null);
+  const avatarInputRef = useRef<HTMLInputElement>(null);
 
-  const allProfileReels = useMemo(() => {
-    const uploadedReels = publishedFilms.map((film) => ({
-      id: film.id,
-      title: film.title,
-      location: film.shortAddress,
-      image: film.poster,
-      views: film.hideCounts ? "Private" : "Just Live",
-      likes: "1",
-      duration: film.duration,
-      tag: film.topic,
-      pinned: true,
-    }));
-    return [...uploadedReels, ...PROFILE_REELS];
+  const recentPublishedFilm = useMemo(
+    () => publishedFilms.find((film) => film.id === recentPublishedId) ?? null,
+    [publishedFilms, recentPublishedId],
+  );
+
+  const shortReels = useMemo(() => {
+    const uploaded = publishedFilms
+      .filter((film) => film.format === "portrait")
+      .map((film) => ({
+        id: film.id,
+        title: film.title,
+        image: film.poster,
+        duration: film.duration,
+        uploaded: true,
+      }));
+    return [...uploaded, ...PROFILE_REELS.map((r) => ({ ...r, uploaded: false }))];
+  }, [publishedFilms]);
+
+  const longVideos = useMemo(() => {
+    const uploaded = publishedFilms
+      .filter((film) => film.format === "landscape")
+      .map((film) => ({
+        id: film.id,
+        title: film.title,
+        image: film.poster,
+        duration: film.duration,
+        uploaded: true,
+      }));
+    return [...uploaded, ...PROFILE_LONG_VIDEOS.map((v) => ({ ...v, uploaded: false }))];
   }, [publishedFilms]);
 
   return (
-    <section className="rv-page-mobile !pt-1.5">
-      <div className="ios-card px-3.5 py-2.5 mb-3 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 min-w-0">
-          <strong className="text-[15px] font-bold text-[var(--text-primary)] truncate">
-            {profile.handle}
-          </strong>
-          <Icon name="verified" size={15} className="text-[var(--emerald)] shrink-0" />
-        </div>
-        <div className="flex items-center gap-1.5 shrink-0">
-          <button
-            type="button"
-            onClick={onOpenLists}
-            aria-label="Upload video"
-            className="w-8 h-8 rounded-[4px] rv-glass-tile grid place-items-center text-[var(--accent)]"
-          >
-            <Icon name="plus" size={18} />
-          </button>
-          <button
-            type="button"
-            onClick={() => profile.setActiveTab("settings")}
-            aria-label="Open settings"
-            className={`w-8 h-8 rounded-[4px] grid place-items-center ${
-              profile.activeTab === "settings"
-                ? "rv-accent-fill text-white border-0"
-                : "rv-glass-tile text-[var(--text-primary)]"
-            }`}
-          >
-            <Icon name="settings" size={17} />
-          </button>
-        </div>
-      </div>
+    <section className="rv-page-mobile !pt-0 !px-0 min-h-full bg-white dark:bg-[var(--bg-elevated)]">
+      <input
+        ref={coverInputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={(e) => {
+          profile.handleImageUpload(e.target.files?.[0], "cover");
+          e.target.value = "";
+        }}
+      />
+      <input
+        ref={avatarInputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={(e) => {
+          profile.handleImageUpload(e.target.files?.[0], "avatar");
+          e.target.value = "";
+        }}
+      />
 
-      <div className="ios-card p-4 space-y-3.5">
-        <div className="flex items-center gap-4">
-          <div className="relative shrink-0">
-            <div className="p-[3px] rounded-full bg-[var(--accent)]">
-              <div className="p-[2px] rounded-full bg-[var(--bg-app)]">
-                <div className="w-[74px] h-[74px] rounded-full rv-accent-fill text-white font-bold text-[24px] grid place-items-center">
-                  {profile.initials}
-                </div>
+      <AnimatePresence>
+        {recentPublishedFilm && (
+          <m.div
+            key={recentPublishedFilm.id}
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.22, ease: RV_EASE }}
+            className="mx-4 mt-3 bg-white dark:bg-[var(--bg-elevated)] rounded-[4px] border border-[#0d7a3e]/30 dark:border-[#10b981]/35 p-3 flex items-center justify-between gap-2.5"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="w-8 h-8 rounded-full bg-white border border-[#0d7a3e]/25 text-[#0d7a3e] grid place-items-center shrink-0">
+                <Icon name="check" size={14} />
+              </span>
+              <div className="min-w-0">
+                <span className="inline-flex items-center gap-1 text-[9.5px] font-bold uppercase tracking-wider text-[#0d7a3e] dark:text-[#34d399]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#0d7a3e] dark:bg-[#34d399] animate-pulse" />
+                  <span>Live · {recentPublishedFilm.releaseModeLabel}</span>
+                </span>
+                <p className="text-[12px] font-bold text-[var(--text-primary)] truncate">
+                  {recentPublishedFilm.title}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  const removed = undoPublishedFilm(recentPublishedFilm.id);
+                  if (removed) {
+                    onShareFeedback(`Upload undone for "${removed.title}"`);
+                  }
+                }}
+                className="h-7 px-2.5 rounded-full bg-[#f8fafc] dark:bg-white/[0.06] border border-[var(--border-strong)] text-[11px] font-bold text-[var(--text-primary)] inline-flex items-center gap-1"
+              >
+                Undo
+              </button>
+              <button
+                type="button"
+                onClick={dismissPublishStatus}
+                aria-label="Dismiss status"
+                className="w-7 h-7 rounded-full bg-[#f8fafc] dark:bg-white/[0.06] border border-[var(--border-subtle)] text-[var(--text-tertiary)] grid place-items-center"
+              >
+                <Icon name="close" size={12} />
+              </button>
+            </div>
+          </m.div>
+        )}
+      </AnimatePresence>
+
+      <article className="bg-white dark:bg-[var(--bg-elevated)] border-b border-[var(--border-subtle)] overflow-hidden">
+        <div className="relative h-24 w-full overflow-hidden bg-[#141926]">
+          <img
+            src={profile.coverImage}
+            alt="Profile background cover"
+            className="w-full h-full object-cover opacity-90"
+          />
+          <div className="absolute inset-0 bg-[#0d1220]/25" />
+          <button
+            type="button"
+            onClick={() => coverInputRef.current?.click()}
+            aria-label="Upload background cover"
+            className="absolute top-2.5 right-2.5 h-7 px-2.5 rounded-full bg-white text-[#111116] inline-flex items-center gap-1 text-[10.5px] font-bold shadow-sm"
+          >
+            <MobileCameraSvg size={11} />
+            <span>Cover</span>
+          </button>
+        </div>
+
+        <div className="px-4 pb-4 space-y-3">
+          <div className="flex items-end justify-between gap-3 -mt-10 relative z-10">
+            <div className="relative shrink-0">
+              <button
+                type="button"
+                onClick={() => profile.setPhotoSourceOpen(true)}
+                aria-label="Open camera or upload profile photo"
+                className="w-20 h-20 rounded-full border-[3px] border-white dark:border-[#1a1d2c] bg-[#c81e32] text-white font-bold text-[24px] grid place-items-center shadow-md overflow-hidden"
+              >
+                {profile.avatarImage ? (
+                  <img
+                    src={profile.avatarImage}
+                    alt={profile.displayName}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <span>{profile.initials}</span>
+                )}
+              </button>
+              <span
+                aria-label="Verified profile"
+                className="pointer-events-none absolute bottom-0 right-0 w-6 h-6 rounded-full bg-white dark:bg-[#1a1d2c] border border-[var(--border-subtle)] text-[#0d7a3e] dark:text-[#34d399] grid place-items-center shadow-xs"
+              >
+                <Icon name="verified" size={14} />
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1.5 flex-wrap justify-end">
+              {onOpenConnections && (
+                <button
+                  type="button"
+                  onClick={onOpenConnections}
+                  className="h-8 px-2.5 rounded-full bg-[#fff1f2] dark:bg-[var(--accent-soft)] border border-[#c81e32]/25 dark:border-[var(--accent-border)] text-[11px] font-bold text-[var(--accent)] inline-flex items-center gap-1"
+                >
+                  <Icon name="user" size={11} />
+                  <span>Connections</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => profile.setEditOpen(true)}
+                className="h-8 px-2.5 rounded-full bg-[#f8fafc] dark:bg-white/[0.06] border border-[var(--border-strong)] text-[11px] font-bold text-[var(--text-primary)] inline-flex items-center gap-1"
+              >
+                <svg
+                  width="11"
+                  height="11"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 20h9" />
+                  <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" />
+                </svg>
+                <span>Edit Profile</span>
+              </button>
+              <div className="relative group">
+                <button
+                  type="button"
+                  onClick={() => profile.setSettingsOpen(true)}
+                  aria-label="Settings"
+                  title="Settings"
+                  className="w-8 h-8 rounded-full bg-[#f8fafc] dark:bg-white/[0.06] border border-[var(--border-strong)] text-[var(--text-primary)] grid place-items-center"
+                >
+                  <Icon name="settings" size={14} />
+                </button>
+                <span
+                  role="tooltip"
+                  className="pointer-events-none absolute top-full right-0 mt-1.5 px-2 py-0.5 rounded-[4px] bg-[#111116] dark:bg-white text-white dark:text-[#111116] text-[10px] font-bold whitespace-nowrap opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition shadow-sm z-20"
+                >
+                  Settings
+                </span>
               </div>
             </div>
           </div>
 
-          <div className="flex-1 grid grid-cols-3 gap-1.5 text-center">
-            <button
-              type="button"
-              onClick={() => profile.setActiveTab("reels")}
-              className="p-1.5 rounded-[4px] bg-transparent border-0"
-            >
-              <strong className="block text-[16px] font-bold text-[var(--text-primary)] tabular">
-                {allProfileReels.length}
-              </strong>
-              <span className="block text-[11px] text-[var(--text-secondary)]">Reels</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => profile.setActiveTab("connections")}
-              className="p-1.5 rounded-[4px] bg-transparent border-0"
-            >
-              <strong className="block text-[16px] font-bold text-[var(--text-primary)] tabular">
-                {profile.connectedCount}
-              </strong>
-              <span className="block text-[11px] text-[var(--text-secondary)]">Network</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => profile.setActiveTab("saved")}
-              className="p-1.5 rounded-[4px] bg-transparent border-0"
-            >
-              <strong className="block text-[16px] font-bold text-[var(--text-primary)] tabular">
-                {totalSavedCount}
-              </strong>
-              <span className="block text-[11px] text-[var(--text-secondary)]">Saved</span>
-            </button>
+          <div className="space-y-2.5">
+            <div className="space-y-1">
+              <span className="inline-block px-2 py-0.5 rounded-full bg-[#f8fafc] dark:bg-white/[0.06] border border-[var(--border-subtle)] text-[10.5px] font-medium text-[var(--text-secondary)]">
+                {profile.handle}
+              </span>
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <h1 className="text-[18px] font-bold text-[var(--text-primary)]">
+                  {profile.displayName}
+                </h1>
+              </div>
+            </div>
+            <p className="border-l-2 border-[#c81e32] dark:border-[var(--accent)] pl-2.5 text-[12.5px] font-medium text-[var(--text-secondary)] leading-snug">
+              {profile.bio}
+            </p>
+            <div className="pt-2.5 border-t border-[var(--border-subtle)] flex flex-wrap items-center gap-1.5">
+              <span className="h-6 px-2.5 rounded-full bg-[#f8fafc] dark:bg-white/[0.05] border border-[var(--border-subtle)] text-[10.5px] font-medium text-[var(--text-primary)] inline-flex items-center gap-1">
+                <Icon name="pin" size={10} className="text-[var(--accent)]" />
+                <span>{displayedLocation}</span>
+              </span>
+            </div>
           </div>
         </div>
+      </article>
 
-        <div className="space-y-1">
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <h1 className="text-[15px] font-bold text-[var(--text-primary)]">
-              {profile.displayName}
-            </h1>
-            <span className="text-[11px] font-bold text-[var(--accent)]">
-              · {profile.buyingIntent}
-            </span>
-          </div>
-          <p className="text-[12.5px] text-[var(--text-secondary)] leading-snug">{profile.bio}</p>
-          <button
-            type="button"
-            onClick={onEditLocation}
-            className="mt-1 h-7 px-2.5 rounded-full rv-glass-pill text-[11px] font-bold text-[var(--text-primary)] inline-flex items-center gap-1"
-          >
-            <Icon name="pin" size={12} className="text-[var(--accent)]" />
-            <span>
-              {locationLabel} · {radiusKm} km · {profile.budgetRange}
-            </span>
-          </button>
-        </div>
-
-        <div className="grid grid-cols-3 gap-2">
-          <button
-            type="button"
-            onClick={() => profile.setEditOpen(true)}
-            className="h-9 rounded-[4px] rv-glass-tile text-[12px] font-bold text-[var(--text-primary)]"
-          >
-            Edit Profile
-          </button>
-          <button
-            type="button"
-            onClick={() => onShareFeedback(`Shared ${profile.handle}`)}
-            className="h-9 rounded-[4px] rv-glass-tile text-[12px] font-bold text-[var(--text-primary)]"
-          >
-            Share
-          </button>
-          <button
-            type="button"
-            onClick={onEnquire}
-            className="h-9 rounded-[4px] rv-accent-fill text-white text-[12px] font-bold border-0"
-          >
-            Advisor
-          </button>
-        </div>
-
-        <div className="-mx-1 px-1 pt-2 border-t border-[var(--border-subtle)] flex items-center gap-3.5 overflow-x-auto no-scrollbar">
-          {PROFILE_HIGHLIGHTS.map((hl) => (
-            <button
-              key={hl.id}
-              type="button"
-              onClick={() => profile.setActiveTab(hl.tab)}
-              className="flex flex-col items-center gap-1 shrink-0 bg-transparent border-0 p-0"
-            >
-              <span className="p-[2px] rounded-full bg-[var(--border-strong)]">
-                <span className="block p-[2px] rounded-full bg-[var(--bg-app)]">
-                  <img
-                    src={hl.image}
-                    alt={hl.label}
-                    className="w-14 h-14 rounded-full object-cover"
+      <div className="bg-white dark:bg-[var(--bg-elevated)] overflow-hidden">
+        <div className="grid grid-cols-3 border-b border-[var(--border-subtle)]" role="tablist">
+          {PROFILE_TABS.map((tab) => {
+            const active = profile.activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => profile.setActiveTab(tab.id)}
+                className={`relative py-3 flex items-center justify-center gap-1.5 text-[11.5px] font-bold transition ${
+                  active ? "text-[var(--accent)]" : "text-[var(--text-secondary)]"
+                }`}
+              >
+                <ProfileTabIcon
+                  id={tab.id}
+                  outlineIcon={tab.icon}
+                  active={active}
+                  size={15}
+                />
+                <span>{tab.label}</span>
+                {active && (
+                  <m.span
+                    layoutId="profile-mobile-wall-tab"
+                    transition={{ duration: 0.22, ease: RV_EASE }}
+                    className="absolute inset-x-3 bottom-0 h-[2.5px] rounded-full bg-[#c81e32] dark:bg-[var(--accent)]"
                   />
-                </span>
-              </span>
-              <span className="text-[10.5px] font-bold text-[var(--text-primary)]">{hl.label}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div
-        className="my-3 p-1 rounded-[4px] ios-card grid grid-cols-5 gap-1"
-        role="tablist"
-        aria-label="Profile tabs"
-      >
-        {PROFILE_TABS.map((tab) => {
-          const active = profile.activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => profile.setActiveTab(tab.id)}
-              className={`relative isolate py-2 rounded-[4px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold transition ${
-                active ? "text-white" : "text-[var(--text-secondary)]"
-              }`}
-            >
-              {active && (
-                <m.span
-                  layoutId="ig-profile-mobile-tab"
-                  transition={RV_SPRING}
-                  className="absolute inset-0 z-0 rounded-[4px] rv-accent-fill"
-                />
-              )}
-              <span className="relative z-10">
-                <Icon name={tab.icon} size={17} />
-              </span>
-              <span className="relative z-10 truncate max-w-full px-0.5">{tab.label}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      {profile.activeTab === "reels" && (
-        <div className="grid grid-cols-3 gap-1.5">
-          {allProfileReels.map((reel) => (
-            <article
-              key={reel.id}
-              onClick={onPlayVideo}
-              className="group relative aspect-[9/14] rounded-[4px] overflow-hidden bg-black border border-[var(--border-subtle)] cursor-pointer"
-            >
-              <img src={reel.image} alt={reel.title} className="w-full h-full object-cover" />
-              <div className="absolute inset-0 bg-black/45" />
-              <span className="absolute bottom-1.5 left-1.5 text-[10px] font-bold text-white inline-flex items-center gap-0.5 tabular">
-                <Icon name="playTriangle" size={12} />
-                {reel.views}
-              </span>
-            </article>
-          ))}
-        </div>
-      )}
-
-      {profile.activeTab === "saved" && (
-        <div className="space-y-3">
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-            {["All", "Shortlist", "Walkthroughs", "Price Drops"].map((col) => {
-              const active = profile.savedFilter === col;
-              return (
-                <button
-                  key={col}
-                  type="button"
-                  onClick={() => profile.setSavedFilter(col)}
-                  className={`h-8 px-3 rounded-full text-[11.5px] font-bold shrink-0 ${
-                    active
-                      ? "rv-accent-fill text-white border-0"
-                      : "rv-glass-pill text-[var(--text-secondary)]"
-                  }`}
-                >
-                  {col}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="space-y-3">
-            {profile.filteredSaved.map((item) => (
-              <article
-                key={item.id}
-                onClick={onOpenProject}
-                className="group ios-card p-3 flex items-center gap-3 cursor-pointer"
-              >
-                <div className="relative w-24 aspect-[4/3] rounded-[4px] overflow-hidden bg-black shrink-0">
-                  <img src={item.image} alt={item.title} className="w-full h-full object-cover" />
-                  <span className="absolute inset-0 bg-black/25 grid place-items-center">
-                    <span className="w-7 h-7 rounded-full bg-white/25 backdrop-blur-md group-hover:bg-[var(--accent-fill)] text-white grid place-items-center transition">
-                      <Icon name="playTriangle" size={14} />
-                    </span>
-                  </span>
-                </div>
-                <div className="min-w-0 flex-1">
-                  <span className="ios-eyebrow">{item.collection}</span>
-                  <strong className="block text-[14px] font-bold text-[var(--text-primary)] truncate">
-                    {item.title}
-                  </strong>
-                  <span className="block text-[11px] text-[var(--text-secondary)] truncate">
-                    {item.subtitle}
-                  </span>
-                  <strong className="block mt-0.5 text-[12.5px] font-bold text-[var(--accent)] tabular">
-                    {item.price}
-                  </strong>
-                </div>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    profile.removeSavedItem(item.id);
-                  }}
-                  aria-label="Unsave"
-                  className="w-8 h-8 rounded-full rv-save-fill text-white grid place-items-center shrink-0"
-                >
-                  <Icon name="bookmarkFilled" size={14} />
-                </button>
-              </article>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {profile.activeTab === "history" && (
-        <div className="space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <button
-              type="button"
-              onClick={() => profile.setPauseHistory((v) => !v)}
-              className={`h-8 px-3 rounded-full text-[11.5px] font-bold ${
-                profile.pauseHistory
-                  ? "bg-[var(--amber-soft)] text-[var(--amber)]"
-                  : "rv-glass-pill text-[var(--text-secondary)]"
-              }`}
-            >
-              {profile.pauseHistory ? "History Paused" : "Pause History"}
-            </button>
-            {profile.historyItems.length > 0 ? (
-              <button
-                type="button"
-                onClick={profile.clearHistory}
-                className="text-[12px] font-bold text-[var(--accent)] bg-transparent border-0 p-0"
-              >
-                Clear All
+                )}
               </button>
-            ) : (
-              <button
-                type="button"
-                onClick={profile.restoreHistory}
-                className="text-[12px] font-bold text-[var(--accent)] bg-transparent border-0 p-0"
-              >
-                Restore
-              </button>
-            )}
-          </div>
+            );
+          })}
+        </div>
 
-          <div className="space-y-2.5">
-            {profile.historyItems.map((entry) => (
-              <div
-                key={entry.id}
-                onClick={onPlayVideo}
-                className="group ios-card p-3 flex items-center gap-3 cursor-pointer"
-              >
-                <div className="relative w-24 aspect-video rounded-[4px] overflow-hidden bg-black shrink-0">
-                  <img src={entry.image} alt={entry.title} className="w-full h-full object-cover" />
-                  <div className="absolute inset-x-0 bottom-0 h-1 bg-white/25">
-                    <div
-                      style={{ width: `${entry.progressPct}%` }}
-                      className="h-full bg-[var(--accent)]"
-                    />
+        <div className="p-2.5">
+          {profile.activeTab === "reels" && (
+            <div className="grid grid-cols-3 gap-1.5">
+              {shortReels.map((reel) => (
+                <article
+                  key={reel.id}
+                  onClick={onPlayVideo}
+                  className="relative aspect-[9/16] rounded-[4px] overflow-hidden bg-black cursor-pointer"
+                >
+                  <img src={reel.image} alt={reel.title} className="w-full h-full object-cover" />
+                  <div className="absolute inset-0 bg-black/25" />
+                  {reel.uploaded && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        const removed = undoPublishedFilm(reel.id);
+                        if (removed) {
+                          onShareFeedback(`Upload undone for "${removed.title}"`);
+                        }
+                      }}
+                      className="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full bg-white text-[#c81e32] text-[9.5px] font-bold shadow-sm"
+                    >
+                      Undo
+                    </button>
+                  )}
+                  <div className="absolute inset-x-0 bottom-0 px-2 py-1.5 bg-black/60 flex items-center justify-between gap-1">
+                    <span className="text-[10px] font-bold text-white truncate">{reel.title}</span>
                   </div>
-                </div>
-                <div className="min-w-0 flex-1">
-                  <span className="block text-[10px] font-bold uppercase text-[var(--accent)]">
-                    {entry.kind} · {entry.watchedAt}
-                  </span>
-                  <strong className="block text-[13px] font-bold text-[var(--text-primary)] line-clamp-2 leading-snug">
-                    {entry.title}
-                  </strong>
-                  <span className="block text-[11px] text-[var(--text-tertiary)]">
-                    {entry.creator} · {entry.progressPct}%
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    profile.removeHistoryItem(entry.id);
-                  }}
-                  aria-label="Remove item"
-                  className="w-7 h-7 rounded-full rv-glass-tile text-[var(--text-tertiary)] grid place-items-center shrink-0"
-                >
-                  <Icon name="close" size={13} />
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+                </article>
+              ))}
+            </div>
+          )}
 
-      {profile.activeTab === "connections" && (
-        <div className="space-y-3">
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-            {["All", "Advisors", "Developers", "Creators"].map((cat) => {
-              const active = profile.connectionFilter === cat;
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => profile.setConnectionFilter(cat)}
-                  className={`h-8 px-3 rounded-full text-[11.5px] font-bold shrink-0 ${
-                    active
-                      ? "rv-accent-fill text-white border-0"
-                      : "rv-glass-pill text-[var(--text-secondary)]"
-                  }`}
+          {profile.activeTab === "long" && (
+            <div className="space-y-2">
+              {longVideos.map((vid) => (
+                <article
+                  key={vid.id}
+                  onClick={onPlayVideo}
+                  className="relative aspect-video rounded-[4px] overflow-hidden bg-black cursor-pointer"
                 >
-                  {cat}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="space-y-2.5">
-            {profile.filteredConnections.map((person) => (
-              <div
-                key={person.id}
-                className="ios-card p-3 flex items-center justify-between gap-2.5"
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <span
-                    style={{ backgroundImage: person.tone }}
-                    className="w-10 h-10 rounded-full text-white font-bold text-[12px] grid place-items-center shrink-0"
-                  >
-                    {person.initials}
-                  </span>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1">
-                      <strong className="text-[13px] font-bold text-[var(--text-primary)] truncate">
-                        {person.name}
-                      </strong>
-                      {person.verified && (
-                        <Icon
-                          name="verified"
-                          size={13}
-                          className="text-[var(--emerald)] shrink-0"
-                        />
-                      )}
-                    </div>
-                    <span className="block text-[11px] text-[var(--text-secondary)] truncate">
-                      {person.role}
+                  <img src={vid.image} alt={vid.title} className="w-full h-full object-cover" />
+                  <div className="absolute inset-0 bg-black/25" />
+                  {vid.uploaded && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        const removed = undoPublishedFilm(vid.id);
+                        if (removed) {
+                          onShareFeedback(`Upload undone for "${removed.title}"`);
+                        }
+                      }}
+                      className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-white text-[#c81e32] text-[9.5px] font-bold shadow-sm"
+                    >
+                      Undo
+                    </button>
+                  )}
+                  <div className="absolute inset-x-0 bottom-0 px-2.5 py-1.5 bg-black/60 flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-bold text-white truncate">{vid.title}</span>
+                    <span className="text-[10px] font-bold text-white/85 tabular shrink-0">
+                      {vid.duration}
                     </span>
                   </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => profile.toggleConnection(person.id)}
-                  className={`h-8 px-3 rounded-[4px] text-[11px] font-bold shrink-0 ${
-                    person.connected
-                      ? "rv-glass-pill text-[var(--text-primary)]"
-                      : "rv-accent-fill text-white border-0"
-                  }`}
-                >
-                  {person.connected ? "Connected" : "Connect"}
-                </button>
-              </div>
-            ))}
-          </div>
+                </article>
+              ))}
+            </div>
+          )}
+
+          {profile.activeTab === "about" && (
+            <ProfileAboutSection
+              bio={profile.bio}
+              displayedLocation={displayedLocation}
+              onEditBio={() => profile.setEditOpen(true)}
+              onEditLocation={onEditLocation}
+              onPlayVideo={onPlayVideo}
+            />
+          )}
         </div>
-      )}
-
-      {profile.activeTab === "settings" && (
-        <div className="space-y-3">
-          <div className="-mx-3 px-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-            {SETTINGS_CATEGORIES.map((cat) => {
-              const active = profile.settingsCategory === cat.id;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => profile.setSettingsCategory(cat.id)}
-                  className={`h-8 px-3 rounded-full text-[11.5px] font-bold shrink-0 inline-flex items-center gap-1.5 ${
-                    active
-                      ? "rv-accent-fill text-white border-0"
-                      : "rv-glass-pill text-[var(--text-secondary)]"
-                  }`}
-                >
-                  <Icon name={cat.icon} size={14} />
-                  <span>{cat.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="ios-card p-4 space-y-3">
-            {profile.settingsCategory === "account" && (
-              <>
-                <span className="ios-eyebrow block">Buying Intent</span>
-                <div className="flex flex-wrap gap-1.5">
-                  {BUYING_INTENT_OPTIONS.map((intent) => (
-                    <button
-                      key={intent}
-                      type="button"
-                      onClick={() => profile.setBuyingIntent(intent)}
-                      className={`h-8 px-3 rounded-full text-[11.5px] font-bold ${
-                        profile.buyingIntent === intent
-                          ? "rv-accent-fill text-white border-0"
-                          : "rv-glass-pill text-[var(--text-secondary)]"
-                      }`}
-                    >
-                      {intent}
-                    </button>
-                  ))}
-                </div>
-                <button
-                  type="button"
-                  onClick={onEditLocation}
-                  className="w-full p-3 rounded-[4px] rv-glass-tile flex items-center justify-between text-[12.5px] font-bold text-[var(--text-primary)]"
-                >
-                  <span>
-                    Search Area: {locationLabel} ({radiusKm} km)
-                  </span>
-                  <span className="text-[var(--accent)]">Change</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onShareFeedback(`Signed out of ${profile.handle}`)}
-                  className="w-full h-10 rounded-[4px] bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent)] text-[12.5px] font-bold inline-flex items-center justify-center gap-1.5"
-                >
-                  <Icon name="logout" size={15} />
-                  <span>Sign Out</span>
-                </button>
-              </>
-            )}
-
-            {profile.settingsCategory === "privacy" && (
-              <>
-                <MobileSwitchRow
-                  label="Private Shortlist Mode"
-                  hint="Visible only to you"
-                  checked={profile.privacySettings.privateShortlist}
-                  onToggle={() =>
-                    profile.setPrivacySettings((p) => ({
-                      ...p,
-                      privateShortlist: !p.privateShortlist,
-                    }))
-                  }
-                />
-                <MobileSwitchRow
-                  label="Pause Watch History"
-                  hint="Stop logging watched reels"
-                  checked={profile.pauseHistory}
-                  onToggle={() => profile.setPauseHistory((v) => !v)}
-                />
-                <MobileSwitchRow
-                  label="Direct Advisor Messages"
-                  hint="Receive verified unit sheets"
-                  checked={profile.privacySettings.allowAdvisorDms}
-                  onToggle={() =>
-                    profile.setPrivacySettings((p) => ({
-                      ...p,
-                      allowAdvisorDms: !p.allowAdvisorDms,
-                    }))
-                  }
-                />
-              </>
-            )}
-
-            {profile.settingsCategory === "notifications" && (
-              <>
-                <div className="flex items-center gap-1.5">
-                  {DIGEST_CADENCE_OPTIONS.map((cadence) => (
-                    <button
-                      key={cadence}
-                      type="button"
-                      onClick={() => profile.setAlertSettings((a) => ({ ...a, cadence }))}
-                      className={`flex-1 h-8 rounded-full text-[11.5px] font-bold ${
-                        profile.alertSettings.cadence === cadence
-                          ? "rv-accent-fill text-white border-0"
-                          : "rv-glass-pill text-[var(--text-secondary)]"
-                      }`}
-                    >
-                      {cadence}
-                    </button>
-                  ))}
-                </div>
-                <MobileSwitchRow
-                  label="Price Drop Alerts"
-                  hint="Below-comp verified deals"
-                  checked={profile.alertSettings.priceDrops}
-                  onToggle={() =>
-                    profile.setAlertSettings((a) => ({ ...a, priceDrops: !a.priceDrops }))
-                  }
-                />
-                <MobileSwitchRow
-                  label="New RERA Launches"
-                  hint="Early walkthrough drops"
-                  checked={profile.alertSettings.newLaunches}
-                  onToggle={() =>
-                    profile.setAlertSettings((a) => ({ ...a, newLaunches: !a.newLaunches }))
-                  }
-                />
-              </>
-            )}
-
-            {profile.settingsCategory === "connected" && (
-              <div className="space-y-2.5">
-                {profile.services.map((svc) => (
-                  <div
-                    key={svc.id}
-                    className="p-3 rounded-[4px] rv-glass-tile flex items-center justify-between gap-2.5"
-                  >
-                    <div className="min-w-0">
-                      <strong className="block text-[13px] font-bold text-[var(--text-primary)] truncate">
-                        {svc.name}
-                      </strong>
-                      <span className="block text-[11px] text-[var(--text-secondary)] truncate">
-                        {svc.statusLabel}
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => profile.toggleService(svc.id)}
-                      className={`h-8 px-3 rounded-[4px] text-[11px] font-bold shrink-0 ${
-                        svc.connected
-                          ? "rv-glass-pill text-[var(--text-primary)]"
-                          : "rv-accent-fill text-white border-0"
-                      }`}
-                    >
-                      {svc.connected ? "Connected" : "Connect"}
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {profile.settingsCategory === "playback" && (
-              <>
-                <MobileSwitchRow
-                  label="Autoplay Reels"
-                  hint="Smooth playback on slider open"
-                  checked={profile.playbackSettings.autoplayReels}
-                  onToggle={() =>
-                    profile.setPlaybackSettings((p) => ({
-                      ...p,
-                      autoplayReels: !p.autoplayReels,
-                    }))
-                  }
-                />
-                <MobileSwitchRow
-                  label="4K HDR Streaming"
-                  hint="Highest bitrate on Wi-Fi"
-                  checked={profile.playbackSettings.hdStreaming}
-                  onToggle={() =>
-                    profile.setPlaybackSettings((p) => ({
-                      ...p,
-                      hdStreaming: !p.hdStreaming,
-                    }))
-                  }
-                />
-                <MobileSwitchRow
-                  label="Start Reels Muted"
-                  hint="Mute audio until tapped"
-                  checked={profile.playbackSettings.startMuted}
-                  onToggle={() =>
-                    profile.setPlaybackSettings((p) => ({
-                      ...p,
-                      startMuted: !p.startMuted,
-                    }))
-                  }
-                />
-              </>
-            )}
-          </div>
-        </div>
-      )}
+      </div>
 
       <EditProfileModal
         isOpen={profile.editOpen}
         name={profile.displayName}
         handle={profile.handle}
+        location={profile.location}
+        fallbackLocation={`${locationLabel} · ${radiusKm} km`}
         bio={profile.bio}
-        budget={profile.budgetRange}
+        coverImage={profile.coverImage}
+        avatarImage={profile.avatarImage}
+        initials={profile.initials}
+        onChangeCover={() => coverInputRef.current?.click()}
+        onChangeAvatar={() => profile.setPhotoSourceOpen(true)}
         onSave={profile.saveProfileDetails}
         onClose={() => profile.setEditOpen(false)}
+      />
+
+      <PhotoSourceModal
+        isOpen={profile.photoSourceOpen}
+        avatarImage={profile.avatarImage}
+        initials={profile.initials}
+        onPickFile={() => avatarInputRef.current?.click()}
+        onCaptureDataUrl={(dataUrl) => profile.openCropperWithSrc("avatar", dataUrl)}
+        onRemovePhoto={profile.removeAvatarImage}
+        onClose={() => profile.setPhotoSourceOpen(false)}
+      />
+
+      <ImageCropModal
+        isOpen={Boolean(profile.cropDraft)}
+        mode={profile.cropDraft?.mode ?? "cover"}
+        src={profile.cropDraft?.src ?? ""}
+        onApply={profile.applyCroppedImage}
+        onClose={profile.closeCropper}
+      />
+
+      <ProfileSettingsModal
+        isOpen={profile.settingsOpen}
+        locationLabel={displayedLocation}
+        onEditProfile={() => profile.setEditOpen(true)}
+        onEditLocation={onEditLocation}
+        onChangePhoto={() => profile.setPhotoSourceOpen(true)}
+        onChangeCover={() => coverInputRef.current?.click()}
+        onFeedback={onShareFeedback}
+        onClose={() => profile.setSettingsOpen(false)}
       />
     </section>
   );

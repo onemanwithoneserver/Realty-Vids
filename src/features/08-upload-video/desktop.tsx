@@ -2,23 +2,21 @@ import { useRef, useState } from "react";
 import { AnimatePresence, m } from "framer-motion";
 import { useViewport } from "../../lib/viewport";
 import {
-  Icon,
   RV_EASE,
   ShaderUploadButton,
 } from "../../components/common";
 import {
-  RELEASE_MODES,
   UPLOAD_STEPS,
   useVideoUploadFlow,
   type SavedListsProps,
 } from "./data";
-import { DropzoneFilmIcon } from "./UploadPickers";
-import { UploadFlightStage } from "./UploadFlightStage";
-import { UploadStepsDesktop } from "./UploadStepsDesktop";
+import { DropzoneFilmIcon } from "./02-pickers";
+import { UploadFlightStage } from "./01-flight-stage";
+import { UploadStepsDesktop } from "./03-steps";
 
-export function DesktopSavedLists({ onBack }: SavedListsProps) {
+export function DesktopSavedLists({ onBack, onPublished }: SavedListsProps) {
   const { onShareFeedback } = useViewport();
-  const flow = useVideoUploadFlow(onShareFeedback);
+  const flow = useVideoUploadFlow(onShareFeedback, onPublished);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const thumbInputRef = useRef<HTMLInputElement>(null);
   const previewVideoRef = useRef<HTMLVideoElement>(null);
@@ -26,10 +24,6 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
   const [paused, setPaused] = useState(false);
   const [addingChannel, setAddingChannel] = useState(false);
   const [newChannelName, setNewChannelName] = useState("");
-
-  const isVertical = flow.format === "short";
-  const activeReleaseMeta =
-    RELEASE_MODES.find((r) => r.id === flow.releaseMode) ?? RELEASE_MODES[0];
 
   const togglePreviewPlay = () => {
     const vid = previewVideoRef.current;
@@ -40,17 +34,6 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
     } else {
       vid.pause();
       setPaused(true);
-    }
-  };
-
-  const seekCoverFrame = (sec: number) => {
-    flow.setCoverTime(sec);
-    const vid = previewVideoRef.current;
-    if (vid && Number.isFinite(sec)) {
-      try {
-        vid.currentTime = sec;
-        window.setTimeout(() => flow.updateCapturedPoster(vid), 180);
-      } catch { }
     }
   };
 
@@ -240,62 +223,6 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
               onBrowseHome={onBack}
             />
           </div>
-        ) : flow.publishState === "done" ? (
-          <m.div
-            key="published-stage"
-            initial={{ opacity: 0, y: 14, scale: 0.985 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.3, ease: RV_EASE }}
-            className="max-w-[800px] mx-auto pt-8 pb-16"
-          >
-            <div className="ios-card p-8 lg:p-10 rounded-[4px] text-center space-y-6">
-              <div className="w-14 h-14 rounded-full bg-[var(--emerald-soft)] text-[var(--emerald)] grid place-items-center mx-auto border border-[var(--emerald)]/25">
-                <Icon name="check" size={26} />
-              </div>
-
-              <div className="space-y-1.5">
-                <span className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-[var(--emerald)]">
-                  {activeReleaseMeta.label} · {flow.topic}
-                </span>
-                <h1 className="text-[28px] font-bold tracking-[-0.025em] text-[var(--text-primary)]">
-                  {flow.title.trim() || flow.video.name}
-                </h1>
-                <p className="text-[13px] text-[var(--text-secondary)] max-w-[540px] mx-auto">
-                  {flow.completeAddress}
-                </p>
-              </div>
-
-              <div className="mx-auto max-w-[440px] rounded-[4px] overflow-hidden bg-[#090a0f] border border-[var(--border-strong)] shadow-[var(--shadow-lg)]">
-                <video
-                  src={flow.video.url}
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  className={`w-full object-cover ${isVertical ? "aspect-[9/16] max-h-[360px]" : "aspect-video"
-                    }`}
-                />
-              </div>
-
-              <div className="flex items-center justify-center gap-3 pt-2">
-                <ShaderUploadButton
-                  label="View on Home Screen"
-                  onClick={onBack}
-                  size="md"
-                  icon={<Icon name="home" size={16} />}
-                />
-                <button
-                  type="button"
-                  onClick={flow.resetUpload}
-                  className="h-10 px-5 rounded-full rv-glass-pill text-[var(--text-primary)] text-[12.5px] font-bold inline-flex items-center gap-1.5 cursor-pointer rv-pressable"
-                >
-                  <Icon name="plus" size={15} />
-                  <span>Upload Another</span>
-                </button>
-              </div>
-            </div>
-          </m.div>
         ) : (
           <UploadStepsDesktop
             flow={flow}
@@ -304,7 +231,6 @@ export function DesktopSavedLists({ onBack }: SavedListsProps) {
             previewVideoRef={previewVideoRef}
             paused={paused}
             togglePreviewPlay={togglePreviewPlay}
-            seekCoverFrame={seekCoverFrame}
             addingChannel={addingChannel}
             setAddingChannel={setAddingChannel}
             newChannelName={newChannelName}

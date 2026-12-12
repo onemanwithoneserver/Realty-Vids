@@ -3,44 +3,27 @@ import { AnimatePresence, m } from "framer-motion";
 import { useViewport } from "../../lib/viewport";
 import {
   DetailHeader,
-  Icon,
   RV_EASE,
   ShaderUploadButton,
 } from "../../components/common";
 import {
-  RELEASE_MODES,
   UPLOAD_STEPS,
   useVideoUploadFlow,
   type SavedListsProps,
 } from "./data";
-import { DropzoneFilmIcon } from "./UploadPickers";
-import { UploadFlightStage } from "./UploadFlightStage";
-import { UploadStepsMobile } from "./UploadStepsMobile";
+import { DropzoneFilmIcon } from "./02-pickers";
+import { UploadFlightStage } from "./01-flight-stage";
+import { UploadStepsMobile } from "./03-steps";
 
-export function MobileSavedLists({ onBack }: SavedListsProps) {
+export function MobileSavedLists({ onBack, onPublished }: SavedListsProps) {
   const { onShareFeedback } = useViewport();
-  const flow = useVideoUploadFlow(onShareFeedback);
+  const flow = useVideoUploadFlow(onShareFeedback, onPublished);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const thumbInputRef = useRef<HTMLInputElement>(null);
   const previewVideoRef = useRef<HTMLVideoElement>(null);
   const [dragging, setDragging] = useState(false);
   const [addingChannel, setAddingChannel] = useState(false);
   const [newChannelName, setNewChannelName] = useState("");
-
-  const isVertical = flow.format === "short";
-  const activeReleaseMeta =
-    RELEASE_MODES.find((r) => r.id === flow.releaseMode) ?? RELEASE_MODES[0];
-
-  const seekCoverFrame = (sec: number) => {
-    flow.setCoverTime(sec);
-    const vid = previewVideoRef.current;
-    if (vid && Number.isFinite(sec)) {
-      try {
-        vid.currentTime = sec;
-        window.setTimeout(() => flow.updateCapturedPoster(vid), 180);
-      } catch { }
-    }
-  };
 
   const submitNewChannel = () => {
     if (flow.addCustomChannel(newChannelName)) {
@@ -190,65 +173,12 @@ export function MobileSavedLists({ onBack }: SavedListsProps) {
               compact
             />
           </div>
-        ) : flow.publishState === "done" ? (
-          <m.div
-            key="mobile-done"
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.26, ease: RV_EASE }}
-            className="ios-card p-5 rounded-[4px] text-center space-y-4 mt-2"
-          >
-            <div className="w-12 h-12 rounded-full bg-[var(--emerald-soft)] text-[var(--emerald)] grid place-items-center mx-auto">
-              <Icon name="check" size={22} />
-            </div>
-            <div>
-              <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--emerald)]">
-                {activeReleaseMeta.label} · {flow.topic}
-              </span>
-              <h2 className="text-[20px] font-bold text-[var(--text-primary)] mt-0.5">
-                {flow.title.trim() || flow.video.name}
-              </h2>
-              <p className="text-[12px] text-[var(--text-secondary)] mt-1">
-                {flow.completeAddress}
-              </p>
-            </div>
-
-            <div className="rounded-[4px] overflow-hidden bg-[#090a0f] border border-[var(--border-strong)]">
-              <video
-                src={flow.video.url}
-                autoPlay
-                loop
-                muted
-                playsInline
-                className={`w-full object-cover ${isVertical ? "aspect-[9/16] max-h-[260px]" : "aspect-video"
-                  }`}
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-2 pt-1">
-              <ShaderUploadButton
-                size="md"
-                fullWidth
-                label="View on Home"
-                onClick={onBack}
-                icon={<Icon name="home" size={14} />}
-              />
-              <button
-                type="button"
-                onClick={flow.resetUpload}
-                className="h-10 rounded-full rv-glass-pill text-[var(--text-primary)] text-[12px] font-bold"
-              >
-                Upload Another
-              </button>
-            </div>
-          </m.div>
         ) : (
           <UploadStepsMobile
             flow={flow}
             fileInputRef={fileInputRef}
             thumbInputRef={thumbInputRef}
             previewVideoRef={previewVideoRef}
-            seekCoverFrame={seekCoverFrame}
             addingChannel={addingChannel}
             setAddingChannel={setAddingChannel}
             newChannelName={newChannelName}
