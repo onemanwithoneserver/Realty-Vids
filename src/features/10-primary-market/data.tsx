@@ -1,70 +1,89 @@
-import { IMAGES } from "../../lib/assets";
+import { useMemo, useState } from "react";
+import { REAL_ESTATE_PROJECTS, type RealEstateProject } from "../../lib/project-catalog";
+import {
+  isFieldVisibleFor,
+  setSelectedProjectId,
+  useProjectConfig,
+} from "../../lib/project-config-store";
+import type { SelectedVideo } from "../../lib/types";
 
-export const page = { path: "/primary-results", label: "Primary Market" } as const;
-
-export const PRIMARY_PROJECTS = [
-  {
-    id: "primary-result-0",
-    image: IMAGES.tower,
-    title: "Aurelia Residences",
-    builder: "K Raheja",
-    place: "Worli",
-    price: "₹6.8–11.2 Cr",
-    config: "3 & 4 BHK",
-    status: "New launch",
-    possession: "Dec 2028",
-    videos: "6 videos",
-  },
-  {
-    id: "primary-result-1",
-    image: IMAGES.pool,
-    title: "The Reserve",
-    builder: "Lodha",
-    place: "Alibaug",
-    price: "₹4.25–7.8 Cr",
-    config: "3 & 4 BHK",
-    status: "Under construction",
-    possession: "Dec 2027",
-    videos: "12 videos",
-  },
-  {
-    id: "primary-result-2",
-    image: IMAGES.lounge,
-    title: "Maison 77",
-    builder: "Maison",
-    place: "Bandra West",
-    price: "₹8.2–10.4 Cr",
-    config: "3 BHK",
-    status: "Ready to move",
-    possession: "OC received",
-    videos: "4 videos",
-  },
-  {
-    id: "primary-result-3",
-    image: IMAGES.city,
-    title: "The Skyline",
-    builder: "Oberoi",
-    place: "Parel",
-    price: "₹5.6–9.1 Cr",
-    config: "2, 3 & 4 BHK",
-    status: "Upcoming",
-    possession: "Launch Q2 2027",
-    videos: "3 videos",
-  },
-] as const;
-
-export const PRIMARY_MAP_MARKERS = [
-  { left: 26, top: 26, count: "14", area: "Worli" },
-  { left: 66, top: 32, count: "9", area: "Bandra" },
-  { left: 46, top: 64, count: "11", area: "Lower Parel" },
-  { left: 76, top: 72, count: "8", area: "Alibaug" },
-] as const;
+export const page = { path: "/primary-results", label: "Real Estate Projects" } as const;
 
 export interface PrimaryResultsProps {
   saved: Set<string>;
   toggle: (id: string) => void;
   onBack: () => void;
   onProject: () => void;
-  onVideo: () => void;
+  onVideo: (selected?: SelectedVideo) => void;
   onFilters: () => void;
+  onEnquire?: () => void;
+  onConfigure?: () => void;
+}
+
+export function useProjectListingState() {
+  const { config, updateConfig } = useProjectConfig();
+  const [selectedType, setSelectedType] = useState<string>("all");
+  const [selectedCity, setSelectedCity] = useState<string>("All");
+  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [playingId, setPlayingId] = useState<string | null>(null);
+
+  const enabledTypes = useMemo(
+    () => config.propertyTypes.filter((t) => t.enabled),
+    [config.propertyTypes],
+  );
+
+  const cities = useMemo(() => {
+    const unique = new Set(REAL_ESTATE_PROJECTS.map((p) => p.city));
+    return ["All", ...Array.from(unique)];
+  }, []);
+
+  const filteredProjects = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return REAL_ESTATE_PROJECTS.filter((project) => {
+      if (selectedType !== "all" && project.propertyType !== selectedType) return false;
+      if (selectedCity !== "All" && project.city !== selectedCity) return false;
+      if (
+        q &&
+        !project.title.toLowerCase().includes(q) &&
+        !project.location.toLowerCase().includes(q) &&
+        !project.builderName.toLowerCase().includes(q) &&
+        !project.propertyTypeLabel.toLowerCase().includes(q)
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [searchQuery, selectedCity, selectedType]);
+
+  const openProjectDetail = (project: RealEstateProject, onProject: () => void) => {
+    setSelectedProjectId(project.id);
+    onProject();
+  };
+
+  const getSummaryCustomFields = (project: RealEstateProject) =>
+    config.customFields
+      .filter(
+        (field) =>
+          field.showInSummary &&
+          isFieldVisibleFor(field, project.propertyType, config.detailDisplay.activePreviewRole),
+      )
+      .sort((a, b) => a.order - b.order);
+
+  return {
+    config,
+    updateConfig,
+    enabledTypes,
+    cities,
+    selectedType,
+    setSelectedType,
+    selectedCity,
+    setSelectedCity,
+    searchQuery,
+    setSearchQuery,
+    playingId,
+    setPlayingId,
+    filteredProjects,
+    openProjectDetail,
+    getSummaryCustomFields,
+  };
 }

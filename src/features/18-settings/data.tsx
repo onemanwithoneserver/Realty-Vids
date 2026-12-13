@@ -8,14 +8,15 @@ export type SettingsSectionId =
   | "privacy-blocked"
   | "messages-enquiries"
   | "property-preferences"
-  | "rera-verification";
+  | "rera-verification"
+  | "project-configuration";
 
 export interface SettingsMenuItem {
   id: SettingsSectionId;
   label: string;
   subtitle: string;
   keywords: string;
-  icon: "user" | "bell" | "lock" | "mail" | "sliders" | "verified";
+  icon: "user" | "bell" | "lock" | "mail" | "sliders" | "verified" | "layers";
 }
 
 export interface SettingsMenuGroup {
@@ -89,6 +90,14 @@ export const SETTINGS_GROUPS: readonly SettingsMenuGroup[] = [
         keywords: "rera verification badge advisor developer studio analytics",
         icon: "verified",
       },
+      {
+        id: "project-configuration",
+        label: "Project Configuration",
+        subtitle: "Sections, custom fields, templates, cards, SEO & CRM",
+        keywords:
+          "project configuration sections custom fields templates layouts flats villas plots commercial warehouse seo crm leads drag drop",
+        icon: "layers",
+      },
     ],
   },
 ] as const;
@@ -100,11 +109,18 @@ export const ALL_SETTINGS_ITEMS: readonly SettingsMenuItem[] = SETTINGS_GROUPS.f
 export interface SettingsPageProps {
   onBack: () => void;
   onEditLocation: () => void;
+  initialSection?: SettingsSectionId;
+  onOpenListing?: () => void;
+  onOpenProject?: () => void;
 }
 
-export function useSettingsState() {
-  const [activeSection, setActiveSection] = useState<SettingsSectionId>("edit-profile");
-  const [mobileDetail, setMobileDetail] = useState<SettingsSectionId | null>(null);
+export function useSettingsState(initialSection?: SettingsSectionId) {
+  const [activeSection, setActiveSection] = useState<SettingsSectionId>(
+    initialSection ?? "edit-profile",
+  );
+  const [mobileDetail, setMobileDetail] = useState<SettingsSectionId | null>(
+    initialSection ?? null,
+  );
   const [searchQuery, setSearchQuery] = useState("");
 
   const filteredGroups = useMemo(() => {

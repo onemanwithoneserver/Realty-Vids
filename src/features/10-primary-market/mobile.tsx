@@ -1,7 +1,7 @@
-import { useMemo, useState } from "react";
 import { m } from "framer-motion";
-import { Icon, ResultsHeader, RV_SPRING } from "../../components/common";
-import { PRIMARY_MAP_MARKERS, PRIMARY_PROJECTS, type PrimaryResultsProps } from "./data";
+import { Icon, RV_SPRING } from "../../components/common";
+import { type RealEstateProject } from "../../lib/project-catalog";
+import { useProjectListingState, type PrimaryResultsProps } from "./data";
 
 export function MobilePrimaryMarket({
   saved,
@@ -10,121 +10,327 @@ export function MobilePrimaryMarket({
   onProject,
   onVideo,
   onFilters,
+  onEnquire,
+  onConfigure,
 }: PrimaryResultsProps) {
-  const [selectedCorridor, setSelectedCorridor] = useState<string>("All");
+  const state = useProjectListingState();
+  const { config } = state;
+  const cardCfg = config.listingCard;
+  const agentCfg = config.agent;
 
-  const visibleProjects = useMemo(() => {
-    if (selectedCorridor === "All") return PRIMARY_PROJECTS;
-    const key = selectedCorridor.toLowerCase();
-    const matches = PRIMARY_PROJECTS.filter((p) => p.place.toLowerCase().includes(key));
-    return matches.length > 0 ? matches : PRIMARY_PROJECTS;
-  }, [selectedCorridor]);
-
-  const corridors = ["All", ...PRIMARY_MAP_MARKERS.map((mItem) => mItem.area)];
+  const openVideoModal = (project: RealEstateProject) => {
+    onVideo({
+      title: project.title,
+      creator: project.builderName,
+      creatorMeta: `${project.location} · ${project.price}`,
+      poster: project.thumbnail,
+      eyebrow: `${project.propertyTypeLabel.toUpperCase()} · ${project.videoDuration}`,
+      videoSrc: project.videoSrc,
+    });
+  };
 
   return (
-    <section className="rv-page-mobile">
-      <ResultsHeader
-        market="Primary Market"
-        count="42 projects"
-        onBack={onBack}
-        onFilters={onFilters}
-      />
+    <section className="rv-page-mobile space-y-4">
+      <header className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <button
+            type="button"
+            onClick={onBack}
+            aria-label="Back"
+            className="w-8 h-8 rounded-full rv-glass-tile border border-[var(--border-subtle)] text-[var(--text-primary)] grid place-items-center shrink-0"
+          >
+            <Icon name="back" size={13} />
+          </button>
+          <h1 className="text-[18px] font-bold text-[var(--text-primary)] truncate">
+            Projects Directory
+          </h1>
+        </div>
 
-      <div className="-mx-3 px-3 py-1 mb-3.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
-        {corridors.map((area) => {
-          const active = selectedCorridor === area;
-          const marker = PRIMARY_MAP_MARKERS.find((item) => item.area === area);
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={onFilters}
+            aria-label="Filters"
+            className="w-8 h-8 rounded-full rv-glass-tile border border-[var(--border-subtle)] text-[var(--text-primary)] grid place-items-center"
+          >
+            <Icon name="filter" size={14} />
+          </button>
+          {onConfigure && (
+            <button
+              type="button"
+              onClick={onConfigure}
+              aria-label="Project Configuration"
+              className="h-8 px-2.5 rounded-full bg-[#11131a] dark:bg-white text-white dark:text-[#11131a] text-[11px] font-bold inline-flex items-center gap-1"
+            >
+              <Icon name="settings" size={13} />
+              <span>Config</span>
+            </button>
+          )}
+        </div>
+      </header>
+
+      <div className="h-9 px-3 rounded-full rv-glass-tile border border-[var(--border-subtle)] flex items-center gap-2">
+        <Icon name="search" size={14} className="text-[var(--text-tertiary)] shrink-0" />
+        <input
+          value={state.searchQuery}
+          onChange={(e) => state.setSearchQuery(e.target.value)}
+          placeholder="Search projects, locations, types..."
+          className="flex-1 bg-transparent border-0 focus:outline-none text-[12.5px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)]"
+        />
+      </div>
+
+      <div className="-mx-3 px-3 flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+        <button
+          type="button"
+          onClick={() => state.setSelectedType("all")}
+          className={`relative isolate h-8 px-3.5 rounded-full text-[11.5px] shrink-0 ${
+            state.selectedType === "all"
+              ? "text-white font-bold"
+              : "rv-glass-pill text-[var(--text-secondary)] font-medium"
+          }`}
+        >
+          {state.selectedType === "all" && (
+            <m.span
+              layoutId="mobile-proj-type"
+              transition={RV_SPRING}
+              className="absolute inset-0 z-0 rounded-full bg-[#c81e32]"
+            />
+          )}
+          <span className="relative z-10">All Types</span>
+        </button>
+
+        {state.enabledTypes.map((typeItem) => {
+          const active = state.selectedType === typeItem.id;
           return (
             <button
-              key={area}
+              key={typeItem.id}
               type="button"
-              onClick={() => setSelectedCorridor(area)}
-              className={`relative isolate h-9 px-3.5 rounded-full text-[12px] font-medium inline-flex items-center gap-1.5 shrink-0 transition rv-pressable ${
+              onClick={() => state.setSelectedType(typeItem.id)}
+              className={`relative isolate h-8 px-3 rounded-full text-[11.5px] shrink-0 ${
                 active
-                  ? "text-white font-bold border-0"
-                  : "rv-glass-pill text-[var(--text-secondary)]"
+                  ? "text-white font-bold"
+                  : "rv-glass-pill text-[var(--text-secondary)] font-medium"
               }`}
             >
               {active && (
                 <m.span
-                  layoutId="primary-mobile-corridor"
+                  layoutId="mobile-proj-type"
                   transition={RV_SPRING}
-                  className="absolute inset-0 z-0 pointer-events-none rounded-full rv-accent-fill"
+                  className="absolute inset-0 z-0 rounded-full bg-[#c81e32]"
                 />
               )}
-              <span className="relative z-10 inline-flex items-center gap-1.5">
-                <span>{area}</span>
-                {marker && (
-                  <span
-                    className={`text-[10px] font-bold tabular ${
-                      active ? "text-white/85" : "text-[var(--accent)]"
-                    }`}
-                  >
-                    {marker.count}
-                  </span>
-                )}
-              </span>
+              <span className="relative z-10">{typeItem.pluralLabel}</span>
             </button>
           );
         })}
       </div>
 
-      <div className="space-y-4 rv-stagger">
-        {visibleProjects.map((proj) => {
-          const isSaved = saved.has(proj.id);
+      <div className="space-y-4">
+        {state.filteredProjects.map((project) => {
+          const isSaved = saved.has(project.id);
+          const isPlaying = state.playingId === project.id;
+          const visibleHighlights = project.highlights.slice(0, Math.min(2, cardCfg.maxHighlights));
+
           return (
             <article
-              key={proj.id}
-              onClick={onProject}
-              className="group ios-card overflow-hidden cursor-pointer rv-pressable"
+              key={project.id}
+              onClick={() => state.openProjectDetail(project, onProject)}
+              className="ios-card overflow-hidden border border-[var(--border-subtle)] cursor-pointer"
             >
               <div className="relative aspect-[16/10] bg-black">
-                <img src={proj.image} alt="" className="w-full h-full object-cover" />
-                <div className="absolute inset-0 bg-black/45 pointer-events-none" />
-                <span className="rv-badge-glass absolute top-3 left-3 !bg-[var(--accent-fill)]/90">
-                  {proj.status}
-                </span>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    toggle(proj.id);
-                  }}
-                  aria-label="Save project"
-                  className={`absolute top-3 right-3 w-10 h-10 rounded-full grid place-items-center backdrop-blur-xl border transition-all duration-200 ${
-                    isSaved
-                      ? "rv-save-fill border-white/60 shadow-[var(--save-glow)] scale-105"
-                      : "bg-black/45 border-white/30 text-white"
-                  }`}
-                >
-                  <Icon name={isSaved ? "bookmarkFilled" : "bookmark"} size={19} />
-                </button>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onVideo();
-                  }}
-                  className="absolute bottom-3 left-3 h-8 px-3 rounded-full bg-black/55 group-hover:bg-[var(--accent-fill)] group-hover:border-transparent group-hover:shadow-[var(--accent-glow)] backdrop-blur-xl text-white text-[11px] font-medium inline-flex items-center gap-1.5 border border-white/25 transition-all duration-200 tabular"
-                >
-                  <Icon name="play" size={16} />
-                  <span>{proj.videos}</span>
-                </button>
+                {isPlaying && cardCfg.showVideoPreview ? (
+                  <div className="relative w-full h-full" onClick={(e) => e.stopPropagation()}>
+                    <video
+                      src={project.videoSrc}
+                      poster={project.thumbnail}
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      controls
+                      className="w-full h-full object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => state.setPlayingId(null)}
+                      aria-label="Close video"
+                      className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-black/75 text-white grid place-items-center"
+                    >
+                      <Icon name="close" size={13} />
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <img
+                      src={project.thumbnail}
+                      alt={project.title}
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-black/35 pointer-events-none" />
+                    <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
+                      {cardCfg.showType && (
+                        <span className="px-2 py-0.5 rounded-[4px] bg-[#11131a]/85 text-white text-[10px] font-bold uppercase">
+                          {project.propertyTypeLabel}
+                        </span>
+                      )}
+                      {cardCfg.showThumbnailBadge && (
+                        <span className="px-2 py-0.5 rounded-[4px] bg-[#0d7a3e] text-white text-[10px] font-bold">
+                          {project.primaryApprovalBadge}
+                        </span>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggle(project.id);
+                      }}
+                      aria-label="Save project"
+                      className={`absolute top-2.5 right-2.5 w-8 h-8 rounded-full grid place-items-center border ${
+                        isSaved
+                          ? "rv-save-fill border-white/60 text-white shadow-[var(--save-glow)]"
+                          : "bg-black/55 border-white/25 text-white"
+                      }`}
+                    >
+                      <Icon name={isSaved ? "bookmarkFilled" : "bookmark"} size={15} />
+                    </button>
+                    {cardCfg.showVideoPreview && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (config.media.enableInlineVideoPreview) {
+                            state.setPlayingId(project.id);
+                          } else {
+                            openVideoModal(project);
+                          }
+                        }}
+                        className="absolute bottom-2.5 left-2.5 h-8 px-3 rounded-full bg-black/70 border border-white/25 text-white text-[11px] font-bold inline-flex items-center gap-1.5"
+                      >
+                        <Icon name="playTriangle" size={12} />
+                        <span>
+                          Video · {project.videoDuration} ({project.videoCount})
+                        </span>
+                      </button>
+                    )}
+                  </>
+                )}
               </div>
-              <div className="p-4">
-                <span className="ios-eyebrow">
-                  {proj.place} · {proj.builder}
-                </span>
-                <div className="flex items-baseline justify-between gap-2 mt-1">
-                  <h2 className="font-bold text-[18px] text-[var(--text-primary)]">{proj.title}</h2>
-                  <strong className="text-[15px] font-bold text-[var(--accent)] shrink-0 tabular">
-                    {proj.price}
-                  </strong>
+
+              <div className="p-3.5 space-y-3">
+                <div>
+                  <span className="text-[10.5px] font-bold uppercase tracking-wider text-[var(--accent)]">
+                    {project.builderName}
+                    {cardCfg.showLocation ? ` · ${project.location}` : ""}
+                  </span>
+                  <div className="flex items-baseline justify-between gap-2 mt-0.5">
+                    <h2 className="text-[16.5px] font-bold text-[var(--text-primary)] leading-snug">
+                      {project.title}
+                    </h2>
+                    {cardCfg.showPrice && (
+                      <strong className="text-[14.5px] font-bold text-[#c81e32] shrink-0 tabular">
+                        {project.price}
+                      </strong>
+                    )}
+                  </div>
                 </div>
-                <p className="mt-1.5 ios-caption tabular">
-                  {proj.config} · Possession {proj.possession}
-                </p>
+
+                <div className="grid grid-cols-3 gap-2 p-2.5 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] text-[11px]">
+                  {cardCfg.showArea && (
+                    <div className="min-w-0">
+                      <span className="block text-[9.5px] font-bold uppercase text-[var(--text-tertiary)]">
+                        Area
+                      </span>
+                      <strong className="font-bold text-[var(--text-primary)] truncate block">
+                        {project.area}
+                      </strong>
+                    </div>
+                  )}
+                  {cardCfg.showStatus && (
+                    <div className="min-w-0">
+                      <span className="block text-[9.5px] font-bold uppercase text-[var(--text-tertiary)]">
+                        Status
+                      </span>
+                      <strong className="font-bold text-[#0d7a3e] dark:text-[#34d399] truncate block">
+                        {project.status}
+                      </strong>
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <span className="block text-[9.5px] font-bold uppercase text-[var(--text-tertiary)]">
+                      Possession
+                    </span>
+                    <strong className="font-bold text-[var(--text-primary)] truncate block">
+                      {project.possession}
+                    </strong>
+                  </div>
+                </div>
+
+                {cardCfg.showHighlights && visibleHighlights.length > 0 && (
+                  <div className="space-y-1">
+                    {visibleHighlights.map((h) => (
+                      <div
+                        key={h}
+                        className="flex items-center gap-1.5 text-[11.5px] text-[var(--text-secondary)]"
+                      >
+                        <Icon
+                          name="check"
+                          size={11}
+                          className="text-[#0d7a3e] dark:text-[#34d399] shrink-0"
+                        />
+                        <span className="truncate">{h}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {cardCfg.showAgentDetails && (
+                  <div className="pt-2.5 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      {agentCfg.showAvatar && (
+                        <img
+                          src={project.agent.avatar}
+                          alt={project.agent.name}
+                          className="w-8 h-8 rounded-full object-cover object-top shrink-0"
+                        />
+                      )}
+                      <div className="min-w-0">
+                        <strong className="block text-[12px] font-bold text-[var(--text-primary)] truncate">
+                          {project.agent.name}
+                        </strong>
+                        <span className="block text-[10px] text-[var(--text-tertiary)] truncate">
+                          {project.agent.agency}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {cardCfg.showEnquireButton && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (onEnquire) onEnquire();
+                            else state.openProjectDetail(project, onProject);
+                          }}
+                          className="h-8 px-3 rounded-full border border-[var(--border-strong)] text-[11px] font-bold text-[var(--text-primary)]"
+                        >
+                          {cardCfg.secondaryCtaLabel}
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          state.openProjectDetail(project, onProject);
+                        }}
+                        className="h-8 px-3 rounded-full bg-[#c81e32] text-white text-[11px] font-bold"
+                      >
+                        {cardCfg.primaryCtaLabel}
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             </article>
           );

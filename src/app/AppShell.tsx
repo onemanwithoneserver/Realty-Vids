@@ -74,6 +74,11 @@ function ShellLayout({
   const routeSection = routePath.slice(1);
   const previousSection = (location.state as { active?: unknown } | null)?.active;
   const fromView = (location.state as { fromView?: View } | null)?.fromView;
+  const settingsSection = (
+    location.state as {
+      settingsSection?: "project-configuration";
+    } | null
+  )?.settingsSection;
   const active: Section = isSection(routeSection)
     ? routeSection
     : isSection(previousSection)
@@ -107,6 +112,15 @@ function ShellLayout({
     (origin: View) => {
       navigate(`/${theme}/${viewMode}${VIEW_PATHS["third-party-profile"]}`, {
         state: { active, fromView: origin },
+      });
+    },
+    [active, navigate, theme, viewMode],
+  );
+
+  const openSettings = useCallback(
+    (section?: "project-configuration", origin?: View) => {
+      navigate(`/${theme}/${viewMode}${VIEW_PATHS.settings}`, {
+        state: { active, fromView: origin, settingsSection: section },
       });
     },
     [active, navigate, theme, viewMode],
@@ -272,8 +286,10 @@ function ShellLayout({
             toggle={toggle}
             onBack={() => setView(null)}
             onProject={() => setView("project")}
-            onVideo={() => openVideo("project")}
+            onVideo={(selected) => openVideo("project", "landscape", selected)}
             onFilters={() => setSheet("filters")}
+            onEnquire={() => setSheet("enquiry")}
+            onConfigure={() => openSettings("project-configuration", "primary-results")}
           />
         )}
         {view === "secondary-results" && (
@@ -291,8 +307,10 @@ function ShellLayout({
             saved={saved}
             toggle={toggle}
             onBack={() => setView(null)}
-            onVideo={() => openVideo("project")}
+            onVideo={(selected) => openVideo("project", "landscape", selected)}
             onEnquire={() => setSheet("enquiry")}
+            onConfigure={() => openSettings("project-configuration", "project")}
+            onOpenListing={() => setView("primary-results")}
           />
         )}
         {view === "property" && (
@@ -337,8 +355,11 @@ function ShellLayout({
         )}
         {view === "settings" && (
           <SettingsPage
-            onBack={() => setView("profile")}
+            onBack={() => setView(fromView === undefined ? "profile" : fromView)}
             onEditLocation={() => setSheet("location")}
+            initialSection={settingsSection}
+            onOpenListing={() => setView("primary-results")}
+            onOpenProject={() => setView("project")}
           />
         )}
         {view === "routes" && <RoutesPage onBack={() => setView(null)} />}

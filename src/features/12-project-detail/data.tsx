@@ -1,173 +1,321 @@
-import { IMAGES, VIDEOS } from "../../lib/assets";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  getProjectById,
+  getRelatedProjects,
+  REAL_ESTATE_PROJECTS,
+  type RealEstateProject,
+} from "../../lib/project-catalog";
+import {
+  isFieldVisibleFor,
+  isSectionVisibleFor,
+  useProjectConfig,
+  useSelectedProjectId,
+  type ProjectCustomField,
+  type ProjectSectionConfig,
+} from "../../lib/project-config-store";
+import type { SelectedVideo } from "../../lib/types";
 
 export const page = { path: "/project", label: "Project Detail" } as const;
-
-export const PROJECT_HERO = {
-  eyebrow: "Lodha · Alibaug",
-  badge: "RERA Verified Estate",
-  title: "The Reserve",
-  subtitle:
-    "A private sanctuary shaped around preserved tropical gardens and unhurried coastal living.",
-  poster: IMAGES.pool,
-  videoSrc: VIDEOS.discoverPrimary,
-} as const;
-
-export const PROJECT_STATS = [
-  ["Starting From", "₹4.25 Cr"],
-  ["Configurations", "3 & 4 Beds"],
-  ["Possession", "December 2027"],
-  ["RERA ID", "P52000047219"],
-] as const;
-
-export const PROJECT_AMENITIES = [
-  "Private plunge pool",
-  "Members wellness pavilion",
-  "24/7 Estate concierge",
-  "Shaded coastal trail",
-  "Private chef’s table",
-  "Dedicated EV bays",
-] as const;
-
-export const PROJECT_CONFIGS = [
-  { type: "3 BHK Residence", size: "1,820–2,110 sq ft carpet", price: "₹4.25–5.4 Cr" },
-  { type: "4 BHK Sky Villa", size: "2,540–3,120 sq ft carpet", price: "₹6.1–7.8 Cr" },
-  { type: "Signature Garden Villa", size: "3,480 sq ft carpet", price: "₹9.2 Cr" },
-] as const;
-
-export const PROJECT_CONNECTIVITY = [
-  ["Mandwa Ro-Ro Jetty", "20 min"],
-  ["Alibaug Town Centre", "18 min"],
-  ["Kihim Beach", "12 min"],
-  ["South Mumbai by Speedboat", "55 min"],
-] as const;
-
-export interface ProjectVideoItem {
-  id: string;
-  image: string;
-  videoSrc: string;
-  title: string;
-  category: string;
-  duration: string;
-  summary: string;
-}
-
-export const PROJECT_VIDEOS: readonly ProjectVideoItem[] = [
-  {
-    id: "day-at-reserve",
-    image: IMAGES.pool,
-    videoSrc: VIDEOS.discoverPrimary,
-    title: "A day at The Reserve",
-    category: "Flagship Film",
-    duration: "03:42",
-    summary: "Dawn-to-dusk walkthrough across the central courtyard and private villas.",
-  },
-  {
-    id: "inside-4bhk",
-    image: IMAGES.interior,
-    videoSrc: VIDEOS.preview,
-    title: "Inside the 4-bedroom residence",
-    category: "Interior Tour",
-    duration: "05:18",
-    summary: "Double-height living volumes, teakwood louvers, and shaded verandas.",
-  },
-  {
-    id: "design-intention",
-    image: IMAGES.lounge,
-    videoSrc: VIDEOS.feedBanner,
-    title: "Design with intention",
-    category: "Architecture",
-    duration: "04:12",
-    summary: "Material palette of basalt stone, lime plaster, and native flora.",
-  },
-  {
-    id: "landscape-architect",
-    image: IMAGES.aerial,
-    videoSrc: VIDEOS.insightsBanner,
-    title: "Meet the landscape architect",
-    category: "Masterplan",
-    duration: "07:05",
-    summary: "Preserving 18 acres of mature tropical canopy across 42 estate plots.",
-  },
-];
-
-export type GalleryCategory = "All" | "Exteriors" | "Interiors" | "Masterplan";
-
-export interface ProjectGalleryItem {
-  id: string;
-  image: string;
-  title: string;
-  category: Exclude<GalleryCategory, "All">;
-  caption: string;
-}
-
-export const PROJECT_GALLERY: readonly ProjectGalleryItem[] = [
-  {
-    id: "pool-courtyard",
-    image: IMAGES.pool,
-    title: "Central Plunge Courtyard",
-    category: "Exteriors",
-    caption: "25-metre infinity lap pool bordered by mature frangipani groves.",
-  },
-  {
-    id: "sky-living",
-    image: IMAGES.interior,
-    title: "Double-Height Living Room",
-    category: "Interiors",
-    caption: "Cross-ventilated living volume opening to a private teak veranda.",
-  },
-  {
-    id: "members-lounge",
-    image: IMAGES.lounge,
-    title: "Members Wellness Lounge",
-    category: "Interiors",
-    caption: "Residents-only library bar, private dining studio, and cigar deck.",
-  },
-  {
-    id: "coastal-masterplan",
-    image: IMAGES.aerial,
-    title: "18-Acre Coastal Masterplan",
-    category: "Masterplan",
-    caption: "Low-density estate layout with 78% preserved open tree cover.",
-  },
-  {
-    id: "garden-facade",
-    image: IMAGES.discover03,
-    title: "Basalt Courtyard Facade",
-    category: "Exteriors",
-    caption: "Hand-dressed regional basalt walls shaded by deep timber eaves.",
-  },
-  {
-    id: "master-suite",
-    image: IMAGES.discover07,
-    title: "Principal Suite Terrace",
-    category: "Interiors",
-    caption: "Corner glass sliding doors framing uninterrupted canopy views.",
-  },
-  {
-    id: "wellness-pavilion",
-    image: IMAGES.discover09,
-    title: "Hydrotherapy & Spa Deck",
-    category: "Exteriors",
-    caption: "Open-air timber pavilion designed for sunrise yoga and recovery.",
-  },
-  {
-    id: "trail-corridor",
-    image: IMAGES.discover12,
-    title: "Shaded Botanical Trail",
-    category: "Masterplan",
-    caption: "1.4 km car-free perimeter loop weaving past private orchard gardens.",
-  },
-];
-
-export const RELATED_PROJECTS = [
-  { image: IMAGES.tower, title: "Aurelia Residences", meta: "Worli · From ₹6.8 Cr" },
-  { image: IMAGES.lounge, title: "Maison 77", meta: "Bandra West · From ₹8.2 Cr" },
-] as const;
 
 export interface ProjectDetailProps {
   saved: Set<string>;
   toggle: (id: string) => void;
   onBack: () => void;
-  onVideo: () => void;
+  onVideo: (selected?: SelectedVideo) => void;
   onEnquire: () => void;
+  onConfigure?: () => void;
+  onOpenListing?: () => void;
+}
+
+export function formatInrCompact(amountLakhs: number): string {
+  if (amountLakhs >= 100) {
+    return `₹${(amountLakhs / 100).toFixed(2)} Cr`;
+  }
+  return `₹${Math.round(amountLakhs)} L`;
+}
+
+export function formatMonthlyEmi(monthlyRupees: number): string {
+  if (!Number.isFinite(monthlyRupees) || monthlyRupees <= 0) return "₹0";
+  return `₹${Math.round(monthlyRupees).toLocaleString("en-IN")}`;
+}
+
+export function computeEmiBreakdown(
+  propertyPriceLakhs: number,
+  downPaymentPct: number,
+  annualRatePct: number,
+  tenureYears: number,
+) {
+  const downPaymentLakhs = (propertyPriceLakhs * downPaymentPct) / 100;
+  const principalLakhs = Math.max(0, propertyPriceLakhs - downPaymentLakhs);
+  const principalRupees = principalLakhs * 100000;
+  const monthlyRate = annualRatePct / 12 / 100;
+  const months = Math.max(12, tenureYears * 12);
+
+  if (principalRupees <= 0) {
+    return {
+      downPaymentLakhs,
+      principalLakhs: 0,
+      monthlyEmi: 0,
+      totalInterestLakhs: 0,
+      totalPayableLakhs: 0,
+      principalRatioPct: 100,
+    };
+  }
+
+  const factor = Math.pow(1 + monthlyRate, months);
+  const monthlyEmi =
+    monthlyRate > 0 ? (principalRupees * monthlyRate * factor) / (factor - 1) : principalRupees / months;
+  const totalPayableRupees = monthlyEmi * months;
+  const totalInterestLakhs = Math.max(0, (totalPayableRupees - principalRupees) / 100000);
+  const totalPayableLakhs = totalPayableRupees / 100000;
+  const principalRatioPct =
+    totalPayableLakhs > 0 ? Math.round((principalLakhs / totalPayableLakhs) * 100) : 100;
+
+  return {
+    downPaymentLakhs,
+    principalLakhs,
+    monthlyEmi,
+    totalInterestLakhs,
+    totalPayableLakhs,
+    principalRatioPct,
+  };
+}
+
+export function renderSeoTemplate(template: string, project: RealEstateProject): string {
+  return template
+    .replace(/\{title\}/g, project.title)
+    .replace(/\{builder\}/g, project.builderName)
+    .replace(/\{location\}/g, project.location)
+    .replace(/\{city\}/g, project.city.toLowerCase().replace(/\s+/g, "-"))
+    .replace(/\{propertyType\}/g, project.propertyTypeLabel)
+    .replace(/\{price\}/g, project.price)
+    .replace(/\{approvals\}/g, project.primaryApprovalBadge)
+    .replace(/\{slug\}/g, project.slug);
+}
+
+export function useProjectDetailController() {
+  const { config, updateConfig } = useProjectConfig();
+  const [selectedProjectId, setSelectedProjectId] = useSelectedProjectId();
+  const project = useMemo(() => getProjectById(selectedProjectId), [selectedProjectId]);
+  const relatedProjects = useMemo(() => getRelatedProjects(project.id), [project.id]);
+  const role = config.detailDisplay.activePreviewRole;
+
+  const [activeTab, setActiveTab] = useState<string>("all");
+  const [overviewAudience, setOverviewAudience] = useState<"self-use" | "investor">("self-use");
+  const [heroPlaying, setHeroPlaying] = useState(false);
+  const [activeFloorPlanId, setActiveFloorPlanId] = useState<string>(
+    () => project.floorPlans[0]?.id ?? "",
+  );
+  const [galleryCategory, setGalleryCategory] = useState<string>("All");
+  const [lightboxImage, setLightboxImage] = useState<{
+    image: string;
+    title: string;
+    caption: string;
+  } | null>(null);
+  const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
+  const [priceLakhs, setPriceLakhs] = useState<number>(project.emiDefaults.propertyPriceLakhs);
+  const [downPaymentPct, setDownPaymentPct] = useState<number>(project.emiDefaults.downPaymentPct);
+  const [interestRate, setInterestRate] = useState<number>(project.emiDefaults.interestRate);
+  const [tenureYears, setTenureYears] = useState<number>(project.emiDefaults.tenureYears);
+  const [leadForm, setLeadForm] = useState<Record<string, string>>({
+    fullName: "",
+    phone: "",
+    email: "",
+    budget: project.price,
+    visitDate: "",
+    financeRequired: "Yes",
+  });
+
+  useEffect(() => {
+    setHeroPlaying(false);
+    setActiveVideoId(null);
+    setActiveFloorPlanId(project.floorPlans[0]?.id ?? "");
+    setGalleryCategory("All");
+    setPriceLakhs(project.emiDefaults.propertyPriceLakhs);
+    setDownPaymentPct(project.emiDefaults.downPaymentPct);
+    setInterestRate(project.emiDefaults.interestRate);
+    setTenureYears(project.emiDefaults.tenureYears);
+    setLeadForm((prev) => ({ ...prev, budget: project.price }));
+  }, [project]);
+
+  const scrollRafRef = useRef<number | null>(null);
+  const isProgrammaticScrollRef = useRef(false);
+
+  const orderedTabs = useMemo(
+    () => [...config.tabs].filter((t) => t.visible).sort((a, b) => a.order - b.order),
+    [config.tabs],
+  );
+
+  const visibleSections: ProjectSectionConfig[] = useMemo(
+    () =>
+      [...config.sections]
+        .sort((a, b) => a.order - b.order)
+        .filter((sec) => isSectionVisibleFor(sec, project.propertyType, role)),
+    [config.sections, project.propertyType, role],
+  );
+
+  const animateSlowScrollTo = useCallback((targetY: number, durationMs = 900) => {
+    if (typeof window === "undefined") return;
+    if (scrollRafRef.current !== null) {
+      window.cancelAnimationFrame(scrollRafRef.current);
+      scrollRafRef.current = null;
+    }
+
+    const startY = window.scrollY;
+    const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    const clampedTarget = Math.min(maxScroll, Math.max(0, targetY));
+    const delta = clampedTarget - startY;
+    if (Math.abs(delta) < 4) return;
+
+    const prefersReduced =
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    if (prefersReduced) {
+      window.scrollTo({ top: clampedTarget, behavior: "auto" });
+      return;
+    }
+
+    isProgrammaticScrollRef.current = true;
+    const startTime = performance.now();
+
+    const cancelManual = () => {
+      if (scrollRafRef.current !== null) {
+        window.cancelAnimationFrame(scrollRafRef.current);
+        scrollRafRef.current = null;
+      }
+      isProgrammaticScrollRef.current = false;
+      window.removeEventListener("wheel", cancelManual);
+      window.removeEventListener("touchstart", cancelManual);
+    };
+
+    window.addEventListener("wheel", cancelManual, { passive: true, once: true });
+    window.addEventListener("touchstart", cancelManual, { passive: true, once: true });
+
+    const step = (now: number) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(1, elapsed / durationMs);
+      const eased =
+        progress < 0.5
+          ? 4 * progress * progress * progress
+          : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+
+      window.scrollTo(0, startY + delta * eased);
+
+      if (progress < 1) {
+        scrollRafRef.current = window.requestAnimationFrame(step);
+      } else {
+        scrollRafRef.current = null;
+        isProgrammaticScrollRef.current = false;
+        window.removeEventListener("wheel", cancelManual);
+        window.removeEventListener("touchstart", cancelManual);
+      }
+    };
+
+    scrollRafRef.current = window.requestAnimationFrame(step);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (scrollRafRef.current !== null) {
+        window.cancelAnimationFrame(scrollRafRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    let tickScheduled = false;
+    const onScroll = () => {
+      if (isProgrammaticScrollRef.current || tickScheduled) return;
+      tickScheduled = true;
+      window.requestAnimationFrame(() => {
+        tickScheduled = false;
+        if (window.scrollY < 260) {
+          setActiveTab("all");
+          return;
+        }
+        let currentTabId = "all";
+        for (const sec of visibleSections) {
+          const el = document.getElementById(`project-sec-${sec.id}`);
+          if (!el) continue;
+          const top = el.getBoundingClientRect().top;
+          if (top <= 130) {
+            currentTabId = sec.tabId;
+          }
+        }
+        setActiveTab(currentTabId);
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [visibleSections]);
+
+  const selectTab = useCallback(
+    (tabId: string) => {
+      setActiveTab(tabId);
+      if (tabId === "all") {
+        animateSlowScrollTo(0, 850);
+        return;
+      }
+      const targetSection = visibleSections.find((sec) => sec.tabId === tabId);
+      if (!targetSection) return;
+      const el = document.getElementById(`project-sec-${targetSection.id}`);
+      if (!el) return;
+      const targetY = window.scrollY + el.getBoundingClientRect().top - 76;
+      animateSlowScrollTo(targetY, 900);
+    },
+    [animateSlowScrollTo, visibleSections],
+  );
+
+  const getFieldsForSection = (sectionId: string): ProjectCustomField[] =>
+    config.customFields
+      .filter((f) => f.sectionId === sectionId && isFieldVisibleFor(f, project.propertyType, role))
+      .sort((a, b) => a.order - b.order);
+
+  const emi = useMemo(
+    () => computeEmiBreakdown(priceLakhs, downPaymentPct, interestRate, tenureYears),
+    [downPaymentPct, interestRate, priceLakhs, tenureYears],
+  );
+
+  const selectProject = (id: string) => {
+    setSelectedProjectId(id);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  return {
+    allProjects: REAL_ESTATE_PROJECTS,
+    config,
+    updateConfig,
+    project,
+    relatedProjects,
+    role,
+    orderedTabs,
+    activeTab,
+    setActiveTab: selectTab,
+    selectTab,
+    overviewAudience,
+    setOverviewAudience,
+    visibleSections,
+    getFieldsForSection,
+    heroPlaying,
+    setHeroPlaying,
+    activeFloorPlanId,
+    setActiveFloorPlanId,
+    galleryCategory,
+    setGalleryCategory,
+    lightboxImage,
+    setLightboxImage,
+    activeVideoId,
+    setActiveVideoId,
+    priceLakhs,
+    setPriceLakhs,
+    downPaymentPct,
+    setDownPaymentPct,
+    interestRate,
+    setInterestRate,
+    tenureYears,
+    setTenureYears,
+    emi,
+    leadForm,
+    setLeadForm,
+    selectProject,
+  };
 }

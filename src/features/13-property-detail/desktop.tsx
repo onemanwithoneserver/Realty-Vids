@@ -208,28 +208,6 @@ export function DesktopPropertyDetail({
                 Prime SoBo Zone
               </span>
             </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 rv-stagger">
-              {PROPERTY_COMMUTES.map(([place, time], idx) => (
-                <div
-                  key={place}
-                  className="ios-stat hover:border-[var(--accent-border)] transition"
-                >
-                  <div className="flex items-center justify-between gap-2 mb-1">
-                    <span className="text-[10px] font-bold text-[var(--text-tertiary)] tabular">
-                      0{idx + 1}
-                    </span>
-                    <span className="w-2 h-2 rounded-full bg-[var(--accent)] shadow-[0_0_8px_var(--accent)]" />
-                  </div>
-                  <strong className="block text-[13px] font-bold text-[var(--text-primary)] truncate">
-                    {place}
-                  </strong>
-                  <span className="block mt-0.5 text-[12.5px] font-bold text-[var(--accent)] tabular">
-                    {time}
-                  </span>
-                </div>
-              ))}
-            </div>
           </GlassReveal>
 
           <GlassReveal className="ios-card p-6 flex flex-wrap items-center justify-between gap-4">

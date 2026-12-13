@@ -6,6 +6,7 @@ import { SettingsPrivacyBlocked } from "./03-privacy-blocked";
 import { SettingsMessagesEnquiries } from "./04-messages-enquiries";
 import { SettingsPropertyPreferences } from "./05-property-preferences";
 import { SettingsReraVerification } from "./06-rera-verification";
+import { SettingsProjectConfiguration } from "./07-project-configuration";
 import {
   ALL_SETTINGS_ITEMS,
   useSettingsState,
@@ -62,6 +63,24 @@ function MobileSettingsGlyph({ icon }: { icon: SettingsMenuItem["icon"] }) {
           <circle cx="10" cy="18" r="2" fill="currentColor" />
         </svg>
       );
+    case "layers":
+      return (
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <polygon points="12 2 2 7 12 12 22 7 12 2" />
+          <polyline points="2 12 12 17 22 12" />
+          <polyline points="2 17 12 22 22 17" />
+        </svg>
+      );
   }
 }
 
@@ -71,12 +90,16 @@ function MobileSettingsDetail({
   radiusKm,
   onEditLocation,
   onFeedback,
+  onOpenListing,
+  onOpenProject,
 }: {
   section: SettingsSectionId;
   locationLabel: string;
   radiusKm: number;
   onEditLocation: () => void;
   onFeedback: (msg: string) => void;
+  onOpenListing?: () => void;
+  onOpenProject?: () => void;
 }) {
   switch (section) {
     case "edit-profile":
@@ -98,12 +121,26 @@ function MobileSettingsDetail({
       );
     case "rera-verification":
       return <SettingsReraVerification onFeedback={onFeedback} />;
+    case "project-configuration":
+      return (
+        <SettingsProjectConfiguration
+          onFeedback={onFeedback}
+          onPreviewListing={onOpenListing}
+          onPreviewProject={onOpenProject}
+        />
+      );
   }
 }
 
-export function MobileSettings({ onBack, onEditLocation }: SettingsPageProps) {
+export function MobileSettings({
+  onBack,
+  onEditLocation,
+  initialSection,
+  onOpenListing,
+  onOpenProject,
+}: SettingsPageProps) {
   const { locationLabel, radiusKm, onShareFeedback } = useViewport();
-  const state = useSettingsState();
+  const state = useSettingsState(initialSection);
 
   const activeMeta = state.mobileDetail
     ? ALL_SETTINGS_ITEMS.find((item) => item.id === state.mobileDetail) ?? null
@@ -139,6 +176,8 @@ export function MobileSettings({ onBack, onEditLocation }: SettingsPageProps) {
             radiusKm={radiusKm}
             onEditLocation={onEditLocation}
             onFeedback={onShareFeedback}
+            onOpenListing={onOpenListing}
+            onOpenProject={onOpenProject}
           />
         </div>
       ) : (

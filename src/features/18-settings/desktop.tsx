@@ -6,6 +6,7 @@ import { SettingsPrivacyBlocked } from "./03-privacy-blocked";
 import { SettingsMessagesEnquiries } from "./04-messages-enquiries";
 import { SettingsPropertyPreferences } from "./05-property-preferences";
 import { SettingsReraVerification } from "./06-rera-verification";
+import { SettingsProjectConfiguration } from "./07-project-configuration";
 import {
   useSettingsState,
   type SettingsMenuItem,
@@ -61,6 +62,24 @@ function SettingsNavGlyph({ icon }: { icon: SettingsMenuItem["icon"] }) {
           <circle cx="10" cy="18" r="2" fill="currentColor" />
         </svg>
       );
+    case "layers":
+      return (
+        <svg
+          width="17"
+          height="17"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <polygon points="12 2 2 7 12 12 22 7 12 2" />
+          <polyline points="2 12 12 17 22 12" />
+          <polyline points="2 17 12 22 22 17" />
+        </svg>
+      );
   }
 }
 
@@ -70,12 +89,16 @@ function ActiveSettingsPanel({
   radiusKm,
   onEditLocation,
   onFeedback,
+  onOpenListing,
+  onOpenProject,
 }: {
   section: SettingsSectionId;
   locationLabel: string;
   radiusKm: number;
   onEditLocation: () => void;
   onFeedback: (msg: string) => void;
+  onOpenListing?: () => void;
+  onOpenProject?: () => void;
 }) {
   switch (section) {
     case "edit-profile":
@@ -97,16 +120,30 @@ function ActiveSettingsPanel({
       );
     case "rera-verification":
       return <SettingsReraVerification onFeedback={onFeedback} />;
+    case "project-configuration":
+      return (
+        <SettingsProjectConfiguration
+          onFeedback={onFeedback}
+          onPreviewListing={onOpenListing}
+          onPreviewProject={onOpenProject}
+        />
+      );
   }
 }
 
-export function DesktopSettings({ onBack, onEditLocation }: SettingsPageProps) {
+export function DesktopSettings({
+  onBack,
+  onEditLocation,
+  initialSection,
+  onOpenListing,
+  onOpenProject,
+}: SettingsPageProps) {
   const { locationLabel, radiusKm, onShareFeedback } = useViewport();
-  const state = useSettingsState();
+  const state = useSettingsState(initialSection);
 
   return (
     <section className="rv-page">
-      <div className="max-w-[1060px] mx-auto space-y-4">
+      <div className="max-w-[1200px] mx-auto space-y-4">
         <DetailHeader label="SETTINGS" onBack={onBack} />
 
         <div className="bg-white dark:bg-[var(--bg-elevated)] rounded-[4px] border border-[var(--border-subtle)] shadow-[var(--shadow-sm)] flex min-h-[640px] overflow-hidden">
@@ -193,6 +230,8 @@ export function DesktopSettings({ onBack, onEditLocation }: SettingsPageProps) {
               radiusKm={radiusKm}
               onEditLocation={onEditLocation}
               onFeedback={onShareFeedback}
+              onOpenListing={onOpenListing}
+              onOpenProject={onOpenProject}
             />
           </main>
         </div>
