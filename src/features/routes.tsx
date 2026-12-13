@@ -16,9 +16,51 @@ const FEATURE_ROUTES = [
   { folder: "10-primary-market", label: "Primary Market", path: "/primary-results" },
   { folder: "11-secondary-market", label: "Secondary Market", path: "/secondary-results" },
   { folder: "12-project-detail", label: "Project Detail", path: "/project" },
-  { folder: "13-property-detail", label: "Property Detail", path: "/property" },
-  { folder: "14-opportunity-detail", label: "Opportunity Detail", path: "/opportunity" },
-  { folder: "15-expert-profile", label: "Expert Profile", path: "/expert" },
+  {
+    folder: "12-project-detail",
+    label: "Project · Flats",
+    path: "/project/flats",
+  },
+  {
+    folder: "12-project-detail",
+    label: "Project · Villas",
+    path: "/project/villas",
+  },
+  {
+    folder: "12-project-detail",
+    label: "Project · Plots",
+    path: "/project/plots",
+  },
+  {
+    folder: "12-project-detail",
+    label: "Project · Farm Lands",
+    path: "/project/farm-lands",
+  },
+  {
+    folder: "12-project-detail",
+    label: "Project · Commercial",
+    path: "/project/commercial",
+  },
+  {
+    folder: "12-project-detail",
+    label: "Project · Independent House",
+    path: "/project/independent-houses",
+  },
+  {
+    folder: "12-project-detail",
+    label: "Project · Office Space",
+    path: "/project/office-spaces",
+  },
+  {
+    folder: "12-project-detail",
+    label: "Project · Retail Shop",
+    path: "/project/retail-shops",
+  },
+  {
+    folder: "12-project-detail",
+    label: "Project · Warehouse",
+    path: "/project/warehouses",
+  },
   {
     folder: "16-third-party-profile",
     label: "3rd Party Profile",
@@ -33,6 +75,11 @@ const FEATURE_ROUTES = [
     folder: "18-settings",
     label: "Settings",
     path: "/settings",
+  },
+  {
+    folder: "19-related-videos",
+    label: "Related Videos",
+    path: "/related-videos",
   },
   { folder: "routes.tsx", label: "Routes", path: "/routes" },
 ] as const;

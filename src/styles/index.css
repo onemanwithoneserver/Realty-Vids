@@ -684,6 +684,26 @@
       var(--specular);
   }
 
+  .rv-project-sticky-tabs {
+    position: sticky;
+    top: var(--preview-bar-h);
+    z-index: 35;
+  }
+
+  .rv-shell.header-hidden .rv-project-sticky-tabs {
+    top: 0;
+  }
+
+  .rv-project-sticky-tabs-mobile {
+    position: sticky;
+    top: calc(var(--preview-bar-h) + var(--mobile-topbar-h));
+    z-index: 35;
+  }
+
+  .rv-shell.header-hidden .rv-project-sticky-tabs-mobile {
+    top: var(--mobile-topbar-h);
+  }
+
   .rv-device-stage {
     position: relative;
     z-index: 1;

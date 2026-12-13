@@ -53,16 +53,9 @@ export function DesktopSettingsProjectConfiguration({
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <span className="text-[10.5px] font-bold uppercase tracking-wider text-[var(--accent)]">
-            METADATA-DRIVEN MODULE ENGINE
-          </span>
           <h2 className="text-[20px] font-bold text-[var(--text-primary)] mt-0.5">
             Project Configuration
           </h2>
-          <p className="text-[12.5px] text-[var(--text-secondary)] mt-0.5">
-            Customize sections, custom fields, property templates, cards, tabs, agent rules, media,
-            SEO, and CRM mappings live with zero code changes.
-          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -84,20 +77,6 @@ export function DesktopSettingsProjectConfiguration({
               Preview Project
             </button>
           )}
-          <button
-            type="button"
-            onClick={s.exportConfigJson}
-            className="h-8 px-3 rounded-full bg-white dark:bg-white/[0.06] border border-[var(--border-subtle)] text-[11.5px] font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer transition"
-          >
-            Copy JSON
-          </button>
-          <button
-            type="button"
-            onClick={s.handleReset}
-            className="h-8 px-3 rounded-full bg-white dark:bg-white/[0.06] border border-[var(--border-subtle)] text-[11.5px] font-bold text-[var(--text-secondary)] hover:text-[#c81e32] cursor-pointer transition"
-          >
-            Reset
-          </button>
         </div>
       </div>
 
@@ -825,55 +804,240 @@ export function DesktopSettingsProjectConfiguration({
                   </div>
                 ))}
               </div>
+            </div>
+          </div>
 
-              <div className="pt-3 border-t border-[var(--border-subtle)] space-y-2">
-                <strong className="block text-[12.5px] font-bold text-[var(--text-primary)]">
-                  Detail Page Tabs (Drag to Reorder &amp; Rename)
+          <div className="p-4 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] space-y-4">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <strong className="block text-[13.5px] font-bold text-[var(--text-primary)]">
+                  Custom Tab Controls &amp; Order by Property Type
                 </strong>
-                <div className="space-y-1.5">
-                  {s.orderedTabs.map((tab, idx) => (
-                    <div
-                      key={tab.id}
-                      draggable
-                      onDragStart={() => s.setDragTabIndex(idx)}
-                      onDragOver={(e) => e.preventDefault()}
-                      onDrop={() => {
-                        if (s.dragTabIndex !== null) s.moveTab(s.dragTabIndex, idx);
-                        s.setDragTabIndex(null);
-                      }}
-                      className="p-2 rounded-[4px] bg-white dark:bg-white/[0.04] border border-[var(--border-subtle)] flex items-center justify-between gap-2"
-                    >
-                      <span className="cursor-grab text-[var(--text-tertiary)] font-bold select-none">
-                        ⋮⋮
-                      </span>
-                      <input
-                        value={tab.label}
-                        onChange={(e) =>
-                          s.updateConfig((prev) => ({
-                            ...prev,
-                            tabs: prev.tabs.map((t) =>
-                              t.id === tab.id ? { ...t, label: e.target.value } : t,
-                            ),
-                          }))
-                        }
-                        className="flex-1 h-7 px-2 rounded-[4px] bg-transparent border border-transparent focus:border-[#c81e32] text-[12.5px] font-bold text-[var(--text-primary)] focus:outline-none"
-                      />
-                      <ToggleSwitch
-                        checked={tab.visible}
-                        onChange={() =>
-                          s.updateConfig((prev) => ({
-                            ...prev,
-                            tabs: prev.tabs.map((t) =>
-                              t.id === tab.id ? { ...t, visible: !t.visible } : t,
-                            ),
-                          }))
-                        }
-                        label={`Toggle ${tab.label} tab`}
-                      />
-                    </div>
-                  ))}
-                </div>
+                <p className="text-[11.5px] text-[var(--text-secondary)] mt-0.5">
+                  Configure independent tab order, visibility, labels, and sections (such as Amenities) per property type.
+                </p>
               </div>
+              <button
+                type="button"
+                onClick={() => s.resetTabsForPropertyType(s.selectedTabPropertyType)}
+                className="h-7 px-2.5 rounded-[4px] bg-white dark:bg-white/[0.06] border border-[var(--border-subtle)] hover:border-[#c81e32] text-[11px] font-bold text-[var(--text-secondary)] hover:text-[#c81e32] cursor-pointer transition"
+              >
+                Reset Type Tabs
+              </button>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {config.propertyTypes.map((pt) => {
+                const active = s.selectedTabPropertyType === pt.id;
+                const activeTabsCount = s.selectedTypeTabs.length;
+                return (
+                  <button
+                    key={pt.id}
+                    type="button"
+                    onClick={() => s.setSelectedTabPropertyType(pt.id)}
+                    className={`h-8 px-3 rounded-full text-[11.5px] font-bold border cursor-pointer transition inline-flex items-center gap-1.5 ${
+                      active
+                        ? "bg-[#c81e32] border-transparent text-white"
+                        : "bg-white dark:bg-white/[0.06] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    }`}
+                  >
+                    <span>{pt.pluralLabel}</span>
+                    {active && (
+                      <span className="px-1.5 py-0.5 rounded-full bg-white/20 text-[10px]">
+                        {activeTabsCount}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="p-3 rounded-[4px] bg-white dark:bg-white/[0.03] border border-[var(--border-subtle)] space-y-2">
+              <strong className="block text-[11px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+                Sections Active for {config.propertyTypes.find((p) => p.id === s.selectedTabPropertyType)?.pluralLabel ?? s.selectedTabPropertyType}
+              </strong>
+              <div className="flex flex-wrap gap-1.5">
+                {s.orderedSections.map((sec) => {
+                  const enabled = s.isSectionEnabledForType(sec.id, s.selectedTabPropertyType);
+                  return (
+                    <button
+                      key={sec.id}
+                      type="button"
+                      onClick={() => s.toggleSectionForType(s.selectedTabPropertyType, sec.id)}
+                      className={`h-7 px-2.5 rounded-full text-[11px] font-bold border cursor-pointer transition inline-flex items-center gap-1.5 ${
+                        enabled
+                          ? "bg-[#11131a] dark:bg-white border-transparent text-white dark:text-[#11131a]"
+                          : "bg-[#f8fafc] dark:bg-white/[0.04] border-[var(--border-subtle)] text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
+                      }`}
+                    >
+                      <span>{enabled ? "✓" : "+"}</span>
+                      <span>{sec.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-2">
+              <input
+                value={s.newCustomTabLabel}
+                onChange={(e) => s.setNewCustomTabLabel(e.target.value)}
+                placeholder="Add custom tab label for this type..."
+                className="md:col-span-6 h-8 px-3 rounded-[4px] bg-white dark:bg-[#151824] border border-[var(--border-strong)] text-[12px] text-[var(--text-primary)] focus:outline-none focus:border-[#c81e32]"
+              />
+              <select
+                value={s.newCustomTabSectionId}
+                onChange={(e) => s.setNewCustomTabSectionId(e.target.value)}
+                aria-label="Assign initial section to custom tab"
+                className="md:col-span-4 h-8 px-2.5 rounded-[4px] bg-white dark:bg-[#151824] border border-[var(--border-strong)] text-[11.5px] font-bold text-[var(--text-primary)]"
+              >
+                <option value="">Assign section (optional)...</option>
+                {s.orderedSections.map((sec) => (
+                  <option key={sec.id} value={sec.id}>
+                    {sec.label}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={() => s.addCustomPropertyTypeTab(s.selectedTabPropertyType)}
+                className="md:col-span-2 h-8 px-3 rounded-[4px] bg-[#c81e32] hover:bg-[#ad1729] text-white text-[11.5px] font-bold cursor-pointer"
+              >
+                + Add Tab
+              </button>
+            </div>
+
+            <div className="space-y-2">
+              {s.selectedTypeTabs.map((tab, idx) => {
+                const assignedSections = s.orderedSections.filter(
+                  (sec) =>
+                    s.isSectionEnabledForType(sec.id, s.selectedTabPropertyType) &&
+                    s.getTabIdForSectionInType(sec.id, s.selectedTabPropertyType) === tab.id,
+                );
+                return (
+                  <div
+                    key={tab.id}
+                    draggable
+                    onDragStart={() => s.setDragTabIndex(idx)}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={() => {
+                      if (s.dragTabIndex !== null) {
+                        s.movePropertyTypeTab(s.selectedTabPropertyType, s.dragTabIndex, idx);
+                      }
+                      s.setDragTabIndex(null);
+                    }}
+                    className={`p-2.5 rounded-[4px] bg-white dark:bg-white/[0.04] border border-[var(--border-subtle)] space-y-2 ${
+                      tab.visible ? "" : "opacity-65"
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0 flex-1">
+                        <span className="cursor-grab text-[var(--text-tertiary)] font-bold select-none">
+                          ⋮⋮
+                        </span>
+                        <div className="flex flex-col gap-0.5">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              s.movePropertyTypeTab(s.selectedTabPropertyType, idx, idx - 1)
+                            }
+                            disabled={idx === 0}
+                            aria-label="Move tab up"
+                            className="text-[10px] leading-none text-[var(--text-tertiary)] hover:text-[var(--text-primary)] disabled:opacity-30 cursor-pointer"
+                          >
+                            ▲
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              s.movePropertyTypeTab(s.selectedTabPropertyType, idx, idx + 1)
+                            }
+                            disabled={idx === s.selectedTypeTabs.length - 1}
+                            aria-label="Move tab down"
+                            className="text-[10px] leading-none text-[var(--text-tertiary)] hover:text-[var(--text-primary)] disabled:opacity-30 cursor-pointer"
+                          >
+                            ▼
+                          </button>
+                        </div>
+                        <input
+                          value={tab.label}
+                          onChange={(e) =>
+                            s.renamePropertyTypeTab(
+                              s.selectedTabPropertyType,
+                              tab.id,
+                              e.target.value,
+                            )
+                          }
+                          aria-label={`Tab label ${tab.label}`}
+                          className="flex-1 min-w-[140px] h-7 px-2 rounded-[4px] bg-transparent border border-transparent focus:border-[#c81e32] text-[12.5px] font-bold text-[var(--text-primary)] focus:outline-none"
+                        />
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="px-2 py-0.5 rounded-full bg-[#f1f5f9] dark:bg-white/[0.08] text-[10.5px] font-bold text-[var(--text-secondary)]">
+                          {assignedSections.length} sections
+                        </span>
+                        {tab.isCustom && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              s.deleteCustomPropertyTypeTab(s.selectedTabPropertyType, tab.id)
+                            }
+                            className="h-7 px-2 rounded-[4px] text-[11px] font-bold text-[#c81e32] hover:bg-[#c81e32]/10 cursor-pointer"
+                          >
+                            Remove
+                          </button>
+                        )}
+                        <ToggleSwitch
+                          checked={tab.visible}
+                          onChange={() =>
+                            s.togglePropertyTypeTab(s.selectedTabPropertyType, tab.id)
+                          }
+                          label={`Toggle ${tab.label} tab`}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5 pl-6">
+                      {assignedSections.length > 0 ? (
+                        assignedSections.map((sec) => (
+                          <span
+                            key={sec.id}
+                            className="px-2 py-0.5 rounded-[2px] bg-[#f8fafc] dark:bg-white/[0.05] border border-[var(--border-subtle)] text-[10.5px] font-medium text-[var(--text-secondary)]"
+                          >
+                            {sec.label}
+                          </span>
+                        ))
+                      ) : (
+                        <span className="text-[11px] text-[var(--text-tertiary)]">
+                          No active sections in this tab for this type.
+                        </span>
+                      )}
+                      <select
+                        value=""
+                        onChange={(e) => {
+                          if (e.target.value) {
+                            s.assignSectionToTabForType(
+                              s.selectedTabPropertyType,
+                              e.target.value,
+                              tab.id,
+                            );
+                          }
+                        }}
+                        aria-label={`Assign section into ${tab.label}`}
+                        className="h-6 px-2 rounded-[2px] bg-[#f8fafc] dark:bg-[#151824] border border-[var(--border-subtle)] text-[10.5px] font-bold text-[var(--text-secondary)] cursor-pointer"
+                      >
+                        <option value="">+ Move section here</option>
+                        {s.orderedSections.map((sec) => (
+                          <option key={sec.id} value={sec.id}>
+                            {sec.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>

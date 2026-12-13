@@ -1,4 +1,5 @@
 import { AVATARS, IMAGES, VIDEOS } from "./assets";
+import type { SelectedVideo, VideoKind } from "./types";
 
 export interface ProjectAgentInfo {
   name: string;
@@ -2542,6 +2543,94 @@ export function getProjectById(projectId: string): RealEstateProject {
   );
 }
 
+export function resolveProjectFromRoute(
+  propertyType?: string,
+  slug?: string,
+): RealEstateProject | undefined {
+  if (slug) {
+    const bySlug = REAL_ESTATE_PROJECTS.find((p) => p.slug === slug);
+    if (bySlug) return bySlug;
+  }
+  if (propertyType) {
+    const byType = REAL_ESTATE_PROJECTS.find((p) => p.propertyType === propertyType);
+    if (byType) return byType;
+  }
+  return undefined;
+}
+
 export function getRelatedProjects(currentId: string): RealEstateProject[] {
   return REAL_ESTATE_PROJECTS.filter((p) => p.id !== currentId).slice(0, 3);
+}
+
+const VIDEO_PROPERTY_TYPE_RULES: readonly {
+  propertyType: string;
+  keywords: readonly string[];
+}[] = [
+  {
+    propertyType: "farm-lands",
+    keywords: ["farm-land", "farm land", "farmland", "orchard", "mango", "teak", "karjat", "acre", "agri"],
+  },
+  {
+    propertyType: "warehouses",
+    keywords: ["warehouse", "logistics", "freight", "nh-48", "nh48", "dock", "industrial"],
+  },
+  {
+    propertyType: "retail-shops",
+    keywords: ["retail-shop", "retail shop", "retail", "high-street", "100 feet", "indiranagar", "shop"],
+  },
+  {
+    propertyType: "office-spaces",
+    keywords: ["office-space", "office space", "office", "grade-a", "executive suite", "bkc", "workspace"],
+  },
+  {
+    propertyType: "independent-houses",
+    keywords: ["independent-house", "independent house", "bungalow", "triplex", "jubilee"],
+  },
+  {
+    propertyType: "villas",
+    keywords: ["villa", "coastal", "alibaug", "assagao", "the reserve"],
+  },
+  {
+    propertyType: "plots",
+    keywords: ["plot", "plotted", "hmda", "dtcp", "mokila", "emerald meadows"],
+  },
+  {
+    propertyType: "commercial",
+    keywords: ["commercial", "mixed-use", "assured-rental", "rental income", "lease", "yield"],
+  },
+  {
+    propertyType: "flats",
+    keywords: ["flat", "apartment", "bhk", "tower", "aurelia", "seaface", "worli", "altamount", "lower parel", "residence"],
+  },
+];
+
+export function resolveProjectFromVideo(
+  kind: VideoKind,
+  selected?: SelectedVideo,
+): RealEstateProject {
+  const haystack = [
+    selected?.title ?? "",
+    selected?.eyebrow ?? "",
+    selected?.creatorMeta ?? "",
+    selected?.creator ?? "",
+  ]
+    .join(" ")
+    .toLowerCase();
+
+  if (haystack.trim().length > 0) {
+    const byProjectTitle = REAL_ESTATE_PROJECTS.find((p) =>
+      haystack.includes(p.title.toLowerCase()),
+    );
+    if (byProjectTitle) return byProjectTitle;
+
+    for (const rule of VIDEO_PROPERTY_TYPE_RULES) {
+      if (rule.keywords.some((kw) => haystack.includes(kw))) {
+        const matched = REAL_ESTATE_PROJECTS.find((p) => p.propertyType === rule.propertyType);
+        if (matched) return matched;
+      }
+    }
+  }
+
+  const fallbackType = kind === "opportunity" ? "commercial" : "flats";
+  return REAL_ESTATE_PROJECTS.find((p) => p.propertyType === fallbackType) ?? REAL_ESTATE_PROJECTS[0];
 }

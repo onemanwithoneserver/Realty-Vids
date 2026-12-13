@@ -103,6 +103,7 @@ export const OPPORTUNITY_COPY: Record<
     duration: string;
     image: string;
     videoSrc: string;
+    propertyType: string;
   }
 > = {
   "Hot Deals": {
@@ -115,6 +116,7 @@ export const OPPORTUNITY_COPY: Record<
     duration: "04:36",
     image: IMAGES.interior,
     videoSrc: VIDEOS.opportunitiesBanner,
+    propertyType: "flats",
   },
   "Early Launches": {
     badge: "FIRST",
@@ -125,6 +127,7 @@ export const OPPORTUNITY_COPY: Record<
     duration: "06:10",
     image: IMAGES.tower,
     videoSrc: VIDEOS.discoverPrimary,
+    propertyType: "flats",
   },
   "Investment Picks": {
     badge: "5.8%",
@@ -135,6 +138,7 @@ export const OPPORTUNITY_COPY: Record<
     duration: "05:18",
     image: IMAGES.lounge,
     videoSrc: VIDEOS.preview,
+    propertyType: "office-spaces",
   },
   "Special Offers": {
     badge: "₹18L",
@@ -145,6 +149,7 @@ export const OPPORTUNITY_COPY: Record<
     duration: "04:04",
     image: IMAGES.city,
     videoSrc: VIDEOS.feedBanner,
+    propertyType: "flats",
   },
   "Rental Income": {
     badge: "24 MO",
@@ -155,6 +160,7 @@ export const OPPORTUNITY_COPY: Record<
     duration: "03:52",
     image: IMAGES.skyline,
     videoSrc: VIDEOS.discoverSecondary,
+    propertyType: "commercial",
   },
   "Ready to Move": {
     badge: "READY",
@@ -165,6 +171,7 @@ export const OPPORTUNITY_COPY: Record<
     duration: "05:35",
     image: IMAGES.pool,
     videoSrc: VIDEOS.opportunitiesBanner,
+    propertyType: "villas",
   },
 };
 
@@ -176,11 +183,13 @@ export const OPPORTUNITY_SPOTLIGHT = {
   price: "₹5.95 Cr",
   cta: "Request Dossier",
   image: IMAGES.interior,
+  propertyType: "flats",
 } as const;
 
 export interface VerifiedDealEntry {
   id: string;
   category: string;
+  propertyType: string;
   highYield: boolean;
   signalTag: string;
   title: string;
@@ -202,6 +211,7 @@ export const VERIFIED_DEALS_LEDGER: readonly VerifiedDealEntry[] = [
   {
     id: "deal-01",
     category: "Hot Deals",
+    propertyType: "flats",
     highYield: true,
     signalTag: "Below Comp",
     title: "Parkside Residences · 3 BHK Ready",
@@ -221,6 +231,7 @@ export const VERIFIED_DEALS_LEDGER: readonly VerifiedDealEntry[] = [
   {
     id: "deal-02",
     category: "Investment Picks",
+    propertyType: "office-spaces",
     highYield: true,
     signalTag: "5.8%+ Yield",
     title: "BKC Grade-A Executive Suite",
@@ -240,6 +251,7 @@ export const VERIFIED_DEALS_LEDGER: readonly VerifiedDealEntry[] = [
   {
     id: "deal-03",
     category: "Early Launches",
+    propertyType: "flats",
     highYield: true,
     signalTag: "Pre-Launch",
     title: "The Terraces Pre-Release Tower B",
@@ -259,6 +271,7 @@ export const VERIFIED_DEALS_LEDGER: readonly VerifiedDealEntry[] = [
   {
     id: "deal-04",
     category: "Special Offers",
+    propertyType: "flats",
     highYield: false,
     signalTag: "Stamp Waiver",
     title: "Aurelia Sky Decks · Stamp Duty Waiver",
@@ -278,6 +291,7 @@ export const VERIFIED_DEALS_LEDGER: readonly VerifiedDealEntry[] = [
   {
     id: "deal-05",
     category: "Rental Income",
+    propertyType: "commercial",
     highYield: true,
     signalTag: "Escrow Lease",
     title: "Andheri East Media Workspace Floor",
@@ -297,6 +311,7 @@ export const VERIFIED_DEALS_LEDGER: readonly VerifiedDealEntry[] = [
   {
     id: "deal-06",
     category: "Ready to Move",
+    propertyType: "villas",
     highYield: true,
     signalTag: "0% GST",
     title: "The Reserve Finished Garden Villa",
@@ -319,7 +334,7 @@ export interface OpportunitiesProps {
   saved: Set<string>;
   toggle: (id: string) => void;
   onVideo: (kind: VideoKind, format?: VideoFormat, selected?: SelectedVideo) => void;
-  onOpportunity: () => void;
+  onOpportunity: (propertyType?: string) => void;
   onEnquire: () => void;
   previewPaused: boolean;
 }

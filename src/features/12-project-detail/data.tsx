@@ -1,11 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   getProjectById,
   getRelatedProjects,
   REAL_ESTATE_PROJECTS,
+  type ProjectDocumentItem,
   type RealEstateProject,
 } from "../../lib/project-catalog";
 import {
+  getSectionTabForPropertyType,
+  getTabsForPropertyType,
   isFieldVisibleFor,
   isSectionVisibleFor,
   useProjectConfig,
@@ -27,60 +31,6 @@ export interface ProjectDetailProps {
   onOpenListing?: () => void;
 }
 
-export function formatInrCompact(amountLakhs: number): string {
-  if (amountLakhs >= 100) {
-    return `₹${(amountLakhs / 100).toFixed(2)} Cr`;
-  }
-  return `₹${Math.round(amountLakhs)} L`;
-}
-
-export function formatMonthlyEmi(monthlyRupees: number): string {
-  if (!Number.isFinite(monthlyRupees) || monthlyRupees <= 0) return "₹0";
-  return `₹${Math.round(monthlyRupees).toLocaleString("en-IN")}`;
-}
-
-export function computeEmiBreakdown(
-  propertyPriceLakhs: number,
-  downPaymentPct: number,
-  annualRatePct: number,
-  tenureYears: number,
-) {
-  const downPaymentLakhs = (propertyPriceLakhs * downPaymentPct) / 100;
-  const principalLakhs = Math.max(0, propertyPriceLakhs - downPaymentLakhs);
-  const principalRupees = principalLakhs * 100000;
-  const monthlyRate = annualRatePct / 12 / 100;
-  const months = Math.max(12, tenureYears * 12);
-
-  if (principalRupees <= 0) {
-    return {
-      downPaymentLakhs,
-      principalLakhs: 0,
-      monthlyEmi: 0,
-      totalInterestLakhs: 0,
-      totalPayableLakhs: 0,
-      principalRatioPct: 100,
-    };
-  }
-
-  const factor = Math.pow(1 + monthlyRate, months);
-  const monthlyEmi =
-    monthlyRate > 0 ? (principalRupees * monthlyRate * factor) / (factor - 1) : principalRupees / months;
-  const totalPayableRupees = monthlyEmi * months;
-  const totalInterestLakhs = Math.max(0, (totalPayableRupees - principalRupees) / 100000);
-  const totalPayableLakhs = totalPayableRupees / 100000;
-  const principalRatioPct =
-    totalPayableLakhs > 0 ? Math.round((principalLakhs / totalPayableLakhs) * 100) : 100;
-
-  return {
-    downPaymentLakhs,
-    principalLakhs,
-    monthlyEmi,
-    totalInterestLakhs,
-    totalPayableLakhs,
-    principalRatioPct,
-  };
-}
-
 export function renderSeoTemplate(template: string, project: RealEstateProject): string {
   return template
     .replace(/\{title\}/g, project.title)
@@ -94,13 +44,15 @@ export function renderSeoTemplate(template: string, project: RealEstateProject):
 }
 
 export function useProjectDetailController() {
+  const navigate = useNavigate();
+  const { pathname, state } = useLocation();
   const { config, updateConfig } = useProjectConfig();
   const [selectedProjectId, setSelectedProjectId] = useSelectedProjectId();
   const project = useMemo(() => getProjectById(selectedProjectId), [selectedProjectId]);
   const relatedProjects = useMemo(() => getRelatedProjects(project.id), [project.id]);
   const role = config.detailDisplay.activePreviewRole;
 
-  const [activeTab, setActiveTab] = useState<string>("all");
+  const [activeTab, setActiveTab] = useState<string>("overview");
   const [overviewAudience, setOverviewAudience] = useState<"self-use" | "investor">("self-use");
   const [heroPlaying, setHeroPlaying] = useState(false);
   const [activeFloorPlanId, setActiveFloorPlanId] = useState<string>(
@@ -113,10 +65,7 @@ export function useProjectDetailController() {
     caption: string;
   } | null>(null);
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
-  const [priceLakhs, setPriceLakhs] = useState<number>(project.emiDefaults.propertyPriceLakhs);
-  const [downPaymentPct, setDownPaymentPct] = useState<number>(project.emiDefaults.downPaymentPct);
-  const [interestRate, setInterestRate] = useState<number>(project.emiDefaults.interestRate);
-  const [tenureYears, setTenureYears] = useState<number>(project.emiDefaults.tenureYears);
+  const [activeDocument, setActiveDocument] = useState<ProjectDocumentItem | null>(null);
   const [leadForm, setLeadForm] = useState<Record<string, string>>({
     fullName: "",
     phone: "",
@@ -129,30 +78,44 @@ export function useProjectDetailController() {
   useEffect(() => {
     setHeroPlaying(false);
     setActiveVideoId(null);
+    setActiveDocument(null);
     setActiveFloorPlanId(project.floorPlans[0]?.id ?? "");
     setGalleryCategory("All");
-    setPriceLakhs(project.emiDefaults.propertyPriceLakhs);
-    setDownPaymentPct(project.emiDefaults.downPaymentPct);
-    setInterestRate(project.emiDefaults.interestRate);
-    setTenureYears(project.emiDefaults.tenureYears);
     setLeadForm((prev) => ({ ...prev, budget: project.price }));
   }, [project]);
 
   const scrollRafRef = useRef<number | null>(null);
   const isProgrammaticScrollRef = useRef(false);
 
-  const orderedTabs = useMemo(
-    () => [...config.tabs].filter((t) => t.visible).sort((a, b) => a.order - b.order),
-    [config.tabs],
+  const sortedConfigTabs = useMemo(
+    () => getTabsForPropertyType(config, project.propertyType),
+    [config, project.propertyType],
   );
 
-  const visibleSections: ProjectSectionConfig[] = useMemo(
-    () =>
-      [...config.sections]
-        .sort((a, b) => a.order - b.order)
-        .filter((sec) => isSectionVisibleFor(sec, project.propertyType, role)),
-    [config.sections, project.propertyType, role],
+  const resolveSectionTabId = useCallback(
+    (sec: ProjectSectionConfig) => getSectionTabForPropertyType(config, sec, project.propertyType),
+    [config, project.propertyType],
   );
+
+  const visibleSections: ProjectSectionConfig[] = useMemo(() => {
+    const tabById = new Map(sortedConfigTabs.map((t, idx) => [t.id, { tab: t, idx }]));
+    return [...config.sections]
+      .filter((sec) => {
+        if (!isSectionVisibleFor(sec, project.propertyType, role)) return false;
+        const tabEntry = tabById.get(resolveSectionTabId(sec));
+        return tabEntry ? tabEntry.tab.visible : true;
+      })
+      .sort((a, b) => {
+        const tabIdxA = tabById.get(resolveSectionTabId(a))?.idx ?? Number.MAX_SAFE_INTEGER;
+        const tabIdxB = tabById.get(resolveSectionTabId(b))?.idx ?? Number.MAX_SAFE_INTEGER;
+        return tabIdxA !== tabIdxB ? tabIdxA - tabIdxB : a.order - b.order;
+      });
+  }, [config.sections, project.propertyType, resolveSectionTabId, role, sortedConfigTabs]);
+
+  const orderedTabs = useMemo(() => {
+    const visibleTabIds = new Set(visibleSections.map((sec) => resolveSectionTabId(sec)));
+    return sortedConfigTabs.filter((t) => t.visible && visibleTabIds.has(t.id));
+  }, [resolveSectionTabId, sortedConfigTabs, visibleSections]);
 
   const animateSlowScrollTo = useCallback((targetY: number, durationMs = 900) => {
     if (typeof window === "undefined") return;
@@ -222,6 +185,11 @@ export function useProjectDetailController() {
   }, []);
 
   useEffect(() => {
+    setActiveTab(orderedTabs[0]?.id ?? "overview");
+  }, [project.id, orderedTabs]);
+
+  useEffect(() => {
+    const firstTabId = orderedTabs[0]?.id ?? "overview";
     let tickScheduled = false;
     const onScroll = () => {
       if (isProgrammaticScrollRef.current || tickScheduled) return;
@@ -229,16 +197,16 @@ export function useProjectDetailController() {
       window.requestAnimationFrame(() => {
         tickScheduled = false;
         if (window.scrollY < 260) {
-          setActiveTab("all");
+          setActiveTab(firstTabId);
           return;
         }
-        let currentTabId = "all";
+        let currentTabId = firstTabId;
         for (const sec of visibleSections) {
           const el = document.getElementById(`project-sec-${sec.id}`);
           if (!el) continue;
           const top = el.getBoundingClientRect().top;
-          if (top <= 130) {
-            currentTabId = sec.tabId;
+          if (top <= 190) {
+            currentTabId = resolveSectionTabId(sec);
           }
         }
         setActiveTab(currentTabId);
@@ -246,23 +214,21 @@ export function useProjectDetailController() {
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, [visibleSections]);
+  }, [orderedTabs, resolveSectionTabId, visibleSections]);
 
   const selectTab = useCallback(
     (tabId: string) => {
       setActiveTab(tabId);
-      if (tabId === "all") {
-        animateSlowScrollTo(0, 850);
-        return;
-      }
-      const targetSection = visibleSections.find((sec) => sec.tabId === tabId);
+      const targetSection = visibleSections.find((sec) => resolveSectionTabId(sec) === tabId);
       if (!targetSection) return;
       const el = document.getElementById(`project-sec-${targetSection.id}`);
       if (!el) return;
-      const targetY = window.scrollY + el.getBoundingClientRect().top - 76;
+      const isMobileScreen = window.innerWidth < 1024 || pathname.includes("/mobile/");
+      const stickyOffset = isMobileScreen ? 172 : 124;
+      const targetY = window.scrollY + el.getBoundingClientRect().top - stickyOffset;
       animateSlowScrollTo(targetY, 900);
     },
-    [animateSlowScrollTo, visibleSections],
+    [animateSlowScrollTo, pathname, resolveSectionTabId, visibleSections],
   );
 
   const getFieldsForSection = (sectionId: string): ProjectCustomField[] =>
@@ -270,14 +236,30 @@ export function useProjectDetailController() {
       .filter((f) => f.sectionId === sectionId && isFieldVisibleFor(f, project.propertyType, role))
       .sort((a, b) => a.order - b.order);
 
-  const emi = useMemo(
-    () => computeEmiBreakdown(priceLakhs, downPaymentPct, interestRate, tenureYears),
-    [downPaymentPct, interestRate, priceLakhs, tenureYears],
-  );
-
   const selectProject = (id: string) => {
-    setSelectedProjectId(id);
+    const target = getProjectById(id);
+    setSelectedProjectId(target.id);
+    const [, theme = "light", viewMode = "desktop"] = pathname.split("/");
+    const basePrefix = `/${theme === "dark" ? "dark" : "light"}/${
+      viewMode === "mobile" ? "mobile" : "desktop"
+    }`;
+    navigate(`${basePrefix}/project/${target.propertyType}`, { state });
     window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const openRelatedVideos = () => {
+    const [, theme = "light", viewMode = "desktop"] = pathname.split("/");
+    const basePrefix = `/${theme === "dark" ? "dark" : "light"}/${
+      viewMode === "mobile" ? "mobile" : "desktop"
+    }`;
+    navigate(`${basePrefix}/related-videos`, {
+      state: {
+        ...(typeof state === "object" && state !== null ? state : {}),
+        projectId: project.id,
+        fromView: "project",
+      },
+    });
+    window.scrollTo({ top: 0, behavior: "auto" });
   };
 
   return {
@@ -305,17 +287,11 @@ export function useProjectDetailController() {
     setLightboxImage,
     activeVideoId,
     setActiveVideoId,
-    priceLakhs,
-    setPriceLakhs,
-    downPaymentPct,
-    setDownPaymentPct,
-    interestRate,
-    setInterestRate,
-    tenureYears,
-    setTenureYears,
-    emi,
+    activeDocument,
+    setActiveDocument,
     leadForm,
     setLeadForm,
     selectProject,
+    openRelatedVideos,
   };
 }

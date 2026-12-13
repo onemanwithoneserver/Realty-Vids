@@ -7,6 +7,7 @@ import { useProjectDetailController, type ProjectDetailProps } from "./data";
 import {
   AdminSeoPreviewBanner,
   AgentContactCard,
+  DocumentPreviewModal,
   ProjectSectionRenderer,
 } from "./sections";
 
@@ -36,18 +37,7 @@ export function DesktopProjectDetail({
   ].slice(0, 3);
 
   const handlePlayHero = () => {
-    if (config.media.enableInlineVideoPreview) {
-      ctrl.setHeroPlaying(true);
-    } else {
-      onVideo({
-        title: project.title,
-        creator: project.builderName,
-        creatorMeta: `${project.location} · ${project.price}`,
-        poster: project.thumbnail,
-        eyebrow: `${project.propertyTypeLabel.toUpperCase()} · ${project.videoDuration}`,
-        videoSrc: project.videoSrc,
-      });
-    }
+    ctrl.setHeroPlaying(true);
   };
 
   return (
@@ -65,7 +55,7 @@ export function DesktopProjectDetail({
 
       <AdminSeoPreviewBanner config={config} project={project} />
 
-      <article className="bg-white dark:bg-[var(--bg-elevated)] rounded-[8px] shadow-[var(--shadow-sm)] overflow-hidden">
+      <article className="bg-white dark:bg-[var(--bg-elevated)] rounded-t-[8px] rounded-bl-none rounded-br-[8px] shadow-[var(--shadow-sm)] overflow-hidden">
         <div
           className={
             heroLayout === "split-video"
@@ -118,15 +108,6 @@ export function DesktopProjectDetail({
                 >
                   {project.propertyTypeLabel}
                 </span>
-
-                <button
-                  type="button"
-                  onClick={handlePlayHero}
-                  aria-label={`Play walkthrough for ${project.title}`}
-                  className="absolute inset-0 m-auto w-12 h-12 rounded-full bg-[#c81e32] hover:bg-[#ad1729] text-white grid place-items-center cursor-pointer transition-all duration-200 hover:scale-105 shadow-[0_10px_28px_rgba(200,30,50,0.45)]"
-                >
-                  <Icon name="playTriangle" size={19} className="translate-x-[1px]" />
-                </button>
 
                 <div className="absolute inset-x-3.5 bottom-3.5 flex items-center justify-between gap-2">
                   <button
@@ -293,63 +274,7 @@ export function DesktopProjectDetail({
         </div>
       </article>
 
-      <div className="sticky top-3 z-20 w-fit max-w-full">
-        <div
-          className="rv-liquid-dock rounded-full p-1 inline-flex items-center gap-0.5 max-w-full overflow-x-auto no-scrollbar"
-          role="tablist"
-          aria-label="Project detail tabs"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={ctrl.activeTab === "all"}
-            onClick={() => ctrl.selectTab("all")}
-            className={`relative isolate h-8 px-3 rounded-full text-[12px] shrink-0 cursor-pointer transition whitespace-nowrap bg-transparent border-0 ${
-              ctrl.activeTab === "all"
-                ? "text-white font-bold"
-                : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium"
-            }`}
-          >
-            {ctrl.activeTab === "all" && (
-              <m.span
-                layoutId="project-detail-tab-pill"
-                transition={RV_SPRING}
-                className="absolute inset-0 z-0 rounded-full bg-[#c81e32] shadow-[0_4px_12px_rgba(200,30,50,0.28)]"
-              />
-            )}
-            <span className="relative z-10">All</span>
-          </button>
-
-          {ctrl.orderedTabs.map((tab) => {
-            const active = ctrl.activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => ctrl.selectTab(tab.id)}
-                className={`relative isolate h-8 px-3 rounded-full text-[12px] shrink-0 cursor-pointer transition whitespace-nowrap bg-transparent border-0 ${
-                  active
-                    ? "text-white font-bold"
-                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium"
-                }`}
-              >
-                {active && (
-                  <m.span
-                    layoutId="project-detail-tab-pill"
-                    transition={RV_SPRING}
-                    className="absolute inset-0 z-0 rounded-full bg-[#c81e32] shadow-[0_4px_12px_rgba(200,30,50,0.28)]"
-                  />
-                )}
-                <span className="relative z-10">{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+      <div className="!mt-0 grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         <div
           className={
             config.detailDisplay.showStickyEnquiry
@@ -357,6 +282,41 @@ export function DesktopProjectDetail({
               : "xl:col-span-12 space-y-5"
           }
         >
+          <div className="rv-project-sticky-tabs w-fit max-w-full">
+            <div
+              className="rv-liquid-dock rounded-t-none rounded-b-[20px] !border-t-0 px-2 pt-1 pb-1.5 inline-flex items-center gap-0.5 max-w-full overflow-x-auto no-scrollbar"
+              role="tablist"
+              aria-label="Project detail tabs"
+            >
+              {ctrl.orderedTabs.map((tab) => {
+                const active = ctrl.activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => ctrl.selectTab(tab.id)}
+                    className={`relative isolate h-8 px-3 rounded-full text-[12px] shrink-0 cursor-pointer transition whitespace-nowrap bg-transparent border-0 ${
+                      active
+                        ? "text-white font-bold"
+                        : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium"
+                    }`}
+                  >
+                    {active && (
+                      <m.span
+                        layoutId="project-detail-tab-pill"
+                        transition={RV_SPRING}
+                        className="absolute inset-0 z-0 rounded-full bg-[#c81e32] shadow-[0_4px_12px_rgba(200,30,50,0.28)]"
+                      />
+                    )}
+                    <span className="relative z-10">{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           {ctrl.visibleSections.length === 0 ? (
             <div className="bg-white dark:bg-[var(--bg-elevated)] rounded-[4px] border border-[var(--border-subtle)] p-8 text-center space-y-2">
               <strong className="text-[14px] font-bold text-[var(--text-primary)]">
@@ -380,7 +340,7 @@ export function DesktopProjectDetail({
         </div>
 
         {config.detailDisplay.showStickyEnquiry && (
-          <aside className="xl:col-span-4 xl:sticky xl:top-16 space-y-4">
+          <aside className="xl:col-span-4 xl:mt-3 xl:sticky xl:top-[calc(var(--preview-bar-h)+10px)] space-y-4">
             <AgentContactCard
               project={project}
               config={config}
@@ -426,6 +386,8 @@ export function DesktopProjectDetail({
           </div>,
           document.body,
         )}
+
+      <DocumentPreviewModal ctrl={ctrl} onFeedback={onShareFeedback} />
     </section>
   );
 }

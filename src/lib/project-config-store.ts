@@ -68,6 +68,7 @@ export interface ProjectTabConfig {
   label: string;
   visible: boolean;
   order: number;
+  isCustom?: boolean;
 }
 
 export interface ListingCardConfig {
@@ -158,6 +159,8 @@ export interface ProjectModuleConfig {
   customFields: ProjectCustomField[];
   templates: PropertyTemplateConfig[];
   tabs: ProjectTabConfig[];
+  tabsByPropertyType: Record<string, ProjectTabConfig[]>;
+  sectionTabsByPropertyType: Record<string, Record<string, string>>;
   listingCard: ListingCardConfig;
   detailDisplay: DetailDisplayConfig;
   agent: AgentDisplayConfig;
@@ -319,11 +322,11 @@ export const DEFAULT_SECTIONS: ProjectSectionConfig[] = [
     id: "amenities",
     label: "Amenities & Facilities",
     subtitle: "Lifestyle, security, sustainability & shared infrastructure",
-    tabId: "specs",
+    tabId: "amenities",
     visible: true,
     order: 6,
     layout: "cards",
-    propertyTypes: ["all"],
+    propertyTypes: ["flats", "villas", "plots", "farm-lands", "independent-houses", "office-spaces"],
     roles: ["buyer", "investor", "agent", "admin"],
   },
   {
@@ -338,12 +341,34 @@ export const DEFAULT_SECTIONS: ProjectSectionConfig[] = [
     roles: ["buyer", "investor", "agent", "admin"],
   },
   {
+    id: "documents",
+    label: "Documents & Brochures",
+    subtitle: "RERA certificate, brochure, price sheet & legal title summary",
+    tabId: "approvals",
+    visible: true,
+    order: 8,
+    layout: "cards",
+    propertyTypes: ["all"],
+    roles: ["buyer", "investor", "agent", "admin"],
+  },
+  {
+    id: "builder-architect",
+    label: "Builder & Architect",
+    subtitle: "Developer track record, delivered sq ft & design studio credentials",
+    tabId: "approvals",
+    visible: true,
+    order: 9,
+    layout: "split",
+    propertyTypes: ["all"],
+    roles: ["buyer", "investor", "agent", "admin"],
+  },
+  {
     id: "floor-plans",
     label: "Floor Plans & Master Layout",
     subtitle: "Interactive unit layouts, dimensions & downloadable schematics",
     tabId: "media",
     visible: true,
-    order: 8,
+    order: 10,
     layout: "split",
     propertyTypes: ["all"],
     roles: ["buyer", "investor", "agent", "admin"],
@@ -354,7 +379,7 @@ export const DEFAULT_SECTIONS: ProjectSectionConfig[] = [
     subtitle: "Curated architecture, interiors, site progress & masterplan",
     tabId: "media",
     visible: true,
-    order: 9,
+    order: 11,
     layout: "grid",
     propertyTypes: ["all"],
     roles: ["buyer", "investor", "agent", "admin"],
@@ -365,18 +390,7 @@ export const DEFAULT_SECTIONS: ProjectSectionConfig[] = [
     subtitle: "Site tours, sample unit films & aerial drone briefings",
     tabId: "media",
     visible: true,
-    order: 10,
-    layout: "cards",
-    propertyTypes: ["all"],
-    roles: ["buyer", "investor", "agent", "admin"],
-  },
-  {
-    id: "documents",
-    label: "Documents & Brochures",
-    subtitle: "RERA certificate, brochure, price sheet & legal title summary",
-    tabId: "approvals",
-    visible: true,
-    order: 11,
+    order: 12,
     layout: "cards",
     propertyTypes: ["all"],
     roles: ["buyer", "investor", "agent", "admin"],
@@ -387,7 +401,7 @@ export const DEFAULT_SECTIONS: ProjectSectionConfig[] = [
     subtitle: "Micro-market address, corridor profile & site map coordinates",
     tabId: "location",
     visible: true,
-    order: 12,
+    order: 13,
     layout: "split",
     propertyTypes: ["all"],
     roles: ["buyer", "investor", "agent", "admin"],
@@ -398,19 +412,8 @@ export const DEFAULT_SECTIONS: ProjectSectionConfig[] = [
     subtitle: "Transit hubs, business parks, schools, healthcare & retail radius",
     tabId: "location",
     visible: true,
-    order: 13,
-    layout: "grid",
-    propertyTypes: ["all"],
-    roles: ["buyer", "investor", "agent", "admin"],
-  },
-  {
-    id: "builder-architect",
-    label: "Builder & Architect",
-    subtitle: "Developer track record, delivered sq ft & design studio credentials",
-    tabId: "approvals",
-    visible: true,
     order: 14,
-    layout: "split",
+    layout: "grid",
     propertyTypes: ["all"],
     roles: ["buyer", "investor", "agent", "admin"],
   },
@@ -426,35 +429,13 @@ export const DEFAULT_SECTIONS: ProjectSectionConfig[] = [
     roles: ["investor", "agent", "admin", "buyer"],
   },
   {
-    id: "emi-calculator",
-    label: "EMI & Cost Calculator",
-    subtitle: "Interactive home/commercial loan EMI, interest & total outflow",
-    tabId: "financials",
-    visible: true,
-    order: 16,
-    layout: "split",
-    propertyTypes: ["all"],
-    roles: ["buyer", "investor", "agent", "admin"],
-  },
-  {
     id: "related-projects",
     label: "Related Projects",
     subtitle: "Comparable verified developments in matching corridors",
-    tabId: "overview",
+    tabId: "financials",
     visible: true,
-    order: 17,
+    order: 16,
     layout: "cards",
-    propertyTypes: ["all"],
-    roles: ["buyer", "investor", "agent", "admin"],
-  },
-  {
-    id: "enquiry",
-    label: "Enquiry & Site Visit",
-    subtitle: "Direct advisor callback, brochure unlock & scheduled visit slot",
-    tabId: "overview",
-    visible: true,
-    order: 18,
-    layout: "split",
     propertyTypes: ["all"],
     roles: ["buyer", "investor", "agent", "admin"],
   },
@@ -466,7 +447,7 @@ export const DEFAULT_CUSTOM_FIELDS: ProjectCustomField[] = [
     key: "vastuCompliance",
     label: "Vastu Orientation",
     type: "badge",
-    sectionId: "overview",
+    sectionId: "flat-specs",
     visible: true,
     showInSummary: true,
     required: false,
@@ -522,17 +503,107 @@ export const DEFAULT_CUSTOM_FIELDS: ProjectCustomField[] = [
 export const DEFAULT_TABS: ProjectTabConfig[] = [
   { id: "overview", label: "Overview", visible: true, order: 0 },
   { id: "specs", label: "Specifications", visible: true, order: 1 },
-  { id: "approvals", label: "Approvals & Docs", visible: true, order: 2 },
-  { id: "media", label: "Plans & Media", visible: true, order: 3 },
-  { id: "location", label: "Location", visible: true, order: 4 },
-  { id: "financials", label: "Insights & EMI", visible: true, order: 5 },
+  { id: "amenities", label: "Amenities", visible: true, order: 2 },
+  { id: "approvals", label: "Approvals & Docs", visible: true, order: 3 },
+  { id: "media", label: "Plans & Media", visible: true, order: 4 },
+  { id: "location", label: "Location", visible: true, order: 5 },
+  { id: "financials", label: "Insights", visible: true, order: 6 },
 ];
+
+export const DEFAULT_TABS_BY_PROPERTY_TYPE: Record<string, ProjectTabConfig[]> = {
+  flats: [
+    { id: "overview", label: "Overview", visible: true, order: 0 },
+    { id: "pricing", label: "Pricing", visible: true, order: 1 },
+    { id: "specs", label: "Flat Specs", visible: true, order: 2 },
+    { id: "amenities", label: "Amenities", visible: true, order: 3 },
+    { id: "media", label: "Plans & Media", visible: true, order: 4 },
+    { id: "approvals", label: "Approvals & Docs", visible: true, order: 5 },
+    { id: "location", label: "Location", visible: true, order: 6 },
+    { id: "financials", label: "Insights", visible: true, order: 7 },
+  ],
+  villas: [
+    { id: "overview", label: "Overview", visible: true, order: 0 },
+    { id: "specs", label: "Villa & Plot Specs", visible: true, order: 1 },
+    { id: "amenities", label: "Club & Amenities", visible: true, order: 2 },
+    { id: "media", label: "Plans & Media", visible: true, order: 3 },
+    { id: "approvals", label: "Approvals & Docs", visible: true, order: 4 },
+    { id: "location", label: "Location", visible: true, order: 5 },
+    { id: "financials", label: "Insights", visible: true, order: 6 },
+  ],
+  plots: [
+    { id: "overview", label: "Overview", visible: true, order: 0 },
+    { id: "specs", label: "Plot Details", visible: true, order: 1 },
+    { id: "approvals", label: "HMDA & Docs", visible: true, order: 2 },
+    { id: "amenities", label: "Amenities & Infra", visible: true, order: 3 },
+    { id: "location", label: "Location", visible: true, order: 4 },
+    { id: "media", label: "Layout & Media", visible: true, order: 5 },
+    { id: "financials", label: "Insights", visible: true, order: 6 },
+  ],
+  "farm-lands": [
+    { id: "overview", label: "Overview", visible: true, order: 0 },
+    { id: "specs", label: "Land & Soil", visible: true, order: 1 },
+    { id: "amenities", label: "Estate Amenities", visible: true, order: 2 },
+    { id: "location", label: "Location", visible: true, order: 3 },
+    { id: "approvals", label: "7/12 & Docs", visible: true, order: 4 },
+    { id: "media", label: "Estate Media", visible: true, order: 5 },
+    { id: "financials", label: "Insights", visible: true, order: 6 },
+  ],
+  commercial: [
+    { id: "overview", label: "Overview", visible: true, order: 0 },
+    { id: "specs", label: "Commercial Specs", visible: true, order: 1 },
+    { id: "financials", label: "Yield & Insights", visible: true, order: 2 },
+    { id: "approvals", label: "Approvals & Docs", visible: true, order: 3 },
+    { id: "location", label: "Location", visible: true, order: 4 },
+    { id: "media", label: "Floor Plates & Media", visible: true, order: 5 },
+    { id: "amenities", label: "Amenities", visible: false, order: 6 },
+  ],
+  "independent-houses": [
+    { id: "overview", label: "Overview", visible: true, order: 0 },
+    { id: "specs", label: "House & Plot Specs", visible: true, order: 1 },
+    { id: "amenities", label: "Private Features", visible: true, order: 2 },
+    { id: "media", label: "Plans & Media", visible: true, order: 3 },
+    { id: "approvals", label: "GHMC & Docs", visible: true, order: 4 },
+    { id: "location", label: "Location", visible: true, order: 5 },
+    { id: "financials", label: "Insights", visible: true, order: 6 },
+  ],
+  "office-spaces": [
+    { id: "overview", label: "Overview", visible: true, order: 0 },
+    { id: "specs", label: "Tower Specs", visible: true, order: 1 },
+    { id: "amenities", label: "Business Amenities", visible: true, order: 2 },
+    { id: "financials", label: "Lease Yield", visible: true, order: 3 },
+    { id: "approvals", label: "OC & Docs", visible: true, order: 4 },
+    { id: "media", label: "Floor Plates & Media", visible: true, order: 5 },
+    { id: "location", label: "Location", visible: true, order: 6 },
+  ],
+  "retail-shops": [
+    { id: "overview", label: "Overview", visible: true, order: 0 },
+    { id: "specs", label: "Retail Specs", visible: true, order: 1 },
+    { id: "location", label: "High-Street Location", visible: true, order: 2 },
+    { id: "financials", label: "Yield & Insights", visible: true, order: 3 },
+    { id: "approvals", label: "OC & Docs", visible: true, order: 4 },
+    { id: "media", label: "Plans & Media", visible: true, order: 5 },
+    { id: "amenities", label: "Amenities", visible: false, order: 6 },
+  ],
+  warehouses: [
+    { id: "overview", label: "Overview", visible: true, order: 0 },
+    { id: "specs", label: "Logistics & Yard Specs", visible: true, order: 1 },
+    { id: "location", label: "Freight Location", visible: true, order: 2 },
+    { id: "approvals", label: "Industrial NOCs", visible: true, order: 3 },
+    { id: "financials", label: "Yield & Insights", visible: true, order: 4 },
+    { id: "media", label: "Bay Plans & Media", visible: true, order: 5 },
+    { id: "amenities", label: "Amenities", visible: false, order: 6 },
+  ],
+};
+
+export const DEFAULT_SECTION_TABS_BY_PROPERTY_TYPE: Record<string, Record<string, string>> = {
+  flats: { pricing: "pricing" },
+};
 
 export const DEFAULT_TEMPLATES: PropertyTemplateConfig[] = [
   {
     id: "tpl-highrise-flats",
     name: "Luxury High-Rise Flats",
-    description: "Tailored for multi-tower apartments with flat specs, RERA, floor plans & EMI.",
+    description: "Tailored for multi-tower apartments with flat specs, RERA, floor plans & insights.",
     propertyTypeId: "flats",
     heroLayout: "split-video",
     cardLayout: "horizontal",
@@ -550,9 +621,7 @@ export const DEFAULT_TEMPLATES: PropertyTemplateConfig[] = [
       "connectivity",
       "builder-architect",
       "investment-insights",
-      "emi-calculator",
       "related-projects",
-      "enquiry",
     ],
     summaryMetrics: ["price", "area", "config", "possession"],
   },
@@ -578,9 +647,7 @@ export const DEFAULT_TEMPLATES: PropertyTemplateConfig[] = [
       "connectivity",
       "builder-architect",
       "investment-insights",
-      "emi-calculator",
       "related-projects",
-      "enquiry",
     ],
     summaryMetrics: ["price", "area", "plotArea", "status"],
   },
@@ -605,9 +672,7 @@ export const DEFAULT_TEMPLATES: PropertyTemplateConfig[] = [
       "connectivity",
       "builder-architect",
       "investment-insights",
-      "emi-calculator",
       "related-projects",
-      "enquiry",
     ],
     summaryMetrics: ["price", "area", "approvals", "status"],
   },
@@ -633,21 +698,21 @@ export const DEFAULT_TEMPLATES: PropertyTemplateConfig[] = [
       "connectivity",
       "builder-architect",
       "investment-insights",
-      "emi-calculator",
       "related-projects",
-      "enquiry",
     ],
     summaryMetrics: ["price", "area", "yield", "status"],
   },
 ];
 
 export const DEFAULT_PROJECT_CONFIG: ProjectModuleConfig = {
-  version: 1,
+  version: 6,
   propertyTypes: DEFAULT_PROPERTY_TYPES,
   sections: DEFAULT_SECTIONS,
   customFields: DEFAULT_CUSTOM_FIELDS,
   templates: DEFAULT_TEMPLATES,
   tabs: DEFAULT_TABS,
+  tabsByPropertyType: DEFAULT_TABS_BY_PROPERTY_TYPE,
+  sectionTabsByPropertyType: DEFAULT_SECTION_TABS_BY_PROPERTY_TYPE,
   listingCard: {
     layout: "horizontal",
     showVideoPreview: true,
@@ -728,7 +793,7 @@ export const DEFAULT_PROJECT_CONFIG: ProjectModuleConfig = {
   },
 };
 
-const CONFIG_STORAGE_KEY = "rv_project_module_config_v1";
+const CONFIG_STORAGE_KEY = "rv_project_module_config_v2";
 const SELECTED_PROJECT_KEY = "rv_selected_project_id_v1";
 const CONFIG_EVENT = "rv:project-config-updated";
 const PROJECT_EVENT = "rv:selected-project-updated";
@@ -739,9 +804,60 @@ export function loadProjectConfig(): ProjectModuleConfig {
     const raw = localStorage.getItem(CONFIG_STORAGE_KEY);
     if (!raw) return DEFAULT_PROJECT_CONFIG;
     const parsed = JSON.parse(raw) as Partial<ProjectModuleConfig>;
+    const needsTabOrderMigration = (parsed.version ?? 0) < DEFAULT_PROJECT_CONFIG.version;
+    const defaultSectionById = new Map(DEFAULT_SECTIONS.map((s) => [s.id, s]));
+    const tabOrderById = new Map(DEFAULT_TABS.map((t) => [t.id, t.order]));
+    const rawSections =
+      Array.isArray(parsed.sections) && parsed.sections.length > 0
+        ? parsed.sections.filter((s) => s.id !== "enquiry" && s.id !== "emi-calculator")
+        : DEFAULT_SECTIONS;
+    const migratedSections = needsTabOrderMigration
+      ? rawSections
+          .map((sec) => {
+            const def = defaultSectionById.get(sec.id);
+            if (!def) return sec;
+            return {
+              ...sec,
+              tabId: def.tabId,
+              order: def.order,
+              propertyTypes: sec.id === "amenities" ? def.propertyTypes : sec.propertyTypes,
+            };
+          })
+          .sort((a, b) => {
+            const tabDiff =
+              (tabOrderById.get(a.tabId) ?? Number.MAX_SAFE_INTEGER) -
+              (tabOrderById.get(b.tabId) ?? Number.MAX_SAFE_INTEGER);
+            return tabDiff !== 0 ? tabDiff : a.order - b.order;
+          })
+          .map((sec, idx) => ({ ...sec, order: idx }))
+      : rawSections;
+    const rawTabs =
+      Array.isArray(parsed.tabs) && parsed.tabs.length > 0
+        ? parsed.tabs.filter((t) => t.id !== "all")
+        : DEFAULT_TABS;
+    const migratedTabs = needsTabOrderMigration ? DEFAULT_TABS : rawTabs;
+    const mergedTabsByPropertyType: Record<string, ProjectTabConfig[]> = {
+      ...DEFAULT_TABS_BY_PROPERTY_TYPE,
+    };
+    if (!needsTabOrderMigration && parsed.tabsByPropertyType && typeof parsed.tabsByPropertyType === "object") {
+      Object.entries(parsed.tabsByPropertyType).forEach(([typeId, list]) => {
+        if (Array.isArray(list) && list.length > 0) {
+          mergedTabsByPropertyType[typeId] = list
+            .filter((t) => t.id !== "all")
+            .map((t, idx) => ({ ...t, order: typeof t.order === "number" ? t.order : idx }));
+        }
+      });
+    }
+    const mergedSectionTabsByPropertyType: Record<string, Record<string, string>> =
+      !needsTabOrderMigration &&
+      parsed.sectionTabsByPropertyType &&
+      typeof parsed.sectionTabsByPropertyType === "object"
+        ? parsed.sectionTabsByPropertyType
+        : { ...DEFAULT_SECTION_TABS_BY_PROPERTY_TYPE };
     return {
       ...DEFAULT_PROJECT_CONFIG,
       ...parsed,
+      version: DEFAULT_PROJECT_CONFIG.version,
       listingCard: { ...DEFAULT_PROJECT_CONFIG.listingCard, ...(parsed.listingCard ?? {}) },
       detailDisplay: { ...DEFAULT_PROJECT_CONFIG.detailDisplay, ...(parsed.detailDisplay ?? {}) },
       agent: { ...DEFAULT_PROJECT_CONFIG.agent, ...(parsed.agent ?? {}) },
@@ -752,10 +868,7 @@ export function loadProjectConfig(): ProjectModuleConfig {
         Array.isArray(parsed.propertyTypes) && parsed.propertyTypes.length > 0
           ? parsed.propertyTypes
           : DEFAULT_PROPERTY_TYPES,
-      sections:
-        Array.isArray(parsed.sections) && parsed.sections.length > 0
-          ? parsed.sections
-          : DEFAULT_SECTIONS,
+      sections: migratedSections,
       customFields: Array.isArray(parsed.customFields)
         ? parsed.customFields
         : DEFAULT_CUSTOM_FIELDS,
@@ -763,7 +876,9 @@ export function loadProjectConfig(): ProjectModuleConfig {
         Array.isArray(parsed.templates) && parsed.templates.length > 0
           ? parsed.templates
           : DEFAULT_TEMPLATES,
-      tabs: Array.isArray(parsed.tabs) && parsed.tabs.length > 0 ? parsed.tabs : DEFAULT_TABS,
+      tabs: migratedTabs,
+      tabsByPropertyType: mergedTabsByPropertyType,
+      sectionTabsByPropertyType: mergedSectionTabsByPropertyType,
     };
   } catch {
     return DEFAULT_PROJECT_CONFIG;
@@ -898,4 +1013,30 @@ export function isFieldVisibleFor(
     field.propertyTypes.includes(propertyTypeId);
   if (!typeMatch) return false;
   return field.roles.includes(role);
+}
+
+export function getDefaultTabsForPropertyType(propertyTypeId: string): ProjectTabConfig[] {
+  const preset = DEFAULT_TABS_BY_PROPERTY_TYPE[propertyTypeId] ?? DEFAULT_TABS;
+  return preset.map((t, idx) => ({ ...t, order: idx }));
+}
+
+export function getTabsForPropertyType(
+  config: ProjectModuleConfig,
+  propertyTypeId: string,
+): ProjectTabConfig[] {
+  const source =
+    config.tabsByPropertyType?.[propertyTypeId] ??
+    DEFAULT_TABS_BY_PROPERTY_TYPE[propertyTypeId] ??
+    config.tabs;
+  return [...source]
+    .filter((t) => t.id !== "all")
+    .sort((a, b) => a.order - b.order);
+}
+
+export function getSectionTabForPropertyType(
+  config: ProjectModuleConfig,
+  section: ProjectSectionConfig,
+  propertyTypeId: string,
+): string {
+  return config.sectionTabsByPropertyType?.[propertyTypeId]?.[section.id] ?? section.tabId;
 }

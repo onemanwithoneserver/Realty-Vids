@@ -140,7 +140,7 @@ export function MobileOpportunities({
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
-                onOpportunity();
+                onOpportunity(hero.propertyType);
               }}
               className="btn-ios-primary !w-auto !min-h-[30px] h-[30px] px-3 rounded-[4px] text-[11px] font-bold inline-flex items-center gap-1 shrink-0"
             >
@@ -170,7 +170,7 @@ export function MobileOpportunities({
         </div>
 
         <div
-          onClick={onOpportunity}
+          onClick={() => onOpportunity(OPPORTUNITY_SPOTLIGHT.propertyType)}
           className="bg-white p-3 rounded-[4px] border border-black/[0.08] shadow-[var(--shadow-sm)] text-[#111116] flex items-center gap-3"
         >
           <img
@@ -243,7 +243,7 @@ export function MobileOpportunities({
         {infiniteDeals.map(({ item: deal, renderKey }) => {
           const isSaved = saved.has(deal.id);
           return (
-            <article key={renderKey} onClick={onOpportunity} className="group ios-card overflow-hidden">
+            <article key={renderKey} onClick={() => onOpportunity(deal.propertyType)} className="group ios-card overflow-hidden">
               <div className="relative aspect-[16/10] bg-black">
                 <img
                   src={deal.image}
@@ -324,7 +324,7 @@ export function MobileOpportunities({
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
-                      onOpportunity();
+                      onOpportunity(deal.propertyType);
                     }}
                     className="flex-1 btn-ios-primary !min-h-[32px] h-8 rounded-[4px] text-[12px] font-bold inline-flex items-center justify-center gap-1"
                   >

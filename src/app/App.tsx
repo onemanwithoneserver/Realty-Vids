@@ -35,6 +35,11 @@ function AppRoutes() {
             path={`/${theme}/${viewMode}/upload-video`}
             element={<Navigate to={`/${theme}/${viewMode}/lists`} replace />}
           />,
+          <Route
+            key={`${theme}-${viewMode}-project-nested`}
+            path={`/${theme}/${viewMode}/project/*`}
+            element={<AppShell theme={theme} viewMode={viewMode} />}
+          />,
           ...pageRoutes.map(({ path }) => (
             <Route
               key={`${theme}-${viewMode}${path}`}

@@ -1,7 +1,11 @@
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, m } from "framer-motion";
 import { Icon, PlayButton, RV_EASE, RV_SPRING } from "../../components/common";
-import { type RealEstateProject } from "../../lib/project-catalog";
+import {
+  type ProjectWalkthroughVideo,
+  type RealEstateProject,
+} from "../../lib/project-catalog";
 import {
   type ProjectCustomField,
   type ProjectModuleConfig,
@@ -9,8 +13,6 @@ import {
 } from "../../lib/project-config-store";
 import type { SelectedVideo } from "../../lib/types";
 import {
-  formatInrCompact,
-  formatMonthlyEmi,
   renderSeoTemplate,
   type useProjectDetailController,
 } from "./data";
@@ -21,36 +23,133 @@ function SectionShell({
   section,
   compact,
   badge,
+  action,
   children,
 }: {
   section: ProjectSectionConfig;
   compact?: boolean;
   badge?: string;
+  action?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
-    <section
+    <m.section
       id={`project-sec-${section.id}`}
-      className={`bg-white dark:bg-[var(--bg-elevated)] rounded-[4px] border border-[var(--border-subtle)] shadow-[var(--shadow-sm)] ${
+      initial={{ opacity: 0, y: 14 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.08 }}
+      transition={{ duration: 0.34, ease: RV_EASE }}
+      className={`bg-white dark:bg-[var(--bg-elevated)] rounded-[8px] shadow-[var(--shadow-sm)] ${
         compact ? "p-4 space-y-3.5" : "p-5 lg:p-6 space-y-4"
       }`}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
-        <h2
-          className={`${
-            compact ? "text-[16px]" : "text-[18px]"
-          } font-bold tracking-[-0.015em] text-[var(--text-primary)]`}
-        >
-          {section.label}
-        </h2>
-        {badge && (
-          <span className="px-2.5 py-1 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.06] border border-[var(--border-subtle)] text-[10.5px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
-            {badge}
-          </span>
-        )}
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span
+            aria-hidden="true"
+            className="w-1 h-5 rounded-full bg-[#c81e32] shrink-0"
+          />
+          <h2
+            className={`${
+              compact ? "text-[16px]" : "text-[18px]"
+            } font-bold tracking-[-0.015em] text-[var(--text-primary)] truncate`}
+          >
+            {section.label}
+          </h2>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          {badge && (
+            <span className="px-2.5 py-1 rounded-full bg-[#f1f5f9] dark:bg-white/[0.07] text-[10.5px] font-bold uppercase tracking-wider text-[var(--text-secondary)] shrink-0">
+              {badge}
+            </span>
+          )}
+          {action}
+        </div>
       </div>
       {children}
-    </section>
+    </m.section>
+  );
+}
+
+function WalkthroughVideoCard({
+  videoId,
+  vid,
+  builderName,
+  metaLabel,
+  ctrl,
+  onVideo,
+  relatedProject,
+}: {
+  videoId: string;
+  vid: ProjectWalkthroughVideo;
+  builderName: string;
+  metaLabel: string;
+  ctrl: Controller;
+  onVideo: (selected?: SelectedVideo) => void;
+  relatedProject?: RealEstateProject;
+}) {
+  const playing = ctrl.activeVideoId === videoId;
+  return (
+    <div className="rounded-[4px] overflow-hidden border border-[var(--border-subtle)] bg-[#f8fafc] dark:bg-white/[0.04]">
+      <div className="relative aspect-[16/9] bg-black">
+        {playing ? (
+          <video
+            src={vid.videoSrc}
+            poster={vid.image}
+            autoPlay
+            controls
+            playsInline
+            className="w-full h-full object-cover"
+          />
+        ) : (
+          <button
+            type="button"
+            onClick={() => ctrl.setActiveVideoId(videoId)}
+            className="w-full h-full block p-0 border-0 cursor-pointer relative group"
+          >
+            <img
+              src={vid.image}
+              alt={vid.title}
+              className="w-full h-full object-cover group-hover:scale-[1.03] transition duration-500"
+            />
+            <div className="absolute inset-0 bg-black/35" />
+            <span className="absolute inset-0 grid place-items-center">
+              <PlayButton small />
+            </span>
+            {relatedProject && (
+              <span className="absolute top-2 left-2 px-2 py-0.5 rounded-[4px] bg-[#11131a]/85 text-white text-[10px] font-bold">
+                {relatedProject.propertyTypeLabel}
+              </span>
+            )}
+            <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded-[4px] bg-black/80 text-white text-[10.5px] font-bold tabular">
+              {vid.duration}
+            </span>
+          </button>
+        )}
+      </div>
+      <div className="p-3 space-y-1">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--accent)] truncate">
+            {relatedProject ? `${relatedProject.title} · ${relatedProject.location}` : vid.category}
+          </span>
+          {relatedProject && (
+            <button
+              type="button"
+              onClick={() => ctrl.selectProject(relatedProject.id)}
+              className="text-[10.5px] font-bold text-[#c81e32] hover:underline bg-transparent border-0 p-0 cursor-pointer shrink-0"
+            >
+              View Project
+            </button>
+          )}
+        </div>
+        <strong className="block text-[13.5px] font-bold text-[var(--text-primary)]">
+          {vid.title}
+        </strong>
+        <p className="text-[11.5px] text-[var(--text-secondary)] line-clamp-2">
+          {vid.summary}
+        </p>
+      </div>
+    </div>
   );
 }
 
@@ -93,25 +192,36 @@ function SpecKeyValueGrid({
 }) {
   if (rows.length === 0) {
     return (
-      <div className="p-4 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] text-[12.5px] text-[var(--text-secondary)]">
+      <div className="p-4 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.04] text-[12.5px] text-[var(--text-secondary)]">
         {emptyLabel}
       </div>
     );
   }
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-      {rows.map((row) => (
-        <div
+      {rows.map((row, idx) => (
+        <m.div
           key={row.label}
-          className="p-3.5 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)]"
+          initial={{ opacity: 0, y: 8 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.25, delay: Math.min(idx * 0.04, 0.24), ease: RV_EASE }}
+          whileHover={{ y: -2 }}
+          className="p-3.5 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.04] hover:bg-[#f1f5f9] dark:hover:bg-white/[0.07] transition-colors flex items-start gap-2.5"
         >
-          <span className="block text-[10.5px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
-            {row.label}
-          </span>
-          <strong className="mt-1 block text-[13.5px] font-bold text-[var(--text-primary)] leading-snug">
-            {row.value}
-          </strong>
-        </div>
+          <span
+            aria-hidden="true"
+            className="w-1.5 h-1.5 rounded-full bg-[#c81e32] mt-1.5 shrink-0"
+          />
+          <div className="min-w-0">
+            <span className="block text-[10.5px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+              {row.label}
+            </span>
+            <strong className="mt-0.5 block text-[13.5px] font-bold text-[var(--text-primary)] leading-snug">
+              {row.value}
+            </strong>
+          </div>
+        </m.div>
       ))}
     </div>
   );
@@ -296,14 +406,17 @@ export function AgentContactCard({
         )}
 
         <div className="flex items-center gap-2">
-          <button
+          <m.button
             type="button"
+            whileHover={{ y: -1 }}
+            whileTap={{ scale: 0.98 }}
+            transition={RV_SPRING}
             onClick={() => setScheduleOpen((v) => !v)}
             aria-expanded={scheduleOpen}
-            className={`flex-1 h-10 px-4 rounded-full text-[12px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition rv-pressable ${
+            className={`flex-1 h-10 px-4 rounded-full text-[12px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition ${
               scheduleOpen
-                ? "bg-[#11131a] dark:bg-white text-white dark:text-[#11131a]"
-                : "bg-[#c81e32] hover:bg-[#ad1729] text-white"
+                ? "bg-[#fff1f2] dark:bg-[#c81e32]/18 border border-[#c81e32]/40 text-[#c81e32] dark:text-[#ff7a85]"
+                : "bg-[#c81e32] hover:bg-[#ad1729] text-white shadow-[0_6px_18px_rgba(200,30,50,0.24)]"
             }`}
           >
             <svg
@@ -320,17 +433,25 @@ export function AgentContactCard({
               <rect x="3" y="4" width="18" height="17" rx="2" />
               <path d="M16 2v4M8 2v4M3 10h18" />
             </svg>
-            <span>Schedule a Call</span>
-          </button>
+            <span>{scheduleOpen ? "Scheduling Call" : "Schedule a Call"}</span>
+            <Icon
+              name="expand"
+              size={14}
+              className={`transition-transform duration-200 ${scheduleOpen ? "rotate-180" : ""}`}
+            />
+          </m.button>
 
           {agentCfg.showDirectCall && (
-            <button
+            <m.button
               type="button"
+              whileHover={{ y: -1 }}
+              whileTap={{ scale: 0.98 }}
+              transition={RV_SPRING}
               onClick={() => onFeedback(`Dialing ${agent.name} (${agent.phone})`)}
-              className="h-10 px-4 rounded-full bg-[#f1f5f9] dark:bg-white/[0.08] hover:bg-[#e2e8f0] dark:hover:bg-white/[0.14] text-[var(--text-primary)] text-[12px] font-bold cursor-pointer transition rv-pressable shrink-0"
+              className="h-10 px-4 rounded-full bg-[#f1f5f9] dark:bg-white/[0.08] hover:bg-[#e2e8f0] dark:hover:bg-white/[0.14] text-[var(--text-primary)] text-[12px] font-bold cursor-pointer transition shrink-0"
             >
               Call Advisor
-            </button>
+            </m.button>
           )}
         </div>
       </div>
@@ -338,164 +459,214 @@ export function AgentContactCard({
       <AnimatePresence initial={false}>
         {scheduleOpen && (
           <m.div
-            initial={{ opacity: 0, y: -8, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -6, scale: 0.98 }}
-            transition={{ duration: 0.2, ease: RV_EASE }}
-            className={`bg-white dark:bg-[var(--bg-elevated)] rounded-[8px] shadow-[var(--shadow-sm)] ${
-              compact ? "p-4 space-y-3" : "p-5 space-y-3.5"
-            }`}
+            initial={{ opacity: 0, height: 0, y: -10 }}
+            animate={{ opacity: 1, height: "auto", y: 0 }}
+            exit={{ opacity: 0, height: 0, y: -8 }}
+            transition={{ duration: 0.28, ease: RV_EASE }}
+            className="overflow-hidden"
           >
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#0d7a3e] dark:text-[#34d399]">
-                  LIVE AGENT AVAILABILITY
-                </span>
-                <h3 className="text-[14.5px] font-bold text-[var(--text-primary)] mt-0.5">
-                  Pick a Slot with {agent.name}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setScheduleOpen(false)}
-                aria-label="Close scheduler"
-                className="w-7 h-7 rounded-full bg-[#f1f5f9] dark:bg-white/[0.08] text-[var(--text-secondary)] hover:text-[var(--text-primary)] grid place-items-center cursor-pointer shrink-0"
-              >
-                <Icon name="close" size={13} />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-3 gap-1.5 p-1 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.04]">
-              {(["Phone Call", "Video Tour", "Site Visit"] as const).map((mode) => {
-                const active = callMode === mode;
-                return (
-                  <button
-                    key={mode}
-                    type="button"
-                    onClick={() => {
-                      setCallMode(mode);
-                      setBookedSlot(null);
-                    }}
-                    className={`h-7 rounded-[4px] text-[11px] font-bold cursor-pointer transition ${
-                      active
-                        ? "bg-white dark:bg-[#1a1e2e] text-[#c81e32] dark:text-[#ff7a85] shadow-xs"
-                        : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                    }`}
-                  >
-                    {mode}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="grid grid-cols-3 gap-1.5">
-              {AGENT_AVAILABILITY_DAYS.map((day) => {
-                const openCount = day.slots.filter((s) => s.available).length;
-                const active = activeDay.id === day.id;
-                return (
-                  <button
-                    key={day.id}
-                    type="button"
-                    onClick={() => handleSelectDay(day.id)}
-                    className={`p-2 rounded-[4px] text-left cursor-pointer transition ${
-                      active
-                        ? "bg-[#11131a] dark:bg-white text-white dark:text-[#11131a]"
-                        : "bg-[#f8fafc] dark:bg-white/[0.04] hover:bg-[#f1f5f9] dark:hover:bg-white/[0.08] text-[var(--text-primary)]"
-                    }`}
-                  >
-                    <strong className="block text-[12px] font-bold">{day.label}</strong>
-                    <span
-                      className={`block text-[10px] ${
-                        active
-                          ? "text-white/75 dark:text-[#11131a]/75"
-                          : "text-[#0d7a3e] dark:text-[#34d399] font-medium"
-                      }`}
-                    >
-                      {openCount} open
+            <div
+              className={`bg-white dark:bg-[var(--bg-elevated)] rounded-[8px] border border-[#e2e8f0] dark:border-white/10 shadow-[0_14px_34px_rgba(15,23,42,0.08)] ${
+                compact ? "p-4 space-y-3.5" : "p-5 space-y-4"
+              }`}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#0d7a3e] dark:text-[#34d399]">
+                    <span className="relative flex h-2 w-2">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#10b981] opacity-75" />
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-[#10b981]" />
                     </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-[11px] text-[var(--text-tertiary)]">
-                <span>{activeDay.dateTag}</span>
-                <span>IST</span>
+                    <span>Live Advisor Availability</span>
+                  </span>
+                  <h3 className="text-[15px] font-bold text-[var(--text-primary)] mt-0.5">
+                    Pick a Slot with {agent.name}
+                  </h3>
+                </div>
+                <m.button
+                  type="button"
+                  whileHover={{ scale: 1.08, rotate: 90 }}
+                  whileTap={{ scale: 0.92 }}
+                  transition={RV_SPRING}
+                  onClick={() => setScheduleOpen(false)}
+                  aria-label="Close scheduler"
+                  className="w-7 h-7 rounded-full bg-[#f1f5f9] dark:bg-white/[0.08] text-[var(--text-secondary)] hover:text-[#c81e32] grid place-items-center cursor-pointer shrink-0"
+                >
+                  <Icon name="close" size={13} />
+                </m.button>
               </div>
-              <div className="grid grid-cols-3 gap-1.5">
-                {activeDay.slots.map((slot) => {
-                  const selected = selectedSlot === slot.time && slot.available;
+
+              <div className="grid grid-cols-3 gap-1 p-1 rounded-full bg-[#f1f5f9] dark:bg-white/[0.06]">
+                {(["Phone Call", "Video Tour", "Site Visit"] as const).map((mode) => {
+                  const active = callMode === mode;
                   return (
                     <button
-                      key={slot.time}
+                      key={mode}
                       type="button"
-                      disabled={!slot.available}
                       onClick={() => {
-                        setSelectedSlot(slot.time);
+                        setCallMode(mode);
                         setBookedSlot(null);
                       }}
-                      className={`h-9 px-2 rounded-[4px] text-[11.5px] font-bold transition tabular ${
-                        !slot.available
-                          ? "bg-[#f8fafc] dark:bg-white/[0.02] text-[var(--text-tertiary)]/55 line-through cursor-not-allowed"
-                          : selected
-                            ? "bg-[#c81e32] text-white cursor-pointer"
-                            : "bg-[#f8fafc] dark:bg-white/[0.05] hover:bg-[#fee2e2]/60 dark:hover:bg-[#c81e32]/20 text-[var(--text-primary)] cursor-pointer"
+                      className={`relative isolate h-8 rounded-full text-[11px] font-bold cursor-pointer transition bg-transparent border-0 ${
+                        active
+                          ? "text-white"
+                          : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                       }`}
                     >
-                      {slot.time}
+                      {active && (
+                        <m.span
+                          layoutId={`schedule-mode-${project.id}`}
+                          transition={RV_SPRING}
+                          className="absolute inset-0 z-0 rounded-full bg-[#c81e32] shadow-[0_4px_12px_rgba(200,30,50,0.26)]"
+                        />
+                      )}
+                      <span className="relative z-10">{mode}</span>
                     </button>
                   );
                 })}
               </div>
-            </div>
 
-            {bookedSlot ? (
-              <div className="p-3 rounded-[4px] bg-[#ecfdf5] dark:bg-[#10b981]/15 text-[#0d7a3e] dark:text-[#34d399] text-[12px] flex items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <strong className="block font-bold">Slot Confirmed</strong>
-                  <span className="block text-[11px] truncate">{bookedSlot}</span>
-                </div>
-                <Icon name="check" size={16} className="shrink-0" />
+              <div className="grid grid-cols-3 gap-2">
+                {AGENT_AVAILABILITY_DAYS.map((day) => {
+                  const openCount = day.slots.filter((s) => s.available).length;
+                  const active = activeDay.id === day.id;
+                  return (
+                    <m.button
+                      key={day.id}
+                      type="button"
+                      whileHover={{ y: -2 }}
+                      whileTap={{ scale: 0.97 }}
+                      transition={RV_SPRING}
+                      onClick={() => handleSelectDay(day.id)}
+                      className={`relative p-2.5 rounded-[8px] text-left cursor-pointer border transition ${
+                        active
+                          ? "bg-[#fff1f2] dark:bg-[#c81e32]/18 border-[#c81e32] text-[#9f1239] dark:text-[#fda4af] shadow-[0_6px_16px_rgba(200,30,50,0.12)]"
+                          : "bg-[#f8fafc] dark:bg-white/[0.04] border-[#e2e8f0] dark:border-white/10 hover:border-[#cbd5e1] text-[var(--text-primary)]"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-1">
+                        <strong className="block text-[12px] font-bold">{day.label}</strong>
+                        {active && (
+                          <m.span
+                            layoutId={`schedule-day-dot-${project.id}`}
+                            transition={RV_SPRING}
+                            className="w-1.5 h-1.5 rounded-full bg-[#c81e32]"
+                          />
+                        )}
+                      </div>
+                      <span
+                        className={`block text-[10px] mt-0.5 font-medium ${
+                          active
+                            ? "text-[#c81e32] dark:text-[#fda4af]"
+                            : "text-[#0d7a3e] dark:text-[#34d399]"
+                        }`}
+                      >
+                        {openCount} slots
+                      </span>
+                    </m.button>
+                  );
+                })}
               </div>
-            ) : (
-              <button
-                type="button"
-                disabled={!selectedSlot}
-                onClick={handleConfirmBooking}
-                className="w-full h-10 px-4 rounded-full bg-[#c81e32] hover:bg-[#ad1729] disabled:opacity-45 text-white text-[12px] font-bold cursor-pointer transition rv-pressable"
-              >
-                Confirm {callMode} · {activeDay.label}, {selectedSlot}
-              </button>
-            )}
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-[11px] text-[var(--text-tertiary)] font-medium">
+                  <span>{activeDay.dateTag}</span>
+                  <span>IST · Instant Confirmation</span>
+                </div>
+                <AnimatePresence mode="wait">
+                  <m.div
+                    key={activeDay.id}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.18, ease: RV_EASE }}
+                    className="grid grid-cols-3 gap-2"
+                  >
+                    {activeDay.slots.map((slot, idx) => {
+                      const selected = selectedSlot === slot.time && slot.available;
+                      return (
+                        <m.button
+                          key={slot.time}
+                          type="button"
+                          disabled={!slot.available}
+                          initial={{ opacity: 0, scale: 0.94 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          transition={{ duration: 0.18, delay: idx * 0.03, ease: RV_EASE }}
+                          whileHover={slot.available ? { y: -1.5 } : undefined}
+                          whileTap={slot.available ? { scale: 0.96 } : undefined}
+                          onClick={() => {
+                            setSelectedSlot(slot.time);
+                            setBookedSlot(null);
+                          }}
+                          className={`h-9 px-2 rounded-[6px] text-[11.5px] font-bold border transition tabular ${
+                            !slot.available
+                              ? "bg-[#f8fafc] dark:bg-white/[0.02] border-transparent text-[var(--text-tertiary)]/50 line-through cursor-not-allowed"
+                              : selected
+                                ? "bg-[#c81e32] border-transparent text-white shadow-[0_6px_14px_rgba(200,30,50,0.24)] cursor-pointer"
+                                : "bg-[#f8fafc] dark:bg-white/[0.05] border-[#e2e8f0] dark:border-white/10 hover:border-[#c81e32]/50 hover:bg-[#fff1f2] dark:hover:bg-[#c81e32]/15 text-[var(--text-primary)] cursor-pointer"
+                          }`}
+                        >
+                          {slot.time}
+                        </m.button>
+                      );
+                    })}
+                  </m.div>
+                </AnimatePresence>
+              </div>
+
+              <AnimatePresence mode="wait">
+                {bookedSlot ? (
+                  <m.div
+                    key="booked"
+                    initial={{ opacity: 0, scale: 0.96, y: 6 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.96 }}
+                    transition={RV_SPRING}
+                    className="p-3.5 rounded-[8px] bg-[#ecfdf5] dark:bg-[#10b981]/15 border border-[#10b981]/30 text-[#0d7a3e] dark:text-[#34d399] text-[12px] flex items-center justify-between gap-2"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <m.span
+                        initial={{ scale: 0.4 }}
+                        animate={{ scale: 1 }}
+                        transition={RV_SPRING}
+                        className="w-7 h-7 rounded-full bg-[#10b981] text-white grid place-items-center shrink-0"
+                      >
+                        <Icon name="check" size={14} />
+                      </m.span>
+                      <div className="min-w-0">
+                        <strong className="block font-bold">Slot Confirmed</strong>
+                        <span className="block text-[11px] truncate">{bookedSlot}</span>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setBookedSlot(null)}
+                      className="h-7 px-2.5 rounded-full bg-white dark:bg-white/15 text-[#0d7a3e] dark:text-[#34d399] text-[10.5px] font-bold cursor-pointer shrink-0"
+                    >
+                      Change
+                    </button>
+                  </m.div>
+                ) : (
+                  <m.button
+                    key="confirm-cta"
+                    type="button"
+                    disabled={!selectedSlot}
+                    whileHover={{ y: -1 }}
+                    whileTap={{ scale: 0.98 }}
+                    transition={RV_SPRING}
+                    onClick={handleConfirmBooking}
+                    className="w-full h-10 px-4 rounded-full bg-[#c81e32] hover:bg-[#ad1729] disabled:opacity-45 text-white text-[12px] font-bold cursor-pointer transition shadow-[0_8px_20px_rgba(200,30,50,0.24)]"
+                  >
+                    Confirm {callMode} · {activeDay.label}, {selectedSlot}
+                  </m.button>
+                )}
+              </AnimatePresence>
+            </div>
           </m.div>
         )}
       </AnimatePresence>
     </div>
   );
-}
-
-function getOverviewMetricLabels(propertyType: string): [string, string, string, string] {
-  switch (propertyType) {
-    case "flats":
-      return ["Residences", "Tower Site", "Floor Density", "Ownership"];
-    case "villas":
-      return ["Private Villas", "Estate Acres", "Low-Density", "Ownership"];
-    case "plots":
-      return ["Total Plots", "Layout Acreage", "Open Spaces", "Registration"];
-    case "farm-lands":
-      return ["Farm Parcels", "Valley Acreage", "Orchard Density", "Title (7/12)"];
-    case "warehouses":
-      return ["Warehouse Boxes", "Park Acreage", "Coverage", "Zoning"];
-    case "independent-houses":
-      return ["Configuration", "Plot Size", "Privacy", "Title"];
-    case "commercial":
-    case "office-spaces":
-    case "retail-shops":
-      return ["Commercial Units", "Site Area", "Floor Plate", "Title"];
-    default:
-      return ["Inventory", "Land Parcel", "Density / Scale", "Ownership"];
-  }
 }
 
 function getPricingColumnHeaders(propertyType: string): [string, string, string, string, string] {
@@ -547,34 +718,11 @@ export function ProjectSectionRenderer({
       const activePointers =
         ctrl.overviewAudience === "investor" ? investorPointers : selfUsePointers;
 
-      const overviewLabels = getOverviewMetricLabels(project.propertyType);
-
       return (
         <SectionShell section={section} compact={compact} badge={project.propertyTypeLabel}>
           <p className="text-[13.5px] leading-relaxed text-[var(--text-secondary)]">
             {project.overview.summary}
           </p>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            {[
-              [overviewLabels[0], project.overview.totalUnits],
-              [overviewLabels[1], project.overview.landParcel],
-              [overviewLabels[2], project.overview.density],
-              [overviewLabels[3], project.overview.ownership],
-            ].map(([k, v]) => (
-              <div
-                key={k}
-                className="p-3 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)]"
-              >
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
-                  {k}
-                </span>
-                <strong className="mt-1 block text-[13px] font-bold text-[var(--text-primary)]">
-                  {v}
-                </strong>
-              </div>
-            ))}
-          </div>
 
           <div className="pt-1 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -622,28 +770,39 @@ export function ProjectSectionRenderer({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {activePointers.map((item) => (
-                <div
-                  key={item}
-                  className="px-3 py-2.5 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)] flex items-start gap-2 text-[12.5px] text-[var(--text-primary)]"
-                >
-                  <Icon
-                    name="check"
-                    size={14}
-                    className={`shrink-0 mt-0.5 ${
-                      ctrl.overviewAudience === "investor"
-                        ? "text-[#1e3a8a] dark:text-[#60a5fa]"
-                        : "text-[#0d7a3e] dark:text-[#34d399]"
-                    }`}
-                  />
-                  <span>{item}</span>
-                </div>
-              ))}
-            </div>
+            <AnimatePresence mode="wait">
+              <m.div
+                key={ctrl.overviewAudience}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.2, ease: RV_EASE }}
+                className="grid grid-cols-1 sm:grid-cols-2 gap-2.5"
+              >
+                {activePointers.map((item, idx) => (
+                  <m.div
+                    key={item}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.2, delay: idx * 0.04, ease: RV_EASE }}
+                    whileHover={{ y: -2 }}
+                    className="px-3.5 py-2.5 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.04] hover:bg-[#f1f5f9] dark:hover:bg-white/[0.07] flex items-start gap-2.5 text-[12.5px] text-[var(--text-primary)] transition-colors"
+                  >
+                    <Icon
+                      name="check"
+                      size={14}
+                      className={`shrink-0 mt-0.5 ${
+                        ctrl.overviewAudience === "investor"
+                          ? "text-[#1e3a8a] dark:text-[#60a5fa]"
+                          : "text-[#0d7a3e] dark:text-[#34d399]"
+                      }`}
+                    />
+                    <span className="leading-snug">{item}</span>
+                  </m.div>
+                ))}
+              </m.div>
+            </AnimatePresence>
           </div>
-
-          <CustomFieldsStrip fields={customFields} project={project} />
         </SectionShell>
       );
     }
@@ -924,14 +1083,6 @@ export function ProjectSectionRenderer({
                     </div>
                   ))}
                 </div>
-
-                <button
-                  type="button"
-                  onClick={() => onFeedback(`Downloaded CAD floor plan for ${selectedPlan.label}`)}
-                  className="h-9 px-4 rounded-full bg-[#11131a] dark:bg-white text-white dark:text-[#11131a] text-[12px] font-bold cursor-pointer rv-pressable"
-                >
-                  Download Dimensioned Floor Plan PDF
-                </button>
               </div>
             </div>
           )}
@@ -1003,71 +1154,17 @@ export function ProjectSectionRenderer({
       return (
         <SectionShell section={section} compact={compact} badge={`${project.videos.length} Films`}>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {project.videos.map((vid) => {
-              const playing = ctrl.activeVideoId === vid.id;
-              return (
-                <div
-                  key={vid.id}
-                  className="rounded-[4px] overflow-hidden border border-[var(--border-subtle)] bg-[#f8fafc] dark:bg-white/[0.04]"
-                >
-                  <div className="relative aspect-[16/9] bg-black">
-                    {playing ? (
-                      <video
-                        src={vid.videoSrc}
-                        poster={vid.image}
-                        autoPlay
-                        controls
-                        playsInline
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (config.media.enableInlineVideoPreview) {
-                            ctrl.setActiveVideoId(vid.id);
-                          } else {
-                            onVideo({
-                              title: vid.title,
-                              creator: project.builderName,
-                              creatorMeta: `${project.location} · ${project.price}`,
-                              poster: vid.image,
-                              eyebrow: `${vid.category.toUpperCase()} · ${vid.duration}`,
-                              videoSrc: vid.videoSrc,
-                            });
-                          }
-                        }}
-                        className="w-full h-full block p-0 border-0 cursor-pointer relative group"
-                      >
-                        <img
-                          src={vid.image}
-                          alt={vid.title}
-                          className="w-full h-full object-cover group-hover:scale-[1.03] transition duration-500"
-                        />
-                        <div className="absolute inset-0 bg-black/35" />
-                        <span className="absolute inset-0 grid place-items-center">
-                          <PlayButton small />
-                        </span>
-                        <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded-[4px] bg-black/80 text-white text-[10.5px] font-bold tabular">
-                          {vid.duration}
-                        </span>
-                      </button>
-                    )}
-                  </div>
-                  <div className="p-3 space-y-1">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--accent)]">
-                      {vid.category}
-                    </span>
-                    <strong className="block text-[13.5px] font-bold text-[var(--text-primary)]">
-                      {vid.title}
-                    </strong>
-                    <p className="text-[11.5px] text-[var(--text-secondary)] line-clamp-2">
-                      {vid.summary}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
+            {project.videos.map((vid) => (
+              <WalkthroughVideoCard
+                key={vid.id}
+                videoId={vid.id}
+                vid={vid}
+                builderName={project.builderName}
+                metaLabel={`${project.location} · ${project.price}`}
+                ctrl={ctrl}
+                onVideo={onVideo}
+              />
+            ))}
           </div>
           <CustomFieldsStrip fields={customFields} project={project} />
         </SectionShell>
@@ -1095,13 +1192,23 @@ export function ProjectSectionRenderer({
                     {doc.category} · {doc.size} · Updated {doc.updatedAt}
                   </span>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => onFeedback(`Downloading "${doc.title}" (${doc.size})`)}
-                  className="h-8 px-3.5 rounded-full bg-white dark:bg-white/[0.08] border border-[var(--border-strong)] hover:border-[#c81e32] text-[11.5px] font-bold text-[var(--text-primary)] cursor-pointer transition rv-pressable"
-                >
-                  Download
-                </button>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => ctrl.setActiveDocument(doc)}
+                    className="h-8 px-3.5 rounded-full bg-[#fff1f2] dark:bg-[#c81e32]/18 border border-[#c81e32]/30 hover:bg-[#c81e32] text-[#c81e32] hover:text-white dark:text-[#ff7a85] dark:hover:text-white text-[11.5px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition rv-pressable"
+                  >
+                    <Icon name="eye" size={13} />
+                    <span>View</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onFeedback(`Downloading "${doc.title}" (${doc.size})`)}
+                    className="h-8 px-3.5 rounded-full bg-white dark:bg-white/[0.08] border border-[var(--border-strong)] hover:border-[#c81e32] text-[11.5px] font-bold text-[var(--text-primary)] cursor-pointer transition rv-pressable"
+                  >
+                    Download
+                  </button>
+                </div>
               </div>
             ))}
           </div>
@@ -1291,8 +1398,12 @@ export function ProjectSectionRenderer({
                     <span className="text-[10.5px] font-bold text-[var(--text-secondary)] tabular">
                       ₹{pt.rate.toLocaleString("en-IN")}
                     </span>
-                    <div
-                      style={{ height: `${heightPct}%` }}
+                    <m.div
+                      initial={{ scaleY: 0 }}
+                      whileInView={{ scaleY: 1 }}
+                      viewport={{ once: true, amount: 0.4 }}
+                      transition={{ duration: 0.45, delay: idx * 0.06, ease: RV_EASE }}
+                      style={{ height: `${heightPct}%`, originY: 1 }}
                       className={`w-full max-w-[44px] rounded-t-[4px] ${
                         isLatest ? "bg-[#c81e32]" : "bg-[#1e3a8a]/75 dark:bg-[#60a5fa]/70"
                       }`}
@@ -1313,136 +1424,32 @@ export function ProjectSectionRenderer({
       );
     }
 
-    case "emi-calculator":
-      return (
-        <SectionShell section={section} compact={compact} badge="Live Estimate">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-            <div className="lg:col-span-7 space-y-4">
-              <label className="block space-y-1.5">
-                <div className="flex justify-between text-[12.5px]">
-                  <span className="font-medium text-[var(--text-secondary)]">Property Value</span>
-                  <strong className="font-bold text-[var(--text-primary)] tabular">
-                    {formatInrCompact(ctrl.priceLakhs)}
-                  </strong>
-                </div>
-                <input
-                  type="range"
-                  min={50}
-                  max={3000}
-                  step={10}
-                  value={ctrl.priceLakhs}
-                  onChange={(e) => ctrl.setPriceLakhs(Number(e.target.value))}
-                  className="w-full accent-[#c81e32] cursor-pointer"
-                />
-              </label>
-
-              <label className="block space-y-1.5">
-                <div className="flex justify-between text-[12.5px]">
-                  <span className="font-medium text-[var(--text-secondary)]">Down Payment</span>
-                  <strong className="font-bold text-[var(--text-primary)] tabular">
-                    {ctrl.downPaymentPct}% ({formatInrCompact(ctrl.emi.downPaymentLakhs)})
-                  </strong>
-                </div>
-                <input
-                  type="range"
-                  min={10}
-                  max={60}
-                  step={5}
-                  value={ctrl.downPaymentPct}
-                  onChange={(e) => ctrl.setDownPaymentPct(Number(e.target.value))}
-                  className="w-full accent-[#c81e32] cursor-pointer"
-                />
-              </label>
-
-              <label className="block space-y-1.5">
-                <div className="flex justify-between text-[12.5px]">
-                  <span className="font-medium text-[var(--text-secondary)]">
-                    Interest Rate (% p.a.)
-                  </span>
-                  <strong className="font-bold text-[var(--text-primary)] tabular">
-                    {ctrl.interestRate.toFixed(2)}%
-                  </strong>
-                </div>
-                <input
-                  type="range"
-                  min={7}
-                  max={13}
-                  step={0.15}
-                  value={ctrl.interestRate}
-                  onChange={(e) => ctrl.setInterestRate(Number(e.target.value))}
-                  className="w-full accent-[#c81e32] cursor-pointer"
-                />
-              </label>
-
-              <label className="block space-y-1.5">
-                <div className="flex justify-between text-[12.5px]">
-                  <span className="font-medium text-[var(--text-secondary)]">Loan Tenure</span>
-                  <strong className="font-bold text-[var(--text-primary)] tabular">
-                    {ctrl.tenureYears} Years
-                  </strong>
-                </div>
-                <input
-                  type="range"
-                  min={5}
-                  max={30}
-                  step={1}
-                  value={ctrl.tenureYears}
-                  onChange={(e) => ctrl.setTenureYears(Number(e.target.value))}
-                  className="w-full accent-[#c81e32] cursor-pointer"
-                />
-              </label>
-            </div>
-
-            <div className="lg:col-span-5 p-4 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] space-y-3.5">
-              <div>
-                <span className="text-[10.5px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
-                  Estimated Monthly EMI
-                </span>
-                <div className="text-[28px] font-bold text-[#c81e32] dark:text-[#ff7a85] tabular leading-tight mt-0.5">
-                  {formatMonthlyEmi(ctrl.emi.monthlyEmi)}
-                </div>
-              </div>
-
-              <div className="h-2.5 w-full rounded-full overflow-hidden bg-[#cbd5e1] dark:bg-white/15 flex">
-                <div
-                  style={{ width: `${ctrl.emi.principalRatioPct}%` }}
-                  className="h-full bg-[#1e3a8a]"
-                />
-                <div
-                  style={{ width: `${100 - ctrl.emi.principalRatioPct}%` }}
-                  className="h-full bg-[#c81e32]"
-                />
-              </div>
-
-              <div className="space-y-1.5 text-[12.5px]">
-                <div className="flex justify-between">
-                  <span className="text-[var(--text-secondary)]">Loan Principal</span>
-                  <strong className="font-bold text-[var(--text-primary)] tabular">
-                    {formatInrCompact(ctrl.emi.principalLakhs)}
-                  </strong>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-[var(--text-secondary)]">Total Interest</span>
-                  <strong className="font-bold text-[var(--text-primary)] tabular">
-                    {formatInrCompact(ctrl.emi.totalInterestLakhs)}
-                  </strong>
-                </div>
-                <div className="flex justify-between pt-2 border-t border-[var(--border-subtle)]">
-                  <span className="font-bold text-[var(--text-primary)]">Total Payable</span>
-                  <strong className="font-bold text-[var(--text-primary)] tabular">
-                    {formatInrCompact(ctrl.emi.totalPayableLakhs)}
-                  </strong>
-                </div>
-              </div>
-            </div>
-          </div>
-          <CustomFieldsStrip fields={customFields} project={project} />
-        </SectionShell>
-      );
-
     case "related-projects":
       return (
-        <SectionShell section={section} compact={compact} badge="Explore More">
+        <SectionShell
+          section={section}
+          compact={compact}
+          action={
+            <button
+              type="button"
+              onClick={ctrl.openRelatedVideos}
+              className="group/explore inline-flex items-center gap-1.5 text-[12.5px] font-bold text-[#c81e32] dark:text-[#ff7a85] hover:underline bg-transparent border-0 p-0 cursor-pointer shrink-0"
+            >
+              <span>Explore More</span>
+              <span className="relative inline-flex items-center justify-center w-4 h-4">
+                <span
+                  aria-hidden="true"
+                  className="w-1.5 h-1.5 rounded-full bg-current transition-all duration-200 group-hover/explore:opacity-0 group-hover/explore:scale-50"
+                />
+                <Icon
+                  name="arrow"
+                  size={14}
+                  className="absolute transition-all duration-200 opacity-0 -translate-x-1.5 group-hover/explore:opacity-100 group-hover/explore:translate-x-0"
+                />
+              </span>
+            </button>
+          }
+        >
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             {ctrl.relatedProjects.map((rel) => (
               <button
@@ -1482,58 +1489,6 @@ export function ProjectSectionRenderer({
         </SectionShell>
       );
 
-    case "enquiry": {
-      const enabledLeadFields = config.leadsCrm.leadFields.filter((f) => f.enabled);
-      return (
-        <SectionShell
-          section={section}
-          compact={compact}
-          badge={`CRM · ${config.leadsCrm.crmProvider}`}
-        >
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              onFeedback(
-                `Enquiry submitted for ${project.title} · Routed to ${project.agent.name} via ${config.leadsCrm.crmProvider}`,
-              );
-            }}
-            className="grid grid-cols-1 sm:grid-cols-2 gap-3"
-          >
-            {enabledLeadFields.map((field) => (
-              <label key={field.id} className="block space-y-1">
-                <span className="text-[11.5px] font-bold text-[var(--text-secondary)]">
-                  {field.label}
-                  {field.required && <span className="text-[#c81e32]"> *</span>}
-                </span>
-                <input
-                  type={field.id === "visitDate" ? "date" : field.id === "email" ? "email" : "text"}
-                  required={field.required}
-                  value={ctrl.leadForm[field.id] ?? ""}
-                  onChange={(e) =>
-                    ctrl.setLeadForm((prev) => ({ ...prev, [field.id]: e.target.value }))
-                  }
-                  placeholder={`Enter ${field.label.toLowerCase()}`}
-                  className="w-full h-10 px-3 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.06] border border-[var(--border-strong)] focus:border-[#c81e32] focus:outline-none text-[13px] text-[var(--text-primary)]"
-                />
-              </label>
-            ))}
-            <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-3 pt-2">
-              <span className="text-[11px] text-[var(--text-tertiary)]">
-                Routing: {config.leadsCrm.routingRule} · Auto-assigned to {project.agent.name}
-              </span>
-              <button
-                type="submit"
-                className="h-10 px-5 rounded-full bg-[#c81e32] hover:bg-[#ad1729] text-white text-[12.5px] font-bold cursor-pointer transition rv-pressable"
-              >
-                {config.agent.enquiryCtaLabel}
-              </button>
-            </div>
-          </form>
-          <CustomFieldsStrip fields={customFields} project={project} />
-        </SectionShell>
-      );
-    }
-
     default:
       return (
         <SectionShell section={section} compact={compact} badge="Custom Section">
@@ -1562,4 +1517,215 @@ export function ProjectSectionRenderer({
         </SectionShell>
       );
   }
+}
+
+export function DocumentPreviewModal({
+  ctrl,
+  onFeedback,
+}: {
+  ctrl: Controller;
+  onFeedback: (msg: string) => void;
+}) {
+  const doc = ctrl.activeDocument;
+  const { project } = ctrl;
+  if (!doc || typeof document === "undefined") return null;
+
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={doc.title}
+      onClick={() => ctrl.setActiveDocument(null)}
+      className="fixed inset-0 z-[150] bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6"
+    >
+      <m.div
+        initial={{ opacity: 0, scale: 0.96, y: 12 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.22, ease: RV_EASE }}
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-[740px] max-h-[88vh] flex flex-col bg-white dark:bg-[var(--bg-elevated)] rounded-[8px] border border-[var(--border-subtle)] shadow-[0_24px_60px_rgba(15,23,42,0.28)] overflow-hidden"
+      >
+        <div className="px-5 py-3.5 border-b border-[var(--border-subtle)] flex items-center justify-between gap-3">
+          <div className="min-w-0 flex items-center gap-2.5">
+            <span className="px-2 py-0.5 rounded-[4px] bg-[#c81e32]/12 text-[#c81e32] dark:text-[#ff7a85] text-[10.5px] font-bold shrink-0">
+              {doc.format}
+            </span>
+            <div className="min-w-0">
+              <strong className="block text-[14px] font-bold text-[var(--text-primary)] truncate">
+                {doc.title}
+              </strong>
+              <span className="block text-[11px] text-[var(--text-tertiary)] truncate">
+                {doc.category} · {doc.size} · Updated {doc.updatedAt}
+              </span>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => ctrl.setActiveDocument(null)}
+            aria-label="Close document preview"
+            className="w-8 h-8 rounded-full bg-[#f1f5f9] dark:bg-white/[0.08] text-[var(--text-secondary)] hover:text-[#c81e32] grid place-items-center cursor-pointer shrink-0 transition"
+          >
+            <Icon name="close" size={14} />
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-5 bg-[#f8fafc] dark:bg-[#0f1422] space-y-4">
+          <div className="p-5 rounded-[6px] bg-white dark:bg-[var(--bg-elevated)] border border-[var(--border-subtle)] space-y-4">
+            <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-[var(--border-subtle)]">
+              <div>
+                <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#c81e32] dark:text-[#ff7a85]">
+                  {project.builderName} · {doc.category}
+                </span>
+                <h3 className="text-[17px] font-bold text-[var(--text-primary)] mt-0.5">
+                  {project.title}
+                </h3>
+                <span className="text-[12px] text-[var(--text-secondary)]">
+                  {project.location} · {project.city}
+                </span>
+              </div>
+              {doc.verified && (
+                <span className="px-2.5 py-1 rounded-full bg-[#ecfdf5] dark:bg-[#10b981]/15 text-[#0d7a3e] dark:text-[#34d399] text-[11px] font-bold inline-flex items-center gap-1 shrink-0">
+                  <Icon name="verified" size={12} />
+                  <span>Audited Document</span>
+                </span>
+              )}
+            </div>
+
+            {doc.category === "Pricing" && (
+              <div className="space-y-2.5">
+                <strong className="block text-[12px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+                  Unit Pricing Matrix
+                </strong>
+                <div className="space-y-2">
+                  {project.pricingTiers.map((tier) => (
+                    <div
+                      key={tier.unitType}
+                      className="p-3 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2 text-[12.5px]"
+                    >
+                      <div>
+                        <strong className="font-bold text-[var(--text-primary)] block">
+                          {tier.unitType}
+                        </strong>
+                        <span className="text-[11px] text-[var(--text-tertiary)]">
+                          {tier.carpetArea} · {tier.superArea}
+                        </span>
+                      </div>
+                      <div className="text-right">
+                        <strong className="font-bold text-[#c81e32] dark:text-[#ff7a85] tabular block">
+                          {tier.priceRange}
+                        </strong>
+                        <span className="text-[11px] text-[var(--text-tertiary)] tabular">
+                          {tier.pricePerSqFt}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {doc.category === "RERA & Legal" && (
+              <div className="space-y-2.5">
+                <strong className="block text-[12px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+                  Regulatory &amp; Compliance Record
+                </strong>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {project.legalApprovals.map((app) => (
+                    <div
+                      key={app.authority + app.code}
+                      className="p-3 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] space-y-1"
+                    >
+                      <strong className="block text-[12.5px] font-bold text-[var(--text-primary)]">
+                        {app.authority}
+                      </strong>
+                      <span className="block text-[11px] font-bold text-[#c81e32] dark:text-[#ff7a85] tabular">
+                        {app.code} · {app.validUntil}
+                      </span>
+                      <p className="text-[11.5px] text-[var(--text-secondary)]">{app.note}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {doc.category === "Floor Plans" && project.floorPlans[0] && (
+              <div className="space-y-2.5">
+                <div className="rounded-[4px] overflow-hidden border border-[var(--border-subtle)] aspect-[16/9] bg-slate-950">
+                  <img
+                    src={project.floorPlans[0].image}
+                    alt={project.floorPlans[0].label}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                  <strong className="font-bold text-[var(--text-primary)]">
+                    {project.floorPlans[0].label} ({project.floorPlans[0].configuration})
+                  </strong>
+                  <span className="font-bold text-[#c81e32] dark:text-[#ff7a85] tabular">
+                    {project.floorPlans[0].carpetArea} · {project.floorPlans[0].price}
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {doc.category === "Brochure" && (
+              <div className="space-y-3">
+                <div className="rounded-[4px] overflow-hidden border border-[var(--border-subtle)] aspect-[16/8] bg-slate-950">
+                  <img
+                    src={project.thumbnail}
+                    alt={project.title}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <p className="text-[13px] text-[var(--text-secondary)] leading-relaxed">
+                  {project.overview.summary}
+                </p>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11.5px]">
+                  <div className="p-2.5 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.04]">
+                    <span className="text-[var(--text-tertiary)] block">Price</span>
+                    <strong className="font-bold text-[var(--text-primary)]">{project.price}</strong>
+                  </div>
+                  <div className="p-2.5 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.04]">
+                    <span className="text-[var(--text-tertiary)] block">Scale</span>
+                    <strong className="font-bold text-[var(--text-primary)]">{project.area}</strong>
+                  </div>
+                  <div className="p-2.5 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.04]">
+                    <span className="text-[var(--text-tertiary)] block">Status</span>
+                    <strong className="font-bold text-[var(--text-primary)]">{project.status}</strong>
+                  </div>
+                  <div className="p-2.5 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.04]">
+                    <span className="text-[var(--text-tertiary)] block">Possession</span>
+                    <strong className="font-bold text-[var(--text-primary)]">{project.possession}</strong>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="px-5 py-3 border-t border-[var(--border-subtle)] bg-white dark:bg-[var(--bg-elevated)] flex items-center justify-between gap-3">
+          <span className="text-[11.5px] text-[var(--text-tertiary)]">
+            RERA Ref: <strong className="font-bold text-[var(--text-primary)] tabular">{project.reraNumber}</strong>
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => ctrl.setActiveDocument(null)}
+              className="h-8 px-3.5 rounded-full bg-[#f1f5f9] dark:bg-white/[0.08] text-[var(--text-primary)] text-[11.5px] font-bold cursor-pointer"
+            >
+              Close
+            </button>
+            <button
+              type="button"
+              onClick={() => onFeedback(`Downloading "${doc.title}" (${doc.size})`)}
+              className="h-8 px-4 rounded-full bg-[#c81e32] hover:bg-[#ad1729] text-white text-[11.5px] font-bold cursor-pointer transition rv-pressable"
+            >
+              Download {doc.format}
+            </button>
+          </div>
+        </div>
+      </m.div>
+    </div>,
+    document.body,
+  );
 }

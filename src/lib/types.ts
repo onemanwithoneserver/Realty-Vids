@@ -16,12 +16,10 @@ export type View =
   | "primary-results"
   | "secondary-results"
   | "project"
-  | "property"
-  | "opportunity"
-  | "expert"
   | "third-party-profile"
   | "connections"
   | "settings"
+  | "related-videos"
   | "routes"
   | null;
 

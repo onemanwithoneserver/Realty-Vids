@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { m } from "framer-motion";
 import { Icon, RV_SPRING } from "../../components/common";
@@ -6,6 +7,7 @@ import { useProjectDetailController, type ProjectDetailProps } from "./data";
 import {
   AdminSeoPreviewBanner,
   AgentContactCard,
+  DocumentPreviewModal,
   ProjectSectionRenderer,
 } from "./sections";
 
@@ -22,9 +24,29 @@ export function MobileProjectDetail({
   const isSaved = saved.has(project.id);
   const typeAccent =
     config.propertyTypes.find((t) => t.id === project.propertyType)?.accent ?? "#c81e32";
+  const [heroImage, setHeroImage] = useState<string>(project.thumbnail);
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+
+  useEffect(() => {
+    setHeroImage(project.thumbnail);
+  }, [project.id, project.thumbnail]);
+
+  useEffect(() => {
+    const activeEl = tabRefs.current[ctrl.activeTab];
+    activeEl?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+  }, [ctrl.activeTab]);
+
+  const previewThumbs = [
+    project.thumbnail,
+    ...project.gallery.map((g) => g.image).filter((img) => img !== project.thumbnail),
+  ].slice(0, 3);
+
+  const handlePlayHero = () => {
+    ctrl.setHeroPlaying(true);
+  };
 
   return (
-    <section className="rv-page-mobile !px-3 !pt-2 space-y-2.5 pb-20">
+    <section className="rv-page-mobile !px-3 !pt-2 space-y-3 pb-24">
       <header className="flex items-center">
         <button
           type="button"
@@ -38,21 +60,31 @@ export function MobileProjectDetail({
 
       <AdminSeoPreviewBanner config={config} project={project} />
 
-      <article className="bg-white dark:bg-[var(--bg-elevated)] rounded-[8px] shadow-[var(--shadow-sm)] overflow-hidden">
-        <div className="relative aspect-[16/10] bg-black">
+      <article className="bg-white dark:bg-[var(--bg-elevated)] rounded-t-[8px] rounded-b-none shadow-[var(--shadow-sm)] overflow-hidden">
+        <div className="relative aspect-[16/10] bg-[#0c0f17]">
           {ctrl.heroPlaying ? (
-            <video
-              src={project.videoSrc}
-              poster={project.thumbnail}
-              autoPlay
-              controls
-              playsInline
-              className="w-full h-full object-cover"
-            />
+            <div className="relative w-full h-full">
+              <video
+                src={project.videoSrc}
+                poster={project.thumbnail}
+                autoPlay
+                controls
+                playsInline
+                className="w-full h-full object-cover"
+              />
+              <button
+                type="button"
+                onClick={() => ctrl.setHeroPlaying(false)}
+                aria-label="Stop video"
+                className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-black/75 text-white grid place-items-center"
+              >
+                <Icon name="close" size={13} />
+              </button>
+            </div>
           ) : (
             <>
               <img
-                src={project.thumbnail}
+                src={heroImage}
                 alt={project.title}
                 className="w-full h-full object-cover"
               />
@@ -63,34 +95,36 @@ export function MobileProjectDetail({
               >
                 {project.propertyTypeLabel}
               </span>
-              <button
-                type="button"
-                onClick={() => toggle(project.id)}
-                aria-label="Save project"
-                className={`absolute top-3 right-3 w-8 h-8 rounded-full grid place-items-center ${
-                  isSaved
-                    ? "rv-save-fill text-white shadow-[var(--save-glow)]"
-                    : "bg-black/55 text-white hover:text-[#93c5fd]"
-                }`}
-              >
-                <Icon name={isSaved ? "bookmarkFilled" : "bookmark"} size={14} />
-              </button>
-              <button
-                type="button"
-                onClick={() => ctrl.setHeroPlaying(true)}
-                aria-label="Play walkthrough film"
-                className="absolute inset-0 m-auto w-11 h-11 rounded-full bg-[#c81e32] text-white grid place-items-center shadow-[0_8px_22px_rgba(200,30,50,0.45)]"
-              >
-                <Icon name="playTriangle" size={17} className="translate-x-[1px]" />
-              </button>
-              <button
-                type="button"
-                onClick={() => ctrl.setHeroPlaying(true)}
-                className="absolute bottom-3 left-3 h-7 px-3 rounded-full bg-white text-[#11131a] text-[10.5px] font-bold inline-flex items-center gap-1.5 shadow-sm"
-              >
-                <Icon name="playTriangle" size={10} />
-                <span>{project.videoDuration}</span>
-              </button>
+
+              <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={handlePlayHero}
+                  className="h-7 px-3 rounded-full bg-white text-[#11131a] text-[10.5px] font-bold inline-flex items-center gap-1.5 shadow-sm"
+                >
+                  <Icon name="playTriangle" size={10} />
+                  <span>{project.videoDuration}</span>
+                </button>
+
+                <div className="flex items-center gap-1">
+                  {previewThumbs.map((thumb, idx) => {
+                    const active = heroImage === thumb;
+                    return (
+                      <button
+                        key={thumb}
+                        type="button"
+                        onClick={() => setHeroImage(thumb)}
+                        aria-label={`Preview photo ${idx + 1}`}
+                        className={`w-9 h-6 rounded-[4px] overflow-hidden p-0 transition ${
+                          active ? "ring-2 ring-white opacity-100" : "opacity-75"
+                        }`}
+                      >
+                        <img src={thumb} alt="" className="w-full h-full object-cover" />
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </>
           )}
         </div>
@@ -98,14 +132,40 @@ export function MobileProjectDetail({
         <div className="p-3.5 space-y-2.5">
           <div className="space-y-1">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#c81e32] dark:text-[#ff7a85] truncate">
-                {project.builderName}
-              </span>
-              <span className="px-2 py-0.5 rounded-full bg-[#fef3c7] dark:bg-[#f59e0b]/15 text-[#b45309] dark:text-[#fbbf24] text-[10px] font-bold inline-flex items-center gap-1 shrink-0">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#d97706] dark:bg-[#fbbf24]" />
-                <span>{project.status}</span>
-              </span>
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#c81e32] dark:text-[#ff7a85] truncate">
+                  {project.builderName}
+                </span>
+                <span className="px-2 py-0.5 rounded-full bg-[#fef3c7] dark:bg-[#f59e0b]/15 text-[#b45309] dark:text-[#fbbf24] text-[9.5px] font-bold inline-flex items-center gap-1 shrink-0">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#d97706] dark:bg-[#fbbf24]" />
+                  <span>{project.status}</span>
+                </span>
+              </div>
+
+              <div className="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => toggle(project.id)}
+                  aria-label={isSaved ? "Remove saved project" : "Save project"}
+                  className={`w-8 h-8 rounded-full grid place-items-center transition ${
+                    isSaved
+                      ? "rv-save-fill text-white shadow-[var(--save-glow)]"
+                      : "bg-[#f1f5f9] dark:bg-white/[0.08] text-[var(--text-primary)]"
+                  }`}
+                >
+                  <Icon name={isSaved ? "bookmarkFilled" : "bookmark"} size={14} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onShareFeedback(`Copied link for "${project.title}"`)}
+                  aria-label="Share project"
+                  className="w-8 h-8 rounded-full bg-[#f1f5f9] dark:bg-white/[0.08] text-[var(--text-primary)] grid place-items-center"
+                >
+                  <Icon name="share" size={14} />
+                </button>
+              </div>
             </div>
+
             <h1 className="text-[20px] font-bold tracking-[-0.02em] text-[var(--text-primary)] leading-snug">
               {project.title}
             </h1>
@@ -155,54 +215,56 @@ export function MobileProjectDetail({
             </div>
           )}
 
+          {config.media.showReraWatermark && (
+            <button
+              type="button"
+              onClick={() => {
+                navigator.clipboard?.writeText(project.reraNumber).catch(() => {});
+                onShareFeedback(`Copied registration ID: ${project.reraNumber}`);
+              }}
+              className="w-full px-3 py-1.5 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.04] flex items-center justify-between gap-2 text-left"
+            >
+              <span className="text-[10.5px] font-medium text-[var(--text-tertiary)] shrink-0">
+                Reg. / RERA ID
+              </span>
+              <strong className="text-[11px] font-bold text-[var(--text-primary)] tabular truncate">
+                {project.reraNumber}
+              </strong>
+            </button>
+          )}
+
           <div className="flex items-center">
             <button
               type="button"
               onClick={onEnquire}
-              className="w-fit h-9 px-4 rounded-full bg-[#c81e32] text-white text-[12px] font-bold"
+              className="w-fit h-9 px-4 rounded-full bg-[#c81e32] text-white text-[12px] font-bold inline-flex items-center gap-1.5"
             >
-              {config.agent.enquiryCtaLabel}
+              <Icon name="mail" size={12} />
+              <span>{config.agent.enquiryCtaLabel}</span>
             </button>
           </div>
         </div>
       </article>
 
-      <div className="sticky top-2 z-20 w-fit max-w-full">
+      <div className="!mt-0 rv-project-sticky-tabs-mobile w-full">
         <div
-          className="rv-liquid-dock rounded-full p-1 flex items-center gap-0.5 max-w-full overflow-x-auto no-scrollbar"
+          className="rv-liquid-dock rounded-t-none rounded-b-[18px] !border-t-0 px-1.5 pt-1 pb-1.5 flex items-center gap-0.5 w-full overflow-x-auto no-scrollbar"
           role="tablist"
           aria-label="Project detail tabs"
         >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={ctrl.activeTab === "all"}
-            onClick={() => ctrl.selectTab("all")}
-            className={`relative isolate h-7 px-2.5 rounded-full text-[11px] shrink-0 whitespace-nowrap bg-transparent border-0 ${
-              ctrl.activeTab === "all"
-                ? "text-white font-bold"
-                : "text-[var(--text-secondary)] font-medium"
-            }`}
-          >
-            {ctrl.activeTab === "all" && (
-              <m.span
-                layoutId="mobile-project-tab-pill"
-                transition={RV_SPRING}
-                className="absolute inset-0 z-0 rounded-full bg-[#c81e32] shadow-[0_3px_10px_rgba(200,30,50,0.28)]"
-              />
-            )}
-            <span className="relative z-10">All</span>
-          </button>
           {ctrl.orderedTabs.map((tab) => {
             const active = ctrl.activeTab === tab.id;
             return (
               <button
                 key={tab.id}
+                ref={(el) => {
+                  tabRefs.current[tab.id] = el;
+                }}
                 type="button"
                 role="tab"
                 aria-selected={active}
                 onClick={() => ctrl.selectTab(tab.id)}
-                className={`relative isolate h-7 px-2.5 rounded-full text-[11px] shrink-0 whitespace-nowrap bg-transparent border-0 ${
+                className={`relative isolate h-7 px-3 rounded-full text-[11px] shrink-0 whitespace-nowrap bg-transparent border-0 ${
                   active
                     ? "text-white font-bold"
                     : "text-[var(--text-secondary)] font-medium"
@@ -279,6 +341,8 @@ export function MobileProjectDetail({
           </div>,
           document.body,
         )}
+
+      <DocumentPreviewModal ctrl={ctrl} onFeedback={onShareFeedback} />
     </section>
   );
 }

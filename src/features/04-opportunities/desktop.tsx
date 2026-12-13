@@ -164,7 +164,7 @@ export function DesktopOpportunities({
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
-                onOpportunity();
+                onOpportunity(hero.propertyType);
               }}
               className="btn-ios-primary !w-auto !min-h-[38px] h-[38px] px-4 rounded-[4px] text-[12.5px] font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
             >
@@ -182,13 +182,13 @@ export function DesktopOpportunities({
           </div>
 
           <div
-            onClick={onOpportunity}
+            onClick={() => onOpportunity(OPPORTUNITY_SPOTLIGHT.propertyType)}
             role="button"
             tabIndex={0}
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
-                onOpportunity();
+                onOpportunity(OPPORTUNITY_SPOTLIGHT.propertyType);
               }
             }}
             className="group bg-white rounded-[4px] p-4 border border-black/[0.08] shadow-[var(--shadow-sm)] hover:border-[#c81e32]/45 text-[#111116] flex items-center gap-4 cursor-pointer transition"
@@ -267,7 +267,7 @@ export function DesktopOpportunities({
           return (
             <m.article
               key={renderKey}
-              onClick={onOpportunity}
+              onClick={() => onOpportunity(deal.propertyType)}
               whileHover={reduceMotion ? undefined : { y: -3 }}
               transition={{ duration: 0.2, ease: RV_EASE }}
               className="group ios-card ios-card-interactive overflow-hidden flex flex-col justify-between cursor-pointer"
@@ -363,7 +363,7 @@ export function DesktopOpportunities({
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
-                    onOpportunity();
+                    onOpportunity(deal.propertyType);
                   }}
                   className="flex-1 btn-ios-primary !min-h-[36px] h-9 px-3.5 rounded-[4px] text-[12.5px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                 >

@@ -11,7 +11,6 @@ import { Icon } from "../components/common";
 import { AppBottomChrome, AppSideChrome, AppTopChrome } from "../components/navigation";
 import PreviewBar from "../components/preview-bar";
 import { ActionSheet } from "../components/sheets";
-import { InlineExpandedPlayer } from "../components/video-stage";
 import type {
   AppTheme,
   Section,
@@ -29,6 +28,12 @@ import {
   type FeedbackOptions,
 } from "../lib/viewport";
 import { isSection, pageRoutes, PATH_VIEWS, VIEW_PATHS } from "./routes";
+import {
+  getProjectById,
+  resolveProjectFromRoute,
+  resolveProjectFromVideo,
+} from "../lib/project-catalog";
+import { getSelectedProjectId, setSelectedProjectId } from "../lib/project-config-store";
 
 import VideoFeedHome from "../features/01-feed";
 import AcrossTheIndiaHome from "../features/02-across-the-india";
@@ -43,12 +48,10 @@ const ProfilePage = lazy(() => import("../features/09-profile"));
 const PrimaryResults = lazy(() => import("../features/10-primary-market"));
 const SecondaryResults = lazy(() => import("../features/11-secondary-market"));
 const ProjectDetail = lazy(() => import("../features/12-project-detail"));
-const PropertyDetail = lazy(() => import("../features/13-property-detail"));
-const OpportunityDetail = lazy(() => import("../features/14-opportunity-detail"));
-const ExpertProfile = lazy(() => import("../features/15-expert-profile"));
 const ThirdPartyProfile = lazy(() => import("../features/16-third-party-profile"));
 const ConnectionsPage = lazy(() => import("../features/17-connections"));
 const SettingsPage = lazy(() => import("../features/18-settings"));
+const RelatedVideosPage = lazy(() => import("../features/19-related-videos"));
 const RoutesPage = lazy(() => import("../features/routes"));
 
 function ShellLayout({
@@ -84,23 +87,33 @@ function ShellLayout({
     : isSection(previousSection)
       ? previousSection
       : "feed";
-  const view: View = PATH_VIEWS[routePath] ?? null;
+  const isProjectSubRoute = routePath === "/project" || routePath.startsWith("/project/");
+  const [, , routePropertyType, routeProjectSlug] = routePath.split("/");
+  const view: View = isProjectSubRoute ? "project" : (PATH_VIEWS[routePath] ?? null);
+
+  useEffect(() => {
+    if (!isProjectSubRoute) return;
+    const matched = resolveProjectFromRoute(routePropertyType, routeProjectSlug);
+    if (matched) {
+      setSelectedProjectId(matched.id);
+    }
+  }, [isProjectSubRoute, routeProjectSlug, routePropertyType]);
 
   const [saved, setSaved] = useState<Set<string>>(() => new Set(["short02"]));
-  const [inlineVideo, setInlineVideo] = useState<{
-    kind: VideoKind;
-    format: VideoFormat;
-    selected?: SelectedVideo;
-  } | null>(null);
   const [sheet, setSheet] = useState<Sheet>(null);
   const [sidebarPinned, setSidebarPinned] = useState(false);
-  const browsingScroll = useRef(0);
-  const inlinePlayerRef = useRef<HTMLDivElement>(null);
 
   const setView = useCallback(
     (destination: View) => {
       if (!destination) {
         navigate(`/${theme}/${viewMode}/${active}`);
+        return;
+      }
+      if (destination === "project") {
+        const selected = getProjectById(getSelectedProjectId());
+        navigate(`/${theme}/${viewMode}/project/${selected.propertyType}`, {
+          state: { active },
+        });
         return;
       }
       navigate(`/${theme}/${viewMode}${VIEW_PATHS[destination]}`, { state: { active } });
@@ -127,31 +140,28 @@ function ShellLayout({
   );
 
   const openSection = (section: Section) => {
-    setInlineVideo(null);
     navigate(`/${theme}/${viewMode}/${section}`);
   };
 
-  const openVideo = (
-    kind: VideoKind,
-    format: VideoFormat = "landscape",
-    selected?: SelectedVideo,
-  ) => {
-    browsingScroll.current = window.scrollY;
-    setInlineVideo({ kind, format, selected });
-    window.requestAnimationFrame(() =>
-      inlinePlayerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
-    );
-  };
+  const openProjectType = useCallback(
+    (propertyType: string) => {
+      const matched = resolveProjectFromRoute(propertyType);
+      if (matched) setSelectedProjectId(matched.id);
+      navigate(`/${theme}/${viewMode}/project/${propertyType}`, { state: { active } });
+    },
+    [active, navigate, theme, viewMode],
+  );
 
-  const closeInlineVideo = () => {
-    setInlineVideo(null);
-    window.requestAnimationFrame(() => window.scrollTo({ top: browsingScroll.current }));
-  };
-
-  const openInlineDetail = (destination: "project" | "property" | "expert") => {
-    setInlineVideo(null);
-    setView(destination);
-  };
+  const openVideo = useCallback(
+    (kind: VideoKind, _format: VideoFormat = "landscape", selected?: SelectedVideo) => {
+      const matched = resolveProjectFromVideo(kind, selected);
+      setSelectedProjectId(matched.id);
+      navigate(`/${theme}/${viewMode}/project/${matched.propertyType}`, {
+        state: { active },
+      });
+    },
+    [active, navigate, theme, viewMode],
+  );
 
   const handleSheetSuccess = (
     message: string,
@@ -192,7 +202,6 @@ function ShellLayout({
     const listener = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setInlineVideo(null);
         navigate(`/${theme}/${viewMode}/search`);
       }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "m") {
@@ -228,24 +237,6 @@ function ShellLayout({
       className="flex-1 min-w-0"
     >
       <Suspense fallback={null}>
-        {inlineVideo && (
-          <div ref={inlinePlayerRef}>
-            <InlineExpandedPlayer
-              kind={inlineVideo.kind}
-              format={inlineVideo.format}
-              selected={inlineVideo.selected}
-              saved={saved}
-              toggle={toggle}
-              onClose={closeInlineVideo}
-              onProject={() => openInlineDetail("project")}
-              onProperty={() => openInlineDetail("property")}
-              onExpert={() => openInlineDetail("expert")}
-              onEnquire={() => setSheet("enquiry")}
-              onSelectRelated={(kind) => setInlineVideo({ kind, format: "landscape" })}
-            />
-          </div>
-        )}
-
         {view === "lists" && (
           <MyLists
             saved={saved}
@@ -274,9 +265,9 @@ function ShellLayout({
           <NotificationsPage
             onBack={() => setView(null)}
             onProject={() => setView("project")}
-            onProperty={() => setView("property")}
-            onOpportunity={() => setView("opportunity")}
-            onExpert={() => setView("expert")}
+            onProperty={() => openProjectType("flats")}
+            onOpportunity={() => openProjectType("flats")}
+            onExpert={() => openThirdParty("notifications")}
             onVideo={() => openVideo("project")}
           />
         )}
@@ -297,7 +288,7 @@ function ShellLayout({
             saved={saved}
             toggle={toggle}
             onBack={() => setView(null)}
-            onProperty={() => setView("property")}
+            onProperty={() => openProjectType("flats")}
             onVideo={() => openVideo("property")}
             onFilters={() => setSheet("filters")}
           />
@@ -311,32 +302,6 @@ function ShellLayout({
             onEnquire={() => setSheet("enquiry")}
             onConfigure={() => openSettings("project-configuration", "project")}
             onOpenListing={() => setView("primary-results")}
-          />
-        )}
-        {view === "property" && (
-          <PropertyDetail
-            saved={saved}
-            toggle={toggle}
-            onBack={() => setView(null)}
-            onVideo={() => openVideo("property")}
-            onEnquire={() => setSheet("enquiry")}
-          />
-        )}
-        {view === "opportunity" && (
-          <OpportunityDetail
-            saved={saved}
-            toggle={toggle}
-            onBack={() => setView(null)}
-            onEnquire={() => setSheet("enquiry")}
-          />
-        )}
-        {view === "expert" && (
-          <ExpertProfile
-            saved={saved}
-            toggle={toggle}
-            onBack={() => setView(null)}
-            onVideo={() => openVideo("education")}
-            onConsult={() => setSheet("enquiry")}
           />
         )}
         {view === "third-party-profile" && (
@@ -362,6 +327,14 @@ function ShellLayout({
             onOpenProject={() => setView("project")}
           />
         )}
+        {view === "related-videos" && (
+          <RelatedVideosPage
+            saved={saved}
+            toggle={toggle}
+            onBack={() => setView("project")}
+            onVideo={(selected) => openVideo("project", "landscape", selected)}
+          />
+        )}
         {view === "routes" && <RoutesPage onBack={() => setView(null)} />}
         {!view && active === "feed" && (
           <VideoFeedHome
@@ -373,7 +346,7 @@ function ShellLayout({
             onCreateFeed={() => setSheet("feed")}
             onOpenThirdParty={() => openThirdParty(null)}
             onOpenOwnProfile={() => setView("profile")}
-            previewPaused={Boolean(inlineVideo)}
+            previewPaused={false}
           />
         )}
         {!view && active === "across-the-india" && (
@@ -382,10 +355,10 @@ function ShellLayout({
             toggle={toggle}
             onVideo={openVideo}
             onProject={() => setView("project")}
-            onProperty={() => setView("property")}
+            onProperty={() => openProjectType("flats")}
             onLocation={() => setSheet("location")}
             onEnquire={() => setSheet("enquiry")}
-            previewPaused={Boolean(inlineVideo)}
+            previewPaused={false}
           />
         )}
         {!view && active === "discover" && (
@@ -394,9 +367,9 @@ function ShellLayout({
             toggle={toggle}
             onVideo={openVideo}
             onProject={() => setView("project")}
-            onProperty={() => setView("property")}
+            onProperty={() => openProjectType("flats")}
             onEnquire={() => setSheet("enquiry")}
-            previewPaused={Boolean(inlineVideo)}
+            previewPaused={false}
           />
         )}
         {!view && active === "opportunities" && (
@@ -404,9 +377,9 @@ function ShellLayout({
             saved={saved}
             toggle={toggle}
             onVideo={openVideo}
-            onOpportunity={() => setView("opportunity")}
+            onOpportunity={(propertyType) => openProjectType(propertyType || "flats")}
             onEnquire={() => setSheet("enquiry")}
-            previewPaused={Boolean(inlineVideo)}
+            previewPaused={false}
           />
         )}
         {!view && active === "search" && (
@@ -415,9 +388,9 @@ function ShellLayout({
             toggle={toggle}
             onVideo={openVideo}
             onProject={() => setView("project")}
-            onProperty={() => setView("property")}
+            onProperty={() => openProjectType("flats")}
             onLocation={() => setSheet("location")}
-            onExpert={() => setView("expert")}
+            onExpert={() => openThirdParty(null)}
           />
         )}
         {!view && active === "insights" && (
@@ -425,8 +398,8 @@ function ShellLayout({
             saved={saved}
             toggle={toggle}
             onVideo={openVideo}
-            onExpert={() => setView("expert")}
-            previewPaused={Boolean(inlineVideo)}
+            onExpert={() => openThirdParty(null)}
+            previewPaused={false}
           />
         )}
       </Suspense>
@@ -492,7 +465,11 @@ function ShellLayout({
                 return;
               }
               setSheet(null);
-              setView(target);
+              if (target === "property") {
+                openProjectType("flats");
+              } else {
+                setView(target);
+              }
             }}
           />
         )}

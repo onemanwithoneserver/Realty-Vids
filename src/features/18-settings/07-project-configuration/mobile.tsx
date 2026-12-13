@@ -309,6 +309,139 @@ export function MobileSettingsProjectConfiguration({
               />
             </div>
           ))}
+
+          <div className="p-3 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <strong className="text-[13px] font-bold text-[var(--text-primary)]">
+                Custom Tabs by Type
+              </strong>
+              <button
+                type="button"
+                onClick={() => s.resetTabsForPropertyType(s.selectedTabPropertyType)}
+                className="h-7 px-2.5 rounded-[4px] bg-white dark:bg-white/[0.06] border border-[var(--border-subtle)] text-[10.5px] font-bold text-[var(--text-secondary)]"
+              >
+                Reset
+              </button>
+            </div>
+
+            <div className="-mx-1 px-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              {config.propertyTypes.map((pt) => {
+                const active = s.selectedTabPropertyType === pt.id;
+                return (
+                  <button
+                    key={pt.id}
+                    type="button"
+                    onClick={() => s.setSelectedTabPropertyType(pt.id)}
+                    className={`h-7 px-2.5 rounded-full text-[11px] font-bold shrink-0 ${
+                      active
+                        ? "bg-[#c81e32] text-white"
+                        : "bg-white dark:bg-white/[0.06] border border-[var(--border-subtle)] text-[var(--text-secondary)]"
+                    }`}
+                  >
+                    {pt.pluralLabel}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-wrap gap-1">
+              {s.orderedSections.map((sec) => {
+                const enabled = s.isSectionEnabledForType(sec.id, s.selectedTabPropertyType);
+                return (
+                  <button
+                    key={sec.id}
+                    type="button"
+                    onClick={() => s.toggleSectionForType(s.selectedTabPropertyType, sec.id)}
+                    className={`h-6 px-2 rounded-full text-[10px] font-bold border ${
+                      enabled
+                        ? "bg-[#11131a] dark:bg-white border-transparent text-white dark:text-[#11131a]"
+                        : "bg-white dark:bg-white/[0.04] border-[var(--border-subtle)] text-[var(--text-tertiary)]"
+                    }`}
+                  >
+                    {enabled ? "✓ " : "+ "}
+                    {sec.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex gap-1.5">
+              <input
+                value={s.newCustomTabLabel}
+                onChange={(e) => s.setNewCustomTabLabel(e.target.value)}
+                placeholder="New custom tab..."
+                className="flex-1 h-8 px-2.5 rounded-[4px] bg-white dark:bg-[#151824] border border-[var(--border-strong)] text-[12px] text-[var(--text-primary)]"
+              />
+              <button
+                type="button"
+                onClick={() => s.addCustomPropertyTypeTab(s.selectedTabPropertyType)}
+                className="h-8 px-3 rounded-[4px] bg-[#c81e32] text-white text-[11.5px] font-bold shrink-0"
+              >
+                + Tab
+              </button>
+            </div>
+
+            <div className="space-y-1.5">
+              {s.selectedTypeTabs.map((tab, idx) => (
+                <div
+                  key={tab.id}
+                  className="p-2.5 rounded-[4px] bg-white dark:bg-white/[0.03] border border-[var(--border-subtle)] flex items-center justify-between gap-2"
+                >
+                  <div className="flex items-center gap-1 min-w-0 flex-1">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        s.movePropertyTypeTab(s.selectedTabPropertyType, idx, idx - 1)
+                      }
+                      disabled={idx === 0}
+                      className="text-[11px] text-[var(--text-tertiary)] disabled:opacity-30 px-1"
+                    >
+                      ▲
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        s.movePropertyTypeTab(s.selectedTabPropertyType, idx, idx + 1)
+                      }
+                      disabled={idx === s.selectedTypeTabs.length - 1}
+                      className="text-[11px] text-[var(--text-tertiary)] disabled:opacity-30 px-1"
+                    >
+                      ▼
+                    </button>
+                    <input
+                      value={tab.label}
+                      onChange={(e) =>
+                        s.renamePropertyTypeTab(
+                          s.selectedTabPropertyType,
+                          tab.id,
+                          e.target.value,
+                        )
+                      }
+                      className="flex-1 min-w-0 h-7 px-1.5 rounded-[4px] bg-transparent text-[12px] font-bold text-[var(--text-primary)] focus:outline-none"
+                    />
+                  </div>
+                  {tab.isCustom && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        s.deleteCustomPropertyTypeTab(s.selectedTabPropertyType, tab.id)
+                      }
+                      className="text-[10.5px] font-bold text-[#c81e32] px-1.5"
+                    >
+                      Del
+                    </button>
+                  )}
+                  <MobileSwitch
+                    checked={tab.visible}
+                    onChange={() =>
+                      s.togglePropertyTypeTab(s.selectedTabPropertyType, tab.id)
+                    }
+                    label={tab.label}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       )}
 

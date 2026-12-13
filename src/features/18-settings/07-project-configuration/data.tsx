@@ -1,5 +1,9 @@
 import { useState } from "react";
 import {
+  DEFAULT_SECTION_TABS_BY_PROPERTY_TYPE,
+  getDefaultTabsForPropertyType,
+  getSectionTabForPropertyType,
+  getTabsForPropertyType,
   reorderOrderedItems,
   useProjectConfig,
   type CustomFieldType,
@@ -58,6 +62,9 @@ export function useProjectConfigurationStudio(onFeedback: (msg: string) => void)
   const [dragFieldIndex, setDragFieldIndex] = useState<number | null>(null);
   const [dragTabIndex, setDragTabIndex] = useState<number | null>(null);
   const [expandedSectionId, setExpandedSectionId] = useState<string | null>(null);
+  const [selectedTabPropertyType, setSelectedTabPropertyType] = useState<string>("flats");
+  const [newCustomTabLabel, setNewCustomTabLabel] = useState("");
+  const [newCustomTabSectionId, setNewCustomTabSectionId] = useState("");
 
   const [newSectionLabel, setNewSectionLabel] = useState("");
   const [newSectionSubtitle, setNewSectionSubtitle] = useState("");
@@ -83,6 +90,208 @@ export function useProjectConfigurationStudio(onFeedback: (msg: string) => void)
   const orderedSections = [...config.sections].sort((a, b) => a.order - b.order);
   const orderedFields = [...config.customFields].sort((a, b) => a.order - b.order);
   const orderedTabs = [...config.tabs].sort((a, b) => a.order - b.order);
+  const selectedTypeTabs = getTabsForPropertyType(config, selectedTabPropertyType);
+
+  const isSectionEnabledForType = (sectionId: string, typeId: string) => {
+    const sec = config.sections.find((item) => item.id === sectionId);
+    if (!sec || !sec.visible) return false;
+    return (
+      sec.propertyTypes.length === 0 ||
+      sec.propertyTypes.includes("all") ||
+      sec.propertyTypes.includes(typeId)
+    );
+  };
+
+  const getTabIdForSectionInType = (sectionId: string, typeId: string) => {
+    const sec = config.sections.find((item) => item.id === sectionId);
+    if (!sec) return "overview";
+    return getSectionTabForPropertyType(config, sec, typeId);
+  };
+
+  const movePropertyTypeTab = (typeId: string, fromIndex: number, toIndex: number) => {
+    const current = getTabsForPropertyType(config, typeId);
+    if (toIndex < 0 || toIndex >= current.length) return;
+    const reordered = reorderOrderedItems(current, fromIndex, toIndex);
+    updateConfig((prev) => ({
+      ...prev,
+      tabsByPropertyType: {
+        ...prev.tabsByPropertyType,
+        [typeId]: reordered,
+      },
+    }));
+  };
+
+  const renamePropertyTypeTab = (typeId: string, tabId: string, label: string) => {
+    const current = getTabsForPropertyType(config, typeId);
+    updateConfig((prev) => ({
+      ...prev,
+      tabsByPropertyType: {
+        ...prev.tabsByPropertyType,
+        [typeId]: current.map((t) => (t.id === tabId ? { ...t, label } : t)),
+      },
+    }));
+  };
+
+  const togglePropertyTypeTab = (typeId: string, tabId: string) => {
+    const current = getTabsForPropertyType(config, typeId);
+    updateConfig((prev) => ({
+      ...prev,
+      tabsByPropertyType: {
+        ...prev.tabsByPropertyType,
+        [typeId]: current.map((t) => (t.id === tabId ? { ...t, visible: !t.visible } : t)),
+      },
+    }));
+  };
+
+  const assignSectionToTabForType = (typeId: string, sectionId: string, tabId: string) => {
+    const typeTabs = getTabsForPropertyType(config, typeId);
+    updateConfig((prev) => ({
+      ...prev,
+      tabsByPropertyType: {
+        ...prev.tabsByPropertyType,
+        [typeId]: typeTabs.map((t) => (t.id === tabId ? { ...t, visible: true } : t)),
+      },
+      sectionTabsByPropertyType: {
+        ...prev.sectionTabsByPropertyType,
+        [typeId]: {
+          ...(prev.sectionTabsByPropertyType?.[typeId] ?? {}),
+          [sectionId]: tabId,
+        },
+      },
+      sections: prev.sections.map((s) => {
+        if (s.id !== sectionId) return s;
+        if (s.propertyTypes.includes("all") || s.propertyTypes.includes(typeId)) {
+          return { ...s, visible: true };
+        }
+        return { ...s, visible: true, propertyTypes: [...s.propertyTypes, typeId] };
+      }),
+    }));
+  };
+
+  const toggleSectionForType = (typeId: string, sectionId: string) => {
+    const allTypeIds = config.propertyTypes.map((pt) => pt.id);
+    const targetTabId = getTabIdForSectionInType(sectionId, typeId);
+    const currentTabs = getTabsForPropertyType(config, typeId);
+    updateConfig((prev) => {
+      const nextSections = prev.sections.map((s) => {
+        if (s.id !== sectionId) return s;
+        const baseTypes = s.propertyTypes.includes("all")
+          ? [...allTypeIds]
+          : [...s.propertyTypes];
+        const exists = baseTypes.includes(typeId);
+        const nextTypes = exists
+          ? baseTypes.filter((id) => id !== typeId)
+          : [...baseTypes, typeId];
+        return {
+          ...s,
+          visible: nextTypes.length > 0 ? true : s.visible,
+          propertyTypes: nextTypes,
+        };
+      });
+      const willEnable = !isSectionEnabledForType(sectionId, typeId);
+      return {
+        ...prev,
+        sections: nextSections,
+        tabsByPropertyType: willEnable
+          ? {
+              ...prev.tabsByPropertyType,
+              [typeId]: currentTabs.map((t) =>
+                t.id === targetTabId ? { ...t, visible: true } : t,
+              ),
+            }
+          : prev.tabsByPropertyType,
+      };
+    });
+  };
+
+  const addCustomPropertyTypeTab = (typeId: string) => {
+    const label = newCustomTabLabel.trim();
+    if (!label) return;
+    const slug = label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+    const id = `tab-${slug || "custom"}-${Date.now().toString(36)}`;
+    const current = getTabsForPropertyType(config, typeId);
+    const nextTabs = [
+      ...current,
+      { id, label, visible: true, order: current.length, isCustom: true },
+    ];
+    updateConfig((prev) => ({
+      ...prev,
+      tabsByPropertyType: {
+        ...prev.tabsByPropertyType,
+        [typeId]: nextTabs,
+      },
+      sectionTabsByPropertyType: newCustomTabSectionId
+        ? {
+            ...prev.sectionTabsByPropertyType,
+            [typeId]: {
+              ...(prev.sectionTabsByPropertyType?.[typeId] ?? {}),
+              [newCustomTabSectionId]: id,
+            },
+          }
+        : prev.sectionTabsByPropertyType,
+      sections: newCustomTabSectionId
+        ? prev.sections.map((s) => {
+            if (s.id !== newCustomTabSectionId) return s;
+            if (s.propertyTypes.includes("all") || s.propertyTypes.includes(typeId)) {
+              return { ...s, visible: true };
+            }
+            return { ...s, visible: true, propertyTypes: [...s.propertyTypes, typeId] };
+          })
+        : prev.sections,
+    }));
+    setNewCustomTabLabel("");
+    setNewCustomTabSectionId("");
+    const typeLabel = config.propertyTypes.find((pt) => pt.id === typeId)?.pluralLabel ?? typeId;
+    onFeedback(`Added custom tab "${label}" for ${typeLabel}`);
+  };
+
+  const deleteCustomPropertyTypeTab = (typeId: string, tabId: string) => {
+    const current = getTabsForPropertyType(config, typeId);
+    const nextTabs = current
+      .filter((t) => t.id !== tabId)
+      .map((t, idx) => ({ ...t, order: idx }));
+    updateConfig((prev) => {
+      const prevMap = { ...(prev.sectionTabsByPropertyType?.[typeId] ?? {}) };
+      Object.keys(prevMap).forEach((secId) => {
+        if (prevMap[secId] === tabId) delete prevMap[secId];
+      });
+      return {
+        ...prev,
+        tabsByPropertyType: {
+          ...prev.tabsByPropertyType,
+          [typeId]: nextTabs,
+        },
+        sectionTabsByPropertyType: {
+          ...prev.sectionTabsByPropertyType,
+          [typeId]: prevMap,
+        },
+      };
+    });
+    onFeedback("Removed custom tab");
+  };
+
+  const resetTabsForPropertyType = (typeId: string) => {
+    const defaults = getDefaultTabsForPropertyType(typeId);
+    const defaultSectionMap = DEFAULT_SECTION_TABS_BY_PROPERTY_TYPE[typeId];
+    updateConfig((prev) => {
+      const nextOverrides = { ...(prev.sectionTabsByPropertyType ?? {}) };
+      if (defaultSectionMap) {
+        nextOverrides[typeId] = { ...defaultSectionMap };
+      } else {
+        delete nextOverrides[typeId];
+      }
+      return {
+        ...prev,
+        tabsByPropertyType: {
+          ...prev.tabsByPropertyType,
+          [typeId]: defaults,
+        },
+        sectionTabsByPropertyType: nextOverrides,
+      };
+    });
+    const typeLabel = config.propertyTypes.find((pt) => pt.id === typeId)?.pluralLabel ?? typeId;
+    onFeedback(`Reset tab controls & order for ${typeLabel}`);
+  };
 
   const moveSection = (fromIndex: number, toIndex: number) => {
     if (toIndex < 0 || toIndex >= orderedSections.length) return;
@@ -359,6 +568,23 @@ export function useProjectConfigurationStudio(onFeedback: (msg: string) => void)
     orderedSections,
     orderedFields,
     orderedTabs,
+    selectedTabPropertyType,
+    setSelectedTabPropertyType,
+    selectedTypeTabs,
+    newCustomTabLabel,
+    setNewCustomTabLabel,
+    newCustomTabSectionId,
+    setNewCustomTabSectionId,
+    isSectionEnabledForType,
+    getTabIdForSectionInType,
+    movePropertyTypeTab,
+    renamePropertyTypeTab,
+    togglePropertyTypeTab,
+    assignSectionToTabForType,
+    toggleSectionForType,
+    addCustomPropertyTypeTab,
+    deleteCustomPropertyTypeTab,
+    resetTabsForPropertyType,
     dragSectionIndex,
     setDragSectionIndex,
     dragFieldIndex,
