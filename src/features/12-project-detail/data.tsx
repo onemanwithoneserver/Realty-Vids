@@ -295,3 +295,61 @@ export function useProjectDetailController() {
     openRelatedVideos,
   };
 }
+
+export function useHorizontalTabOverflow(depKey: string) {
+  const scrollerRef = useRef<HTMLDivElement | null>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+
+  const updateOverflow = useCallback(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    const nextLeft = el.scrollLeft > 4;
+    const nextRight = el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
+    setCanScrollLeft((prev) => (prev === nextLeft ? prev : nextLeft));
+    setCanScrollRight((prev) => (prev === nextRight ? prev : nextRight));
+  }, []);
+
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    updateOverflow();
+    const raf = window.requestAnimationFrame(updateOverflow);
+    const settleTimer = window.setTimeout(updateOverflow, 320);
+
+    el.addEventListener("scroll", updateOverflow, { passive: true });
+    window.addEventListener("resize", updateOverflow);
+
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(updateOverflow);
+      observer.observe(el);
+    }
+
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.clearTimeout(settleTimer);
+      el.removeEventListener("scroll", updateOverflow);
+      window.removeEventListener("resize", updateOverflow);
+      observer?.disconnect();
+    };
+  }, [depKey, updateOverflow]);
+
+  const scrollBy = useCallback((direction: "left" | "right") => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    const step = Math.max(140, Math.round(el.clientWidth * 0.55));
+    el.scrollBy({
+      left: direction === "left" ? -step : step,
+      behavior: "smooth",
+    });
+  }, []);
+
+  return {
+    scrollerRef,
+    canScrollLeft,
+    canScrollRight,
+    updateOverflow,
+    scrollBy,
+  };
+}

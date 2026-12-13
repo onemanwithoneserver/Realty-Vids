@@ -1,15 +1,20 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { m } from "framer-motion";
-import { Icon, RV_SPRING } from "../../components/common";
+import { Icon, Modern3DTabIcon, RV_SPRING } from "../../components/common";
 import { useViewport } from "../../lib/viewport";
-import { useProjectDetailController, type ProjectDetailProps } from "./data";
+import {
+  useHorizontalTabOverflow,
+  useProjectDetailController,
+  type ProjectDetailProps,
+} from "./data";
 import {
   AdminSeoPreviewBanner,
   AgentContactCard,
   DocumentPreviewModal,
-  ProjectSectionRenderer,
-} from "./sections";
+  getTab3DIcon,
+} from "./sections/data";
+import { DesktopProjectSectionRenderer } from "./sections/desktop";
 
 export function DesktopProjectDetail({
   saved,
@@ -26,6 +31,9 @@ export function DesktopProjectDetail({
   const typeAccent =
     config.propertyTypes.find((t) => t.id === project.propertyType)?.accent ?? "#c81e32";
   const [heroImage, setHeroImage] = useState<string>(project.thumbnail);
+  const tabOverflow = useHorizontalTabOverflow(
+    `${project.id}-${project.propertyType}-${ctrl.orderedTabs.length}-${ctrl.activeTab}`
+  );
 
   useEffect(() => {
     setHeroImage(project.thumbnail);
@@ -41,7 +49,7 @@ export function DesktopProjectDetail({
   };
 
   return (
-    <section className="rv-page !pt-2 lg:!pt-3 space-y-3">
+    <section className="rv-page !max-w-[1460px] !pt-2 lg:!pt-3 lg:!px-7 space-y-3">
       <header className="flex items-center">
         <button
           type="button"
@@ -274,46 +282,75 @@ export function DesktopProjectDetail({
         </div>
       </article>
 
-      <div className="!mt-0 grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        <div
-          className={
-            config.detailDisplay.showStickyEnquiry
-              ? "xl:col-span-8 space-y-5"
-              : "xl:col-span-12 space-y-5"
-          }
-        >
+      <div
+        className={
+          config.detailDisplay.showStickyEnquiry
+            ? "!mt-0 grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_340px] gap-6 items-start"
+            : "!mt-0 grid grid-cols-1 gap-6 items-start"
+        }
+      >
+        <div className="min-w-0 space-y-5">
           <div className="rv-project-sticky-tabs w-fit max-w-full">
-            <div
-              className="rv-liquid-dock rounded-t-none rounded-b-[20px] !border-t-0 px-2 pt-1 pb-1.5 inline-flex items-center gap-0.5 max-w-full overflow-x-auto no-scrollbar"
-              role="tablist"
-              aria-label="Project detail tabs"
-            >
-              {ctrl.orderedTabs.map((tab) => {
-                const active = ctrl.activeTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => ctrl.selectTab(tab.id)}
-                    className={`relative isolate h-8 px-3 rounded-full text-[12px] shrink-0 cursor-pointer transition whitespace-nowrap bg-transparent border-0 ${
-                      active
-                        ? "text-white font-bold"
-                        : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium"
-                    }`}
-                  >
-                    {active && (
-                      <m.span
-                        layoutId="project-detail-tab-pill"
-                        transition={RV_SPRING}
-                        className="absolute inset-0 z-0 rounded-full bg-[#c81e32] shadow-[0_4px_12px_rgba(200,30,50,0.28)]"
+            <div className="rv-liquid-dock rounded-t-none rounded-b-[20px] !border-t-0 px-2 pt-1 pb-1.5 inline-flex items-center gap-1 max-w-full">
+              {tabOverflow.canScrollLeft && (
+                <button
+                  type="button"
+                  onClick={() => tabOverflow.scrollBy("left")}
+                  aria-label="Scroll tabs left"
+                  className="w-7 h-7 rounded-full inline-flex items-center justify-center shrink-0 bg-[var(--bg-surface)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#c81e32] hover:text-[#c81e32] transition cursor-pointer rv-pressable"
+                >
+                  <Icon name="chevron" size={14} className="rotate-180" />
+                </button>
+              )}
+              <div
+                ref={tabOverflow.scrollerRef}
+                className="flex items-center gap-0.5 min-w-0 overflow-x-auto no-scrollbar"
+                role="tablist"
+                aria-label="Project detail tabs"
+              >
+                {ctrl.orderedTabs.map((tab) => {
+                  const active = ctrl.activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => ctrl.selectTab(tab.id)}
+                      className={`relative isolate h-8 px-2.5 rounded-full text-[11.5px] inline-flex items-center gap-1.5 shrink-0 cursor-pointer transition whitespace-nowrap bg-transparent border-0 ${
+                        active
+                          ? "text-white font-bold"
+                          : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium"
+                      }`}
+                    >
+                      {active && (
+                        <m.span
+                          layoutId="project-detail-tab-pill"
+                          transition={RV_SPRING}
+                          className="absolute inset-0 z-0 rounded-full bg-[#c81e32] shadow-[0_4px_12px_rgba(200,30,50,0.28)]"
+                        />
+                      )}
+                      <Modern3DTabIcon
+                        name={getTab3DIcon(tab.id, project.propertyType)}
+                        active={active}
+                        size={15}
+                        className="relative z-10"
                       />
-                    )}
-                    <span className="relative z-10">{tab.label}</span>
-                  </button>
-                );
-              })}
+                      <span className="relative z-10">{tab.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              {tabOverflow.canScrollRight && (
+                <button
+                  type="button"
+                  onClick={() => tabOverflow.scrollBy("right")}
+                  aria-label="Scroll tabs right"
+                  className="w-7 h-7 rounded-full inline-flex items-center justify-center shrink-0 bg-[var(--bg-surface)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#c81e32] hover:text-[#c81e32] transition cursor-pointer rv-pressable"
+                >
+                  <Icon name="chevron" size={14} />
+                </button>
+              )}
             </div>
           </div>
 
@@ -328,7 +365,7 @@ export function DesktopProjectDetail({
             </div>
           ) : (
             ctrl.visibleSections.map((section) => (
-              <ProjectSectionRenderer
+              <DesktopProjectSectionRenderer
                 key={section.id}
                 section={section}
                 ctrl={ctrl}
@@ -340,7 +377,7 @@ export function DesktopProjectDetail({
         </div>
 
         {config.detailDisplay.showStickyEnquiry && (
-          <aside className="xl:col-span-4 xl:mt-3 xl:sticky xl:top-[calc(var(--preview-bar-h)+10px)] space-y-4">
+          <aside className="xl:mt-3 xl:sticky xl:top-[calc(var(--preview-bar-h)+10px)] space-y-4">
             <AgentContactCard
               project={project}
               config={config}
