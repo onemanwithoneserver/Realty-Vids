@@ -750,44 +750,50 @@ export function AdminSeoPreviewBanner({
   );
 }
 
-const AGENT_AVAILABILITY_DAYS = [
-  {
-    id: "today",
-    label: "Today",
-    dateTag: "Sun · Dec 13",
-    slots: [
-      { time: "3:30 PM", available: true },
-      { time: "4:30 PM", available: true },
-      { time: "5:30 PM", available: false },
-      { time: "6:30 PM", available: true },
-      { time: "7:30 PM", available: true },
-    ],
-  },
-  {
-    id: "tomorrow",
-    label: "Tomorrow",
-    dateTag: "Mon · Dec 14",
-    slots: [
-      { time: "10:30 AM", available: true },
-      { time: "12:00 PM", available: false },
-      { time: "2:00 PM", available: true },
-      { time: "4:00 PM", available: true },
-      { time: "6:00 PM", available: true },
-    ],
-  },
-  {
-    id: "tue",
-    label: "Tue",
-    dateTag: "Dec 15",
-    slots: [
-      { time: "11:00 AM", available: true },
-      { time: "1:00 PM", available: true },
-      { time: "3:00 PM", available: false },
-      { time: "5:00 PM", available: true },
-      { time: "7:00 PM", available: false },
-    ],
-  },
+const AGENT_AVAILABILITY_SLOT_PATTERNS = [
+  [
+    { time: "3:30 PM", available: true },
+    { time: "4:30 PM", available: true },
+    { time: "5:30 PM", available: false },
+    { time: "6:30 PM", available: true },
+    { time: "7:30 PM", available: true },
+  ],
+  [
+    { time: "10:30 AM", available: true },
+    { time: "12:00 PM", available: false },
+    { time: "2:00 PM", available: true },
+    { time: "4:00 PM", available: true },
+    { time: "6:00 PM", available: true },
+  ],
+  [
+    { time: "11:00 AM", available: true },
+    { time: "1:00 PM", available: true },
+    { time: "3:00 PM", available: false },
+    { time: "5:00 PM", available: true },
+    { time: "7:00 PM", available: false },
+  ],
 ] as const;
+
+function getAgentAvailabilityDay(dayOffset: number, today: Date) {
+  const date = new Date(today);
+  date.setDate(date.getDate() + dayOffset);
+  const weekday = new Intl.DateTimeFormat("en-US", { weekday: "short" }).format(date);
+  const dateTag = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(date);
+  const patternIndex =
+    ((dayOffset % AGENT_AVAILABILITY_SLOT_PATTERNS.length) +
+      AGENT_AVAILABILITY_SLOT_PATTERNS.length) %
+    AGENT_AVAILABILITY_SLOT_PATTERNS.length;
+
+  return {
+    id: `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`,
+    label: dayOffset === 0 ? "Today" : dayOffset === 1 ? "Tomorrow" : weekday,
+    dateTag,
+    slots: AGENT_AVAILABILITY_SLOT_PATTERNS[patternIndex].map((slot) => ({
+      ...slot,
+      available: dayOffset >= 0 && slot.available,
+    })),
+  };
+}
 
 export function AgentContactCard({
   project,
@@ -805,19 +811,31 @@ export function AgentContactCard({
   const { agent } = project;
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [callMode, setCallMode] = useState<"Phone Call" | "Video Tour" | "Site Visit">("Phone Call");
-  const [selectedDayId, setSelectedDayId] = useState<string>(AGENT_AVAILABILITY_DAYS[0].id);
-  const activeDay =
-    AGENT_AVAILABILITY_DAYS.find((d) => d.id === selectedDayId) ?? AGENT_AVAILABILITY_DAYS[0];
-  const firstOpenSlot = activeDay.slots.find((s) => s.available)?.time ?? activeDay.slots[0].time;
+  const [today] = useState(() => {
+    const date = new Date();
+    date.setHours(12, 0, 0, 0);
+    return date;
+  });
+  const [dayWindowStart, setDayWindowStart] = useState(0);
+  const [selectedDayOffset, setSelectedDayOffset] = useState(0);
+  const activeDay = getAgentAvailabilityDay(selectedDayOffset, today);
+  const visibleDays = Array.from({ length: 3 }, (_, index) =>
+    getAgentAvailabilityDay(dayWindowStart + index, today),
+  );
+  const firstOpenSlot = activeDay.slots.find((s) => s.available)?.time ?? "";
   const [selectedSlot, setSelectedSlot] = useState<string>(firstOpenSlot);
   const [bookedSlot, setBookedSlot] = useState<string | null>(null);
 
-  const handleSelectDay = (dayId: string) => {
-    setSelectedDayId(dayId);
-    const dayObj = AGENT_AVAILABILITY_DAYS.find((d) => d.id === dayId);
-    const open = dayObj?.slots.find((s) => s.available)?.time ?? "";
+  const handleSelectDay = (dayOffset: number) => {
+    setSelectedDayOffset(dayOffset);
+    const dayObj = getAgentAvailabilityDay(dayOffset, today);
+    const open = dayObj.slots.find((s) => s.available)?.time ?? "";
     setSelectedSlot(open);
     setBookedSlot(null);
+  };
+
+  const handleNavigateDays = (direction: -1 | 1) => {
+    setDayWindowStart((start) => start + direction);
   };
 
   const handleConfirmBooking = () => {
@@ -1015,10 +1033,39 @@ export function AgentContactCard({
                 })}
               </div>
 
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+                  Available days
+                </span>
+                <div className="flex items-center gap-1">
+                  <m.button
+                    type="button"
+                    whileTap={{ scale: 0.9 }}
+                    transition={RV_SPRING}
+                    onClick={() => handleNavigateDays(-1)}
+                    aria-label="Previous day"
+                    className="grid h-7 w-7 place-items-center rounded-full border border-[#e2e8f0] bg-white text-[var(--text-secondary)] transition hover:border-[#c81e32]/40 hover:text-[#c81e32] dark:border-white/10 dark:bg-white/[0.04] cursor-pointer"
+                  >
+                    <Icon name="chevron" size={13} className="rotate-180" />
+                  </m.button>
+                  <m.button
+                    type="button"
+                    whileTap={{ scale: 0.9 }}
+                    transition={RV_SPRING}
+                    onClick={() => handleNavigateDays(1)}
+                    aria-label="Next day"
+                    className="grid h-7 w-7 place-items-center rounded-full border border-[#e2e8f0] bg-white text-[var(--text-secondary)] transition hover:border-[#c81e32]/40 hover:text-[#c81e32] dark:border-white/10 dark:bg-white/[0.04] cursor-pointer"
+                  >
+                    <Icon name="chevron" size={13} />
+                  </m.button>
+                </div>
+              </div>
+
               <div className="grid grid-cols-3 gap-2">
-                {AGENT_AVAILABILITY_DAYS.map((day) => {
+                {visibleDays.map((day, index) => {
                   const openCount = day.slots.filter((s) => s.available).length;
-                  const active = activeDay.id === day.id;
+                  const dayOffset = dayWindowStart + index;
+                  const active = selectedDayOffset === dayOffset;
                   return (
                     <m.button
                       key={day.id}
@@ -1026,7 +1073,8 @@ export function AgentContactCard({
                       whileHover={{ y: -2 }}
                       whileTap={{ scale: 0.97 }}
                       transition={RV_SPRING}
-                      onClick={() => handleSelectDay(day.id)}
+                      onClick={() => handleSelectDay(dayOffset)}
+                      aria-pressed={active}
                       className={`relative p-2.5 rounded-[8px] text-left cursor-pointer border transition ${
                         active
                           ? "bg-[#fff1f2] dark:bg-[#c81e32]/18 border-[#c81e32] text-[#9f1239] dark:text-[#fda4af] shadow-[0_6px_16px_rgba(200,30,50,0.12)]"
@@ -1043,6 +1091,9 @@ export function AgentContactCard({
                           />
                         )}
                       </div>
+                      <span className="block text-[10px] mt-0.5 text-[var(--text-tertiary)]">
+                        {day.dateTag}
+                      </span>
                       <span
                         className={`block text-[10px] mt-0.5 font-medium ${
                           active

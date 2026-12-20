@@ -758,14 +758,6 @@ export function DesktopProjectSectionRenderer({
                     <Icon name="eye" size={13} />
                     <span>View</span>
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => onFeedback(`Downloading "${doc.title}" (${doc.size})`)}
-                    className="h-8 px-3.5 rounded-full bg-white dark:bg-white/[0.08] border border-[var(--border-strong)] hover:border-[#c81e32] text-[11.5px] font-bold text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer transition rv-pressable"
-                  >
-                    <SectionGlyph name="download" size={12} />
-                    <span>Download</span>
-                  </button>
                 </div>
               </m.div>
             ))}

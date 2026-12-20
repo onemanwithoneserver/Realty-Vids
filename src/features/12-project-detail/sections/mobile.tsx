@@ -673,7 +673,7 @@ export function MobileProjectSectionRenderer({
                     </span>
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 gap-2">
                   <button
                     type="button"
                     onClick={() => ctrl.setActiveDocument(doc)}
@@ -681,14 +681,6 @@ export function MobileProjectSectionRenderer({
                   >
                     <Icon name="eye" size={12} />
                     <span>View</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onFeedback(`Downloading "${doc.title}" (${doc.size})`)}
-                    className="h-8 px-3 rounded-full bg-white dark:bg-white/[0.08] border border-[var(--border-strong)] text-[11px] font-bold text-[var(--text-primary)] inline-flex items-center justify-center gap-1.5"
-                  >
-                    <SectionGlyph name="download" size={12} />
-                    <span>Download</span>
                   </button>
                 </div>
               </div>

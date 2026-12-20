@@ -264,7 +264,7 @@ function ShellLayout({
             onOpenSettings={() => setView("settings")}
             onPlayVideo={() => openVideo("project")}
             onOpenProject={() => setView("project")}
-            onEnquire={() => setSheet("enquiry")}
+            onEnquire={() => openSettings("notifications", "profile")}
           />
         )}
         {view === "notifications" && (
@@ -293,7 +293,7 @@ function ShellLayout({
             toggle={toggle}
             onBack={() => setView(null)}
             onVideo={(selected) => openVideo("project", "landscape", selected)}
-            onEnquire={() => setSheet("enquiry")}
+            onEnquire={() => openSettings("notifications", "project")}
             onConfigure={() => openSettings("project-configuration", "project")}
           />
         )}
@@ -308,7 +308,7 @@ function ShellLayout({
           <ConnectionsPage
             onBack={() => setView("profile")}
             onOpenThirdParty={() => setView("third-party-profile")}
-            onEnquire={() => setSheet("enquiry")}
+            onEnquire={() => openSettings("notifications", "connections")}
           />
         )}
         {view === "settings" && (
@@ -349,7 +349,7 @@ function ShellLayout({
             onProject={() => setView("project")}
             onProperty={() => openProjectType("flats")}
             onLocation={() => setSheet("location")}
-            onEnquire={() => setSheet("enquiry")}
+            onEnquire={() => openSettings("notifications", null)}
             previewPaused={false}
           />
         )}
@@ -360,7 +360,7 @@ function ShellLayout({
             onVideo={openVideo}
             onProject={() => setView("project")}
             onProperty={() => openProjectType("flats")}
-            onEnquire={() => setSheet("enquiry")}
+            onEnquire={() => openSettings("notifications", null)}
             previewPaused={false}
           />
         )}
@@ -370,7 +370,7 @@ function ShellLayout({
             toggle={toggle}
             onVideo={openVideo}
             onOpportunity={(propertyType) => openProjectType(propertyType || "flats")}
-            onEnquire={() => setSheet("enquiry")}
+            onEnquire={() => openSettings("notifications", null)}
             previewPaused={false}
           />
         )}
