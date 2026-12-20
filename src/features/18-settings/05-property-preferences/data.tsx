@@ -7,7 +7,7 @@ import {
   RV_SPRING,
 } from "../../../components/common";
 import type { AppTheme } from "../../../lib/types";
-import { useViewport } from "../../../lib/viewport";
+import { getClickBlastOrigin, useViewport, type ThemeBlastOrigin } from "../../../lib/viewport";
 
 export interface ShortSelectOption {
   id: string;
@@ -200,9 +200,9 @@ export function useSettingsPropertyPreferencesState(onFeedback: (msg: string) =>
     return `${selectedSegmentShorts.slice(0, 2).join(" · ")} +${selectedSegmentShorts.length - 2}`;
   }, [selectedSegmentShorts]);
 
-  const selectTheme = (next: AppTheme) => {
+  const selectTheme = (next: AppTheme, origin?: ThemeBlastOrigin) => {
     if (next === theme) return;
-    onChangeTheme?.(next);
+    onChangeTheme?.(next, origin);
     onFeedback(`Switched to ${next === "dark" ? "Dark" : "Light"} theme`);
   };
 
@@ -523,55 +523,46 @@ export function PropertyPreferencesView({
         </h2>
       )}
 
-      <div className="rounded-[12px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] p-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0">
-          <strong className="block text-[13.5px] font-bold text-[var(--text-primary)]">
-            Appearance Theme
-          </strong>
-          <span className="block text-[11.5px] text-[var(--text-secondary)]">
-            Choose light or dark interface across Realty Vids
+      <button
+        type="button"
+        role="switch"
+        aria-checked={s.theme === "dark"}
+        aria-label="Toggle dark theme"
+        onClick={(e) =>
+          s.selectTheme(s.theme === "light" ? "dark" : "light", getClickBlastOrigin(e))
+        }
+        className="w-full rounded-[12px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] p-4 flex items-center justify-between gap-3 text-left cursor-pointer transition"
+      >
+        <div className="flex items-center gap-3 min-w-0">
+          <span className="w-9 h-9 rounded-full bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] text-[var(--accent)] grid place-items-center shrink-0">
+            <Icon name={s.theme === "dark" ? "dark" : "light"} size={16} />
           </span>
+          <div className="min-w-0">
+            <strong className="block text-[13.5px] font-bold text-[var(--text-primary)]">
+              Appearance Theme
+            </strong>
+            <span className="block text-[11.5px] text-[var(--text-secondary)]">
+              {s.theme === "dark" ? "Dark mode active" : "Light mode active"}
+            </span>
+          </div>
         </div>
 
-        <div
-          role="tablist"
-          aria-label="Theme appearance"
-          className="inline-flex items-center p-1 rounded-full bg-white dark:bg-black/30 border border-[var(--border-subtle)]"
+        <span
+          className={`w-12 h-7 rounded-full p-0.5 transition-colors duration-200 shrink-0 flex items-center ${
+            s.theme === "dark"
+              ? "bg-[#c81e32] justify-end"
+              : "bg-[#cbd5e1] dark:bg-white/20 justify-start"
+          }`}
         >
-          {(
-            [
-              { id: "light", label: "Light", icon: "light" },
-              { id: "dark", label: "Dark", icon: "dark" },
-            ] as const
-          ).map((item) => {
-            const active = s.theme === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => s.selectTheme(item.id)}
-                className={`relative isolate h-8 px-3.5 rounded-full text-[12px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition ${
-                  active
-                    ? "text-white"
-                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                }`}
-              >
-                {active && (
-                  <m.span
-                    layoutId={compact ? "mobile-pref-theme-pill" : "desktop-pref-theme-pill"}
-                    transition={RV_SPRING}
-                    className="absolute inset-0 z-0 rounded-full bg-[#c81e32]"
-                  />
-                )}
-                <Icon name={item.icon} size={14} className="relative z-10" />
-                <span className="relative z-10">{item.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
+          <m.span
+            layout
+            transition={RV_SPRING}
+            className="w-6 h-6 rounded-full bg-white text-[#111116] shadow-xs grid place-items-center"
+          >
+            <Icon name={s.theme === "dark" ? "dark" : "light"} size={13} />
+          </m.span>
+        </span>
+      </button>
 
       <div className="rounded-[12px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] p-4 space-y-3.5">
         <div className="flex items-center justify-between gap-3">

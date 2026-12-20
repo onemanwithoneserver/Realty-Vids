@@ -11,6 +11,31 @@ export interface FeedbackOptions {
   durationMs?: number;
 }
 
+export interface ThemeBlastOrigin {
+  x: number;
+  y: number;
+}
+
+export function getClickBlastOrigin(
+  e?: { clientX?: number; clientY?: number; currentTarget?: EventTarget | null },
+): ThemeBlastOrigin {
+  if (typeof window === "undefined") return { x: 0, y: 0 };
+  if (
+    e &&
+    typeof e.clientX === "number" &&
+    typeof e.clientY === "number" &&
+    (e.clientX > 0 || e.clientY > 0)
+  ) {
+    return { x: e.clientX, y: e.clientY };
+  }
+  const el = e?.currentTarget as HTMLElement | null | undefined;
+  if (el?.getBoundingClientRect) {
+    const rect = el.getBoundingClientRect();
+    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+  }
+  return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+}
+
 interface ViewportContextValue {
   viewMode: ViewMode;
   theme: AppTheme;
@@ -20,7 +45,7 @@ interface ViewportContextValue {
   locationLabel: string;
   radiusKm: number;
   onShareFeedback: (message: string, options?: FeedbackOptions) => void;
-  onChangeTheme?: (nextTheme: AppTheme) => void;
+  onChangeTheme?: (nextTheme: AppTheme, origin?: ThemeBlastOrigin) => void;
   onChangeLocation?: (city: string, radius: number) => void;
 }
 
@@ -52,7 +77,7 @@ export function ViewportProvider({
   locationLabel: string;
   radiusKm: number;
   onShareFeedback: (message: string, options?: FeedbackOptions) => void;
-  onChangeTheme?: (nextTheme: AppTheme) => void;
+  onChangeTheme?: (nextTheme: AppTheme, origin?: ThemeBlastOrigin) => void;
   onChangeLocation?: (city: string, radius: number) => void;
   children: ReactNode;
 }) {

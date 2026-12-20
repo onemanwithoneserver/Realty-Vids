@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { getThemeBrandAssets } from "../../lib/assets";
+import { getClickBlastOrigin } from "../../lib/viewport";
 import { Icon } from "../common";
 import type { PreviewBarProps } from "./data";
 
@@ -66,7 +67,9 @@ export function MobilePreviewBar({
 
         <button
           type="button"
-          onClick={() => onThemeChange(theme === "light" ? "dark" : "light")}
+          onClick={(e) =>
+            onThemeChange(theme === "light" ? "dark" : "light", getClickBlastOrigin(e))
+          }
           aria-label="Toggle theme"
           className="w-9 h-9 rounded-full rv-glass-pill grid place-items-center text-[var(--text-primary)] rv-pressable"
         >

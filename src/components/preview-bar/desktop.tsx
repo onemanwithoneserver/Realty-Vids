@@ -2,6 +2,7 @@ import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Link } from "react-router-dom";
 import { getThemeBrandAssets } from "../../lib/assets";
+import { getClickBlastOrigin } from "../../lib/viewport";
 import { Icon } from "../common";
 import type { PageRouteMeta } from "../../lib/types";
 import type { PreviewBarProps } from "./data";
@@ -181,7 +182,9 @@ export function DesktopPreviewBar({
 
         <button
           type="button"
-          onClick={() => onThemeChange(theme === "light" ? "dark" : "light")}
+          onClick={(e) =>
+            onThemeChange(theme === "light" ? "dark" : "light", getClickBlastOrigin(e))
+          }
           aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
           className="h-10 px-3.5 rounded-full rv-glass-pill inline-flex items-center gap-2 text-[13px] font-medium text-[var(--text-primary)] rv-pressable"
         >

@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import {
   AnimatePresence,
   domAnimation,
@@ -12,6 +13,7 @@ import { Icon, PageSkeleton, RV_EASE } from "../components/common";
 import { AppBottomChrome, AppSideChrome, AppTopChrome } from "../components/navigation";
 import PreviewBar from "../components/preview-bar";
 import { ActionSheet } from "../components/sheets";
+import { ThemeBlastOverlay, type ThemeBlastWave } from "./ThemeBlastOverlay";
 import type {
   AppTheme,
   Section,
@@ -23,10 +25,12 @@ import type {
   ViewMode,
 } from "../lib/types";
 import {
+  getClickBlastOrigin,
   ViewportProvider,
   useViewport,
   type FeedbackAction,
   type FeedbackOptions,
+  type ThemeBlastOrigin,
 } from "../lib/viewport";
 import { isSection, pageRoutes, PATH_VIEWS, VIEW_PATHS } from "./routes";
 import {
@@ -70,7 +74,8 @@ function ShellLayout({
 }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const { isMobile, isPreviewFrame, locationLabel, radiusKm, onShareFeedback } = useViewport();
+  const { isMobile, isPreviewFrame, locationLabel, radiusKm, onShareFeedback, onChangeTheme } =
+    useViewport();
   const reduceMotion = useReducedMotion();
 
   const routePath =
@@ -230,7 +235,7 @@ function ShellLayout({
 
   const mainRoutes = (
     <m.main
-      key={location.pathname}
+      key={routePath}
       initial={reduceMotion ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: reduceMotion ? 0 : 0.22, ease: RV_EASE }}
@@ -405,9 +410,7 @@ function ShellLayout({
             onViewModeChange={(nextMode) =>
               navigate(`/${theme}/${nextMode}${routePath}`, { state: { active } })
             }
-            onThemeChange={(nextTheme) =>
-              navigate(`/${nextTheme}/${viewMode}${routePath}`, { state: { active } })
-            }
+            onThemeChange={(nextTheme, origin) => onChangeTheme?.(nextTheme, origin)}
             view={routePath}
             onViewChange={(path) => navigate(`/${theme}/${viewMode}${path}`, { state: { active } })}
             onClose={() => setHeaderVisible(false)}
@@ -477,10 +480,18 @@ export default function AppShell({ theme, viewMode }: { theme: AppTheme; viewMod
   const [locationLabel, setLocationLabel] = useState("Mumbai");
   const [radiusKm, setRadiusKm] = useState(25);
   const [toast, setToast] = useState<ToastState | null>(null);
+  const [blastWave, setBlastWave] = useState<ThemeBlastWave | null>(null);
   const toastTimerRef = useRef<number | undefined>(undefined);
+  const blastTimerRef = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    return () => {
+      if (blastTimerRef.current) window.clearTimeout(blastTimerRef.current);
+    };
+  }, []);
 
   const handleThemeChange = useCallback(
-    (nextTheme: AppTheme) => {
+    (nextTheme: AppTheme, origin?: ThemeBlastOrigin) => {
       if (nextTheme === theme) return;
       const routePath =
         location.pathname.replace(/^\/(?:light|dark)\/(?:desktop|mobile)(?=\/|$)/, "") || "/feed";
@@ -489,7 +500,120 @@ export default function AppShell({ theme, viewMode }: { theme: AppTheme; viewMod
         routePath === "/settings"
           ? { ...existingState, settingsSection: "property-preferences" }
           : existingState;
-      navigate(`/${nextTheme}/${viewMode}${routePath}`, { state: nextState });
+      const targetUrl = `/${nextTheme}/${viewMode}${routePath}`;
+
+      const prefersReduced =
+        typeof window !== "undefined" &&
+        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+      if (prefersReduced || typeof window === "undefined") {
+        navigate(targetUrl, { state: nextState });
+        return;
+      }
+
+      const resolvedOrigin = origin ?? getClickBlastOrigin();
+      const endRadius = Math.hypot(
+        Math.max(resolvedOrigin.x, window.innerWidth - resolvedOrigin.x),
+        Math.max(resolvedOrigin.y, window.innerHeight - resolvedOrigin.y),
+      );
+
+      const doc = document as Document & {
+        startViewTransition?: (callback: () => void) => {
+          ready: Promise<void>;
+          finished: Promise<void>;
+        };
+      };
+
+      const hasViewTransition = typeof doc.startViewTransition === "function";
+
+      if (blastTimerRef.current) window.clearTimeout(blastTimerRef.current);
+
+      if (hasViewTransition) {
+        try {
+          const transition = doc.startViewTransition!(() => {
+            flushSync(() => {
+              setBlastWave({
+                id: Date.now(),
+                x: resolvedOrigin.x,
+                y: resolvedOrigin.y,
+                endRadius,
+                targetTheme: nextTheme,
+                useFallbackCurtain: false,
+              });
+              navigate(targetUrl, { state: nextState });
+            });
+          });
+          transition.ready
+            .then(() => {
+              document.documentElement.animate(
+                {
+                  clipPath: [
+                    `circle(0px at ${resolvedOrigin.x}px ${resolvedOrigin.y}px)`,
+                    `circle(${endRadius}px at ${resolvedOrigin.x}px ${resolvedOrigin.y}px)`,
+                  ],
+                  filter: ["brightness(1.16) contrast(1.06)", "brightness(1) contrast(1)"],
+                },
+                {
+                  duration: 660,
+                  easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+                  pseudoElement: "::view-transition-new(root)",
+                },
+              );
+              document.documentElement.animate(
+                {
+                  scale: ["1", "0.99"],
+                  filter: ["brightness(1)", "brightness(0.86)"],
+                },
+                {
+                  duration: 660,
+                  easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+                  pseudoElement: "::view-transition-old(root)",
+                },
+              );
+              document.documentElement.animate(
+                {
+                  scale: ["0.2", `${Math.max(18, Math.round(endRadius / 18))}`],
+                  opacity: [0.95, 0.65, 0],
+                },
+                {
+                  duration: 640,
+                  easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+                  pseudoElement: "::view-transition-group(theme-blast-ring)",
+                },
+              );
+              document.documentElement.animate(
+                {
+                  scale: ["0.18", "1.45"],
+                  rotate: ["0deg", "22deg"],
+                  opacity: [1, 0.88, 0],
+                },
+                {
+                  duration: 600,
+                  easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+                  pseudoElement: "::view-transition-group(theme-blast-shards)",
+                },
+              );
+            })
+            .catch(() => {});
+          blastTimerRef.current = window.setTimeout(() => {
+            setBlastWave(null);
+          }, 720);
+          return;
+        } catch {}
+      }
+
+      setBlastWave({
+        id: Date.now(),
+        x: resolvedOrigin.x,
+        y: resolvedOrigin.y,
+        endRadius,
+        targetTheme: nextTheme,
+        useFallbackCurtain: true,
+      });
+      blastTimerRef.current = window.setTimeout(() => {
+        setBlastWave(null);
+      }, 780);
+      navigate(targetUrl, { state: nextState });
     },
     [location.pathname, location.state, navigate, theme, viewMode],
   );
@@ -538,6 +662,7 @@ export default function AppShell({ theme, viewMode }: { theme: AppTheme; viewMod
               setRadiusKm(radius);
             }}
           />
+          <ThemeBlastOverlay wave={blastWave} />
         </ViewportProvider>
       </LazyMotion>
     </MotionConfig>
