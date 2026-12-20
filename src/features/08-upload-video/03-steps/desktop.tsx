@@ -193,7 +193,7 @@ export function UploadStepsDesktop({
 
       <div className="w-full grid grid-cols-1 lg:grid-cols-[370px_minmax(0,1fr)] gap-6 items-start">
         <aside aria-label="Video preview" className="w-full min-w-0 lg:sticky lg:top-6">
-          <div className="w-full rounded-[14px] bg-white/90 dark:bg-[#141724]/90 backdrop-blur-xl border border-[var(--border-subtle)] shadow-[0_6px_24px_rgba(15,23,42,0.06)] overflow-hidden">
+          <div className="w-full rounded-[8px] bg-white/90 dark:bg-[#141724]/90 backdrop-blur-xl border border-[var(--border-subtle)] shadow-[0_6px_24px_rgba(15,23,42,0.06)] overflow-hidden">
             <div
               className={`relative w-full overflow-hidden bg-[#0d0e14] flex items-center justify-center ${
                 isVertical ? "h-[310px] py-3" : "aspect-video"
@@ -298,7 +298,7 @@ export function UploadStepsDesktop({
 
         <div
           aria-label="Current step workspace"
-          className="w-full min-w-0 rounded-[14px] bg-white/90 dark:bg-[#141724]/90 backdrop-blur-xl border border-[var(--border-subtle)] shadow-[0_6px_24px_rgba(15,23,42,0.06)] p-6"
+          className="w-full min-w-0 rounded-[8px] bg-white/90 dark:bg-[#141724]/90 backdrop-blur-xl border border-[var(--border-subtle)] shadow-[0_6px_24px_rgba(15,23,42,0.06)] p-6"
         >
           <AnimatePresence mode="wait">
             {flow.sectionLoading ? (
@@ -335,14 +335,14 @@ export function UploadStepsDesktop({
                         whileTap={{ scale: 0.99 }}
                         transition={RV_SPRING}
                         onClick={() => flow.setFormat(fmt.id)}
-                        className={`p-4 rounded-[10px] border text-left transition-all cursor-pointer flex items-center gap-3.5 ${
+                        className={`p-4 rounded-[8px] border text-left transition-all cursor-pointer flex items-center gap-3.5 ${
                           active
                             ? "bg-[#c81e32]/[0.04] border-[#c81e32] shadow-[0_8px_20px_rgba(200,30,50,0.1)]"
                             : "bg-[#f4f6f9] dark:bg-white/[0.04] border-transparent hover:border-[var(--border-strong)]"
                         }`}
                       >
                         <span
-                          className={`w-10 h-10 rounded-[10px] grid place-items-center shrink-0 transition-colors ${
+                          className={`w-10 h-10 rounded-[4px] grid place-items-center shrink-0 transition-colors ${
                             active
                               ? "bg-[#c81e32] text-white"
                               : "bg-white dark:bg-white/[0.08] text-[var(--text-primary)] border border-[var(--border-subtle)]"
@@ -496,7 +496,7 @@ export function UploadStepsDesktop({
                       </div>
                     )
                   ) : flow.customThumbnail ? (
-                    <div className="flex items-center gap-3 p-2.5 rounded-[10px] bg-[#f4f6f9] dark:bg-white/[0.04]">
+                    <div className="flex items-center gap-3 p-2.5 rounded-[8px] bg-[#f4f6f9] dark:bg-white/[0.04]">
                       <img
                         src={flow.customThumbnail}
                         alt="Custom thumbnail"
@@ -527,9 +527,9 @@ export function UploadStepsDesktop({
                     <button
                       type="button"
                       onClick={() => thumbInputRef.current?.click()}
-                      className="w-full py-4 px-4 rounded-[10px] border border-dashed border-[var(--border-strong)] hover:border-[#c81e32] bg-[#f4f6f9]/70 dark:bg-white/[0.03] flex items-center justify-center gap-2.5 text-[12.5px] font-bold text-[var(--text-primary)] cursor-pointer transition"
+                      className="w-full py-4 px-4 rounded-[8px] border border-dashed border-[var(--border-strong)] hover:border-[#c81e32] bg-[#f4f6f9]/70 dark:bg-white/[0.03] flex items-center justify-center gap-2.5 text-[12.5px] font-bold text-[var(--text-primary)] cursor-pointer transition"
                     >
-                      <span className="w-8 h-8 rounded-[8px] bg-[#7c3aed] text-white grid place-items-center">
+                      <span className="w-8 h-8 rounded-[4px] bg-[#7c3aed] text-white grid place-items-center">
                         <CloudUploadGlyph size={16} />
                       </span>
                       <span>Upload Cover Image</span>
@@ -556,7 +556,7 @@ export function UploadStepsDesktop({
                     value={flow.caption}
                     onChange={(e) => flow.setCaption(e.target.value)}
                     placeholder="Carpet area, views, finishes…"
-                    className="w-full p-3.5 rounded-[10px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[13px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none resize-none leading-relaxed transition"
+                    className="w-full p-3.5 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[13px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none resize-none leading-relaxed transition"
                   />
                   <div className="flex flex-wrap gap-1.5 mt-2">
                     {STUDIO_HASHTAGS.map((tag) => (
@@ -735,7 +735,7 @@ export function UploadStepsDesktop({
                         type="button"
                         whileTap={{ scale: 0.99 }}
                         onClick={() => flow.setReleaseMode(mode.id)}
-                        className={`p-3.5 rounded-[10px] border text-left transition cursor-pointer flex flex-col justify-between gap-2 ${
+                        className={`p-3.5 rounded-[8px] border text-left transition cursor-pointer flex flex-col justify-between gap-2 ${
                           active
                             ? "bg-[#c81e32]/[0.05] border-[#c81e32]"
                             : "bg-[#f4f6f9] dark:bg-white/[0.04] border-transparent hover:border-[var(--border-strong)]"

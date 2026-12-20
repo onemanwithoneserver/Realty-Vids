@@ -1,10 +1,6 @@
 import { useMemo, useRef } from "react";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
-import {
-  dismissPublishStatus,
-  undoPublishedFilm,
-  useUploadStore,
-} from "../../lib/upload-store";
+import { undoPublishedFilm, useUploadStore } from "../../lib/upload-store";
 import { useViewport } from "../../lib/viewport";
 import { DetailHeader, Icon, PlayButton, RV_EASE } from "../../components/common";
 import { ImageCropModal } from "./04-image-crop";
@@ -45,6 +41,25 @@ function CameraSvg({ size = 13 }: { size?: number }) {
   );
 }
 
+function SettingsGearSvg({ size = 16 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
+
 export function DesktopProfile({
   onBack,
   onEditLocation,
@@ -54,15 +69,10 @@ export function DesktopProfile({
 }: ProfilePageProps) {
   const reduceMotion = useReducedMotion();
   const { locationLabel, radiusKm, onShareFeedback } = useViewport();
-  const { publishedFilms, recentPublishedId } = useUploadStore();
+  const { publishedFilms } = useUploadStore();
   const profile = useInstagramProfile(onShareFeedback);
   const displayedLocation = profile.location || `${locationLabel}, India · ${radiusKm} km`;
   const avatarInputRef = useRef<HTMLInputElement>(null);
-
-  const recentPublishedFilm = useMemo(
-    () => publishedFilms.find((film) => film.id === recentPublishedId) ?? null,
-    [publishedFilms, recentPublishedId],
-  );
 
   const shortReels = useMemo(() => {
     const uploaded = publishedFilms
@@ -110,57 +120,6 @@ export function DesktopProfile({
             e.target.value = "";
           }}
         />
-
-        <AnimatePresence>
-          {recentPublishedFilm && (
-            <m.div
-              key={recentPublishedFilm.id}
-              initial={{ opacity: 0, y: -10, scale: 0.99 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -8, scale: 0.99 }}
-              transition={{ duration: 0.24, ease: RV_EASE }}
-              className="bg-white/95 dark:bg-[#141724]/92 backdrop-blur-xl rounded-[8px] border border-[#0d7a3e]/30 dark:border-[#10b981]/35 shadow-[0_8px_24px_-12px_rgba(13,122,62,0.22)] px-4 py-3.5 flex flex-wrap items-center justify-between gap-3"
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <span className="w-9 h-9 rounded-full bg-white dark:bg-[#1a1f30] border border-[#0d7a3e]/25 shadow-[0_2px_8px_rgba(13,122,62,0.12)] text-[#0d7a3e] dark:text-[#34d399] grid place-items-center shrink-0">
-                  <Icon name="check" size={16} />
-                </span>
-                <div className="min-w-0">
-                  <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#0d7a3e] dark:text-[#34d399]">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#0d7a3e] dark:bg-[#34d399] animate-pulse" />
-                    <span>Uploaded · {recentPublishedFilm.releaseModeLabel}</span>
-                  </span>
-                  <p className="text-[13px] font-bold text-[var(--text-primary)] truncate">
-                    {recentPublishedFilm.title} is live on your profile
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => {
-                    const removed = undoPublishedFilm(recentPublishedFilm.id);
-                    if (removed) {
-                      onShareFeedback(`Upload undone for "${removed.title}"`);
-                    }
-                  }}
-                  className="h-8 px-3.5 rounded-full bg-[#f8fafc] dark:bg-white/[0.06] border border-[var(--border-strong)] hover:border-[var(--accent-border)] text-[12px] font-bold text-[var(--text-primary)] hover:text-[var(--accent)] inline-flex items-center gap-1.5 cursor-pointer transition rv-pressable"
-                >
-                  <span>Undo Upload</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={dismissPublishStatus}
-                  aria-label="Dismiss upload status"
-                  className="w-8 h-8 rounded-full bg-[#f8fafc] dark:bg-white/[0.06] border border-[var(--border-subtle)] text-[var(--text-tertiary)] hover:text-[var(--text-primary)] grid place-items-center cursor-pointer transition"
-                >
-                  <Icon name="close" size={13} />
-                </button>
-              </div>
-            </m.div>
-          )}
-        </AnimatePresence>
 
         <article className="relative bg-white/95 dark:bg-[#141724]/92 backdrop-blur-xl rounded-[8px] border border-[var(--border-subtle)] shadow-[0_1px_2px_rgba(15,23,42,0.04),0_20px_50px_-24px_rgba(15,23,42,0.18)] ring-1 ring-inset ring-white/70 dark:ring-white/[0.05] overflow-hidden">
           <div
@@ -267,15 +226,12 @@ export function DesktopProfile({
                       }
                     }}
                     ariaLabel="Settings"
-                    title="Settings"
                     strength={0.28}
-                    className="w-9 h-9 rounded-full bg-white dark:bg-white/[0.08] border border-[var(--border-strong)] hover:border-[#c81e32]/45 dark:hover:border-[var(--accent-border)] text-[var(--text-primary)] hover:text-[var(--accent)] shadow-[0_2px_8px_rgba(15,23,42,0.06)] grid place-items-center cursor-pointer transition"
+                    className="w-9 h-9 rounded-full bg-white dark:bg-white/[0.08] border border-[var(--border-strong)] hover:border-[#c81e32]/45 dark:hover:border-[var(--accent-border)] text-[var(--text-primary)] hover:text-[var(--accent)] shadow-[0_2px_8px_rgba(15,23,42,0.06)] inline-flex items-center justify-center cursor-pointer transition"
                   >
-                    <Icon
-                      name="settings"
-                      size={16}
-                      className="transition-transform duration-300 group-hover:rotate-45"
-                    />
+                    <span className="inline-flex items-center justify-center transition-transform duration-300 group-hover:rotate-45">
+                      <SettingsGearSvg size={16} />
+                    </span>
                   </MagneticButton>
                   <span
                     role="tooltip"
@@ -320,7 +276,7 @@ export function DesktopProfile({
                   <button
                     type="button"
                     onClick={() => profile.setActiveTab("reels")}
-                    className="h-8 px-3 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] inline-flex items-center gap-1.5 text-[11.5px] cursor-pointer transition"
+                    className="h-8 px-3 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] inline-flex items-center gap-1.5 text-[11.5px] cursor-pointer transition"
                   >
                     <AnimatedCounter
                       value={shortReels.length}
@@ -332,7 +288,7 @@ export function DesktopProfile({
                   <button
                     type="button"
                     onClick={() => profile.setActiveTab("long")}
-                    className="h-8 px-3 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] inline-flex items-center gap-1.5 text-[11.5px] cursor-pointer transition"
+                    className="h-8 px-3 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] inline-flex items-center gap-1.5 text-[11.5px] cursor-pointer transition"
                   >
                     <AnimatedCounter
                       value={longVideos.length}
@@ -345,7 +301,7 @@ export function DesktopProfile({
                     <button
                       type="button"
                       onClick={onOpenConnections}
-                      className="h-8 px-3 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] hover:border-[var(--accent-border)] inline-flex items-center gap-1.5 text-[11.5px] cursor-pointer transition"
+                      className="h-8 px-3 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] hover:border-[var(--accent-border)] inline-flex items-center gap-1.5 text-[11.5px] cursor-pointer transition"
                     >
                       <AnimatedCounter
                         value={profile.networkCount}

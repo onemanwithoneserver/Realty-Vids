@@ -39,7 +39,7 @@ function MobileSectionShell({
     >
       <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[var(--border-subtle)]">
         <div className="flex items-center gap-2.5 min-w-0">
-          <span className="w-8 h-8 rounded-[8px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] grid place-items-center shrink-0">
+          <span className="w-8 h-8 rounded-[4px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] grid place-items-center shrink-0">
             <Modern3DTabIcon
               name={getSection3DIcon(section.id, propertyType)}
               active
@@ -75,7 +75,7 @@ function MobileSpecList({
 }) {
   if (rows.length === 0) {
     return (
-      <div className="p-3.5 rounded-[6px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] text-[12px] text-[var(--text-secondary)]">
+      <div className="p-3.5 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] text-[12px] text-[var(--text-secondary)]">
         {emptyLabel}
       </div>
     );
@@ -92,7 +92,7 @@ function MobileSpecList({
           className="p-3 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.035] border border-[var(--border-subtle)] flex items-start gap-2.5"
         >
           <span
-            className={`w-8 h-8 rounded-[6px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] grid place-items-center shrink-0 ${accentTileClass}`}
+            className={`w-8 h-8 rounded-[4px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] grid place-items-center shrink-0 ${accentTileClass}`}
           >
             <SectionGlyph name={getSpecGlyph(row.label)} size={14} />
           </span>
@@ -215,7 +215,7 @@ export function MobileProjectSectionRenderer({
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="w-7 h-7 rounded-[6px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] text-[#c81e32] dark:text-[#ff7a85] grid place-items-center shrink-0">
+                    <span className="w-7 h-7 rounded-[4px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] text-[#c81e32] dark:text-[#ff7a85] grid place-items-center shrink-0">
                       <SectionGlyph name="home" size={13} />
                     </span>
                     <strong className="text-[13.5px] font-bold text-[var(--text-primary)] truncate">
@@ -238,7 +238,7 @@ export function MobileProjectSectionRenderer({
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[var(--border-subtle)] text-[11.5px]">
-                  <div className="p-2 rounded-[6px] bg-white dark:bg-white/[0.04]">
+                  <div className="p-2 rounded-[4px] bg-white dark:bg-white/[0.04]">
                     <span className="block text-[9.5px] font-bold uppercase text-[var(--text-tertiary)]">
                       Carpet / Net
                     </span>
@@ -246,7 +246,7 @@ export function MobileProjectSectionRenderer({
                       {tier.carpetArea}
                     </strong>
                   </div>
-                  <div className="p-2 rounded-[6px] bg-white dark:bg-white/[0.04]">
+                  <div className="p-2 rounded-[4px] bg-white dark:bg-white/[0.04]">
                     <span className="block text-[9.5px] font-bold uppercase text-[var(--text-tertiary)]">
                       Built-Up / Plot
                     </span>
@@ -376,7 +376,7 @@ export function MobileProjectSectionRenderer({
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
                       <span
-                        className={`w-7 h-7 rounded-[6px] grid place-items-center shrink-0 ${vis.badgeClass}`}
+                        className={`w-7 h-7 rounded-[4px] grid place-items-center shrink-0 ${vis.badgeClass}`}
                       >
                         <SectionGlyph name={vis.glyph} size={13} />
                       </span>
@@ -422,7 +422,7 @@ export function MobileProjectSectionRenderer({
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="w-7 h-7 rounded-[6px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] text-[#0d7a3e] dark:text-[#34d399] grid place-items-center shrink-0">
+                    <span className="w-7 h-7 rounded-[4px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] text-[#0d7a3e] dark:text-[#34d399] grid place-items-center shrink-0">
                       <SectionGlyph name="shield" size={14} />
                     </span>
                     <strong className="text-[13px] font-bold text-[var(--text-primary)] truncate">
@@ -529,7 +529,7 @@ export function MobileProjectSectionRenderer({
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
-                  <div className="p-2.5 rounded-[6px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)]">
+                  <div className="p-2.5 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)]">
                     <span className="block text-[9.5px] font-bold uppercase text-[var(--text-tertiary)]">
                       Carpet / Net
                     </span>
@@ -537,7 +537,7 @@ export function MobileProjectSectionRenderer({
                       {selectedPlan.carpetArea}
                     </strong>
                   </div>
-                  <div className="p-2.5 rounded-[6px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)]">
+                  <div className="p-2.5 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)]">
                     <span className="block text-[9.5px] font-bold uppercase text-[var(--text-tertiary)]">
                       Built-Up / Plot
                     </span>
@@ -551,7 +551,7 @@ export function MobileProjectSectionRenderer({
                   {selectedPlan.dimensions.map((d) => (
                     <div
                       key={d.room}
-                      className="px-2.5 py-2 rounded-[6px] bg-[#f8fafc] dark:bg-white/[0.03] flex items-center justify-between text-[12px]"
+                      className="px-2.5 py-2 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.03] flex items-center justify-between text-[12px]"
                     >
                       <span className="text-[var(--text-secondary)]">{d.room}</span>
                       <strong className="font-bold text-[var(--text-primary)] tabular">
@@ -656,7 +656,7 @@ export function MobileProjectSectionRenderer({
                 className="p-3 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.035] border border-[var(--border-subtle)] space-y-2.5"
               >
                 <div className="flex items-start gap-2.5">
-                  <span className="w-9 h-9 rounded-[6px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] text-[#c81e32] dark:text-[#ff7a85] grid place-items-center shrink-0">
+                  <span className="w-9 h-9 rounded-[4px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] text-[#c81e32] dark:text-[#ff7a85] grid place-items-center shrink-0">
                     <SectionGlyph name="document" size={16} />
                   </span>
                   <div className="min-w-0 flex-1">
@@ -730,7 +730,7 @@ export function MobileProjectSectionRenderer({
             </div>
 
             <div className="grid grid-cols-2 gap-2">
-              <div className="p-2.5 rounded-[6px] bg-[#f8fafc] dark:bg-white/[0.035] border border-[var(--border-subtle)]">
+              <div className="p-2.5 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.035] border border-[var(--border-subtle)]">
                 <span className="block text-[9.5px] font-bold uppercase text-[var(--text-tertiary)]">
                   Micro-Market
                 </span>
@@ -738,7 +738,7 @@ export function MobileProjectSectionRenderer({
                   {project.locationInfo.microMarket}
                 </strong>
               </div>
-              <div className="p-2.5 rounded-[6px] bg-[#f8fafc] dark:bg-white/[0.035] border border-[var(--border-subtle)]">
+              <div className="p-2.5 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.035] border border-[var(--border-subtle)]">
                 <span className="block text-[9.5px] font-bold uppercase text-[var(--text-tertiary)]">
                   Coordinates
                 </span>
@@ -765,7 +765,7 @@ export function MobileProjectSectionRenderer({
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span
-                      className={`w-8 h-8 rounded-[6px] grid place-items-center shrink-0 ${vis.badgeClass}`}
+                      className={`w-8 h-8 rounded-[4px] grid place-items-center shrink-0 ${vis.badgeClass}`}
                     >
                       <SectionGlyph name={vis.glyph} size={14} />
                     </span>
@@ -795,7 +795,7 @@ export function MobileProjectSectionRenderer({
           <div className="space-y-3">
             <div className="p-3.5 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.035] border border-[var(--border-subtle)] space-y-2.5">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-[6px] bg-[#c81e32] text-white font-bold text-[12.5px] grid place-items-center shrink-0">
+                <div className="w-9 h-9 rounded-[4px] bg-[#c81e32] text-white font-bold text-[12.5px] grid place-items-center shrink-0">
                   {getInitials(project.builderProfile.name)}
                 </div>
                 <div className="min-w-0">
@@ -811,7 +811,7 @@ export function MobileProjectSectionRenderer({
                 {project.builderProfile.bio}
               </p>
               <div className="grid grid-cols-2 gap-2 text-[11px]">
-                <div className="p-2 rounded-[6px] bg-white dark:bg-white/[0.04]">
+                <div className="p-2 rounded-[4px] bg-white dark:bg-white/[0.04]">
                   <span className="text-[9.5px] uppercase text-[var(--text-tertiary)] block">
                     Delivered
                   </span>
@@ -819,7 +819,7 @@ export function MobileProjectSectionRenderer({
                     {project.builderProfile.deliveredArea}
                   </strong>
                 </div>
-                <div className="p-2 rounded-[6px] bg-white dark:bg-white/[0.04]">
+                <div className="p-2 rounded-[4px] bg-white dark:bg-white/[0.04]">
                   <span className="text-[9.5px] uppercase text-[var(--text-tertiary)] block">
                     Track Record
                   </span>
@@ -832,7 +832,7 @@ export function MobileProjectSectionRenderer({
 
             <div className="p-3.5 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.035] border border-[var(--border-subtle)] space-y-2.5">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-[6px] bg-[#1e3a8a] text-white font-bold text-[12.5px] grid place-items-center shrink-0">
+                <div className="w-9 h-9 rounded-[4px] bg-[#1e3a8a] text-white font-bold text-[12.5px] grid place-items-center shrink-0">
                   {getInitials(project.architectProfile.name)}
                 </div>
                 <div className="min-w-0">
@@ -848,7 +848,7 @@ export function MobileProjectSectionRenderer({
                 {project.architectProfile.bio}
               </p>
               <div className="grid grid-cols-2 gap-2 text-[11px]">
-                <div className="p-2 rounded-[6px] bg-white dark:bg-white/[0.04]">
+                <div className="p-2 rounded-[4px] bg-white dark:bg-white/[0.04]">
                   <span className="text-[9.5px] uppercase text-[var(--text-tertiary)] block">
                     Studio
                   </span>
@@ -856,7 +856,7 @@ export function MobileProjectSectionRenderer({
                     {project.architectProfile.studio}
                   </strong>
                 </div>
-                <div className="p-2 rounded-[6px] bg-white dark:bg-white/[0.04]">
+                <div className="p-2 rounded-[4px] bg-white dark:bg-white/[0.04]">
                   <span className="text-[9.5px] uppercase text-[var(--text-tertiary)] block">
                     Style
                   </span>
@@ -1010,7 +1010,7 @@ export function MobileProjectSectionRenderer({
               {customFields.map((field) => (
                 <div
                   key={field.id}
-                  className="p-3 rounded-[6px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)]"
+                  className="p-3 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)]"
                 >
                   <span className="block text-[9.5px] font-bold uppercase text-[var(--text-tertiary)]">
                     {field.label}

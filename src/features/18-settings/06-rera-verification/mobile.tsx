@@ -72,7 +72,7 @@ export function MobileSettingsReraVerification({ onFeedback }: SettingsReraVerif
               role="radio"
               aria-checked={active}
               onClick={() => s.selectRole(item.id, item.label)}
-              className={`w-full px-3.5 py-3 rounded-[10px] border flex items-center justify-between gap-3 text-left transition ${
+              className={`w-full px-3.5 py-3 rounded-[8px] border flex items-center justify-between gap-3 text-left transition ${
                 active
                   ? "bg-[#c81e32]/[0.04] border-[#c81e32]"
                   : "bg-white dark:bg-[#141724] border-[var(--border-subtle)]"
@@ -133,12 +133,12 @@ export function MobileSettingsReraVerification({ onFeedback }: SettingsReraVerif
               value={s.reraNumber}
               onChange={(e) => s.setReraNumber(e.target.value)}
               placeholder="e.g. A51900012345"
-              className="w-full h-9 px-3 rounded-[8px] bg-[#f4f6f9] dark:bg-white/[0.05] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[12.5px] text-[var(--text-primary)] tabular placeholder:text-[var(--text-tertiary)] focus:outline-none transition"
+              className="w-full h-9 px-3 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.05] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[12.5px] text-[var(--text-primary)] tabular placeholder:text-[var(--text-tertiary)] focus:outline-none transition"
             />
           </div>
 
           <div className="space-y-2.5">
-            <label className="w-full h-9.5 px-3 rounded-[8px] bg-[#f4f6f9] dark:bg-white/[0.05] border border-transparent text-[12px] font-medium text-[var(--text-primary)] inline-flex items-center justify-center gap-1.5 cursor-pointer">
+            <label className="w-full h-9.5 px-3 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.05] border border-transparent text-[12px] font-medium text-[var(--text-primary)] inline-flex items-center justify-center gap-1.5 cursor-pointer">
               <ReraCloudUploadIcon size={15} />
               <span>Upload Certificate</span>
               <input

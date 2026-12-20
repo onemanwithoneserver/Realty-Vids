@@ -167,7 +167,7 @@ export function DesktopSettingsProjectConfiguration({
                         s.setPendingTypeId(bp.id);
                       }
                     }}
-                    className={`group text-left p-5 rounded-[10px] border transition-all duration-200 cursor-pointer flex items-center gap-3.5 focus:outline-none ${
+                    className={`group text-left p-5 rounded-[8px] border transition-all duration-200 cursor-pointer flex items-center gap-3.5 focus:outline-none ${
                       selected
                         ? "bg-[#c81e32]/[0.04] border-[#c81e32] shadow-[0_8px_22px_rgba(200,30,50,0.1)]"
                         : "bg-white dark:bg-[#141724] border-[var(--border-subtle)] hover:border-[var(--border-strong)] shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:shadow-[0_10px_24px_rgba(15,23,42,0.08)]"
@@ -375,7 +375,7 @@ export function DesktopSettingsProjectConfiguration({
               value={s.searchQuery}
               onChange={(e) => s.setSearchQuery(e.target.value)}
               placeholder="Search projects..."
-              className="w-full h-9.5 pl-9 pr-8 rounded-[6px] bg-white dark:bg-[#141724] border border-[var(--border-strong)] text-[12.5px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[#c81e32] transition"
+              className="w-full h-9.5 pl-9 pr-8 rounded-[4px] bg-white dark:bg-[#141724] border border-[var(--border-strong)] text-[12.5px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[#c81e32] transition"
             />
             {s.searchQuery && (
               <button
@@ -391,7 +391,7 @@ export function DesktopSettingsProjectConfiguration({
 
           <PropertyTypeDropdown value={s.filterType} onChange={s.setFilterType} />
 
-          <div className="inline-flex items-center p-0.5 rounded-[6px] bg-white dark:bg-[#141724] border border-[var(--border-strong)] shrink-0">
+          <div className="inline-flex items-center p-0.5 rounded-[4px] bg-white dark:bg-[#141724] border border-[var(--border-strong)] shrink-0">
             <button
               type="button"
               onClick={() => s.setCardsLayout("grid")}
@@ -483,7 +483,7 @@ export function DesktopSettingsProjectConfiguration({
                       className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500 ease-out"
                     />
                     <span
-                      className="absolute top-0 left-0 h-6.5 px-3 rounded-br-[8px] text-[10.5px] font-bold tracking-[0.02em] text-white inline-flex items-center shadow-[0_2px_8px_rgba(15,23,42,0.2)]"
+                      className="absolute top-0 left-0 h-6.5 px-3 rounded-br-[4px] text-[10.5px] font-bold tracking-[0.02em] text-white inline-flex items-center shadow-[0_2px_8px_rgba(15,23,42,0.2)]"
                       style={{ backgroundColor: bp.accent }}
                     >
                       {bp.label}
@@ -541,7 +541,7 @@ export function DesktopSettingsProjectConfiguration({
                         type="button"
                         onClick={() => s.deleteProject(project)}
                         aria-label="Delete project"
-                        className="h-8.5 px-3.5 rounded-[6px] bg-white dark:bg-white/[0.04] hover:bg-[#fef2f2] dark:hover:bg-[#c81e32]/15 border border-[var(--border-strong)] hover:border-[#c81e32]/50 text-[#c81e32] text-[12px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition rv-pressable"
+                        className="h-8.5 px-3.5 rounded-[4px] bg-white dark:bg-white/[0.04] hover:bg-[#fef2f2] dark:hover:bg-[#c81e32]/15 border border-[var(--border-strong)] hover:border-[#c81e32]/50 text-[#c81e32] text-[12px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition rv-pressable"
                       >
                         <svg
                           width="13"
@@ -569,7 +569,7 @@ export function DesktopSettingsProjectConfiguration({
                           s.startEditProject(project);
                           scrollToTop();
                         }}
-                        className="h-8.5 px-4 rounded-[6px] bg-[#c81e32] hover:bg-[#ad1729] text-white text-[12px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition rv-pressable shadow-[0_3px_10px_rgba(200,30,50,0.2)]"
+                        className="h-8.5 px-4 rounded-[4px] bg-[#c81e32] hover:bg-[#ad1729] text-white text-[12px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition rv-pressable shadow-[0_3px_10px_rgba(200,30,50,0.2)]"
                       >
                         <svg
                           width="13"

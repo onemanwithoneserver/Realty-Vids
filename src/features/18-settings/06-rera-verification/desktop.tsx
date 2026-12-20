@@ -86,7 +86,7 @@ export function DesktopSettingsReraVerification({ onFeedback }: SettingsReraVeri
                 whileTap={{ scale: 0.985 }}
                 transition={RV_SPRING}
                 onClick={() => s.selectRole(item.id, item.label)}
-                className={`p-4 rounded-[10px] border text-left cursor-pointer transition flex flex-col gap-3 ${
+                className={`p-4 rounded-[8px] border text-left cursor-pointer transition flex flex-col gap-3 ${
                   active
                     ? "bg-[#c81e32]/[0.04] border-[#c81e32] shadow-[0_8px_20px_rgba(200,30,50,0.09)]"
                     : "bg-white dark:bg-[#141724] border-[var(--border-subtle)] hover:border-[var(--border-strong)] shadow-[0_2px_10px_rgba(15,23,42,0.04)]"
@@ -147,7 +147,7 @@ export function DesktopSettingsReraVerification({ onFeedback }: SettingsReraVeri
               value={s.reraNumber}
               onChange={(e) => s.setReraNumber(e.target.value)}
               placeholder="e.g. A51900012345"
-              className="w-full h-10 px-3.5 rounded-[8px] bg-[#f4f6f9] dark:bg-white/[0.05] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[13px] text-[var(--text-primary)] tabular placeholder:text-[var(--text-tertiary)] focus:outline-none transition"
+              className="w-full h-10 px-3.5 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.05] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[13px] text-[var(--text-primary)] tabular placeholder:text-[var(--text-tertiary)] focus:outline-none transition"
             />
           </div>
 
@@ -163,7 +163,7 @@ export function DesktopSettingsReraVerification({ onFeedback }: SettingsReraVeri
         </div>
 
         <div className="pt-1 space-y-2.5">
-          <label className="h-10 px-4 rounded-[8px] bg-[#f4f6f9] dark:bg-white/[0.05] hover:border-[#c81e32] border border-transparent text-[12.5px] font-medium text-[var(--text-primary)] inline-flex items-center gap-2 cursor-pointer transition">
+          <label className="h-10 px-4 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.05] hover:border-[#c81e32] border border-transparent text-[12.5px] font-medium text-[var(--text-primary)] inline-flex items-center gap-2 cursor-pointer transition">
             <ReraCloudUploadIcon size={16} />
             <span>Upload Certificate</span>
             <input

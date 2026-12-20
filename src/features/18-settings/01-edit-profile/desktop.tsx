@@ -97,7 +97,7 @@ export function DesktopSettingsEditProfile({ onFeedback }: SettingsEditProfilePr
               <button
                 type="button"
                 onClick={() => state.setPhotoSourceOpen(true)}
-                className="p-3.5 rounded-[12px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] hover:border-[#c81e32]/40 flex items-center gap-3 text-left cursor-pointer transition"
+                className="p-3.5 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] hover:border-[#c81e32]/40 flex items-center gap-3 text-left cursor-pointer transition"
               >
                 <span className="w-11 h-11 rounded-full bg-[#c81e32] text-white font-bold text-[14px] grid place-items-center overflow-hidden shrink-0">
                   {state.avatarImage ? (
@@ -124,7 +124,7 @@ export function DesktopSettingsEditProfile({ onFeedback }: SettingsEditProfilePr
               <button
                 type="button"
                 onClick={() => state.openCropperWithSrc("cover", state.coverImage)}
-                className="p-3.5 rounded-[12px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] hover:border-[#c81e32]/40 flex items-center gap-3 text-left cursor-pointer transition"
+                className="p-3.5 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] hover:border-[#c81e32]/40 flex items-center gap-3 text-left cursor-pointer transition"
               >
                 <span className="w-14 h-11 rounded-[8px] bg-[#141926] overflow-hidden shrink-0 border border-[var(--border-subtle)]">
                   {state.coverImage && (
@@ -156,7 +156,7 @@ export function DesktopSettingsEditProfile({ onFeedback }: SettingsEditProfilePr
                   value={state.name}
                   onChange={(e) => state.setName(e.target.value)}
                   placeholder="Full name"
-                  className="w-full h-10 px-3.5 rounded-[10px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[13.5px] font-medium text-[var(--text-primary)] focus:outline-none transition"
+                  className="w-full h-10 px-3.5 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[13.5px] font-medium text-[var(--text-primary)] focus:outline-none transition"
                 />
               </label>
 
@@ -168,7 +168,7 @@ export function DesktopSettingsEditProfile({ onFeedback }: SettingsEditProfilePr
                   value={state.handle}
                   onChange={(e) => state.setHandle(e.target.value)}
                   placeholder="@username"
-                  className="w-full h-10 px-3.5 rounded-[10px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[13.5px] font-medium text-[var(--text-primary)] focus:outline-none transition"
+                  className="w-full h-10 px-3.5 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[13.5px] font-medium text-[var(--text-primary)] focus:outline-none transition"
                 />
               </label>
 
@@ -186,7 +186,7 @@ export function DesktopSettingsEditProfile({ onFeedback }: SettingsEditProfilePr
                     value={state.location}
                     onChange={(e) => state.setLocation(e.target.value)}
                     placeholder="e.g. Worli, Mumbai · India"
-                    className="w-full h-10 pl-9 pr-8 rounded-[10px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[13.5px] font-medium text-[var(--text-primary)] focus:outline-none transition"
+                    className="w-full h-10 pl-9 pr-8 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[13.5px] font-medium text-[var(--text-primary)] focus:outline-none transition"
                   />
                   {state.location.trim().length > 0 && (
                     <button
@@ -217,7 +217,7 @@ export function DesktopSettingsEditProfile({ onFeedback }: SettingsEditProfilePr
                 value={state.bio}
                 onChange={(e) => state.setBio(e.target.value)}
                 placeholder="Describe the markets, property types, or architectural focus you follow."
-                className="w-full min-h-[104px] p-3.5 rounded-[10px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[13px] font-medium text-[var(--text-primary)] leading-relaxed focus:outline-none resize-none transition"
+                className="w-full min-h-[104px] p-3.5 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[13px] font-medium text-[var(--text-primary)] leading-relaxed focus:outline-none resize-none transition"
               />
             </label>
 
@@ -241,7 +241,7 @@ export function DesktopSettingsEditProfile({ onFeedback }: SettingsEditProfilePr
             transition={{ duration: 0.16, ease: RV_EASE }}
             className="space-y-5"
           >
-            <div className="rounded-[14px] border border-[var(--border-subtle)] bg-white dark:bg-[#141724] overflow-hidden shadow-[0_6px_24px_rgba(15,23,42,0.06)]">
+            <div className="rounded-[8px] border border-[var(--border-subtle)] bg-white dark:bg-[#141724] overflow-hidden shadow-[0_6px_24px_rgba(15,23,42,0.06)]">
               <div className="relative aspect-[4/1] w-full bg-[#141926] overflow-hidden">
                 {state.coverImage && (
                   <img

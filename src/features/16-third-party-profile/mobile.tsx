@@ -293,7 +293,7 @@ export function MobileThirdPartyProfile({
                 <p className="text-[var(--text-secondary)] leading-relaxed">
                   {THIRD_PARTY_MEMBER.aboutDetail}
                 </p>
-                <div className="p-3 rounded-[12px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)]">
+                <div className="p-3 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)]">
                   <span className="block text-[9.5px] font-bold uppercase text-[var(--text-tertiary)]">
                     Active Coverage
                   </span>
@@ -310,7 +310,7 @@ export function MobileThirdPartyProfile({
                 {THIRD_PARTY_EXPERTISE.map((exp) => (
                   <div
                     key={exp.title}
-                    className="p-3 rounded-[12px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)] space-y-1"
+                    className="p-3 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)] space-y-1"
                   >
                     <strong className="block text-[12.5px] font-bold text-[var(--text-primary)]">
                       {exp.title}
@@ -330,7 +330,7 @@ export function MobileThirdPartyProfile({
                 {THIRD_PARTY_EDUCATION.map((edu) => (
                   <div
                     key={edu.degree}
-                    className="p-3 rounded-[12px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)] space-y-0.5"
+                    className="p-3 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)] space-y-0.5"
                   >
                     <strong className="block text-[12.5px] font-bold text-[var(--text-primary)]">
                       {edu.degree}
@@ -349,7 +349,7 @@ export function MobileThirdPartyProfile({
                 {THIRD_PARTY_CERTIFICATIONS.map((cert) => (
                   <div
                     key={cert.credentialId}
-                    className="p-3 rounded-[12px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)] space-y-1"
+                    className="p-3 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)] space-y-1"
                   >
                     <strong className="block text-[12.5px] font-bold text-[var(--text-primary)]">
                       {cert.title}

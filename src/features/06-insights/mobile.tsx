@@ -295,7 +295,7 @@ export function MobileInsights({ saved, toggle, onVideo, onExpert }: InsightsPro
                       className="w-full h-full object-cover"
                     />
                     <div className="absolute inset-0 bg-black/45" />
-                    <span className="absolute top-0 left-0 px-2.5 py-1 rounded-br-[8px] bg-black/70 backdrop-blur-md border-b border-r border-white/15 text-[10px] font-bold text-white uppercase">
+                    <span className="absolute top-0 left-0 px-2.5 py-1 rounded-br-[4px] bg-black/70 backdrop-blur-md border-b border-r border-white/15 text-[10px] font-bold text-white uppercase">
                       {lesson.moduleCode}
                     </span>
                     <m.button

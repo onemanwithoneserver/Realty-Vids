@@ -55,7 +55,7 @@ function ListViewIcon({ size = 14 }: { size?: number }) {
 }
 
 const inputCls =
-  "w-full h-10 px-3.5 rounded-[10px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[13px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none transition";
+  "w-full h-10 px-3.5 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[13px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none transition";
 
 const labelCls =
   "block text-[10.5px] font-medium uppercase tracking-[0.06em] text-[var(--text-tertiary)] mb-1.5";
@@ -151,7 +151,7 @@ export function DesktopSettingsNotifications({ onFeedback }: SettingsNotificatio
                   <span className="block px-1 text-[10.5px] font-medium uppercase tracking-[0.06em] text-[var(--text-tertiary)]">
                     {group}
                   </span>
-                  <div className="divide-y divide-[var(--border-subtle)] rounded-[12px] border border-[var(--border-subtle)] bg-white dark:bg-[#141724] shadow-[0_2px_10px_rgba(15,23,42,0.03)] overflow-hidden">
+                  <div className="divide-y divide-[var(--border-subtle)] rounded-[8px] border border-[var(--border-subtle)] bg-white dark:bg-[#141724] shadow-[0_2px_10px_rgba(15,23,42,0.03)] overflow-hidden">
                     {items.map((item) => {
                       const active = s.enabled.has(item.id);
                       return (
@@ -245,7 +245,7 @@ export function DesktopSettingsNotifications({ onFeedback }: SettingsNotificatio
                     <button
                       type="button"
                       onClick={() => s.addRecipientHandle(s.handleInput)}
-                      className="h-10 px-4 rounded-[10px] bg-[#c81e32] text-white text-[12px] font-bold cursor-pointer shrink-0"
+                      className="h-10 px-4 rounded-[4px] bg-[#c81e32] text-white text-[12px] font-bold cursor-pointer shrink-0"
                     >
                       Add
                     </button>
@@ -374,7 +374,7 @@ export function DesktopSettingsNotifications({ onFeedback }: SettingsNotificatio
                     options={MEDIA_IMAGE_PRESETS.map((mItem) => mItem.label)}
                   />
                 </div>
-                <div className="h-16 rounded-[10px] overflow-hidden border border-[var(--border-subtle)] bg-black/5">
+                <div className="h-16 rounded-[8px] overflow-hidden border border-[var(--border-subtle)] bg-black/5">
                   <img
                     src={s.draft.thumbnail}
                     alt={s.draft.subject || "Notification cover"}
@@ -392,7 +392,7 @@ export function DesktopSettingsNotifications({ onFeedback }: SettingsNotificatio
                     s.updateDraft((p) => ({ ...p, body: e.target.value }))
                   }
                   placeholder="Write the notification message, pricing details, and highlights for the selected handles…"
-                  className="w-full min-h-[124px] p-3.5 rounded-[10px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[13px] text-[var(--text-primary)] leading-relaxed focus:outline-none resize-y transition"
+                  className="w-full min-h-[124px] p-3.5 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[13px] text-[var(--text-primary)] leading-relaxed focus:outline-none resize-y transition"
                 />
               </div>
 
@@ -436,7 +436,7 @@ export function DesktopSettingsNotifications({ onFeedback }: SettingsNotificatio
                   onChange={(e) => s.setSearchQuery(e.target.value)}
                   placeholder="Search by @handle, subject or project…"
                   aria-label="Search sent notifications"
-                  className="w-full h-10 pl-9 pr-8 rounded-[10px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] focus:border-[#c81e32] text-[13px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none shadow-[0_2px_8px_rgba(15,23,42,0.03)] transition"
+                  className="w-full h-10 pl-9 pr-8 rounded-[4px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] focus:border-[#c81e32] text-[13px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none shadow-[0_2px_8px_rgba(15,23,42,0.03)] transition"
                 />
                 {s.searchQuery && (
                   <button
@@ -475,12 +475,12 @@ export function DesktopSettingsNotifications({ onFeedback }: SettingsNotificatio
                 />
               </div>
 
-              <div className="inline-flex items-center p-1 rounded-[10px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-[var(--border-subtle)]">
+              <div className="inline-flex items-center p-1 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-[var(--border-subtle)]">
                 <button
                   type="button"
                   onClick={() => s.setCardsLayout("grid")}
                   aria-label="Grid view"
-                  className={`w-8 h-8 rounded-[8px] grid place-items-center cursor-pointer transition ${
+                  className={`w-8 h-8 rounded-[4px] grid place-items-center cursor-pointer transition ${
                     s.cardsLayout === "grid"
                       ? "bg-white dark:bg-[#141724] text-[#c81e32] shadow-xs"
                       : "text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
@@ -492,7 +492,7 @@ export function DesktopSettingsNotifications({ onFeedback }: SettingsNotificatio
                   type="button"
                   onClick={() => s.setCardsLayout("list")}
                   aria-label="List view"
-                  className={`w-8 h-8 rounded-[8px] grid place-items-center cursor-pointer transition ${
+                  className={`w-8 h-8 rounded-[4px] grid place-items-center cursor-pointer transition ${
                     s.cardsLayout === "list"
                       ? "bg-white dark:bg-[#141724] text-[#c81e32] shadow-xs"
                       : "text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
@@ -504,7 +504,7 @@ export function DesktopSettingsNotifications({ onFeedback }: SettingsNotificatio
             </div>
 
             {s.filteredMails.length === 0 ? (
-              <div className="p-10 rounded-[12px] bg-[#f8fafc] dark:bg-white/[0.02] border border-dashed border-[var(--border-strong)] text-center space-y-3">
+              <div className="p-10 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.02] border border-dashed border-[var(--border-strong)] text-center space-y-3">
                 <strong className="block text-[14px] font-bold text-[var(--text-primary)]">
                   No notifications created yet
                 </strong>
@@ -534,7 +534,7 @@ export function DesktopSettingsNotifications({ onFeedback }: SettingsNotificatio
                       initial={{ opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.2, ease: RV_EASE }}
-                      className={`group rounded-[12px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] shadow-[0_2px_12px_rgba(15,23,42,0.04)] hover:shadow-[0_12px_28px_rgba(15,23,42,0.09)] overflow-hidden transition ${
+                      className={`group rounded-[8px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] shadow-[0_2px_12px_rgba(15,23,42,0.04)] hover:shadow-[0_12px_28px_rgba(15,23,42,0.09)] overflow-hidden transition ${
                         isList ? "flex flex-col sm:flex-row" : "flex flex-col"
                       }`}
                     >
@@ -549,7 +549,7 @@ export function DesktopSettingsNotifications({ onFeedback }: SettingsNotificatio
                           className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500 ease-out"
                         />
                         <span
-                          className={`absolute top-0 left-0 h-6.5 px-3 rounded-br-[10px] text-[10.5px] font-bold text-white inline-flex items-center ${
+                          className={`absolute top-0 left-0 h-6.5 px-3 rounded-br-[4px] text-[10.5px] font-bold text-white inline-flex items-center ${
                             mail.status === "sent" ? "bg-[#0d7a3e]" : "bg-[#475569]"
                           }`}
                         >
@@ -598,7 +598,7 @@ export function DesktopSettingsNotifications({ onFeedback }: SettingsNotificatio
                             type="button"
                             onClick={() => s.deleteMail(mail)}
                             aria-label="Delete notification"
-                            className="h-8.5 px-3 rounded-[8px] bg-white dark:bg-white/[0.04] hover:bg-[#fef2f2] border border-[var(--border-strong)] hover:border-[#c81e32]/50 text-[#c81e32] text-[12px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition rv-pressable"
+                            className="h-8.5 px-3 rounded-[4px] bg-white dark:bg-white/[0.04] hover:bg-[#fef2f2] border border-[var(--border-strong)] hover:border-[#c81e32]/50 text-[#c81e32] text-[12px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition rv-pressable"
                           >
                             <span>Delete</span>
                           </button>
@@ -607,14 +607,14 @@ export function DesktopSettingsNotifications({ onFeedback }: SettingsNotificatio
                             <button
                               type="button"
                               onClick={() => s.resendMail(mail)}
-                              className="h-8.5 px-3 rounded-[8px] bg-[#f4f6f9] dark:bg-white/[0.06] hover:bg-[#e2e8f0] text-[var(--text-primary)] text-[12px] font-bold inline-flex items-center gap-1 cursor-pointer transition"
+                              className="h-8.5 px-3 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] hover:bg-[#e2e8f0] text-[var(--text-primary)] text-[12px] font-bold inline-flex items-center gap-1 cursor-pointer transition"
                             >
                               <span>{mail.status === "sent" ? "Resend" : "Send"}</span>
                             </button>
                             <button
                               type="button"
                               onClick={() => s.startEdit(mail)}
-                              className="h-8.5 px-3.5 rounded-[8px] bg-[#c81e32] hover:bg-[#b0182b] text-white text-[12px] font-bold inline-flex items-center gap-1 cursor-pointer transition rv-pressable"
+                              className="h-8.5 px-3.5 rounded-[4px] bg-[#c81e32] hover:bg-[#b0182b] text-white text-[12px] font-bold inline-flex items-center gap-1 cursor-pointer transition rv-pressable"
                             >
                               <span>Edit</span>
                             </button>

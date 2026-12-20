@@ -20,7 +20,7 @@ function SectionTitle({
   return (
     <div className="flex items-center justify-between gap-3">
       <div className="flex items-center gap-2.5 min-w-0">
-        <span className="w-8.5 h-8.5 rounded-[10px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-[var(--border-subtle)] text-[var(--accent)] grid place-items-center shrink-0">
+        <span className="w-8.5 h-8.5 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-[var(--border-subtle)] text-[var(--accent)] grid place-items-center shrink-0">
           {icon}
         </span>
         <h2 className="text-[16px] font-bold tracking-[-0.015em] text-[var(--text-primary)] truncate">
@@ -48,7 +48,7 @@ export function DesktopProfileAboutSection({
 
   return (
     <div className="p-2 space-y-6">
-      <ScrollReveal className="rounded-[12px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] shadow-[0_2px_12px_rgba(15,23,42,0.04)] p-5 space-y-4">
+      <ScrollReveal className="rounded-[8px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] shadow-[0_2px_12px_rgba(15,23,42,0.04)] p-5 space-y-4">
         <SectionTitle
           icon={<Icon name="user" size={15} />}
           title="About"
@@ -56,7 +56,7 @@ export function DesktopProfileAboutSection({
 
         <p className="text-[13.5px] text-[var(--text-secondary)] leading-relaxed">{bio}</p>
 
-        <div className="p-3.5 rounded-[10px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)] flex items-center justify-between gap-3">
+        <div className="p-3.5 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)] flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <span className="w-9 h-9 rounded-full bg-white dark:bg-white/[0.07] border border-[var(--border-subtle)] text-[var(--accent)] grid place-items-center shrink-0">
               <Icon name="pin" size={14} />
@@ -87,7 +87,7 @@ export function DesktopProfileAboutSection({
             <TiltCard
               key={item.id}
               onClick={onPlayVideo}
-              className="group rounded-[12px] border border-[var(--border-subtle)] hover:border-[var(--accent-border)] bg-white dark:bg-[#141724] shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:shadow-[0_12px_28px_rgba(15,23,42,0.1)] overflow-hidden cursor-pointer transition-all duration-300"
+              className="group rounded-[8px] border border-[var(--border-subtle)] hover:border-[var(--accent-border)] bg-white dark:bg-[#141724] shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:shadow-[0_12px_28px_rgba(15,23,42,0.1)] overflow-hidden cursor-pointer transition-all duration-300"
             >
               <div className="aspect-[16/9] overflow-hidden bg-[#f1f5f9] dark:bg-white/[0.04]">
                 <img
@@ -141,13 +141,13 @@ export function DesktopProfileAboutSection({
           {PROFILE_EXPERTISE.map((exp, idx) => (
             <div
               key={exp.title}
-              className="rounded-[12px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] p-4 flex items-start gap-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)] transition"
+              className="rounded-[8px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] p-4 flex items-start gap-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)] transition"
             >
               <img
                 src={exp.image}
                 alt={exp.organization}
                 loading="lazy"
-                className="w-12 h-12 rounded-[10px] object-cover border border-[var(--border-subtle)] shrink-0"
+                className="w-12 h-12 rounded-[8px] object-cover border border-[var(--border-subtle)] shrink-0"
               />
               <div className="min-w-0 flex-1 space-y-1">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -199,13 +199,13 @@ export function DesktopProfileAboutSection({
           {PROFILE_EDUCATION.map((edu) => (
             <div
               key={edu.degree}
-              className="rounded-[12px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] p-4 flex items-start gap-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)] transition"
+              className="rounded-[8px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] p-4 flex items-start gap-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)] transition"
             >
               <img
                 src={edu.image}
                 alt={edu.institution}
                 loading="lazy"
-                className="w-12 h-12 rounded-[10px] object-cover border border-[var(--border-subtle)] shrink-0"
+                className="w-12 h-12 rounded-[8px] object-cover border border-[var(--border-subtle)] shrink-0"
               />
               <div className="min-w-0 space-y-1">
                 <strong className="block text-[14px] font-bold text-[var(--text-primary)] leading-snug">
@@ -234,14 +234,14 @@ export function DesktopProfileAboutSection({
           {PROFILE_CERTIFICATIONS.map((cert) => (
             <div
               key={cert.credentialId}
-              className="group p-4 rounded-[12px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] hover:border-[var(--accent-border)] shadow-[0_2px_10px_rgba(15,23,42,0.04)] space-y-3 transition"
+              className="group p-4 rounded-[8px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] hover:border-[var(--accent-border)] shadow-[0_2px_10px_rgba(15,23,42,0.04)] space-y-3 transition"
             >
               <div className="flex items-start gap-3">
                 <img
                   src={cert.image}
                   alt={cert.issuer}
                   loading="lazy"
-                  className="w-11 h-11 rounded-[10px] object-cover border border-[var(--border-subtle)] shrink-0"
+                  className="w-11 h-11 rounded-[8px] object-cover border border-[var(--border-subtle)] shrink-0"
                 />
                 <div className="min-w-0">
                   <strong className="block text-[13px] font-bold text-[var(--text-primary)] leading-snug">

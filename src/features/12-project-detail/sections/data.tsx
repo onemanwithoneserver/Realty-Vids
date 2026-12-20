@@ -612,9 +612,9 @@ export function CustomFieldsStrip({
         return (
           <div
             key={field.id}
-            className="p-3 rounded-[6px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] flex items-start gap-2.5"
+            className="p-3 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] flex items-start gap-2.5"
           >
-            <span className="w-7 h-7 rounded-[6px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] text-[#c81e32] dark:text-[#ff7a85] grid place-items-center shrink-0 mt-0.5">
+            <span className="w-7 h-7 rounded-[4px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] text-[#c81e32] dark:text-[#ff7a85] grid place-items-center shrink-0 mt-0.5">
               <SectionGlyph name="spark" size={13} />
             </span>
             <div className="min-w-0">
@@ -882,7 +882,7 @@ export function AgentContactCard({
         </div>
 
         {(agentCfg.showReraId || agentCfg.officeHours) && (
-          <div className="px-3 py-2 rounded-[6px] bg-[#f8fafc] dark:bg-white/[0.04] flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <div className="px-3 py-2 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.04] flex flex-wrap items-center justify-between gap-2 text-[11px]">
             {agentCfg.showReraId ? (
               <span className="text-[var(--text-secondary)] font-medium">
                 RERA <strong className="font-bold text-[var(--text-primary)] tabular">{agent.reraId}</strong>
@@ -1087,7 +1087,7 @@ export function AgentContactCard({
                             setSelectedSlot(slot.time);
                             setBookedSlot(null);
                           }}
-                          className={`h-9 px-2 rounded-[6px] text-[11.5px] font-bold border transition tabular ${
+                          className={`h-9 px-2 rounded-[4px] text-[11.5px] font-bold border transition tabular ${
                             !slot.available
                               ? "bg-[#f8fafc] dark:bg-white/[0.02] border-transparent text-[var(--text-tertiary)]/50 line-through cursor-not-allowed"
                               : selected
@@ -1209,7 +1209,7 @@ export function DocumentPreviewModal({
         </div>
 
         <div className="flex-1 overflow-y-auto p-5 bg-[#f8fafc] dark:bg-[#0f1422] space-y-4">
-          <div className="p-5 rounded-[6px] bg-white dark:bg-[var(--bg-elevated)] border border-[var(--border-subtle)] space-y-4">
+          <div className="p-5 rounded-[8px] bg-white dark:bg-[var(--bg-elevated)] border border-[var(--border-subtle)] space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-[var(--border-subtle)]">
               <div>
                 <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#c81e32] dark:text-[#ff7a85]">

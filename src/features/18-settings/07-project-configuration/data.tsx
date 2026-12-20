@@ -1448,7 +1448,7 @@ export function PropertyTypeDropdown({
         onClick={() => setOpen((prev) => !prev)}
         className={`${
           compact ? "h-9 px-2.5 text-[11.5px] min-w-[126px]" : "h-9.5 px-3 text-[12.5px] min-w-[164px]"
-        } rounded-[6px] bg-white dark:bg-[#141724] border inline-flex items-center justify-between gap-2 cursor-pointer transition rv-pressable ${
+        } rounded-[4px] bg-white dark:bg-[#141724] border inline-flex items-center justify-between gap-2 cursor-pointer transition rv-pressable ${
           open
             ? "border-[#c81e32] shadow-[0_0_0_3px_rgba(200,30,50,0.12)]"
             : value !== "all"
@@ -1457,7 +1457,7 @@ export function PropertyTypeDropdown({
         }`}
       >
         <span className="inline-flex items-center gap-2 min-w-0">
-          <span className="w-5.5 h-5.5 rounded-[5px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] inline-flex items-center justify-center shrink-0">
+          <span className="w-5.5 h-5.5 rounded-[4px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] inline-flex items-center justify-center shrink-0">
             <Modern3DTabIcon name={selected.icon3d} active size={14} />
           </span>
           <span className="font-bold truncate">{selected.label}</span>
@@ -1494,7 +1494,7 @@ export function PropertyTypeDropdown({
             transition={{ duration: 0.16, ease: RV_EASE }}
             className={`absolute right-0 top-[calc(100%+6px)] z-50 ${
               compact ? "w-[205px]" : "w-[230px]"
-            } rounded-[10px] bg-white dark:bg-[#141724] border border-[var(--border-strong)] shadow-[0_18px_40px_rgba(15,23,42,0.14)] dark:shadow-[0_18px_40px_rgba(0,0,0,0.55)] p-1.5 max-h-[340px] overflow-y-auto`}
+            } rounded-[8px] bg-white dark:bg-[#141724] border border-[var(--border-strong)] shadow-[0_18px_40px_rgba(15,23,42,0.14)] dark:shadow-[0_18px_40px_rgba(0,0,0,0.55)] p-1.5 max-h-[340px] overflow-y-auto`}
           >
             {options.map((opt) => {
               const active = opt.id === value;
@@ -1508,14 +1508,14 @@ export function PropertyTypeDropdown({
                     onChange(opt.id);
                     setOpen(false);
                   }}
-                  className={`w-full px-2.5 py-2 rounded-[7px] flex items-center justify-between gap-2.5 text-left transition cursor-pointer border-0 ${
+                  className={`w-full px-2.5 py-2 rounded-[4px] flex items-center justify-between gap-2.5 text-left transition cursor-pointer border-0 ${
                     active
                       ? "bg-[#c81e32]/10 text-[#c81e32] font-bold"
                       : "bg-transparent text-[var(--text-primary)] hover:bg-[#f1f5f9] dark:hover:bg-white/[0.06] font-medium"
                   }`}
                 >
                   <span className="inline-flex items-center gap-2.5 min-w-0">
-                    <span className="w-7 h-7 rounded-[6px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] inline-flex items-center justify-center shrink-0">
+                    <span className="w-7 h-7 rounded-[4px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] inline-flex items-center justify-center shrink-0">
                       <Modern3DTabIcon name={opt.icon3d} active={active} size={16} />
                     </span>
                     <span className="min-w-0">
@@ -1603,7 +1603,7 @@ export function ModernSelectDropdown({
         onClick={() => setOpen((prev) => !prev)}
         className={`w-full ${
           compact ? "h-9 px-3 text-[12.5px]" : "h-10 px-3.5 text-[13px]"
-        } rounded-[8px] border inline-flex items-center justify-between gap-2 cursor-pointer transition ${
+        } rounded-[4px] border inline-flex items-center justify-between gap-2 cursor-pointer transition ${
           open
             ? "bg-white dark:bg-[#141724] border-[#c81e32] shadow-[0_0_0_3px_rgba(200,30,50,0.1)]"
             : "bg-[#f4f6f9] dark:bg-white/[0.05] border-transparent hover:border-[var(--border-strong)]"
@@ -1636,7 +1636,7 @@ export function ModernSelectDropdown({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 4, scale: 0.98 }}
             transition={{ duration: 0.15, ease: RV_EASE }}
-            className="absolute left-0 right-0 top-[calc(100%+6px)] z-50 rounded-[10px] bg-white dark:bg-[#141724] border border-[var(--border-strong)] shadow-[0_16px_36px_rgba(15,23,42,0.14)] dark:shadow-[0_16px_36px_rgba(0,0,0,0.55)] p-1.5 max-h-[240px] overflow-y-auto"
+            className="absolute left-0 right-0 top-[calc(100%+6px)] z-50 rounded-[8px] bg-white dark:bg-[#141724] border border-[var(--border-strong)] shadow-[0_16px_36px_rgba(15,23,42,0.14)] dark:shadow-[0_16px_36px_rgba(0,0,0,0.55)] p-1.5 max-h-[240px] overflow-y-auto"
           >
             {options.map((opt) => {
               const active = opt === value;
@@ -1650,7 +1650,7 @@ export function ModernSelectDropdown({
                     onChange(opt);
                     setOpen(false);
                   }}
-                  className={`w-full px-2.5 py-2 rounded-[7px] flex items-center justify-between gap-2 text-left text-[12.5px] transition cursor-pointer border-0 ${
+                  className={`w-full px-2.5 py-2 rounded-[4px] flex items-center justify-between gap-2 text-left text-[12.5px] transition cursor-pointer border-0 ${
                     active
                       ? "bg-[#c81e32]/10 text-[#c81e32] font-medium"
                       : "bg-transparent text-[var(--text-primary)] hover:bg-[#f1f5f9] dark:hover:bg-white/[0.06]"
@@ -1831,7 +1831,7 @@ export function UploadedImagePreview({
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="relative max-w-[820px] w-full rounded-[10px] overflow-hidden bg-[#111420] border border-white/15 shadow-2xl"
+              className="relative max-w-[820px] w-full rounded-[8px] overflow-hidden bg-[#111420] border border-white/15 shadow-2xl"
             >
               <button
                 type="button"
@@ -2092,8 +2092,8 @@ export function ProjectSectionFields({
   const s1 = compact ? "" : "md:col-span-1";
 
   const inputCls = compact
-    ? "w-full h-9 px-3 rounded-[8px] bg-[#f4f6f9] dark:bg-white/[0.05] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[12.5px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none transition"
-    : "w-full h-10 px-3.5 rounded-[8px] bg-[#f4f6f9] dark:bg-white/[0.05] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none transition";
+    ? "w-full h-9 px-3 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.05] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[12.5px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none transition"
+    : "w-full h-10 px-3.5 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.05] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none transition";
   const labelCls =
     "block text-[10.5px] font-medium uppercase tracking-[0.05em] text-[var(--text-tertiary)] mb-1";
   const subCardCls =
@@ -2208,7 +2208,7 @@ export function ProjectSectionFields({
                 }))
               }
               placeholder="Concise summary for buyers and investors..."
-              className="w-full min-h-[120px] p-3.5 rounded-[8px] bg-[#f4f6f9] dark:bg-white/[0.05] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none resize-y transition"
+              className="w-full min-h-[120px] p-3.5 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.05] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none resize-y transition"
             />
           </div>
 
@@ -2224,7 +2224,7 @@ export function ProjectSectionFields({
               </span>
             </div>
 
-            <label className="h-9 px-3.5 rounded-[8px] bg-[#f4f6f9] dark:bg-white/[0.06] hover:border-[#c81e32] border border-transparent text-[12px] font-medium text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer transition shrink-0">
+            <label className="h-9 px-3.5 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] hover:border-[#c81e32] border border-transparent text-[12px] font-medium text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer transition shrink-0">
               <CloudUploadIcon size={15} />
               <span>Upload</span>
               <input
@@ -2634,7 +2634,7 @@ export function ProjectSectionFields({
                       className={inputCls}
                     />
                     <label
-                      className={`${compact ? "h-9" : "h-10"} px-3 rounded-[8px] bg-[#f4f6f9] dark:bg-white/[0.06] hover:border-[#c81e32] border border-transparent text-[12px] font-medium text-[var(--text-primary)] inline-flex items-center justify-center gap-1.5 cursor-pointer transition`}
+                      className={`${compact ? "h-9" : "h-10"} px-3 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] hover:border-[#c81e32] border border-transparent text-[12px] font-medium text-[var(--text-primary)] inline-flex items-center justify-center gap-1.5 cursor-pointer transition`}
                     >
                       <CloudUploadIcon size={15} />
                       <span>Plan Image</span>
@@ -3306,7 +3306,7 @@ export function ProjectSectionFields({
                     }))
                   }
                   placeholder="Key valuation thesis & capital growth driver..."
-                  className="w-full p-3 rounded-[8px] bg-[#f4f6f9] dark:bg-white/[0.05] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none resize-y transition"
+                  className="w-full p-3 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.05] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none resize-y transition"
                 />
               </div>
             </div>

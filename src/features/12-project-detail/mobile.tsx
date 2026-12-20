@@ -103,7 +103,7 @@ export function MobileProjectDetail({
               <div className="absolute inset-0 bg-black/15 pointer-events-none" />
               <span
                 style={{ backgroundColor: typeAccent }}
-                className="absolute top-0 left-0 px-3.5 py-1 rounded-br-[16px] text-white text-[10px] font-bold uppercase shadow-sm"
+                className="absolute top-0 left-0 px-3.5 py-1 rounded-br-[4px] text-white text-[10px] font-bold uppercase shadow-sm"
               >
                 {project.propertyTypeLabel}
               </span>
@@ -259,7 +259,7 @@ export function MobileProjectDetail({
       </article>
 
       <div className="!mt-0 rv-project-sticky-tabs-mobile w-full">
-        <div className="rv-liquid-dock rounded-t-none rounded-b-[18px] !border-t-0 px-1.5 pt-1 pb-1.5 flex items-center gap-1 w-full">
+        <div className="rv-liquid-dock rounded-t-none rounded-b-[8px] !border-t-0 px-1.5 pt-1 pb-1.5 flex items-center gap-1 w-full">
           {tabOverflow.canScrollLeft && (
             <button
               type="button"

@@ -33,7 +33,7 @@ export interface UploadStepsDesktopProps extends UploadStepsBaseProps {
 }
 
 export const UPLOAD_FIELD_CLASS =
-  "w-full h-10 px-3.5 rounded-[10px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[13px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none transition";
+  "w-full h-10 px-3.5 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[13px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none transition";
 
 export const UPLOAD_LABEL_CLASS =
   "block text-[10.5px] font-bold uppercase tracking-[0.06em] text-[var(--text-tertiary)] mb-1.5";
@@ -43,10 +43,10 @@ export function UploadStepSkeleton({ compact = false }: { compact?: boolean }) {
     <div className="space-y-4 py-1" aria-busy="true" aria-label="Loading section">
       <div className="h-5 w-40 rv-skeleton rounded-full" />
       <div className={`grid ${compact ? "grid-cols-1" : "grid-cols-1 sm:grid-cols-2"} gap-3.5`}>
-        <div className="h-16 rv-skeleton rounded-[10px]" />
-        <div className="h-16 rv-skeleton rounded-[10px]" />
+        <div className="h-16 rv-skeleton rounded-[8px]" />
+        <div className="h-16 rv-skeleton rounded-[8px]" />
       </div>
-      <div className="h-24 rv-skeleton rounded-[10px]" />
+      <div className="h-24 rv-skeleton rounded-[8px]" />
       <div className="flex justify-between pt-2">
         <div className="h-9 w-24 rv-skeleton rounded-full" />
         <div className="h-9 w-32 rv-skeleton rounded-full" />
@@ -70,7 +70,7 @@ export function UploadSwitchRow({
       role="switch"
       aria-checked={checked}
       onClick={onToggle}
-      className={`w-full px-3.5 py-3 rounded-[10px] border flex items-center justify-between gap-3 text-left transition cursor-pointer ${
+      className={`w-full px-3.5 py-3 rounded-[8px] border flex items-center justify-between gap-3 text-left transition cursor-pointer ${
         checked
           ? "bg-[#c81e32]/[0.04] border-[#c81e32]/35 dark:border-[var(--accent-border)]"
           : "bg-[#f4f6f9] dark:bg-white/[0.04] border-transparent hover:border-[var(--border-subtle)]"
@@ -195,7 +195,7 @@ export function ProjectLinkSection({
                     setProjectDropdownOpen(false);
                   }}
                   aria-expanded={typeDropdownOpen}
-                  className="w-full h-10 px-3.5 rounded-[10px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent hover:border-[var(--border-strong)] flex items-center justify-between gap-2 text-[13px] font-medium text-[var(--text-primary)] cursor-pointer transition"
+                  className="w-full h-10 px-3.5 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent hover:border-[var(--border-strong)] flex items-center justify-between gap-2 text-[13px] font-medium text-[var(--text-primary)] cursor-pointer transition"
                 >
                   <span className="flex items-center gap-2 min-w-0">
                     {activeTypeBp ? (
@@ -223,7 +223,7 @@ export function ProjectLinkSection({
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 4, scale: 0.98 }}
                       transition={{ duration: 0.15, ease: RV_EASE }}
-                      className="absolute left-0 right-0 top-[calc(100%+6px)] z-30 max-h-[240px] overflow-y-auto no-scrollbar rounded-[12px] bg-white dark:bg-[#141724] border border-[var(--border-strong)] shadow-[var(--shadow-lg)] p-1.5 space-y-0.5"
+                      className="absolute left-0 right-0 top-[calc(100%+6px)] z-30 max-h-[240px] overflow-y-auto no-scrollbar rounded-[8px] bg-white dark:bg-[#141724] border border-[var(--border-strong)] shadow-[var(--shadow-lg)] p-1.5 space-y-0.5"
                     >
                       <button
                         type="button"
@@ -231,7 +231,7 @@ export function ProjectLinkSection({
                           flow.setProjectTypeFilter("all");
                           setTypeDropdownOpen(false);
                         }}
-                        className={`w-full px-3 py-2 rounded-[8px] flex items-center justify-between gap-2 text-[12.5px] font-medium cursor-pointer transition ${
+                        className={`w-full px-3 py-2 rounded-[4px] flex items-center justify-between gap-2 text-[12.5px] font-medium cursor-pointer transition ${
                           flow.projectTypeFilter === "all"
                             ? "bg-[#c81e32]/[0.08] text-[#c81e32] font-bold"
                             : "text-[var(--text-primary)] hover:bg-[#f4f6f9] dark:hover:bg-white/[0.06]"
@@ -254,7 +254,7 @@ export function ProjectLinkSection({
                               flow.setProjectTypeFilter(bp.id);
                               setTypeDropdownOpen(false);
                             }}
-                            className={`w-full px-3 py-2 rounded-[8px] flex items-center justify-between gap-2 text-[12.5px] font-medium cursor-pointer transition ${
+                            className={`w-full px-3 py-2 rounded-[4px] flex items-center justify-between gap-2 text-[12.5px] font-medium cursor-pointer transition ${
                               active
                                 ? "bg-[#c81e32]/[0.08] text-[#c81e32] font-bold"
                                 : "text-[var(--text-primary)] hover:bg-[#f4f6f9] dark:hover:bg-white/[0.06]"
@@ -295,7 +295,7 @@ export function ProjectLinkSection({
                     setTypeDropdownOpen(false);
                   }}
                   aria-expanded={projectDropdownOpen}
-                  className="w-full h-10 px-3.5 rounded-[10px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent hover:border-[var(--border-strong)] flex items-center justify-between gap-2 text-[13px] font-medium text-[var(--text-primary)] cursor-pointer transition"
+                  className="w-full h-10 px-3.5 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent hover:border-[var(--border-strong)] flex items-center justify-between gap-2 text-[13px] font-medium text-[var(--text-primary)] cursor-pointer transition"
                 >
                   <span className="truncate">
                     {flow.linkedProject ? flow.linkedProject.title : "Choose configured project…"}
@@ -316,7 +316,7 @@ export function ProjectLinkSection({
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 4, scale: 0.98 }}
                       transition={{ duration: 0.15, ease: RV_EASE }}
-                      className="absolute left-0 right-0 top-[calc(100%+6px)] z-30 max-h-[260px] overflow-y-auto no-scrollbar rounded-[12px] bg-white dark:bg-[#141724] border border-[var(--border-strong)] shadow-[var(--shadow-lg)] p-1.5 space-y-1"
+                      className="absolute left-0 right-0 top-[calc(100%+6px)] z-30 max-h-[260px] overflow-y-auto no-scrollbar rounded-[8px] bg-white dark:bg-[#141724] border border-[var(--border-strong)] shadow-[var(--shadow-lg)] p-1.5 space-y-1"
                     >
                       {flow.filteredProjects.length === 0 ? (
                         <div className="p-3 text-center text-[12px] text-[var(--text-tertiary)]">
@@ -342,7 +342,7 @@ export function ProjectLinkSection({
                               <img
                                 src={proj.thumbnail}
                                 alt=""
-                                className="w-10 h-8 rounded-[6px] object-cover shrink-0 border border-[var(--border-subtle)]"
+                                className="w-10 h-8 rounded-[4px] object-cover shrink-0 border border-[var(--border-subtle)]"
                               />
                               <div className="min-w-0 flex-1">
                                 <strong
@@ -373,7 +373,7 @@ export function ProjectLinkSection({
               <m.div
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="p-3 rounded-[10px] bg-[#c81e32]/[0.04] border border-[#c81e32]/25 flex items-center justify-between gap-3"
+                className="p-3 rounded-[8px] bg-[#c81e32]/[0.04] border border-[#c81e32]/25 flex items-center justify-between gap-3"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <img
@@ -420,7 +420,7 @@ export function ProjectLinkSection({
                       type="button"
                       whileTap={{ scale: 0.99 }}
                       onClick={() => flow.setLinkedPlacement(place.id)}
-                      className={`p-3 rounded-[10px] border text-left flex items-center gap-3 cursor-pointer transition ${
+                      className={`p-3 rounded-[8px] border text-left flex items-center gap-3 cursor-pointer transition ${
                         active
                           ? "bg-[#c81e32]/[0.05] border-[#c81e32] shadow-[0_4px_14px_rgba(200,30,50,0.08)]"
                           : "bg-[#f4f6f9] dark:bg-white/[0.04] border-transparent hover:border-[var(--border-strong)]"

@@ -165,7 +165,7 @@ export function MobileSettingsProjectConfiguration({
                         s.setPendingTypeId(bp.id);
                       }
                     }}
-                    className={`text-left px-4 py-3.5 rounded-[10px] border transition flex items-center gap-3 ${
+                    className={`text-left px-4 py-3.5 rounded-[8px] border transition flex items-center gap-3 ${
                       selected
                         ? "bg-[#c81e32]/[0.04] border-[#c81e32] shadow-[0_6px_16px_rgba(200,30,50,0.08)]"
                         : "bg-white dark:bg-[#141724] border-[var(--border-subtle)] shadow-[0_2px_8px_rgba(15,23,42,0.04)]"
@@ -371,7 +371,7 @@ export function MobileSettingsProjectConfiguration({
               value={s.searchQuery}
               onChange={(e) => s.setSearchQuery(e.target.value)}
               placeholder="Search projects..."
-              className="w-full h-9 pl-8 pr-7 rounded-[6px] bg-white dark:bg-[#141724] border border-[var(--border-strong)] text-[12px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[#c81e32]"
+              className="w-full h-9 pl-8 pr-7 rounded-[4px] bg-white dark:bg-[#141724] border border-[var(--border-strong)] text-[12px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[#c81e32]"
             />
             {s.searchQuery && (
               <button
@@ -391,7 +391,7 @@ export function MobileSettingsProjectConfiguration({
             compact
           />
 
-          <div className="inline-flex items-center p-0.5 rounded-[6px] bg-white dark:bg-[#141724] border border-[var(--border-strong)] shrink-0">
+          <div className="inline-flex items-center p-0.5 rounded-[4px] bg-white dark:bg-[#141724] border border-[var(--border-strong)] shrink-0">
             <button
               type="button"
               onClick={() => s.setCardsLayout("grid")}
@@ -460,7 +460,7 @@ export function MobileSettingsProjectConfiguration({
                       className="w-full h-full object-cover"
                     />
                     <span
-                      className="absolute top-0 left-0 h-5.5 px-2.5 rounded-br-[8px] text-[9.5px] font-bold tracking-[0.02em] text-white inline-flex items-center shadow-[0_2px_6px_rgba(15,23,42,0.18)]"
+                      className="absolute top-0 left-0 h-5.5 px-2.5 rounded-br-[4px] text-[9.5px] font-bold tracking-[0.02em] text-white inline-flex items-center shadow-[0_2px_6px_rgba(15,23,42,0.18)]"
                       style={{ backgroundColor: bp.accent }}
                     >
                       {bp.label}
@@ -519,7 +519,7 @@ export function MobileSettingsProjectConfiguration({
                         type="button"
                         onClick={() => s.deleteProject(project)}
                         aria-label="Delete project"
-                        className="h-8 px-3 rounded-[6px] bg-white dark:bg-white/[0.04] border border-[var(--border-strong)] text-[#c81e32] text-[11.5px] font-bold inline-flex items-center justify-center gap-1"
+                        className="h-8 px-3 rounded-[4px] bg-white dark:bg-white/[0.04] border border-[var(--border-strong)] text-[#c81e32] text-[11.5px] font-bold inline-flex items-center justify-center gap-1"
                       >
                         <svg
                           width="12"
@@ -547,7 +547,7 @@ export function MobileSettingsProjectConfiguration({
                           s.startEditProject(project);
                           scrollToTop();
                         }}
-                        className="h-8 px-4 rounded-[6px] bg-[#c81e32] text-white text-[11.5px] font-bold inline-flex items-center justify-center gap-1.5"
+                        className="h-8 px-4 rounded-[4px] bg-[#c81e32] text-white text-[11.5px] font-bold inline-flex items-center justify-center gap-1.5"
                       >
                         <svg
                           width="12"

@@ -12,7 +12,7 @@ import {
 } from "./data";
 
 const inputCls =
-  "w-full h-10 px-3 rounded-[10px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[13px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none transition";
+  "w-full h-10 px-3 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[13px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none transition";
 
 const labelCls =
   "block text-[10px] font-medium uppercase tracking-[0.06em] text-[var(--text-tertiary)] mb-1";
@@ -117,7 +117,7 @@ export function MobileSettingsNotifications({
                   <span className="block px-1 text-[10.5px] font-medium uppercase tracking-[0.06em] text-[var(--text-tertiary)]">
                     {group}
                   </span>
-                  <div className="divide-y divide-[var(--border-subtle)] rounded-[12px] border border-[var(--border-subtle)] bg-white dark:bg-[#141724] overflow-hidden">
+                  <div className="divide-y divide-[var(--border-subtle)] rounded-[8px] border border-[var(--border-subtle)] bg-white dark:bg-[#141724] overflow-hidden">
                     {items.map((item) => {
                       const active = s.enabled.has(item.id);
                       return (
@@ -201,7 +201,7 @@ export function MobileSettingsNotifications({
                     <button
                       type="button"
                       onClick={() => s.addRecipientHandle(s.handleInput)}
-                      className="h-10 px-3.5 rounded-[10px] bg-[#c81e32] text-white text-[11.5px] font-bold shrink-0"
+                      className="h-10 px-3.5 rounded-[4px] bg-[#c81e32] text-white text-[11.5px] font-bold shrink-0"
                     >
                       Add
                     </button>
@@ -341,7 +341,7 @@ export function MobileSettingsNotifications({
                       s.updateDraft((p) => ({ ...p, body: e.target.value }))
                     }
                     placeholder="Write the notification message for these handles…"
-                    className="w-full min-h-[112px] p-3 rounded-[10px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[12.5px] text-[var(--text-primary)] leading-relaxed focus:outline-none resize-y transition"
+                    className="w-full min-h-[112px] p-3 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[12.5px] text-[var(--text-primary)] leading-relaxed focus:outline-none resize-y transition"
                   />
                 </div>
               </div>
@@ -386,7 +386,7 @@ export function MobileSettingsNotifications({
                   onChange={(e) => s.setSearchQuery(e.target.value)}
                   placeholder="Search @handle or subject…"
                   aria-label="Search notifications"
-                  className="w-full h-9.5 pl-8.5 pr-7 rounded-[10px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] focus:border-[#c81e32] text-[12.5px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none transition"
+                  className="w-full h-9.5 pl-8.5 pr-7 rounded-[4px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] focus:border-[#c81e32] text-[12.5px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none transition"
                 />
                 {s.searchQuery && (
                   <button
@@ -416,7 +416,7 @@ export function MobileSettingsNotifications({
             </div>
 
             {s.filteredMails.length === 0 ? (
-              <div className="p-6 rounded-[12px] bg-[#f8fafc] dark:bg-white/[0.02] border border-dashed border-[var(--border-strong)] text-center space-y-2.5">
+              <div className="p-6 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.02] border border-dashed border-[var(--border-strong)] text-center space-y-2.5">
                 <strong className="block text-[13px] font-bold text-[var(--text-primary)]">
                   No notifications yet
                 </strong>
@@ -434,7 +434,7 @@ export function MobileSettingsNotifications({
                 {s.filteredMails.map((mail) => (
                   <article
                     key={mail.id}
-                    className="rounded-[12px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] overflow-hidden shadow-[0_2px_10px_rgba(15,23,42,0.04)]"
+                    className="rounded-[8px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] overflow-hidden shadow-[0_2px_10px_rgba(15,23,42,0.04)]"
                   >
                     <div className="relative aspect-[16/9] bg-black/5">
                       <img
@@ -443,7 +443,7 @@ export function MobileSettingsNotifications({
                         className="w-full h-full object-cover"
                       />
                       <span
-                        className={`absolute top-0 left-0 h-5.5 px-2.5 rounded-br-[8px] text-[9.5px] font-bold text-white inline-flex items-center ${
+                        className={`absolute top-0 left-0 h-5.5 px-2.5 rounded-br-[4px] text-[9.5px] font-bold text-white inline-flex items-center ${
                           mail.status === "sent" ? "bg-[#0d7a3e]" : "bg-[#475569]"
                         }`}
                       >
@@ -489,7 +489,7 @@ export function MobileSettingsNotifications({
                         <button
                           type="button"
                           onClick={() => s.deleteMail(mail)}
-                          className="h-8 px-3 rounded-[8px] bg-white dark:bg-white/[0.04] border border-[var(--border-strong)] text-[#c81e32] text-[11.5px] font-bold"
+                          className="h-8 px-3 rounded-[4px] bg-white dark:bg-white/[0.04] border border-[var(--border-strong)] text-[#c81e32] text-[11.5px] font-bold"
                         >
                           Delete
                         </button>
@@ -497,14 +497,14 @@ export function MobileSettingsNotifications({
                           <button
                             type="button"
                             onClick={() => s.resendMail(mail)}
-                            className="h-8 px-3 rounded-[8px] bg-[#f4f6f9] dark:bg-white/[0.06] text-[11.5px] font-bold text-[var(--text-primary)]"
+                            className="h-8 px-3 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] text-[11.5px] font-bold text-[var(--text-primary)]"
                           >
                             {mail.status === "sent" ? "Resend" : "Send"}
                           </button>
                           <button
                             type="button"
                             onClick={() => s.startEdit(mail)}
-                            className="h-8 px-3.5 rounded-[8px] bg-[#c81e32] text-white text-[11.5px] font-bold"
+                            className="h-8 px-3.5 rounded-[4px] bg-[#c81e32] text-white text-[11.5px] font-bold"
                           >
                             Edit
                           </button>

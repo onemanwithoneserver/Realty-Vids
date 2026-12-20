@@ -244,7 +244,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
           <button
             type="button"
             onClick={() => state.setCustomiseOpen(true)}
-            className={`h-9 px-3.5 rounded-[8px] flex items-center gap-2 text-[12.5px] font-medium border transition rv-pressable cursor-pointer ${
+            className={`h-9 px-3.5 rounded-[4px] flex items-center gap-2 text-[12.5px] font-medium border transition rv-pressable cursor-pointer ${
               state.customiseOpen
                 ? "rv-accent-fill text-white border-transparent shadow-[0_4px_12px_rgba(200,30,50,0.22)]"
                 : "bg-white dark:bg-[#141724] border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[var(--text-primary)] shadow-[0_2px_8px_rgba(15,23,42,0.04)]"
@@ -295,7 +295,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
               className="fixed inset-0 z-50 flex items-center justify-center p-6 pointer-events-none"
             >
               <div
-                className="w-full max-w-xl rounded-[14px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] p-0 overflow-hidden pointer-events-auto shadow-2xl"
+                className="w-full max-w-xl rounded-[8px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] p-0 overflow-hidden pointer-events-auto shadow-2xl"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border-subtle)]">
@@ -313,17 +313,17 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                 </div>
 
                 <div className="p-5 space-y-5 max-h-[75vh] overflow-y-auto no-scrollbar">
-                  <div className="flex items-center justify-between gap-4 flex-wrap p-3.5 rounded-[10px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)]">
+                  <div className="flex items-center justify-between gap-4 flex-wrap p-3.5 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)]">
                     <span className="text-[13px] font-bold text-[var(--text-primary)]">
                       Digest Frequency
                     </span>
-                    <div className="inline-flex items-center p-1 rounded-[8px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)]">
+                    <div className="inline-flex items-center p-1 rounded-[4px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)]">
                       {DIGEST_FREQUENCIES.map((freq) => (
                         <button
                           key={freq}
                           type="button"
                           onClick={() => state.setDigest(freq)}
-                          className={`h-7 px-3 rounded-[6px] text-[12px] font-medium border-0 transition cursor-pointer ${
+                          className={`h-7 px-3 rounded-[4px] text-[12px] font-medium border-0 transition cursor-pointer ${
                             state.digest === freq
                               ? "rv-accent-fill text-white shadow-xs"
                               : "bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -347,14 +347,14 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                             key={ch.id}
                             type="button"
                             onClick={() => state.toggleChannel(ch.id, ch.label)}
-                            className={`p-3.5 rounded-[10px] flex items-center gap-3.5 text-left rv-pressable border transition cursor-pointer ${
+                            className={`p-3.5 rounded-[8px] flex items-center gap-3.5 text-left rv-pressable border transition cursor-pointer ${
                               active
                                 ? "bg-[#f8fafc] dark:bg-white/[0.05] border-[var(--border-strong)]"
                                 : "bg-white dark:bg-white/[0.02] border-[var(--border-subtle)] hover:border-[var(--border-strong)]"
                             }`}
                           >
                             <span
-                              className={`w-9 h-9 rounded-[8px] grid place-items-center shrink-0 transition ${
+                              className={`w-9 h-9 rounded-[4px] grid place-items-center shrink-0 transition ${
                                 active
                                   ? "rv-accent-fill text-white shadow-[0_3px_10px_rgba(200,30,50,0.2)]"
                                   : "bg-[#f1f5f9] dark:bg-white/[0.06] text-[var(--text-tertiary)]"
@@ -613,7 +613,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
       </AnimatePresence>
 
       <div className="space-y-5">
-        <div className="sticky top-0 z-10 px-4 py-3 flex flex-wrap items-center justify-between gap-3 rounded-[12px] bg-white/95 dark:bg-[#141724]/95 backdrop-blur-md border border-[var(--border-subtle)] shadow-[0_4px_18px_rgba(15,23,42,0.05)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.3)]">
+        <div className="sticky top-0 z-10 px-4 py-3 flex flex-wrap items-center justify-between gap-3 rounded-[8px] bg-white/95 dark:bg-[#141724]/95 backdrop-blur-md border border-[var(--border-subtle)] shadow-[0_4px_18px_rgba(15,23,42,0.05)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.3)]">
           <div className="flex items-center gap-3">
             <label className="inline-flex items-center gap-2 text-[13px] font-medium text-[var(--text-primary)] cursor-pointer">
               <input
@@ -704,7 +704,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                       state.setBox(item.id);
                       state.setActiveFilterId(null);
                     }}
-                    className={`relative isolate h-7.5 px-2.5 rounded-[6px] flex items-center gap-1.5 text-[12px] font-medium border-0 transition rv-pressable cursor-pointer ${
+                    className={`relative isolate h-7.5 px-2.5 rounded-[4px] flex items-center gap-1.5 text-[12px] font-medium border-0 transition rv-pressable cursor-pointer ${
                       active
                         ? "text-white"
                         : "bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -714,7 +714,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                       <m.span
                         layoutId="notif-desktop-box"
                         transition={RV_SPRING}
-                        className={`absolute inset-0 z-0 rounded-[6px] shadow-xs ${
+                        className={`absolute inset-0 z-0 rounded-[4px] shadow-xs ${
                           item.id === "saved"
                             ? "rv-save-fill"
                             : item.id === "done"
@@ -762,8 +762,8 @@ export function DesktopNotifications(props: NotificationsPageProps) {
         </div>
 
         {state.visibleItems.length === 0 ? (
-          <div className="rounded-[12px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] py-16 px-6 text-center space-y-3">
-            <div className="w-16 h-16 mx-auto rounded-[14px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] grid place-items-center">
+          <div className="rounded-[8px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] py-16 px-6 text-center space-y-3">
+            <div className="w-16 h-16 mx-auto rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] grid place-items-center">
               <Modern3DTabIcon name="settingsNotifications" active size={32} />
             </div>
             <h3 className="text-[18px] font-bold text-[var(--text-primary)]">All caught up</h3>
@@ -799,7 +799,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                         key={item.id}
                         layout
                         transition={RV_SPRING}
-                        className={`group rounded-[12px] bg-white dark:bg-[#141724] border px-4 py-3.5 flex items-center gap-4 transition ${
+                        className={`group rounded-[8px] bg-white dark:bg-[#141724] border px-4 py-3.5 flex items-center gap-4 transition ${
                           item.unread
                             ? "border-[#c81e32]/35 bg-[#c81e32]/[0.015] shadow-[0_4px_16px_rgba(200,30,50,0.06)] hover:border-[#c81e32]/55"
                             : "border-[var(--border-subtle)] shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:border-[var(--border-strong)]"
@@ -810,14 +810,14 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                           checked={checked}
                           onChange={() => state.toggleSelect(item.id)}
                           aria-label={`Select ${item.title}`}
-                          className="accent-[var(--accent)] w-4 h-4 rounded-[3px] shrink-0 cursor-pointer"
+                          className="accent-[var(--accent)] w-4 h-4 rounded-[2px] shrink-0 cursor-pointer"
                         />
 
                         <button
                           type="button"
                           onClick={() => state.openPreview(item)}
                           aria-label={`Preview ${item.title}`}
-                          className="relative w-20 h-16 rounded-[10px] overflow-hidden border border-[var(--border-subtle)] shrink-0 bg-black/10 p-0 cursor-pointer group/thumb shadow-xs"
+                          className="relative w-20 h-16 rounded-[8px] overflow-hidden border border-[var(--border-subtle)] shrink-0 bg-black/10 p-0 cursor-pointer group/thumb shadow-xs"
                         >
                           <img
                             src={item.thumbnail}
@@ -938,7 +938,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                                       y: moreMenuPlacement === "top" ? 4 : -4,
                                     }}
                                     transition={{ duration: 0.15, ease: RV_EASE }}
-                                    className={`absolute right-0 z-30 w-44 rounded-[10px] bg-white dark:bg-[#141724] p-1.5 shadow-xl border border-[var(--border-subtle)] ${
+                                    className={`absolute right-0 z-30 w-44 rounded-[8px] bg-white dark:bg-[#141724] p-1.5 shadow-xl border border-[var(--border-subtle)] ${
                                       moreMenuPlacement === "top"
                                         ? "bottom-full mb-1.5"
                                         : "top-full mt-1.5"
@@ -951,7 +951,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                                           onVideo();
                                           setMoreMenuId(null);
                                         }}
-                                        className="w-full h-8 px-2.5 rounded-[6px] flex items-center gap-2.5 text-[12.5px] font-medium text-[var(--text-primary)] border-0 transition hover:bg-[#f4f6f9] dark:hover:bg-white/[0.06] rv-pressable text-left"
+                                        className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2.5 text-[12.5px] font-medium text-[var(--text-primary)] border-0 transition hover:bg-[#f4f6f9] dark:hover:bg-white/[0.06] rv-pressable text-left"
                                       >
                                         <Icon
                                           name="play"
@@ -967,7 +967,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                                         state.toggleUnread(item.id);
                                         setMoreMenuId(null);
                                       }}
-                                      className="w-full h-8 px-2.5 rounded-[6px] flex items-center gap-2.5 text-[12.5px] font-medium text-[var(--text-primary)] border-0 transition hover:bg-[#f4f6f9] dark:hover:bg-white/[0.06] rv-pressable text-left"
+                                      className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2.5 text-[12.5px] font-medium text-[var(--text-primary)] border-0 transition hover:bg-[#f4f6f9] dark:hover:bg-white/[0.06] rv-pressable text-left"
                                     >
                                       <Icon
                                         name="clock"
@@ -982,7 +982,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                                         state.toggleDone(item.id);
                                         setMoreMenuId(null);
                                       }}
-                                      className="w-full h-8 px-2.5 rounded-[6px] flex items-center gap-2.5 text-[12.5px] font-medium text-[var(--text-primary)] border-0 transition hover:bg-[#f4f6f9] dark:hover:bg-white/[0.06] rv-pressable text-left"
+                                      className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2.5 text-[12.5px] font-medium text-[var(--text-primary)] border-0 transition hover:bg-[#f4f6f9] dark:hover:bg-white/[0.06] rv-pressable text-left"
                                     >
                                       <Icon
                                         name="check"
@@ -1002,7 +1002,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                                         state.toggleMuteSource(item.source);
                                         setMoreMenuId(null);
                                       }}
-                                      className="w-full h-8 px-2.5 rounded-[6px] flex items-center gap-2.5 text-[12.5px] font-medium text-[var(--text-secondary)] hover:text-[var(--accent)] border-0 transition hover:bg-[#f4f6f9] dark:hover:bg-white/[0.06] rv-pressable text-left cursor-pointer"
+                                      className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2.5 text-[12.5px] font-medium text-[var(--text-secondary)] hover:text-[var(--accent)] border-0 transition hover:bg-[#f4f6f9] dark:hover:bg-white/[0.06] rv-pressable text-left cursor-pointer"
                                     >
                                       <Icon name="bell" size={15} />
                                       <span className="truncate">Mute source</span>
@@ -1052,7 +1052,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                   aria-modal="true"
                   aria-label={preview.title}
                   onClick={(e) => e.stopPropagation()}
-                  className="w-full max-w-lg rounded-[16px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] overflow-hidden pointer-events-auto shadow-2xl"
+                  className="w-full max-w-lg rounded-[8px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] overflow-hidden pointer-events-auto shadow-2xl"
                 >
                   <div className="relative h-52 bg-black/10 overflow-hidden">
                     <img
@@ -1104,7 +1104,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                       {previewContent.facts.map((fact) => (
                         <div
                           key={fact.label}
-                          className="px-3 py-2.5 rounded-[10px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)]"
+                          className="px-3 py-2.5 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)]"
                         >
                           <span className="block text-[9.5px] font-medium uppercase tracking-[0.06em] text-[var(--text-tertiary)]">
                             {fact.label}

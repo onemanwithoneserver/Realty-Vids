@@ -112,7 +112,7 @@ export function MobileNotifications(props: NotificationsPageProps) {
               {previewContent.facts.map((fact) => (
                 <div
                   key={fact.label}
-                  className="px-2.5 py-2 rounded-[10px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)]"
+                  className="px-2.5 py-2 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)]"
                 >
                   <span className="block text-[9px] font-medium uppercase tracking-[0.05em] text-[var(--text-tertiary)] truncate">
                     {fact.label}
@@ -124,7 +124,7 @@ export function MobileNotifications(props: NotificationsPageProps) {
               ))}
             </div>
 
-            <ul className="space-y-2 rounded-[12px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)] p-3.5">
+            <ul className="space-y-2 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)] p-3.5">
               {previewContent.highlights.map((point) => (
                 <li
                   key={point}
@@ -223,19 +223,19 @@ export function MobileNotifications(props: NotificationsPageProps) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.98 }}
             transition={{ duration: 0.2, ease: RV_EASE }}
-            className="mx-1.5 rounded-[12px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] shadow-[0_8px_24px_rgba(15,23,42,0.07)] p-3.5 mb-3.5 space-y-3.5"
+            className="mx-1.5 rounded-[8px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] shadow-[0_8px_24px_rgba(15,23,42,0.07)] p-3.5 mb-3.5 space-y-3.5"
           >
             <div className="flex items-center justify-between gap-2">
               <span className="text-[10.5px] font-medium uppercase tracking-[0.06em] text-[var(--text-tertiary)]">
                 Alert Channels
               </span>
-              <div className="inline-flex p-0.5 rounded-[8px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-[var(--border-subtle)]">
+              <div className="inline-flex p-0.5 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-[var(--border-subtle)]">
                 {DIGEST_FREQUENCIES.map((freq) => (
                   <button
                     key={freq}
                     type="button"
                     onClick={() => state.setDigest(freq)}
-                    className={`h-7 px-2.5 rounded-[6px] text-[11px] font-medium border-0 transition ${
+                    className={`h-7 px-2.5 rounded-[4px] text-[11px] font-medium border-0 transition ${
                       state.digest === freq
                         ? "rv-accent-fill text-white shadow-xs"
                         : "bg-transparent text-[var(--text-secondary)]"
@@ -255,14 +255,14 @@ export function MobileNotifications(props: NotificationsPageProps) {
                     key={ch.id}
                     type="button"
                     onClick={() => state.toggleChannel(ch.id, ch.label)}
-                    className={`w-full p-3 rounded-[10px] border flex items-center gap-3 text-left rv-pressable transition ${
+                    className={`w-full p-3 rounded-[8px] border flex items-center gap-3 text-left rv-pressable transition ${
                       active
                         ? "bg-[#f8fafc] dark:bg-white/[0.05] border-[var(--border-strong)]"
                         : "bg-white dark:bg-white/[0.02] border-[var(--border-subtle)]"
                     }`}
                   >
                     <span
-                      className={`w-8.5 h-8.5 rounded-[8px] grid place-items-center shrink-0 transition ${
+                      className={`w-8.5 h-8.5 rounded-[4px] grid place-items-center shrink-0 transition ${
                         active
                           ? "rv-accent-fill text-white shadow-[0_3px_8px_rgba(200,30,50,0.2)]"
                           : "bg-[#f1f5f9] dark:bg-white/[0.06] text-[var(--text-tertiary)]"
@@ -301,12 +301,12 @@ export function MobileNotifications(props: NotificationsPageProps) {
                 value={state.newFilterName}
                 onChange={(e) => state.setNewFilterName(e.target.value)}
                 placeholder="New custom filter name…"
-                className="flex-1 h-9 px-3 rounded-[8px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent focus:border-[#c81e32] text-[12.5px] text-[var(--text-primary)] focus:outline-none transition"
+                className="flex-1 h-9 px-3 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent focus:border-[#c81e32] text-[12.5px] text-[var(--text-primary)] focus:outline-none transition"
               />
               <button
                 type="button"
                 onClick={state.addCustomFilter}
-                className="h-9 px-3.5 rounded-[8px] bg-[#c81e32] text-white text-[12px] font-bold inline-flex items-center gap-1 shrink-0 rv-pressable"
+                className="h-9 px-3.5 rounded-[4px] bg-[#c81e32] text-white text-[12px] font-bold inline-flex items-center gap-1 shrink-0 rv-pressable"
               >
                 <Icon name="plus" size={14} />
                 <span>Add</span>
@@ -347,7 +347,7 @@ export function MobileNotifications(props: NotificationsPageProps) {
       </AnimatePresence>
 
       <div className="px-1.5">
-        <div className="relative grid grid-cols-3 p-1 rounded-[10px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-[var(--border-subtle)] gap-1 mb-3">
+        <div className="relative grid grid-cols-3 p-1 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-[var(--border-subtle)] gap-1 mb-3">
           {(
             [
               { id: "inbox", label: "Inbox", count: state.counts.inbox },
@@ -364,7 +364,7 @@ export function MobileNotifications(props: NotificationsPageProps) {
                   state.setBox(item.id);
                   state.setActiveFilterId(null);
                 }}
-                className={`relative isolate h-9 rounded-[8px] text-[12px] font-bold border-0 transition tabular rv-pressable ${
+                className={`relative isolate h-9 rounded-[4px] text-[12px] font-bold border-0 transition tabular rv-pressable ${
                   active ? "text-white" : "bg-transparent text-[var(--text-secondary)]"
                 }`}
               >
@@ -372,7 +372,7 @@ export function MobileNotifications(props: NotificationsPageProps) {
                   <m.span
                     layoutId="notif-mobile-box"
                     transition={RV_SPRING}
-                    className={`absolute inset-0 z-0 rounded-[8px] shadow-xs ${
+                    className={`absolute inset-0 z-0 rounded-[4px] shadow-xs ${
                       item.id === "saved"
                         ? "rv-save-fill"
                         : item.id === "done"
@@ -575,8 +575,8 @@ export function MobileNotifications(props: NotificationsPageProps) {
       </div>
 
       {state.visibleItems.length === 0 ? (
-        <div className="mx-1.5 rounded-[12px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] p-8 text-center space-y-2.5">
-          <div className="w-14 h-14 mx-auto rounded-[12px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] grid place-items-center">
+        <div className="mx-1.5 rounded-[8px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] p-8 text-center space-y-2.5">
+          <div className="w-14 h-14 mx-auto rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] grid place-items-center">
             <Modern3DTabIcon name="settingsNotifications" active size={28} />
           </div>
           <h3 className="text-[16px] font-bold text-[var(--text-primary)]">All caught up</h3>
@@ -611,7 +611,7 @@ export function MobileNotifications(props: NotificationsPageProps) {
                       key={item.id}
                       layout
                       transition={RV_SPRING}
-                      className={`rounded-[12px] bg-white dark:bg-[#141724] border p-3 transition ${
+                      className={`rounded-[8px] bg-white dark:bg-[#141724] border p-3 transition ${
                         item.unread
                           ? "border-[#c81e32]/35 bg-[#c81e32]/[0.015] shadow-[0_4px_16px_rgba(200,30,50,0.07)]"
                           : "border-[var(--border-subtle)] shadow-[0_2px_10px_rgba(15,23,42,0.04)]"
@@ -622,7 +622,7 @@ export function MobileNotifications(props: NotificationsPageProps) {
                           type="button"
                           onClick={() => state.openPreview(item)}
                           aria-label={`Preview ${item.title}`}
-                          className="relative w-18 h-18 rounded-[10px] overflow-hidden border border-[var(--border-subtle)] shrink-0 bg-black/10 p-0"
+                          className="relative w-18 h-18 rounded-[8px] overflow-hidden border border-[var(--border-subtle)] shrink-0 bg-black/10 p-0"
                         >
                           <img
                             src={item.thumbnail}
@@ -742,7 +742,7 @@ export function MobileNotifications(props: NotificationsPageProps) {
                                       y: moreMenuPlacement === "top" ? 4 : -4,
                                     }}
                                     transition={{ duration: 0.15, ease: RV_EASE }}
-                                    className={`absolute right-0 z-30 w-44 rounded-[10px] bg-white dark:bg-[#141724] p-1.5 shadow-xl border border-[var(--border-subtle)] ${
+                                    className={`absolute right-0 z-30 w-44 rounded-[8px] bg-white dark:bg-[#141724] p-1.5 shadow-xl border border-[var(--border-subtle)] ${
                                       moreMenuPlacement === "top"
                                         ? "bottom-full mb-1.5"
                                         : "top-full mt-1.5"
@@ -755,7 +755,7 @@ export function MobileNotifications(props: NotificationsPageProps) {
                                           onVideo();
                                           setMoreMenuId(null);
                                         }}
-                                        className="w-full h-8 px-2.5 rounded-[6px] flex items-center gap-2 text-[12px] font-medium text-[var(--text-primary)] border-0 transition hover:bg-[#f4f6f9] dark:hover:bg-white/[0.06] rv-pressable text-left"
+                                        className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2 text-[12px] font-medium text-[var(--text-primary)] border-0 transition hover:bg-[#f4f6f9] dark:hover:bg-white/[0.06] rv-pressable text-left"
                                       >
                                         <Icon
                                           name="play"
@@ -771,7 +771,7 @@ export function MobileNotifications(props: NotificationsPageProps) {
                                         state.toggleUnread(item.id);
                                         setMoreMenuId(null);
                                       }}
-                                      className="w-full h-8 px-2.5 rounded-[6px] flex items-center gap-2 text-[12px] font-medium text-[var(--text-primary)] border-0 transition hover:bg-[#f4f6f9] dark:hover:bg-white/[0.06] rv-pressable text-left"
+                                      className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2 text-[12px] font-medium text-[var(--text-primary)] border-0 transition hover:bg-[#f4f6f9] dark:hover:bg-white/[0.06] rv-pressable text-left"
                                     >
                                       <Icon
                                         name="clock"
@@ -786,7 +786,7 @@ export function MobileNotifications(props: NotificationsPageProps) {
                                         state.toggleDone(item.id);
                                         setMoreMenuId(null);
                                       }}
-                                      className="w-full h-8 px-2.5 rounded-[6px] flex items-center gap-2 text-[12px] font-medium text-[var(--text-primary)] border-0 transition hover:bg-[#f4f6f9] dark:hover:bg-white/[0.06] rv-pressable text-left"
+                                      className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2 text-[12px] font-medium text-[var(--text-primary)] border-0 transition hover:bg-[#f4f6f9] dark:hover:bg-white/[0.06] rv-pressable text-left"
                                     >
                                       <Icon
                                         name="check"
@@ -806,7 +806,7 @@ export function MobileNotifications(props: NotificationsPageProps) {
                                         state.toggleMuteSource(item.source);
                                         setMoreMenuId(null);
                                       }}
-                                      className="w-full h-8 px-2.5 rounded-[6px] flex items-center gap-2 text-[12px] font-medium text-[var(--text-secondary)] border-0 transition hover:bg-[#f4f6f9] dark:hover:bg-white/[0.06] rv-pressable text-left"
+                                      className="w-full h-8 px-2.5 rounded-[4px] flex items-center gap-2 text-[12px] font-medium text-[var(--text-secondary)] border-0 transition hover:bg-[#f4f6f9] dark:hover:bg-white/[0.06] rv-pressable text-left"
                                     >
                                       <Icon name="bell" size={14} />
                                       <span className="truncate">Mute source</span>

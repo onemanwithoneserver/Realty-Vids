@@ -84,7 +84,7 @@ export function DesktopSettings({
       <div className="max-w-[1340px] mx-auto space-y-4">
         <DetailHeader label="SETTINGS" onBack={onBack} />
 
-        <div className="bg-white dark:bg-[var(--bg-elevated)] rounded-[12px] border border-[var(--border-subtle)] shadow-[0_10px_34px_rgba(15,23,42,0.06)] dark:shadow-[0_10px_34px_rgba(0,0,0,0.4)] flex min-h-[660px] overflow-hidden">
+        <div className="bg-white dark:bg-[var(--bg-elevated)] rounded-[8px] border border-[var(--border-subtle)] shadow-[0_10px_34px_rgba(15,23,42,0.06)] dark:shadow-[0_10px_34px_rgba(0,0,0,0.4)] flex min-h-[660px] overflow-hidden">
           <aside className="w-[290px] lg:w-[310px] shrink-0 bg-[#f8fafc]/80 dark:bg-white/[0.02] border-r border-[var(--border-subtle)] flex flex-col">
             <div className="p-5 pb-3.5 space-y-3.5">
               <h1 className="text-[20px] font-bold tracking-[-0.02em] text-[var(--text-primary)]">
@@ -102,7 +102,7 @@ export function DesktopSettings({
                   onChange={(e) => state.setSearchQuery(e.target.value)}
                   placeholder="Search settings..."
                   aria-label="Search settings"
-                  className="w-full h-9 pl-8.5 pr-8 rounded-[8px] bg-white dark:bg-white/[0.06] border border-[var(--border-subtle)] focus:border-[#c81e32] text-[12.5px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none transition"
+                  className="w-full h-9 pl-8.5 pr-8 rounded-[4px] bg-white dark:bg-white/[0.06] border border-[var(--border-subtle)] focus:border-[#c81e32] text-[12.5px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none transition"
                 />
                 {state.searchQuery && (
                   <button
@@ -138,7 +138,7 @@ export function DesktopSettings({
                           key={item.id}
                           type="button"
                           onClick={() => state.setActiveSection(item.id)}
-                          className={`relative isolate w-full px-3 py-2.5 rounded-[8px] flex items-center gap-3 text-left cursor-pointer transition bg-transparent border-0 ${
+                          className={`relative isolate w-full px-3 py-2.5 rounded-[4px] flex items-center gap-3 text-left cursor-pointer transition bg-transparent border-0 ${
                             active
                               ? "text-[#c81e32] font-medium"
                               : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/60 dark:hover:bg-white/[0.04] font-medium"
@@ -148,7 +148,7 @@ export function DesktopSettings({
                             <m.span
                               layoutId="desktop-settings-nav-pill"
                               transition={RV_SPRING}
-                              className="absolute inset-0 z-0 rounded-[8px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[0_2px_10px_rgba(15,23,42,0.06)]"
+                              className="absolute inset-0 z-0 rounded-[4px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[0_2px_10px_rgba(15,23,42,0.06)]"
                             />
                           )}
                           <Modern3DTabIcon

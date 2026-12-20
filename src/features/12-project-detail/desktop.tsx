@@ -112,7 +112,7 @@ export function DesktopProjectDetail({
 
                 <span
                   style={{ backgroundColor: typeAccent }}
-                  className="absolute top-0 left-0 px-4 py-1.5 rounded-br-[18px] text-white text-[11px] font-bold tracking-wide uppercase shadow-sm"
+                  className="absolute top-0 left-0 px-4 py-1.5 rounded-br-[4px] text-white text-[11px] font-bold tracking-wide uppercase shadow-sm"
                 >
                   {project.propertyTypeLabel}
                 </span>
@@ -291,7 +291,7 @@ export function DesktopProjectDetail({
       >
         <div className="min-w-0 space-y-5">
           <div className="rv-project-sticky-tabs w-fit max-w-full">
-            <div className="rv-liquid-dock rounded-t-none rounded-b-[20px] !border-t-0 px-2 pt-1 pb-1.5 inline-flex items-center gap-1 max-w-full">
+            <div className="rv-liquid-dock rounded-t-none rounded-b-[8px] !border-t-0 px-2 pt-1 pb-1.5 inline-flex items-center gap-1 max-w-full">
               {tabOverflow.canScrollLeft && (
                 <button
                   type="button"

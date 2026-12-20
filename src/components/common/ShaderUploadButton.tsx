@@ -51,35 +51,40 @@ void main() {
   float aspect = uResolution.x / max(1.0, uResolution.y);
   vec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);
 
-  float speed = 0.42 + uHover * 0.72 + uProgress * 0.9;
+  float speed = 0.5 + uHover * 0.5 + uProgress * 0.85;
   float t = uTime * speed;
 
-  vec2 q = vec2(fbm(p * 2.2 + vec2(t * 0.22, -t * 0.16)), fbm(p * 2.2 + vec2(1.7, 9.2)));
-  float f = fbm(p * 2.5 + 1.45 * q + vec2(t * 0.18, t * 0.12));
-
-  float causticWave = sin((p.x * 4.5 + p.y * 2.2) - t * 2.1 + f * 3.8) * 0.5 + 0.5;
-  causticWave = pow(causticWave, 3.0) * (0.14 + 0.52 * uHover);
+  vec2 q = vec2(fbm(p * 2.1 + vec2(t * 0.2, -t * 0.14)), fbm(p * 2.1 + vec2(1.7, 9.2)));
+  float f = fbm(p * 2.4 + 1.35 * q + vec2(t * 0.14, t * 0.1));
 
   vec2 ptr = vec2((uPointer.x - 0.5) * aspect, uPointer.y - 0.5);
   float dPtr = length(p - ptr);
-  float pointerLens = exp(-dPtr * 3.6) * (0.22 + 0.55 * uHover);
+  float pointerGlow = exp(-dPtr * 3.0) * (0.28 + 0.42 * uHover);
 
-  vec3 deepCrimson = vec3(0.54, 0.06, 0.13);
+  vec3 deepCrimson = vec3(0.45, 0.045, 0.105);
+  vec3 midRuby = vec3(0.67, 0.08, 0.165);
   vec3 brandCrimson = vec3(0.784, 0.118, 0.196);
-  vec3 rubyGlow = vec3(0.95, 0.24, 0.34);
-  vec3 pearlGlass = vec3(1.0, 0.86, 0.89);
+  vec3 luminousRed = vec3(0.95, 0.21, 0.30);
 
-  float energy = clamp(f * 0.88 + pointerLens * 0.55 + uProgress * 0.25 + mix(0.22, 0.44, uHover), 0.0, 1.3);
-  vec3 col = mix(deepCrimson, brandCrimson, smoothstep(0.08, 0.48, energy));
-  col = mix(col, rubyGlow, smoothstep(0.45, 0.88, energy));
-  col = mix(col, pearlGlass, clamp(causticWave * 0.65 + pointerLens * 0.42, 0.0, 0.72));
+  float energy = clamp(f * 0.95 + pointerGlow + uProgress * 0.22 + 0.18, 0.0, 1.2);
+  vec3 baseCol = mix(deepCrimson, midRuby, smoothstep(0.05, 0.45, energy));
+  baseCol = mix(baseCol, brandCrimson, smoothstep(0.35, 0.78, energy));
+  baseCol = mix(baseCol, luminousRed, smoothstep(0.72, 1.15, energy) * 0.5);
 
-  float topMeniscus = pow(max(0.0, 1.0 - abs(uv.y - 0.88) * 6.5), 2.5) * (0.22 + 0.38 * uHover);
-  float bottomRefraction = pow(max(0.0, 1.0 - abs(uv.y - 0.14) * 5.2), 2.5) * (0.10 + 0.24 * uHover);
-  col += vec3(1.0, 0.94, 0.96) * (topMeniscus + bottomRefraction);
+  float rim = pow(1.0 - abs(uv.y - 0.10), 6.0) * 0.15;
+  float grain = (hash(uv * uResolution + fract(uTime)) - 0.5) * 0.025;
+  baseCol += rim + grain;
 
-  float alpha = mix(0.86, 0.64, clamp(uHover * 0.75 + causticWave * 0.35 + pointerLens * 0.2, 0.0, 1.0));
-  gl_FragColor = vec4(col, alpha);
+  float edgeY = smoothstep(0.0, 0.24, uv.y) * smoothstep(1.0, 0.76, uv.y);
+  float edgeX = smoothstep(0.0, 0.14, uv.x) * smoothstep(1.0, 0.86, uv.x);
+  float innerMask = edgeX * edgeY;
+
+  float darkField = clamp(f * 1.1 + pointerGlow * 0.45 - 0.18, 0.0, 1.0);
+  vec3 softShade = mix(baseCol * 0.74, vec3(0.18, 0.035, 0.055), smoothstep(0.35, 0.85, darkField));
+
+  vec3 col = mix(baseCol, softShade, clamp(uHover * innerMask * 0.52, 0.0, 1.0));
+
+  gl_FragColor = vec4(col, 1.0);
 }
 `;
 
@@ -362,17 +367,13 @@ export function ShaderUploadButton({
       ? "h-12 px-7 text-[13.5px] gap-2.5"
       : "h-10 px-5 text-[12.5px] gap-2";
 
-  const sharedClasses = `group/shader relative isolate inline-flex items-center justify-center rounded-full font-bold tracking-[-0.01em] text-white select-none backdrop-blur-2xl backdrop-saturate-200 transition-all duration-300 ${sizeClass} ${
+  const sharedClasses = `group/shader relative isolate inline-flex items-center justify-center rounded-full font-bold tracking-[-0.01em] text-white select-none transition-transform duration-200 ${sizeClass} ${
     fullWidth ? "w-full" : ""
   } ${
     disabled
       ? "opacity-55 cursor-not-allowed"
-      : "cursor-pointer hover:scale-[1.035] active:scale-[0.97]"
-  } ${
-    hovered
-      ? "shadow-[0_18px_40px_rgba(200,30,50,0.38),0_0_0_5px_rgba(200,30,50,0.14),inset_0_1.5px_1px_rgba(255,255,255,0.72),inset_0_-1.5px_2px_rgba(255,190,200,0.35)]"
-      : "shadow-[0_12px_30px_rgba(200,30,50,0.3),inset_0_1.5px_1px_rgba(255,255,255,0.48),inset_0_-1px_2px_rgba(120,10,25,0.28)]"
-  } ${className}`;
+      : "cursor-pointer active:scale-[0.985]"
+  } shadow-[0_12px_34px_rgba(200,30,50,0.34),inset_0_1px_0_rgba(255,255,255,0.28)] ${className}`;
 
   const leadingIcon = icon ?? (
     <CloudUploadGlyph size={size === "lg" ? 18 : 16} animated={hovered && !reduceMotion} />
@@ -380,11 +381,7 @@ export function ShaderUploadButton({
 
   const inner = (
     <>
-      <span
-        className={`pointer-events-none absolute inset-0 rounded-full overflow-hidden transition-colors duration-300 ${
-          hovered ? "bg-[#c81e32]/58" : "bg-[#c81e32]/84"
-        }`}
-      >
+      <span className="pointer-events-none absolute inset-0 rounded-full overflow-hidden bg-[#c81e32]">
         {!reduceMotion && (
           <canvas
             ref={canvasRef}
@@ -394,33 +391,8 @@ export function ShaderUploadButton({
         )}
 
         <span
-          aria-hidden="true"
-          className={`pointer-events-none absolute inset-x-3 top-[1.5px] h-[44%] rounded-full bg-white/25 blur-[2px] transition-opacity duration-300 ${
-            hovered ? "opacity-90" : "opacity-50"
-          }`}
-        />
-
-        {!reduceMotion && (
-          <m.span
-            aria-hidden="true"
-            initial={false}
-            animate={
-              hovered
-                ? { x: ["-135%", "225%"], opacity: [0, 0.85, 0] }
-                : { x: "-135%", opacity: 0 }
-            }
-            transition={
-              hovered
-                ? { duration: 1.15, ease: [0.22, 1, 0.36, 1], repeat: Infinity, repeatDelay: 0.45 }
-                : { duration: 0.2 }
-            }
-            className="pointer-events-none absolute inset-y-0 left-0 w-1/2 -skew-x-20 bg-white/35 blur-[6px]"
-          />
-        )}
-
-        <span
-          className={`absolute inset-0 rounded-full ring-1 ring-inset transition-all duration-300 ${
-            hovered ? "ring-white/75" : "ring-white/32 group-hover/shader:ring-white/60"
+          className={`absolute inset-0 rounded-full ring-1 ring-inset transition ${
+            hovered ? "ring-white/35" : "ring-white/25"
           }`}
         />
       </span>

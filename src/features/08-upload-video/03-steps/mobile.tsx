@@ -95,7 +95,7 @@ export function UploadStepsMobile({
         </button>
       </div>
 
-      <div className="rounded-[12px] bg-white/90 dark:bg-[#141724]/90 border border-[var(--border-subtle)] overflow-hidden shadow-xs">
+      <div className="rounded-[8px] bg-white/90 dark:bg-[#141724]/90 border border-[var(--border-subtle)] overflow-hidden shadow-xs">
         <div
           className={`relative w-full overflow-hidden bg-[#0d0e14] flex items-center justify-center ${
             isVertical ? "h-[220px] py-2.5" : "aspect-video"
@@ -115,7 +115,7 @@ export function UploadStepsMobile({
             }}
             className={`object-cover ${
               isVertical
-                ? "h-full w-auto aspect-[9/16] rounded-[6px] border border-white/15"
+                ? "h-full w-auto aspect-[9/16] rounded-[8px] border border-white/15"
                 : "w-full h-full"
             }`}
           />
@@ -240,7 +240,7 @@ export function UploadStepsMobile({
         </AnimatePresence>
       </div>
 
-      <div className="rounded-[12px] bg-white/90 dark:bg-[#141724]/90 backdrop-blur-xl border border-[var(--border-subtle)] p-4">
+      <div className="rounded-[8px] bg-white/90 dark:bg-[#141724]/90 backdrop-blur-xl border border-[var(--border-subtle)] p-4">
         <AnimatePresence mode="wait">
           {flow.sectionLoading ? (
             <m.div
@@ -269,14 +269,14 @@ export function UploadStepsMobile({
                       key={fmt.id}
                       type="button"
                       onClick={() => flow.setFormat(fmt.id)}
-                      className={`p-3.5 rounded-[10px] border text-left flex items-center gap-3 transition ${
+                      className={`p-3.5 rounded-[8px] border text-left flex items-center gap-3 transition ${
                         active
                           ? "bg-[#c81e32]/[0.05] border-[#c81e32]"
                           : "bg-[#f4f6f9] dark:bg-white/[0.04] border-transparent"
                       }`}
                     >
                       <span
-                        className={`w-9 h-9 rounded-[8px] grid place-items-center shrink-0 ${
+                        className={`w-9 h-9 rounded-[4px] grid place-items-center shrink-0 ${
                           active
                             ? "bg-[#c81e32] text-white"
                             : "bg-white dark:bg-white/[0.08] text-[var(--text-primary)]"
@@ -390,7 +390,7 @@ export function UploadStepsMobile({
                             key={thumb.time}
                             type="button"
                             onClick={() => flow.selectVideoThumbnail(thumb)}
-                            className={`relative aspect-video rounded-[6px] overflow-hidden border-2 ${
+                            className={`relative aspect-video rounded-[8px] overflow-hidden border-2 ${
                               selected ? "border-[#c81e32]" : "border-transparent"
                             }`}
                           >
@@ -402,16 +402,16 @@ export function UploadStepsMobile({
                   ) : (
                     <div className="grid grid-cols-4 gap-1.5">
                       {[0, 1, 2, 3].map((i) => (
-                        <div key={i} className="aspect-video rv-skeleton rounded-[6px]" />
+                        <div key={i} className="aspect-video rv-skeleton rounded-[8px]" />
                       ))}
                     </div>
                   )
                 ) : flow.customThumbnail ? (
-                  <div className="flex items-center justify-between gap-2 p-2 rounded-[10px] bg-[#f4f6f9] dark:bg-white/[0.04]">
+                  <div className="flex items-center justify-between gap-2 p-2 rounded-[8px] bg-[#f4f6f9] dark:bg-white/[0.04]">
                     <img
                       src={flow.customThumbnail}
                       alt="Cover"
-                      className="w-16 aspect-video rounded-[6px] object-cover"
+                      className="w-16 aspect-video rounded-[8px] object-cover"
                     />
                     <div className="flex items-center gap-2">
                       <button
@@ -438,9 +438,9 @@ export function UploadStepsMobile({
                   <button
                     type="button"
                     onClick={() => thumbInputRef.current?.click()}
-                    className="w-full py-3 rounded-[10px] border border-dashed border-[var(--border-strong)] bg-[#f4f6f9]/70 dark:bg-white/[0.03] flex items-center justify-center gap-2 text-[12px] font-bold text-[var(--text-primary)]"
+                    className="w-full py-3 rounded-[8px] border border-dashed border-[var(--border-strong)] bg-[#f4f6f9]/70 dark:bg-white/[0.03] flex items-center justify-center gap-2 text-[12px] font-bold text-[var(--text-primary)]"
                   >
-                    <span className="w-7 h-7 rounded-[7px] bg-[#7c3aed] text-white grid place-items-center">
+                    <span className="w-7 h-7 rounded-[4px] bg-[#7c3aed] text-white grid place-items-center">
                       <CloudUploadGlyph size={14} />
                     </span>
                     <span>Upload Cover Image</span>
@@ -459,7 +459,7 @@ export function UploadStepsMobile({
                   value={flow.caption}
                   onChange={(e) => flow.setCaption(e.target.value)}
                   placeholder="Carpet area, views, finishes…"
-                  className="w-full p-3 rounded-[10px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[12.5px] font-medium text-[var(--text-primary)] focus:outline-none resize-none"
+                  className="w-full p-3 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[12.5px] font-medium text-[var(--text-primary)] focus:outline-none resize-none"
                 />
                 <div className="flex flex-wrap gap-1.5 mt-2">
                   {STUDIO_HASHTAGS.map((tag) => (
@@ -630,7 +630,7 @@ export function UploadStepsMobile({
                       key={mode.id}
                       type="button"
                       onClick={() => flow.setReleaseMode(mode.id)}
-                      className={`w-full p-3 rounded-[10px] border text-left flex items-center justify-between gap-2 transition ${
+                      className={`w-full p-3 rounded-[8px] border text-left flex items-center justify-between gap-2 transition ${
                         active
                           ? "bg-[#c81e32]/[0.05] border-[#c81e32]"
                           : "bg-[#f4f6f9] dark:bg-white/[0.04] border-transparent"

@@ -187,7 +187,7 @@ export function MobileSettings({
                 onChange={(e) => state.setSearchQuery(e.target.value)}
                 placeholder="Search settings..."
                 aria-label="Search settings"
-                className="w-full h-9.5 pl-8.5 pr-8 rounded-[10px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[13px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none transition"
+                className="w-full h-9.5 pl-8.5 pr-8 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[13px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none transition"
               />
               {state.searchQuery && (
                 <button
@@ -212,7 +212,7 @@ export function MobileSettings({
                     <span className="block px-1 text-[10.5px] font-medium uppercase tracking-[0.06em] text-[var(--text-tertiary)]">
                       {group.title}
                     </span>
-                    <div className="rounded-[12px] bg-[#f8fafc] dark:bg-white/[0.04] divide-y divide-[var(--border-subtle)] overflow-hidden">
+                    <div className="rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.04] divide-y divide-[var(--border-subtle)] overflow-hidden">
                       {group.items.map((item) => (
                         <button
                           key={item.id}

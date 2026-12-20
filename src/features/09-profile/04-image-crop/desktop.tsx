@@ -81,7 +81,7 @@ export function DesktopImageCropModal(props: ImageCropModalProps) {
             exit={{ opacity: 0, scale: 0.97, y: 6 }}
             transition={{ duration: 0.18, ease: RV_EASE }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-[720px] max-h-[92vh] flex flex-col bg-white dark:bg-[#141724] rounded-[16px] border border-[var(--border-subtle)] shadow-2xl overflow-hidden"
+            className="w-full max-w-[720px] max-h-[92vh] flex flex-col bg-white dark:bg-[#141724] rounded-[8px] border border-[var(--border-subtle)] shadow-2xl overflow-hidden"
           >
             <div className="px-6 py-4 border-b border-[var(--border-subtle)] flex items-center justify-between gap-3 shrink-0">
               <h2 className="font-bold text-[18px] tracking-[-0.015em] text-[var(--text-primary)]">
@@ -108,9 +108,9 @@ export function DesktopImageCropModal(props: ImageCropModalProps) {
                     e.preventDefault();
                     crop.loadFile(e.dataTransfer.files?.[0]);
                   }}
-                  className="w-full min-h-[240px] rounded-[14px] border-2 border-dashed border-[var(--border-strong)] hover:border-[#c81e32] bg-[#f8fafc] dark:bg-white/[0.03] flex flex-col items-center justify-center gap-3 p-6 text-center cursor-pointer transition group"
+                  className="w-full min-h-[240px] rounded-[8px] border-2 border-dashed border-[var(--border-strong)] hover:border-[#c81e32] bg-[#f8fafc] dark:bg-white/[0.03] flex flex-col items-center justify-center gap-3 p-6 text-center cursor-pointer transition group"
                 >
-                  <span className="w-12 h-12 rounded-[12px] bg-[#7c3aed] text-white grid place-items-center shadow-[0_6px_18px_rgba(124,58,237,0.28)] group-hover:scale-105 transition">
+                  <span className="w-12 h-12 rounded-[8px] bg-[#7c3aed] text-white grid place-items-center shadow-[0_6px_18px_rgba(124,58,237,0.28)] group-hover:scale-105 transition">
                     <UploadCloudSvg size={22} />
                   </span>
                   <div className="space-y-1">
@@ -132,7 +132,7 @@ export function DesktopImageCropModal(props: ImageCropModalProps) {
                       e.preventDefault();
                       crop.loadFile(e.dataTransfer.files?.[0]);
                     }}
-                    className="relative p-4 sm:p-6 rounded-[12px] bg-[#0f131d] min-h-[205px] flex items-center justify-center"
+                    className="relative p-4 sm:p-6 rounded-[8px] bg-[#0f131d] min-h-[205px] flex items-center justify-center"
                   >
                     <div
                       ref={crop.frameRef}
@@ -145,7 +145,7 @@ export function DesktopImageCropModal(props: ImageCropModalProps) {
                       } ${
                         crop.isAvatar
                           ? "w-52 h-52 rounded-full"
-                          : "w-full aspect-[4/1] rounded-[10px]"
+                          : "w-full aspect-[4/1] rounded-[8px]"
                       }`}
                     >
                       <img
@@ -199,7 +199,7 @@ export function DesktopImageCropModal(props: ImageCropModalProps) {
                     </span>
                   </div>
 
-                  <div className="rounded-[12px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)] p-4 space-y-3.5">
+                  <div className="rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)] p-4 space-y-3.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[12.5px] font-bold text-[var(--text-primary)]">
                         Adjustments

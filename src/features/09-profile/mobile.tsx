@@ -1,10 +1,6 @@
 import { useMemo, useRef } from "react";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
-import {
-  dismissPublishStatus,
-  undoPublishedFilm,
-  useUploadStore,
-} from "../../lib/upload-store";
+import { undoPublishedFilm, useUploadStore } from "../../lib/upload-store";
 import { useViewport } from "../../lib/viewport";
 import { Icon, RV_EASE } from "../../components/common";
 import { ImageCropModal } from "./04-image-crop";
@@ -44,6 +40,25 @@ function MobileCameraSvg({ size = 12 }: { size?: number }) {
   );
 }
 
+function MobileSettingsGearSvg({ size = 15 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
+
 export function MobileProfile({
   onEditLocation,
   onOpenConnections,
@@ -52,15 +67,10 @@ export function MobileProfile({
 }: ProfilePageProps) {
   const reduceMotion = useReducedMotion();
   const { locationLabel, radiusKm, onShareFeedback } = useViewport();
-  const { publishedFilms, recentPublishedId } = useUploadStore();
+  const { publishedFilms } = useUploadStore();
   const profile = useInstagramProfile(onShareFeedback);
   const displayedLocation = profile.location || `${locationLabel} · ${radiusKm} km`;
   const avatarInputRef = useRef<HTMLInputElement>(null);
-
-  const recentPublishedFilm = useMemo(
-    () => publishedFilms.find((film) => film.id === recentPublishedId) ?? null,
-    [publishedFilms, recentPublishedId],
-  );
 
   const shortReels = useMemo(() => {
     const uploaded = publishedFilms
@@ -100,56 +110,6 @@ export function MobileProfile({
           e.target.value = "";
         }}
       />
-
-      <AnimatePresence>
-        {recentPublishedFilm && (
-          <m.div
-            key={recentPublishedFilm.id}
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.22, ease: RV_EASE }}
-            className="mx-4 mt-3 bg-white dark:bg-[#1a1f30] rounded-[8px] border border-[#0d7a3e]/30 dark:border-[#10b981]/35 p-3 flex items-center justify-between gap-2.5"
-          >
-            <div className="flex items-center gap-2.5 min-w-0">
-              <span className="w-8 h-8 rounded-full bg-white dark:bg-[#141724] border border-[#0d7a3e]/25 text-[#0d7a3e] dark:text-[#34d399] grid place-items-center shrink-0">
-                <Icon name="check" size={14} />
-              </span>
-              <div className="min-w-0">
-                <span className="inline-flex items-center gap-1 text-[9.5px] font-bold uppercase tracking-wider text-[#0d7a3e] dark:text-[#34d399]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#0d7a3e] dark:bg-[#34d399] animate-pulse" />
-                  <span>Live · {recentPublishedFilm.releaseModeLabel}</span>
-                </span>
-                <p className="text-[12px] font-bold text-[var(--text-primary)] truncate">
-                  {recentPublishedFilm.title}
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => {
-                  const removed = undoPublishedFilm(recentPublishedFilm.id);
-                  if (removed) {
-                    onShareFeedback(`Upload undone for "${removed.title}"`);
-                  }
-                }}
-                className="h-7 px-2.5 rounded-full bg-[#f8fafc] dark:bg-white/[0.06] border border-[var(--border-strong)] text-[11px] font-bold text-[var(--text-primary)] inline-flex items-center gap-1"
-              >
-                Undo
-              </button>
-              <button
-                type="button"
-                onClick={dismissPublishStatus}
-                aria-label="Dismiss status"
-                className="w-7 h-7 rounded-full bg-[#f8fafc] dark:bg-white/[0.06] border border-[var(--border-subtle)] text-[var(--text-tertiary)] grid place-items-center"
-              >
-                <Icon name="close" size={12} />
-              </button>
-            </div>
-          </m.div>
-        )}
-      </AnimatePresence>
 
       <article className="bg-white dark:bg-[var(--bg-elevated)] border-b border-[var(--border-subtle)] overflow-hidden">
         <div
@@ -245,10 +205,9 @@ export function MobileProfile({
                     }
                   }}
                   ariaLabel="Settings"
-                  title="Settings"
-                  className="w-8 h-8 rounded-full bg-white dark:bg-white/[0.08] border border-[var(--border-strong)] text-[var(--text-primary)] shadow-[0_1px_4px_rgba(15,23,42,0.06)] grid place-items-center"
+                  className="w-8 h-8 rounded-full bg-white dark:bg-white/[0.08] border border-[var(--border-strong)] text-[var(--text-primary)] shadow-[0_1px_4px_rgba(15,23,42,0.06)] inline-flex items-center justify-center"
                 >
-                  <Icon name="settings" size={14} />
+                  <MobileSettingsGearSvg size={15} />
                 </MagneticButton>
                 <span
                   role="tooltip"

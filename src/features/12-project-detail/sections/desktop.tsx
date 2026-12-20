@@ -40,7 +40,7 @@ function DesktopSectionShell({
     >
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3">
         <div className="flex items-center gap-3 min-w-0">
-          <span className="w-10 h-10 rounded-[8px] bg-white dark:bg-white/[0.08] grid place-items-center shrink-0">
+          <span className="w-10 h-10 rounded-[4px] bg-white dark:bg-white/[0.08] grid place-items-center shrink-0">
             <Modern3DTabIcon
               name={getSection3DIcon(section.id, propertyType)}
               active
@@ -76,7 +76,7 @@ function DesktopSpecGrid({
 }) {
   if (rows.length === 0) {
     return (
-      <div className="p-4 rounded-[6px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] text-[12.5px] text-[var(--text-secondary)]">
+      <div className="p-4 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] text-[12.5px] text-[var(--text-secondary)]">
         {emptyLabel}
       </div>
     );
@@ -94,7 +94,7 @@ function DesktopSpecGrid({
           className="group p-3.5 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.035] border border-[var(--border-subtle)] hover:border-[#c81e32]/35 hover:bg-white dark:hover:bg-white/[0.06] hover:shadow-[var(--shadow-sm)] flex items-start gap-3 transition-all"
         >
           <span
-            className={`w-9 h-9 rounded-[8px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] grid place-items-center shrink-0 transition-transform duration-200 group-hover:scale-105 ${accentTileClass}`}
+            className={`w-9 h-9 rounded-[4px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] grid place-items-center shrink-0 transition-transform duration-200 group-hover:scale-105 ${accentTileClass}`}
           >
             <SectionGlyph name={getSpecGlyph(row.label)} size={16} />
           </span>
@@ -133,7 +133,7 @@ export function DesktopProjectSectionRenderer({
           <div className="space-y-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="inline-flex items-center gap-2">
-                <span className="w-6 h-6 rounded-[6px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] text-[#c81e32] dark:text-[#ff7a85] grid place-items-center">
+                <span className="w-6 h-6 rounded-[4px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] text-[#c81e32] dark:text-[#ff7a85] grid place-items-center">
                   <SectionGlyph name="spark" size={13} />
                 </span>
                 <span className="text-[11.5px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
@@ -246,7 +246,7 @@ export function DesktopProjectSectionRenderer({
                   className="grid grid-cols-12 gap-3 items-center px-4 py-3.5 hover:bg-[#f8fafc] dark:hover:bg-white/[0.03] transition-colors text-[13px]"
                 >
                   <div className="col-span-3 flex items-center gap-2.5 min-w-0">
-                    <span className="w-7 h-7 rounded-[6px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] text-[#c81e32] dark:text-[#ff7a85] grid place-items-center shrink-0">
+                    <span className="w-7 h-7 rounded-[4px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] text-[#c81e32] dark:text-[#ff7a85] grid place-items-center shrink-0">
                       <SectionGlyph name="home" size={14} />
                     </span>
                     <strong className="font-bold text-[var(--text-primary)] truncate">
@@ -280,7 +280,7 @@ export function DesktopProjectSectionRenderer({
 
           <div className="pt-1 space-y-3">
             <div className="flex items-center gap-2">
-              <span className="w-6 h-6 rounded-[6px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] text-[#0d7a3e] dark:text-[#34d399] grid place-items-center">
+              <span className="w-6 h-6 rounded-[4px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] text-[#0d7a3e] dark:text-[#34d399] grid place-items-center">
                 <SectionGlyph name="clock" size={13} />
               </span>
               <h3 className="text-[11.5px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
@@ -413,7 +413,7 @@ export function DesktopProjectSectionRenderer({
                   <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[var(--border-subtle)]">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <span
-                        className={`w-8 h-8 rounded-[8px] grid place-items-center shrink-0 ${vis.badgeClass}`}
+                        className={`w-8 h-8 rounded-[4px] grid place-items-center shrink-0 ${vis.badgeClass}`}
                       >
                         <SectionGlyph name={vis.glyph} size={15} />
                       </span>
@@ -462,7 +462,7 @@ export function DesktopProjectSectionRenderer({
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="w-8 h-8 rounded-[8px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] text-[#0d7a3e] dark:text-[#34d399] grid place-items-center shrink-0">
+                    <span className="w-8 h-8 rounded-[4px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] text-[#0d7a3e] dark:text-[#34d399] grid place-items-center shrink-0">
                       <SectionGlyph name="shield" size={15} />
                     </span>
                     <strong className="text-[13.5px] font-bold text-[var(--text-primary)] truncate">
@@ -474,7 +474,7 @@ export function DesktopProjectSectionRenderer({
                     <span>{app.status}</span>
                   </span>
                 </div>
-                <div className="px-2.5 py-1.5 rounded-[6px] bg-white dark:bg-white/[0.05] border border-[var(--border-subtle)] text-[11.5px] font-bold text-[#c81e32] dark:text-[#ff7a85] tabular">
+                <div className="px-2.5 py-1.5 rounded-[4px] bg-white dark:bg-white/[0.05] border border-[var(--border-subtle)] text-[11.5px] font-bold text-[#c81e32] dark:text-[#ff7a85] tabular">
                   ID: {app.code} · {app.validUntil}
                 </div>
                 <p className="text-[12px] text-[var(--text-secondary)] leading-relaxed">{app.note}</p>
@@ -573,7 +573,7 @@ export function DesktopProjectSectionRenderer({
 
                   <div className="grid grid-cols-2 gap-2.5">
                     <div className="p-3 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] flex items-center gap-2.5">
-                      <span className="w-8 h-8 rounded-[6px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] text-[#1d4ed8] dark:text-[#60a5fa] grid place-items-center shrink-0">
+                      <span className="w-8 h-8 rounded-[4px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] text-[#1d4ed8] dark:text-[#60a5fa] grid place-items-center shrink-0">
                         <SectionGlyph name="ruler" size={14} />
                       </span>
                       <div className="min-w-0">
@@ -586,7 +586,7 @@ export function DesktopProjectSectionRenderer({
                       </div>
                     </div>
                     <div className="p-3 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] flex items-center gap-2.5">
-                      <span className="w-8 h-8 rounded-[6px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] text-[#6d28d9] dark:text-[#a78bfa] grid place-items-center shrink-0">
+                      <span className="w-8 h-8 rounded-[4px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] text-[#6d28d9] dark:text-[#a78bfa] grid place-items-center shrink-0">
                         <SectionGlyph name="layers" size={14} />
                       </span>
                       <div className="min-w-0">
@@ -604,7 +604,7 @@ export function DesktopProjectSectionRenderer({
                     {selectedPlan.dimensions.map((d) => (
                       <div
                         key={d.room}
-                        className="px-3 py-2 rounded-[6px] bg-[#f8fafc] dark:bg-white/[0.03] hover:bg-[#f1f5f9] dark:hover:bg-white/[0.06] flex items-center justify-between text-[12.5px] transition-colors"
+                        className="px-3 py-2 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.03] hover:bg-[#f1f5f9] dark:hover:bg-white/[0.06] flex items-center justify-between text-[12.5px] transition-colors"
                       >
                         <span className="inline-flex items-center gap-2 text-[var(--text-secondary)] font-medium">
                           <span className="w-1.5 h-1.5 rounded-full bg-[#c81e32]" />
@@ -725,7 +725,7 @@ export function DesktopProjectSectionRenderer({
                 className="p-3.5 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.035] border border-[var(--border-subtle)] hover:border-[#c81e32]/35 hover:bg-white dark:hover:bg-white/[0.06] hover:shadow-[var(--shadow-sm)] flex flex-wrap items-center justify-between gap-3 transition-all"
               >
                 <div className="flex items-center gap-3 min-w-0 flex-1">
-                  <span className="w-10 h-10 rounded-[8px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] text-[#c81e32] dark:text-[#ff7a85] grid place-items-center shrink-0">
+                  <span className="w-10 h-10 rounded-[4px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] text-[#c81e32] dark:text-[#ff7a85] grid place-items-center shrink-0">
                     <SectionGlyph name="document" size={17} />
                   </span>
                   <div className="min-w-0 flex-1">
@@ -780,7 +780,7 @@ export function DesktopProjectSectionRenderer({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
             <div className="lg:col-span-6 flex flex-col justify-between gap-3">
               <div className="p-4 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.035] border border-[var(--border-subtle)] flex items-start gap-3">
-                <span className="w-9 h-9 rounded-[8px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] text-[#c81e32] dark:text-[#ff7a85] grid place-items-center shrink-0">
+                <span className="w-9 h-9 rounded-[4px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] text-[#c81e32] dark:text-[#ff7a85] grid place-items-center shrink-0">
                   <SectionGlyph name="location" size={16} />
                 </span>
                 <div className="min-w-0">
@@ -853,7 +853,7 @@ export function DesktopProjectSectionRenderer({
                   className="p-3.5 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.035] border border-[var(--border-subtle)] hover:border-[#2563eb]/35 hover:bg-white dark:hover:bg-white/[0.06] hover:shadow-[var(--shadow-sm)] flex items-start gap-3 transition-all"
                 >
                   <span
-                    className={`w-9 h-9 rounded-[8px] grid place-items-center shrink-0 ${vis.badgeClass}`}
+                    className={`w-9 h-9 rounded-[4px] grid place-items-center shrink-0 ${vis.badgeClass}`}
                   >
                     <SectionGlyph name={vis.glyph} size={15} />
                   </span>
@@ -908,7 +908,7 @@ export function DesktopProjectSectionRenderer({
                 {project.builderProfile.bio}
               </p>
               <div className="grid grid-cols-2 gap-2.5 pt-1 text-[11.5px]">
-                <div className="p-2.5 rounded-[6px] bg-white dark:bg-white/[0.04] border border-[var(--border-subtle)]">
+                <div className="p-2.5 rounded-[4px] bg-white dark:bg-white/[0.04] border border-[var(--border-subtle)]">
                   <span className="text-[10px] font-bold uppercase text-[var(--text-tertiary)] block">
                     Delivered
                   </span>
@@ -916,7 +916,7 @@ export function DesktopProjectSectionRenderer({
                     {project.builderProfile.deliveredArea}
                   </strong>
                 </div>
-                <div className="p-2.5 rounded-[6px] bg-white dark:bg-white/[0.04] border border-[var(--border-subtle)]">
+                <div className="p-2.5 rounded-[4px] bg-white dark:bg-white/[0.04] border border-[var(--border-subtle)]">
                   <span className="text-[10px] font-bold uppercase text-[var(--text-tertiary)] block">
                     Track Record
                   </span>
@@ -950,7 +950,7 @@ export function DesktopProjectSectionRenderer({
                 {project.architectProfile.bio}
               </p>
               <div className="grid grid-cols-2 gap-2.5 pt-1 text-[11.5px]">
-                <div className="p-2.5 rounded-[6px] bg-white dark:bg-white/[0.04] border border-[var(--border-subtle)]">
+                <div className="p-2.5 rounded-[4px] bg-white dark:bg-white/[0.04] border border-[var(--border-subtle)]">
                   <span className="text-[10px] font-bold uppercase text-[var(--text-tertiary)] block">
                     Studio · HQ
                   </span>
@@ -958,7 +958,7 @@ export function DesktopProjectSectionRenderer({
                     {project.architectProfile.studio} ({project.architectProfile.headquarters})
                   </strong>
                 </div>
-                <div className="p-2.5 rounded-[6px] bg-white dark:bg-white/[0.04] border border-[var(--border-subtle)]">
+                <div className="p-2.5 rounded-[4px] bg-white dark:bg-white/[0.04] border border-[var(--border-subtle)]">
                   <span className="text-[10px] font-bold uppercase text-[var(--text-tertiary)] block">
                     Signature Style
                   </span>
@@ -1015,7 +1015,7 @@ export function DesktopProjectSectionRenderer({
                 whileHover={{ y: -2 }}
                 className="p-3.5 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.035] border border-[var(--border-subtle)] hover:bg-white dark:hover:bg-white/[0.06] hover:shadow-[var(--shadow-sm)] space-y-2 transition-all"
               >
-                <span className={`w-8 h-8 rounded-[6px] grid place-items-center ${kpi.tile}`}>
+                <span className={`w-8 h-8 rounded-[4px] grid place-items-center ${kpi.tile}`}>
                   <SectionGlyph name={kpi.glyph} size={15} />
                 </span>
                 <div>
@@ -1060,7 +1060,7 @@ export function DesktopProjectSectionRenderer({
                       transition={{ duration: 0.48, delay: idx * 0.07, ease: RV_EASE }}
                       whileHover={{ scaleX: 1.08 }}
                       style={{ height: `${heightPct}%`, originY: 1 }}
-                      className={`w-full max-w-[48px] rounded-t-[6px] transition-colors ${
+                      className={`w-full max-w-[48px] rounded-t-[4px] transition-colors ${
                         isLatest
                           ? "bg-[#c81e32] shadow-[0_6px_16px_rgba(200,30,50,0.28)]"
                           : "bg-[#1e3a8a]/75 dark:bg-[#60a5fa]/70"
@@ -1073,7 +1073,7 @@ export function DesktopProjectSectionRenderer({
                 );
               })}
             </div>
-            <div className="p-3 rounded-[6px] bg-white dark:bg-white/[0.04] border border-[var(--border-subtle)] text-[12.5px] text-[var(--text-secondary)] leading-relaxed flex items-start gap-2.5">
+            <div className="p-3 rounded-[8px] bg-white dark:bg-white/[0.04] border border-[var(--border-subtle)] text-[12.5px] text-[var(--text-secondary)] leading-relaxed flex items-start gap-2.5">
               <SectionGlyph name="spark" size={14} className="text-[#c81e32] shrink-0 mt-0.5" />
               <span>{ins.verdict}</span>
             </div>
@@ -1165,7 +1165,7 @@ export function DesktopProjectSectionRenderer({
                   key={field.id}
                   className="p-3.5 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] flex items-start gap-2.5"
                 >
-                  <span className="w-8 h-8 rounded-[6px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] text-[#c81e32] dark:text-[#ff7a85] grid place-items-center shrink-0">
+                  <span className="w-8 h-8 rounded-[4px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] text-[#c81e32] dark:text-[#ff7a85] grid place-items-center shrink-0">
                     <SectionGlyph name="spark" size={14} />
                   </span>
                   <div className="min-w-0">

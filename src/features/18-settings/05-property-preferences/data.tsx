@@ -282,7 +282,7 @@ function SegmentsMultiDropdown({
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="w-full h-10 px-3.5 rounded-[10px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent hover:border-[var(--border-strong)] flex items-center justify-between gap-2 text-[13px] font-medium text-[var(--text-primary)] cursor-pointer transition"
+        className="w-full h-10 px-3.5 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent hover:border-[var(--border-strong)] flex items-center justify-between gap-2 text-[13px] font-medium text-[var(--text-primary)] cursor-pointer transition"
       >
         <span className="truncate">{triggerText}</span>
         <Icon
@@ -301,7 +301,7 @@ function SegmentsMultiDropdown({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 4, scale: 0.98 }}
             transition={{ duration: 0.15, ease: RV_EASE }}
-            className="absolute left-0 right-0 top-[calc(100%+6px)] z-30 rounded-[12px] bg-white dark:bg-[#141724] border border-[var(--border-strong)] shadow-[var(--shadow-lg)] p-1.5 space-y-1"
+            className="absolute left-0 right-0 top-[calc(100%+6px)] z-30 rounded-[8px] bg-white dark:bg-[#141724] border border-[var(--border-strong)] shadow-[var(--shadow-lg)] p-1.5 space-y-1"
           >
             <div className="px-2.5 py-1.5 flex items-center justify-between gap-2 border-b border-[var(--border-subtle)]">
               <span className="text-[10.5px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
@@ -332,7 +332,7 @@ function SegmentsMultiDropdown({
                   key={seg.id}
                   type="button"
                   onClick={() => onToggle(seg.id)}
-                  className={`w-full px-3 py-2 rounded-[8px] flex items-center justify-between gap-2 text-[12.5px] cursor-pointer transition ${
+                  className={`w-full px-3 py-2 rounded-[4px] flex items-center justify-between gap-2 text-[12.5px] cursor-pointer transition ${
                     active
                       ? "bg-[#c81e32]/[0.08] text-[#c81e32] font-bold"
                       : "text-[var(--text-primary)] hover:bg-[#f4f6f9] dark:hover:bg-white/[0.06] font-medium"
@@ -393,7 +393,7 @@ function ShortOptionDropdown({
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="w-full h-10 px-3.5 rounded-[10px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent hover:border-[var(--border-strong)] flex items-center justify-between gap-2 text-[13px] font-medium text-[var(--text-primary)] cursor-pointer transition"
+        className="w-full h-10 px-3.5 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent hover:border-[var(--border-strong)] flex items-center justify-between gap-2 text-[13px] font-medium text-[var(--text-primary)] cursor-pointer transition"
       >
         <span className="truncate font-bold">{selected.short}</span>
         <Icon
@@ -412,7 +412,7 @@ function ShortOptionDropdown({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 4, scale: 0.98 }}
             transition={{ duration: 0.15, ease: RV_EASE }}
-            className="absolute left-0 right-0 top-[calc(100%+6px)] z-30 rounded-[12px] bg-white dark:bg-[#141724] border border-[var(--border-strong)] shadow-[var(--shadow-lg)] p-1.5 space-y-0.5"
+            className="absolute left-0 right-0 top-[calc(100%+6px)] z-30 rounded-[8px] bg-white dark:bg-[#141724] border border-[var(--border-strong)] shadow-[var(--shadow-lg)] p-1.5 space-y-0.5"
           >
             {options.map((opt) => {
               const active = opt.id === value;
@@ -424,7 +424,7 @@ function ShortOptionDropdown({
                     onChange(opt);
                     setOpen(false);
                   }}
-                  className={`w-full px-3 py-2 rounded-[8px] flex items-center justify-between gap-2 text-[12.5px] cursor-pointer transition ${
+                  className={`w-full px-3 py-2 rounded-[4px] flex items-center justify-between gap-2 text-[12.5px] cursor-pointer transition ${
                     active
                       ? "bg-[#c81e32]/[0.08] text-[#c81e32] font-bold"
                       : "text-[var(--text-primary)] hover:bg-[#f4f6f9] dark:hover:bg-white/[0.06] font-medium"
@@ -531,7 +531,7 @@ export function PropertyPreferencesView({
         onClick={(e) =>
           s.selectTheme(s.theme === "light" ? "dark" : "light", getClickBlastOrigin(e))
         }
-        className="w-full rounded-[12px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] p-4 flex items-center justify-between gap-3 text-left cursor-pointer transition"
+        className="w-full rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] p-4 flex items-center justify-between gap-3 text-left cursor-pointer transition"
       >
         <div className="min-w-0">
           <strong className="block text-[13.5px] font-bold text-[var(--text-primary)]">
@@ -572,7 +572,7 @@ export function PropertyPreferencesView({
         </span>
       </button>
 
-      <div className="rounded-[12px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] p-4 space-y-3.5">
+      <div className="rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] p-4 space-y-3.5">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <span className="w-9 h-9 rounded-full bg-[#c81e32]/10 text-[#c81e32] dark:text-[#ff7a85] grid place-items-center shrink-0">
@@ -647,7 +647,7 @@ export function PropertyPreferencesView({
                   type="button"
                   whileTap={{ scale: 0.95 }}
                   onClick={() => s.selectRadius(radius)}
-                  className={`h-7.5 rounded-[8px] text-[11.5px] font-bold tabular cursor-pointer transition ${
+                  className={`h-7.5 rounded-[4px] text-[11.5px] font-bold tabular cursor-pointer transition ${
                     active
                       ? "bg-[#111116] dark:bg-white text-white dark:text-[#111116]"
                       : "bg-white dark:bg-white/[0.06] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -710,7 +710,7 @@ export function PropertyPreferencesView({
         </div>
       </div>
 
-      <div className="divide-y divide-[var(--border-subtle)] rounded-[12px] border border-[var(--border-subtle)] bg-white/85 dark:bg-white/[0.03] backdrop-blur-md overflow-hidden">
+      <div className="divide-y divide-[var(--border-subtle)] rounded-[8px] border border-[var(--border-subtle)] bg-white/85 dark:bg-white/[0.03] backdrop-blur-md overflow-hidden">
         {mediaToggles.map((item) => (
           <button
             key={item.label}

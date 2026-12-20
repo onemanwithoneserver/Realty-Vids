@@ -81,7 +81,7 @@ export function MobileImageCropModal(props: ImageCropModalProps) {
             exit={{ opacity: 0, y: 24 }}
             transition={{ duration: 0.2, ease: RV_EASE }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-h-[92vh] flex flex-col bg-white dark:bg-[#141724] rounded-t-[18px] border-t border-[var(--border-subtle)] shadow-2xl overflow-hidden"
+            className="w-full max-h-[92vh] flex flex-col bg-white dark:bg-[#141724] rounded-t-[8px] border-t border-[var(--border-subtle)] shadow-2xl overflow-hidden"
           >
             <div className="px-4 py-3.5 border-b border-[var(--border-subtle)] flex items-center justify-between gap-2 shrink-0">
               <h2 className="font-bold text-[16px] text-[var(--text-primary)]">
@@ -102,9 +102,9 @@ export function MobileImageCropModal(props: ImageCropModalProps) {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="w-full min-h-[190px] rounded-[14px] border-2 border-dashed border-[var(--border-strong)] bg-[#f8fafc] dark:bg-white/[0.03] flex flex-col items-center justify-center gap-2.5 p-5 text-center"
+                  className="w-full min-h-[190px] rounded-[8px] border-2 border-dashed border-[var(--border-strong)] bg-[#f8fafc] dark:bg-white/[0.03] flex flex-col items-center justify-center gap-2.5 p-5 text-center"
                 >
-                  <span className="w-11 h-11 rounded-[12px] bg-[#7c3aed] text-white grid place-items-center shadow-[0_6px_16px_rgba(124,58,237,0.28)]">
+                  <span className="w-11 h-11 rounded-[8px] bg-[#7c3aed] text-white grid place-items-center shadow-[0_6px_16px_rgba(124,58,237,0.28)]">
                     <MobileUploadCloudSvg size={20} />
                   </span>
                   <div className="space-y-0.5">
@@ -120,7 +120,7 @@ export function MobileImageCropModal(props: ImageCropModalProps) {
             ) : (
               <>
                 <div className="p-4 space-y-3.5 overflow-y-auto no-scrollbar">
-                  <div className="relative p-3.5 rounded-[12px] bg-[#0f131d] min-h-[170px] flex items-center justify-center">
+                  <div className="relative p-3.5 rounded-[8px] bg-[#0f131d] min-h-[170px] flex items-center justify-center">
                     <div
                       ref={crop.frameRef}
                       onPointerDown={crop.handlePointerDown}
@@ -169,7 +169,7 @@ export function MobileImageCropModal(props: ImageCropModalProps) {
                     </span>
                   </div>
 
-                  <div className="rounded-[12px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)] p-3.5 space-y-3">
+                  <div className="rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)] p-3.5 space-y-3">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[12px] font-bold text-[var(--text-primary)]">
                         Adjustments

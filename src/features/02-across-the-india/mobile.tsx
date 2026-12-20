@@ -368,7 +368,7 @@ export function MobileDiscover({
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute inset-0 bg-black/45" />
-                <span className="absolute top-0 left-0 px-2.5 py-1 rounded-br-[8px] bg-black/60 backdrop-blur-md border-b border-r border-white/15 text-[10px] font-bold text-white">
+                <span className="absolute top-0 left-0 px-2.5 py-1 rounded-br-[4px] bg-black/60 backdrop-blur-md border-b border-r border-white/15 text-[10px] font-bold text-white">
                   {item.statusTag}
                 </span>
                 <button

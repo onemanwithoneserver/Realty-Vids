@@ -91,7 +91,7 @@ export function MobileSettingsEditProfile({ onFeedback }: SettingsEditProfilePro
               <button
                 type="button"
                 onClick={() => state.setPhotoSourceOpen(true)}
-                className="p-3 rounded-[12px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] flex items-center gap-3 text-left"
+                className="p-3 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] flex items-center gap-3 text-left"
               >
                 <span className="w-10 h-10 rounded-full bg-[#c81e32] text-white font-bold text-[13px] grid place-items-center overflow-hidden shrink-0">
                   {state.avatarImage ? (
@@ -118,7 +118,7 @@ export function MobileSettingsEditProfile({ onFeedback }: SettingsEditProfilePro
               <button
                 type="button"
                 onClick={() => state.openCropperWithSrc("cover", state.coverImage)}
-                className="p-3 rounded-[12px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] flex items-center gap-3 text-left"
+                className="p-3 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] flex items-center gap-3 text-left"
               >
                 <span className="w-12 h-9 rounded-[8px] bg-[#141926] overflow-hidden shrink-0 border border-[var(--border-subtle)]">
                   {state.coverImage && (
@@ -149,7 +149,7 @@ export function MobileSettingsEditProfile({ onFeedback }: SettingsEditProfilePro
                 value={state.name}
                 onChange={(e) => state.setName(e.target.value)}
                 placeholder="Full name"
-                className="w-full h-10 px-3 rounded-[10px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[13px] font-medium text-[var(--text-primary)] focus:outline-none transition"
+                className="w-full h-10 px-3 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[13px] font-medium text-[var(--text-primary)] focus:outline-none transition"
               />
             </label>
 
@@ -161,7 +161,7 @@ export function MobileSettingsEditProfile({ onFeedback }: SettingsEditProfilePro
                 value={state.handle}
                 onChange={(e) => state.setHandle(e.target.value)}
                 placeholder="@username"
-                className="w-full h-10 px-3 rounded-[10px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[13px] font-medium text-[var(--text-primary)] focus:outline-none transition"
+                className="w-full h-10 px-3 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[13px] font-medium text-[var(--text-primary)] focus:outline-none transition"
               />
             </label>
 
@@ -179,7 +179,7 @@ export function MobileSettingsEditProfile({ onFeedback }: SettingsEditProfilePro
                   value={state.location}
                   onChange={(e) => state.setLocation(e.target.value)}
                   placeholder="e.g. Worli, Mumbai · India"
-                  className="w-full h-10 pl-8 pr-8 rounded-[10px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[13px] font-medium text-[var(--text-primary)] focus:outline-none transition"
+                  className="w-full h-10 pl-8 pr-8 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[13px] font-medium text-[var(--text-primary)] focus:outline-none transition"
                 />
                 {state.location.trim().length > 0 && (
                   <button
@@ -209,7 +209,7 @@ export function MobileSettingsEditProfile({ onFeedback }: SettingsEditProfilePro
                 value={state.bio}
                 onChange={(e) => state.setBio(e.target.value)}
                 placeholder="Describe the markets, property types, or architectural focus you follow."
-                className="w-full min-h-[100px] p-3 rounded-[10px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[12.5px] font-medium text-[var(--text-primary)] leading-relaxed focus:outline-none resize-none transition"
+                className="w-full min-h-[100px] p-3 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[12.5px] font-medium text-[var(--text-primary)] leading-relaxed focus:outline-none resize-none transition"
               />
             </label>
 
@@ -231,7 +231,7 @@ export function MobileSettingsEditProfile({ onFeedback }: SettingsEditProfilePro
             transition={{ duration: 0.16, ease: RV_EASE }}
             className="space-y-4"
           >
-            <div className="rounded-[14px] border border-[var(--border-subtle)] bg-white dark:bg-[#141724] overflow-hidden shadow-[0_4px_18px_rgba(15,23,42,0.06)]">
+            <div className="rounded-[8px] border border-[var(--border-subtle)] bg-white dark:bg-[#141724] overflow-hidden shadow-[0_4px_18px_rgba(15,23,42,0.06)]">
               <div className="relative aspect-[4/1] w-full bg-[#141926] overflow-hidden">
                 {state.coverImage && (
                   <img
