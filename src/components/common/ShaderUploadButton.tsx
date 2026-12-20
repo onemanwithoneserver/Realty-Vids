@@ -40,7 +40,7 @@ float fbm(vec2 p) {
   mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
   for (int i = 0; i < 4; i++) {
     v += a * noise(p);
-    p = rot * p * 2.02 + vec2(0.13 * uTime, -0.09 * uTime);
+    p = rot * p * 2.02 + vec2(0.16 * uTime, -0.11 * uTime);
     a *= 0.5;
   }
   return v;
@@ -51,43 +51,45 @@ void main() {
   float aspect = uResolution.x / max(1.0, uResolution.y);
   vec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);
 
-  float speed = 0.5 + uHover * 0.4 + uProgress * 0.85;
+  float speed = 0.42 + uHover * 0.72 + uProgress * 0.9;
   float t = uTime * speed;
 
-  vec2 q = vec2(fbm(p * 2.1 + vec2(t * 0.2, -t * 0.14)), fbm(p * 2.1 + vec2(1.7, 9.2)));
-  float f = fbm(p * 2.4 + 1.35 * q + vec2(t * 0.14, t * 0.1));
+  vec2 q = vec2(fbm(p * 2.2 + vec2(t * 0.22, -t * 0.16)), fbm(p * 2.2 + vec2(1.7, 9.2)));
+  float f = fbm(p * 2.5 + 1.45 * q + vec2(t * 0.18, t * 0.12));
 
-  // Soft pointer aura
+  float causticWave = sin((p.x * 4.5 + p.y * 2.2) - t * 2.1 + f * 3.8) * 0.5 + 0.5;
+  causticWave = pow(causticWave, 3.0) * (0.14 + 0.52 * uHover);
+
   vec2 ptr = vec2((uPointer.x - 0.5) * aspect, uPointer.y - 0.5);
   float dPtr = length(p - ptr);
-  float pointerGlow = exp(-dPtr * 3.0) * (0.28 + 0.36 * uHover);
+  float pointerLens = exp(-dPtr * 3.6) * (0.22 + 0.55 * uHover);
 
-  // Warm crimson palette with minimal dark shadow so hover stays vibrant red
-  vec3 deepCrimson = vec3(0.45, 0.045, 0.105);
-  vec3 midRuby = vec3(0.67, 0.08, 0.165);
+  vec3 deepCrimson = vec3(0.54, 0.06, 0.13);
   vec3 brandCrimson = vec3(0.784, 0.118, 0.196);
-  vec3 luminousRed = vec3(0.95, 0.21, 0.30);
+  vec3 rubyGlow = vec3(0.95, 0.24, 0.34);
+  vec3 pearlGlass = vec3(1.0, 0.86, 0.89);
 
-  float baseBoost = mix(0.18, 0.34, uHover);
-  float energy = clamp(f * 0.95 + pointerGlow + uProgress * 0.22 + baseBoost, 0.0, 1.2);
-  vec3 col = mix(deepCrimson, midRuby, smoothstep(0.05, 0.45, energy));
-  col = mix(col, brandCrimson, smoothstep(0.35, 0.78, energy));
-  col = mix(col, luminousRed, smoothstep(0.72, 1.15, energy) * (0.5 + 0.4 * uHover));
+  float energy = clamp(f * 0.88 + pointerLens * 0.55 + uProgress * 0.25 + mix(0.22, 0.44, uHover), 0.0, 1.3);
+  vec3 col = mix(deepCrimson, brandCrimson, smoothstep(0.08, 0.48, energy));
+  col = mix(col, rubyGlow, smoothstep(0.45, 0.88, energy));
+  col = mix(col, pearlGlass, clamp(causticWave * 0.65 + pointerLens * 0.42, 0.0, 0.72));
 
-  // Crisp top specular shimmer & subtle grain
-  float rim = pow(1.0 - abs(uv.y - 0.10), 6.0) * 0.15;
-  float grain = (hash(uv * uResolution + fract(uTime)) - 0.5) * 0.025;
-  col += rim + grain;
+  float topMeniscus = pow(max(0.0, 1.0 - abs(uv.y - 0.88) * 6.5), 2.5) * (0.22 + 0.38 * uHover);
+  float bottomRefraction = pow(max(0.0, 1.0 - abs(uv.y - 0.14) * 5.2), 2.5) * (0.10 + 0.24 * uHover);
+  col += vec3(1.0, 0.94, 0.96) * (topMeniscus + bottomRefraction);
 
-  gl_FragColor = vec4(col, 1.0);
+  float alpha = mix(0.86, 0.64, clamp(uHover * 0.75 + causticWave * 0.35 + pointerLens * 0.2, 0.0, 1.0));
+  gl_FragColor = vec4(col, alpha);
 }
 `;
 
 export function CloudUploadGlyph({
   size = 18,
+  animated = false,
   className = "",
 }: {
   size?: number;
+  animated?: boolean;
   className?: string;
 }) {
   return (
@@ -96,7 +98,7 @@ export function CloudUploadGlyph({
       height={size}
       viewBox="0 0 24 24"
       fill="none"
-      className={`shrink-0 ${className}`}
+      className={`shrink-0 overflow-visible ${className}`}
       aria-hidden="true"
     >
       <path
@@ -106,12 +108,18 @@ export function CloudUploadGlyph({
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <path
+      <m.path
         d="M12 16V10M12 10L9.25 12.75M12 10L14.75 12.75"
         stroke="currentColor"
         strokeWidth="1.8"
         strokeLinecap="round"
         strokeLinejoin="round"
+        animate={animated ? { y: [0, -2.5, 0] } : { y: 0 }}
+        transition={
+          animated
+            ? { duration: 1.05, repeat: Infinity, ease: "easeInOut" }
+            : { duration: 0.2 }
+        }
       />
     </svg>
   );
@@ -262,7 +270,7 @@ export function ShaderUploadButton({
     if (reduceMotion) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const gl = canvas.getContext("webgl", { alpha: false, antialias: false });
+    const gl = canvas.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: false });
     if (!gl) return;
 
     const vs = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER);
@@ -277,6 +285,8 @@ export function ShaderUploadButton({
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
 
     gl.useProgram(program);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
     const buf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -316,9 +326,11 @@ export function ShaderUploadButton({
 
     const render = (now: number) => {
       resize();
-      smoothHover += (stateRef.current.hover - smoothHover) * 0.08;
+      smoothHover += (stateRef.current.hover - smoothHover) * 0.1;
       smoothProg += (stateRef.current.progress - smoothProg) * 0.12;
 
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform1f(uTime, (now - start) / 1000);
       gl.uniform1f(uHover, smoothHover);
       gl.uniform1f(uProgress, smoothProg);
@@ -350,19 +362,29 @@ export function ShaderUploadButton({
       ? "h-12 px-7 text-[13.5px] gap-2.5"
       : "h-10 px-5 text-[12.5px] gap-2";
 
-  const sharedClasses = `group/shader relative isolate inline-flex items-center justify-center rounded-full font-bold tracking-[-0.01em] text-white select-none transition-transform duration-200 ${sizeClass} ${
+  const sharedClasses = `group/shader relative isolate inline-flex items-center justify-center rounded-full font-bold tracking-[-0.01em] text-white select-none backdrop-blur-2xl backdrop-saturate-200 transition-all duration-300 ${sizeClass} ${
     fullWidth ? "w-full" : ""
   } ${
     disabled
       ? "opacity-55 cursor-not-allowed"
-      : "cursor-pointer active:scale-[0.985]"
-  } shadow-[0_12px_34px_rgba(200,30,50,0.34),inset_0_1px_0_rgba(255,255,255,0.28)] ${className}`;
+      : "cursor-pointer hover:scale-[1.035] active:scale-[0.97]"
+  } ${
+    hovered
+      ? "shadow-[0_18px_40px_rgba(200,30,50,0.38),0_0_0_5px_rgba(200,30,50,0.14),inset_0_1.5px_1px_rgba(255,255,255,0.72),inset_0_-1.5px_2px_rgba(255,190,200,0.35)]"
+      : "shadow-[0_12px_30px_rgba(200,30,50,0.3),inset_0_1.5px_1px_rgba(255,255,255,0.48),inset_0_-1px_2px_rgba(120,10,25,0.28)]"
+  } ${className}`;
 
-  const leadingIcon = icon ?? <CloudUploadGlyph size={size === "lg" ? 18 : 16} />;
+  const leadingIcon = icon ?? (
+    <CloudUploadGlyph size={size === "lg" ? 18 : 16} animated={hovered && !reduceMotion} />
+  );
 
   const inner = (
     <>
-      <span className="pointer-events-none absolute inset-0 rounded-full overflow-hidden bg-[#c81e32]">
+      <span
+        className={`pointer-events-none absolute inset-0 rounded-full overflow-hidden transition-colors duration-300 ${
+          hovered ? "bg-[#c81e32]/58" : "bg-[#c81e32]/84"
+        }`}
+      >
         {!reduceMotion && (
           <canvas
             ref={canvasRef}
@@ -370,7 +392,37 @@ export function ShaderUploadButton({
             className="w-full h-full block"
           />
         )}
-        <span className="absolute inset-0 rounded-full ring-1 ring-inset ring-white/25 group-hover/shader:ring-white/45 transition" />
+
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-x-3 top-[1.5px] h-[44%] rounded-full bg-white/25 blur-[2px] transition-opacity duration-300 ${
+            hovered ? "opacity-90" : "opacity-50"
+          }`}
+        />
+
+        {!reduceMotion && (
+          <m.span
+            aria-hidden="true"
+            initial={false}
+            animate={
+              hovered
+                ? { x: ["-135%", "225%"], opacity: [0, 0.85, 0] }
+                : { x: "-135%", opacity: 0 }
+            }
+            transition={
+              hovered
+                ? { duration: 1.15, ease: [0.22, 1, 0.36, 1], repeat: Infinity, repeatDelay: 0.45 }
+                : { duration: 0.2 }
+            }
+            className="pointer-events-none absolute inset-y-0 left-0 w-1/2 -skew-x-20 bg-white/35 blur-[6px]"
+          />
+        )}
+
+        <span
+          className={`absolute inset-0 rounded-full ring-1 ring-inset transition-all duration-300 ${
+            hovered ? "ring-white/75" : "ring-white/32 group-hover/shader:ring-white/60"
+          }`}
+        />
       </span>
 
       <PerimeterRedProgress
@@ -380,10 +432,10 @@ export function ShaderUploadButton({
         strokeWidth={2.75}
       />
 
-      <span className="relative z-10 inline-flex items-center justify-center gap-2 drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]">
+      <span className="relative z-10 inline-flex items-center justify-center gap-2 drop-shadow-[0_1px_2px_rgba(0,0,0,0.38)]">
         {loading ? (
           <>
-            <CloudUploadGlyph size={size === "lg" ? 17 : 15} className="animate-pulse" />
+            <CloudUploadGlyph size={size === "lg" ? 17 : 15} animated={!reduceMotion} />
             <span className="tabular">
               {loadingLabel} · {Math.round(progress)}%
             </span>
