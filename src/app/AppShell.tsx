@@ -581,18 +581,6 @@ export default function AppShell({ theme, viewMode }: { theme: AppTheme; viewMod
                   pseudoElement: "::view-transition-group(theme-blast-ring)",
                 },
               );
-              document.documentElement.animate(
-                {
-                  scale: ["0.18", "1.45"],
-                  rotate: ["0deg", "22deg"],
-                  opacity: [1, 0.88, 0],
-                },
-                {
-                  duration: 600,
-                  easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-                  pseudoElement: "::view-transition-group(theme-blast-shards)",
-                },
-              );
             })
             .catch(() => {});
           blastTimerRef.current = window.setTimeout(() => {

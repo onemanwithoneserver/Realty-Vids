@@ -2076,16 +2076,13 @@ button[disabled]:hover .rv-arrow-switch .rv-arrow-hover {
   z-index: 2;
 }
 
-::view-transition-group(theme-blast-ring),
-::view-transition-group(theme-blast-shards) {
+::view-transition-group(theme-blast-ring) {
   z-index: 10;
   pointer-events: none;
 }
 
 ::view-transition-old(theme-blast-ring),
-::view-transition-new(theme-blast-ring),
-::view-transition-old(theme-blast-shards),
-::view-transition-new(theme-blast-shards) {
+::view-transition-new(theme-blast-ring) {
   animation: none;
   height: 100%;
   width: 100%;

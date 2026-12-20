@@ -533,34 +533,42 @@ export function PropertyPreferencesView({
         }
         className="w-full rounded-[12px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] p-4 flex items-center justify-between gap-3 text-left cursor-pointer transition"
       >
-        <div className="flex items-center gap-3 min-w-0">
-          <span className="w-9 h-9 rounded-full bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] text-[var(--accent)] grid place-items-center shrink-0">
-            <Icon name={s.theme === "dark" ? "dark" : "light"} size={16} />
+        <div className="min-w-0">
+          <strong className="block text-[13.5px] font-bold text-[var(--text-primary)]">
+            Appearance Theme
+          </strong>
+          <span className="block text-[11.5px] text-[var(--text-secondary)]">
+            {s.theme === "dark" ? "Dark mode" : "Light mode"}
           </span>
-          <div className="min-w-0">
-            <strong className="block text-[13.5px] font-bold text-[var(--text-primary)]">
-              Appearance Theme
-            </strong>
-            <span className="block text-[11.5px] text-[var(--text-secondary)]">
-              {s.theme === "dark" ? "Dark mode active" : "Light mode active"}
-            </span>
-          </div>
         </div>
 
         <span
-          className={`w-12 h-7 rounded-full p-0.5 transition-colors duration-200 shrink-0 flex items-center ${
+          className={`relative w-[58px] h-8 rounded-full p-1 transition-colors duration-200 shrink-0 flex items-center justify-between ${
             s.theme === "dark"
-              ? "bg-[#c81e32] justify-end"
-              : "bg-[#cbd5e1] dark:bg-white/20 justify-start"
+              ? "bg-[#c81e32]"
+              : "bg-[#cbd5e1] dark:bg-white/20"
           }`}
         >
           <m.span
-            layout
+            aria-hidden="true"
+            animate={{ x: s.theme === "dark" ? 26 : 0 }}
             transition={RV_SPRING}
-            className="w-6 h-6 rounded-full bg-white text-[#111116] shadow-xs grid place-items-center"
+            className="absolute left-1 top-1 w-6 h-6 rounded-full bg-white shadow-xs pointer-events-none"
+          />
+          <span
+            className={`relative z-10 w-6 h-6 grid place-items-center transition-colors ${
+              s.theme === "light" ? "text-[#d97706]" : "text-white/75"
+            }`}
           >
-            <Icon name={s.theme === "dark" ? "dark" : "light"} size={13} />
-          </m.span>
+            <Icon name="light" size={14} />
+          </span>
+          <span
+            className={`relative z-10 w-6 h-6 grid place-items-center transition-colors ${
+              s.theme === "dark" ? "text-[#c81e32]" : "text-[#475569]"
+            }`}
+          >
+            <Icon name="dark" size={14} />
+          </span>
         </span>
       </button>
 
