@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import type { Tab3DIconId } from "../../components/common";
 
 export const page = { path: "/settings", label: "Settings" } as const;
 
@@ -85,22 +86,41 @@ export const SETTINGS_GROUPS: readonly SettingsMenuGroup[] = [
     items: [
       {
         id: "rera-verification",
-        label: "RERA & Verification Tools",
-        subtitle: "Verified badge, RERA ID & walkthrough insights",
+        label: "RERA & Verification",
+        subtitle: "Account type, RERA credential & badge",
         keywords: "rera verification badge advisor developer studio analytics",
         icon: "verified",
       },
       {
         id: "project-configuration",
         label: "Project Configuration",
-        subtitle: "Sections, custom fields, templates, cards, SEO & CRM",
+        subtitle: "Add, edit & organize real estate projects",
         keywords:
-          "project configuration sections custom fields templates layouts flats villas plots commercial warehouse seo crm leads drag drop",
+          "project configuration flats villas plots commercial warehouse add edit",
         icon: "layers",
       },
     ],
   },
 ] as const;
+
+export function getSetting3DIcon(icon: SettingsMenuItem["icon"]): Tab3DIconId {
+  switch (icon) {
+    case "user":
+      return "settingsProfile";
+    case "bell":
+      return "settingsNotifications";
+    case "lock":
+      return "settingsPrivacy";
+    case "mail":
+      return "settingsMessages";
+    case "sliders":
+      return "settingsPreferences";
+    case "verified":
+      return "settingsVerification";
+    case "layers":
+      return "settingsProjectConfig";
+  }
+}
 
 export const ALL_SETTINGS_ITEMS: readonly SettingsMenuItem[] = SETTINGS_GROUPS.flatMap(
   (group) => group.items,

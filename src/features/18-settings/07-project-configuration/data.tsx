@@ -1,646 +1,3382 @@
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
+import { createPortal } from "react-dom";
+import { AnimatePresence, m } from "framer-motion";
 import {
-  DEFAULT_SECTION_TABS_BY_PROPERTY_TYPE,
-  getDefaultTabsForPropertyType,
-  getSectionTabForPropertyType,
-  getTabsForPropertyType,
-  reorderOrderedItems,
-  useProjectConfig,
-  type CustomFieldType,
-  type PropertyTemplateConfig,
-  type PropertyTypeConfig,
-  type SectionLayoutMode,
-  type ViewerRole,
+  Icon,
+  Modern3DTabIcon,
+  RV_EASE,
+  type Tab3DIconId,
+} from "../../../components/common";
+import { getTab3DIcon } from "../../12-project-detail/sections/data";
+import { AVATARS, IMAGES, VIDEOS } from "../../../lib/assets";
+import {
+  useProjectsCatalog,
+  type ProjectConnectivityItem,
+  type ProjectDocumentItem,
+  type ProjectFloorPlan,
+  type ProjectGalleryMedia,
+  type ProjectLegalApproval,
+  type ProjectPaymentMilestone,
+  type ProjectPricingTier,
+  type ProjectWalkthroughVideo,
+  type RealEstateProject,
+} from "../../../lib/project-catalog";
+import {
+  DEFAULT_TABS_BY_PROPERTY_TYPE,
+  setSelectedProjectId,
+  type ProjectTabConfig,
 } from "../../../lib/project-config-store";
-
-export type ConfigStudioTabId =
-  | "sections"
-  | "fields"
-  | "templates"
-  | "display"
-  | "agent-media"
-  | "seo-crm";
-
-export const CONFIG_STUDIO_TABS: readonly { id: ConfigStudioTabId; label: string }[] = [
-  { id: "sections", label: "Sections & Order" },
-  { id: "fields", label: "Custom Fields" },
-  { id: "templates", label: "Templates & Types" },
-  { id: "display", label: "Cards & Tabs" },
-  { id: "agent-media", label: "Agent & Media" },
-  { id: "seo-crm", label: "SEO, Leads & CRM" },
-];
-
-export const SECTION_LAYOUT_OPTIONS: readonly { id: SectionLayoutMode; label: string }[] = [
-  { id: "split", label: "Split" },
-  { id: "grid", label: "Grid" },
-  { id: "cards", label: "Cards" },
-  { id: "table", label: "Table" },
-  { id: "compact", label: "Compact" },
-];
-
-export const CUSTOM_FIELD_TYPES: readonly { id: CustomFieldType; label: string }[] = [
-  { id: "text", label: "Text" },
-  { id: "number", label: "Number" },
-  { id: "currency", label: "Currency" },
-  { id: "badge", label: "Badge" },
-  { id: "select", label: "Select" },
-  { id: "boolean", label: "Yes / No" },
-  { id: "date", label: "Date" },
-  { id: "url", label: "URL" },
-];
 
 export interface SettingsProjectConfigurationProps {
   onFeedback: (msg: string) => void;
   onPreviewListing?: () => void;
   onPreviewProject?: () => void;
+  backHandlerRef?: MutableRefObject<(() => boolean) | null>;
+  headerAddRef?: MutableRefObject<(() => void) | null>;
+  onBrowseModeChange?: (isBrowse: boolean) => void;
 }
 
-export function useProjectConfigurationStudio(onFeedback: (msg: string) => void) {
-  const { config, updateConfig, reset } = useProjectConfig();
-  const [activeTab, setActiveTab] = useState<ConfigStudioTabId>("sections");
-  const [dragSectionIndex, setDragSectionIndex] = useState<number | null>(null);
-  const [dragFieldIndex, setDragFieldIndex] = useState<number | null>(null);
-  const [dragTabIndex, setDragTabIndex] = useState<number | null>(null);
-  const [expandedSectionId, setExpandedSectionId] = useState<string | null>(null);
-  const [selectedTabPropertyType, setSelectedTabPropertyType] = useState<string>("flats");
-  const [newCustomTabLabel, setNewCustomTabLabel] = useState("");
-  const [newCustomTabSectionId, setNewCustomTabSectionId] = useState("");
+export type ProjectConfigViewMode = "browse" | "pick-type" | "editor";
+export type ProjectSortOption =
+  | "default"
+  | "price-asc"
+  | "price-desc"
+  | "name-asc"
+  | "score-desc";
+export type ProjectCardsLayout = "grid" | "list";
+export type SpecBucketKey =
+  | "flatSpecs"
+  | "villaDetails"
+  | "landPlotDetails"
+  | "commercialDetails";
 
-  const [newSectionLabel, setNewSectionLabel] = useState("");
-  const [newSectionSubtitle, setNewSectionSubtitle] = useState("");
-  const [newSectionTab, setNewSectionTab] = useState("overview");
-  const [newSectionLayout, setNewSectionLayout] = useState<SectionLayoutMode>("cards");
+export interface PropertyTypeBlueprint {
+  id: string;
+  label: string;
+  pluralLabel: string;
+  category: "Residential" | "Land" | "Commercial" | "Industrial";
+  accent: string;
+  icon3d: Tab3DIconId;
+  summary: string;
+  defaultImage: string;
+  defaultApprovalBadge: string;
+  specBucket: SpecBucketKey;
+  specSectionHint: string;
+  defaultSpecs: readonly { label: string; value: string }[];
+  defaultAmenities: readonly { category: string; items: readonly string[] }[];
+  defaultApprovals: readonly ProjectLegalApproval[];
+  tabs: readonly ProjectTabConfig[];
+}
 
-  const [newFieldLabel, setNewFieldLabel] = useState("");
-  const [newFieldType, setNewFieldType] = useState<CustomFieldType>("text");
-  const [newFieldSection, setNewFieldSection] = useState("overview");
-  const [newFieldDefault, setNewFieldDefault] = useState("");
-  const [newFieldInSummary, setNewFieldInSummary] = useState(false);
+function visibleTabsFor(typeId: string): ProjectTabConfig[] {
+  return (DEFAULT_TABS_BY_PROPERTY_TYPE[typeId] ?? [])
+    .filter((t) => t.visible)
+    .sort((a, b) => a.order - b.order);
+}
 
-  const [newTypeName, setNewTypeName] = useState("");
-  const [newTypeCategory, setNewTypeCategory] =
-    useState<PropertyTypeConfig["category"]>("Custom");
+export const PROPERTY_TYPE_BLUEPRINTS: readonly PropertyTypeBlueprint[] = [
+  {
+    id: "flats",
+    label: "Flat",
+    pluralLabel: "Flats",
+    category: "Residential",
+    accent: "#1e3a8a",
+    icon3d: "flats",
+    summary: "High-rise apartments, sky residences & gated residential towers",
+    defaultImage: IMAGES.tower,
+    defaultApprovalBadge: "MahaRERA Approved",
+    specBucket: "flatSpecs",
+    specSectionHint: "Carpet ratio, slab height, elevators, flooring, smart home & parking",
+    defaultSpecs: [
+      { label: "Carpet Efficiency", value: "74% RERA Net Usable Ratio" },
+      { label: "Floor-to-Floor Height", value: "11.6 ft Clear Slab Height" },
+      { label: "Elevators", value: "4 High-Speed Passenger + 2 Service" },
+      { label: "Flooring", value: "Imported Italian Marble in Living & Dining" },
+      { label: "Parking Ratio", value: "2 Covered Automated Bays per Unit" },
+      { label: "Vastu Orientation", value: "East / North-East Facing" },
+    ],
+    defaultAmenities: [
+      { category: "Clubhouse & Leisure", items: ["Infinity Pool", "Sky Lounge", "Private Cinema"] },
+      { category: "Fitness & Sports", items: ["Gymnasium", "Indoor Badminton", "Yoga Deck"] },
+      { category: "Security & Services", items: ["3-Tier Biometric Access", "EV Charging", "Concierge"] },
+    ],
+    defaultApprovals: [
+      {
+        authority: "State RERA",
+        code: "P51900054821",
+        status: "Approved",
+        validUntil: "Dec 2029",
+        note: "Registered residential tower with escrow account verification.",
+      },
+      {
+        authority: "IOD & Commencement Certificate",
+        code: "CC/2025/8841",
+        status: "Verified",
+        validUntil: "Active",
+        note: "Full structural commencement clearance obtained.",
+      },
+    ],
+    tabs: visibleTabsFor("flats"),
+  },
+  {
+    id: "villas",
+    label: "Villa",
+    pluralLabel: "Villas",
+    category: "Residential",
+    accent: "#0f766e",
+    icon3d: "villas",
+    summary: "Private luxury villas, coastal estates & gated villa communities",
+    defaultImage: IMAGES.pool,
+    defaultApprovalBadge: "RERA & NA Approved",
+    specBucket: "villaDetails",
+    specSectionHint: "Plot size, built-up elevation, private pool, garden setbacks & finishes",
+    defaultSpecs: [
+      { label: "Plot Footprint", value: "4,500 - 6,800 sq ft Freehold" },
+      { label: "Elevation", value: "G + 2 with Private Sky Terrace" },
+      { label: "Private Pool", value: "38 ft Heated Plunge & Deck" },
+      { label: "Landscape Setbacks", value: "4-Side Private Tropical Courtyard" },
+      { label: "Car Parking", value: "3 Covered Bays with EV Charger" },
+    ],
+    defaultAmenities: [
+      { category: "Club & Wellness", items: ["Estate Clubhouse", "Spa & Sauna", "Lap Pool"] },
+      { category: "Outdoors & Community", items: ["Walking Trails", "Tennis Court", "24x7 Gated Security"] },
+    ],
+    defaultApprovals: [
+      {
+        authority: "RERA & Town Planning",
+        code: "RERA/VL/2025/4109",
+        status: "Approved",
+        validUntil: "Dec 2028",
+        note: "Sanctioned gated villa layout with NA conversion.",
+      },
+    ],
+    tabs: visibleTabsFor("villas"),
+  },
+  {
+    id: "plots",
+    label: "Plot",
+    pluralLabel: "Plots",
+    category: "Land",
+    accent: "#047857",
+    icon3d: "openPlots",
+    summary: "HMDA / DTCP approved plotted developments & residential layouts",
+    defaultImage: IMAGES.aerial,
+    defaultApprovalBadge: "HMDA & RERA Approved",
+    specBucket: "landPlotDetails",
+    specSectionHint: "Plot dimensions, road widths, facing, demarcation & underground utilities",
+    defaultSpecs: [
+      { label: "Plot Sizes", value: "267 - 600 sq yds" },
+      { label: "Internal Roads", value: "60 ft Main Spine & 40 ft Blacktop Roads" },
+      { label: "Facing Options", value: "East, North & Corner Plots" },
+      { label: "Utilities", value: "Underground Power, Optical Fiber & Stormwater Drain" },
+      { label: "Title & Conversion", value: "100% Clear Freehold Residential NA" },
+    ],
+    defaultAmenities: [
+      { category: "Infrastructure", items: ["Grand Entrance Arch", "Overhead Water Tank", "Solar Street Lights"] },
+      { category: "Community Parks", items: ["Avenue Plantation", "Amphitheatre", "Jogging Track"] },
+    ],
+    defaultApprovals: [
+      {
+        authority: "HMDA / DTCP Final Layout",
+        code: "LP/004821/HMDA/2025",
+        status: "Approved",
+        validUntil: "Perpetual",
+        note: "Final layout sanction with mortgage release & LRS compliance.",
+      },
+    ],
+    tabs: visibleTabsFor("plots"),
+  },
+  {
+    id: "farm-lands",
+    label: "Farm Land",
+    pluralLabel: "Farm Lands",
+    category: "Land",
+    accent: "#15803d",
+    icon3d: "farmLands",
+    summary: "Managed orchards, weekend estates & clear-title agricultural parcels",
+    defaultImage: IMAGES.discover05,
+    defaultApprovalBadge: "7/12 Clear Title",
+    specBucket: "landPlotDetails",
+    specSectionHint: "Acreage, soil grade, irrigation source, plantation count & fencing",
+    defaultSpecs: [
+      { label: "Parcel Size", value: "0.5 - 2.0 Acres Managed Plots" },
+      { label: "Soil & Topography", value: "Red Loamy Fertile Gently Sloping Terrain" },
+      { label: "Water & Irrigation", value: "Dedicated Borewell + Drip Irrigation Network" },
+      { label: "Plantation", value: "120+ Organic Mango, Coconut & Timber Trees" },
+      { label: "Boundary & Access", value: "Solar Perimeter Fencing & 30 ft Approach Road" },
+    ],
+    defaultAmenities: [
+      { category: "Estate Living", items: ["Farmhouse Clubhouse", "Organic Cafe", "Caretaker Desk"] },
+      { category: "Nature & Leisure", items: ["Natural Pond", "Stargazing Lawn", "Cycling Trail"] },
+    ],
+    defaultApprovals: [
+      {
+        authority: "7/12 Revenue Extract & Title Search",
+        code: "REV/712/2025/192",
+        status: "Verified",
+        validUntil: "Perpetual",
+        note: "30-year non-encumbrance & demarcated survey boundaries verified.",
+      },
+    ],
+    tabs: visibleTabsFor("farm-lands"),
+  },
+  {
+    id: "commercial",
+    label: "Commercial",
+    pluralLabel: "Commercial Properties",
+    category: "Commercial",
+    accent: "#b45309",
+    icon3d: "commercial",
+    summary: "Mixed-use business hubs, assured-rental commercial towers & plazas",
+    defaultImage: IMAGES.city,
+    defaultApprovalBadge: "Commercial RERA & OC",
+    specBucket: "commercialDetails",
+    specSectionHint: "Floor plates, HVAC, power backup, parking ratio & lease covenants",
+    defaultSpecs: [
+      { label: "Typical Floor Plate", value: "28,000 sq ft Column-Free" },
+      { label: "Clear Ceiling Height", value: "13.5 ft Slab-to-Slab" },
+      { label: "Power & HVAC", value: "100% DG Backup & Centralized Chiller Plant" },
+      { label: "Parking Ratio", value: "1 Bay per 850 sq ft Leasable Area" },
+      { label: "Building Grade", value: "Grade-A IGBC Gold Pre-Certified" },
+    ],
+    defaultAmenities: [
+      { category: "Business Infrastructure", items: ["Executive Lobby", "Conference Suites", "Food Court"] },
+    ],
+    defaultApprovals: [
+      {
+        authority: "Commercial RERA & Fire NOC",
+        code: "COM/RERA/2025/9042",
+        status: "Approved",
+        validUntil: "Dec 2028",
+        note: "Commercial zoning, fire life safety & structural NOC verified.",
+      },
+    ],
+    tabs: visibleTabsFor("commercial"),
+  },
+  {
+    id: "independent-houses",
+    label: "Independent House",
+    pluralLabel: "Independent Houses",
+    category: "Residential",
+    accent: "#be123c",
+    icon3d: "independentHouses",
+    summary: "Freehold G+2 bungalows, triplex homes & custom residential houses",
+    defaultImage: IMAGES.discover03,
+    defaultApprovalBadge: "GHMC Building Permit",
+    specBucket: "villaDetails",
+    specSectionHint: "Plot area, floors, bedrooms, courtyard, borewell & private elevator",
+    defaultSpecs: [
+      { label: "Land Area", value: "350 sq yds Freehold Corner Plot" },
+      { label: "Built-Up Area", value: "4,850 sq ft (G + 2 Triplex)" },
+      { label: "Home Elevator", value: "6-Passenger Hydraulic Private Lift" },
+      { label: "Water & Backup", value: "Municipal + Borewell + 15 kVA Solar Hybrid" },
+      { label: "Parking", value: "3 Covered Stilt Car Bays" },
+    ],
+    defaultAmenities: [
+      { category: "Private Features", items: ["Home Theatre Room", "Terrace Pergola", "Smart CCTV Suite"] },
+    ],
+    defaultApprovals: [
+      {
+        authority: "Municipal Building Permit & OC",
+        code: "GHMC/BP/2025/6614",
+        status: "Approved",
+        validUntil: "Perpetual",
+        note: "Sanctioned G+2 residential plan with occupancy certificate.",
+      },
+    ],
+    tabs: visibleTabsFor("independent-houses"),
+  },
+  {
+    id: "office-spaces",
+    label: "Office Space",
+    pluralLabel: "Office Spaces",
+    category: "Commercial",
+    accent: "#1d4ed8",
+    icon3d: "officeSpaces",
+    summary: "Grade-A executive office suites, corporate towers & managed workspaces",
+    defaultImage: IMAGES.skyline,
+    defaultApprovalBadge: "OC & LEED Platinum",
+    specBucket: "commercialDetails",
+    specSectionHint: "Grade classification, floor plate, high-speed lifts, fiber & DG backup",
+    defaultSpecs: [
+      { label: "Office Grade", value: "Grade-A+ LEED Platinum Certified" },
+      { label: "Suite Sizes", value: "2,200 - 34,000 sq ft Warm Shell / Fitted" },
+      { label: "Elevators", value: "12 Destination-Controlled High-Speed Lifts" },
+      { label: "Connectivity", value: "Dual-Path 10 Gbps Fiber Redundancy" },
+      { label: "Power Backup", value: "100% N+1 DG Backup with UPS Support" },
+    ],
+    defaultAmenities: [
+      { category: "Business Amenities", items: ["Boardroom Lounge", "Townhall Auditorium", "Cafeteria & Terrace"] },
+    ],
+    defaultApprovals: [
+      {
+        authority: "Occupancy Certificate & Fire Safety",
+        code: "OC/BKC/2025/3301",
+        status: "Verified",
+        validUntil: "Active",
+        note: "Full OC received with MNC lease compliance.",
+      },
+    ],
+    tabs: visibleTabsFor("office-spaces"),
+  },
+  {
+    id: "retail-shops",
+    label: "Retail Shop",
+    pluralLabel: "Retail Shops",
+    category: "Commercial",
+    accent: "#7c3aed",
+    icon3d: "retailShops",
+    summary: "High-street corner showrooms, double-height retail & F&B spaces",
+    defaultImage: IMAGES.lounge,
+    defaultApprovalBadge: "Commercial OC & Trade NOC",
+    specBucket: "commercialDetails",
+    specSectionHint: "Frontage width, ceiling height, catchment footfall & F&B provisions",
+    defaultSpecs: [
+      { label: "Street Frontage", value: "36 ft Main Boulevard Glass Facade" },
+      { label: "Clear Height", value: "16 ft Double-Height Showroom Provision" },
+      { label: "Daily Footfall", value: "28,000+ High-Income Catchment" },
+      { label: "Power & Exhaust", value: "3-Phase Heavy Load + F&B Duct Ready" },
+      { label: "Visitor Parking", value: "Surface Valet + 2 Basement Levels" },
+    ],
+    defaultAmenities: [
+      { category: "High-Street Features", items: ["Signage Totem Zone", "24x7 Security", "Loading Bay"] },
+    ],
+    defaultApprovals: [
+      {
+        authority: "Commercial OC & Trade Clearance",
+        code: "OC/RET/2025/7120",
+        status: "Approved",
+        validUntil: "Active",
+        note: "High-street retail & F&B commercial usage approved.",
+      },
+    ],
+    tabs: visibleTabsFor("retail-shops"),
+  },
+  {
+    id: "warehouses",
+    label: "Warehouse",
+    pluralLabel: "Warehouses",
+    category: "Industrial",
+    accent: "#334155",
+    icon3d: "warehouses",
+    summary: "Grade-A logistics parks, cold-chain bays & highway industrial sheds",
+    defaultImage: IMAGES.discover09,
+    defaultApprovalBadge: "Industrial & Fire NOC",
+    specBucket: "commercialDetails",
+    specSectionHint: "Clear eave height, FM2 floor load, dock levelers & truck apron",
+    defaultSpecs: [
+      { label: "Clear Eave Height", value: "12 Meters Clear Stackable Height" },
+      { label: "Floor Load Capacity", value: "6 Tons / sq m Laser-Screeded FM2" },
+      { label: "Docking Bays", value: "1 Dock per 10,000 sq ft with Hydraulic Levelers" },
+      { label: "Truck Apron", value: "24m Reinforced Concrete Turning Yard" },
+      { label: "Fire Protection", value: "NFPA / FM Global K-25 ESFR Sprinklers" },
+    ],
+    defaultAmenities: [
+      { category: "Logistics Park Infra", items: ["Weighbridge", "Driver Rest Bay", "24x7 CCTV Perimeter"] },
+    ],
+    defaultApprovals: [
+      {
+        authority: "Industrial Zoning & Fire NOC",
+        code: "IND/NOC/2025/5518",
+        status: "Approved",
+        validUntil: "Dec 2030",
+        note: "CLU industrial conversion, fire safety & pollution consent cleared.",
+      },
+    ],
+    tabs: visibleTabsFor("warehouses"),
+  },
+];
 
-  const [newTemplateName, setNewTemplateName] = useState("");
-  const [newTemplateType, setNewTemplateType] = useState("flats");
+export const PROJECT_STATUS_OPTIONS = [
+  "New Launch",
+  "Under Construction",
+  "Ready to Move",
+  "Pre-Launch",
+  "Nearing Possession",
+  "Leased · Yield Ready",
+] as const;
 
-  const [newMapSource, setNewMapSource] = useState("");
-  const [newMapTarget, setNewMapTarget] = useState("");
+export const MEDIA_IMAGE_PRESETS: readonly { label: string; src: string }[] = [
+  { label: "Seafront Tower", src: IMAGES.tower },
+  { label: "Luxury Pool Villa", src: IMAGES.pool },
+  { label: "Aerial Plotted Layout", src: IMAGES.aerial },
+  { label: "City Business Hub", src: IMAGES.city },
+  { label: "Skyline Corporate", src: IMAGES.skyline },
+  { label: "Modern Interiors", src: IMAGES.interior },
+  { label: "Retail Lounge", src: IMAGES.lounge },
+  { label: "Green Estate", src: IMAGES.discover05 },
+  { label: "Industrial Logistics", src: IMAGES.discover09 },
+];
 
-  const orderedSections = [...config.sections].sort((a, b) => a.order - b.order);
-  const orderedFields = [...config.customFields].sort((a, b) => a.order - b.order);
-  const orderedTabs = [...config.tabs].sort((a, b) => a.order - b.order);
-  const selectedTypeTabs = getTabsForPropertyType(config, selectedTabPropertyType);
+export function getBlueprintByType(typeId: string): PropertyTypeBlueprint {
+  return (
+    PROPERTY_TYPE_BLUEPRINTS.find((b) => b.id === typeId) ??
+    PROPERTY_TYPE_BLUEPRINTS[0]
+  );
+}
 
-  const isSectionEnabledForType = (sectionId: string, typeId: string) => {
-    const sec = config.sections.find((item) => item.id === sectionId);
-    if (!sec || !sec.visible) return false;
-    return (
-      sec.propertyTypes.length === 0 ||
-      sec.propertyTypes.includes("all") ||
-      sec.propertyTypes.includes(typeId)
+export function createDraftProjectForType(typeId: string): RealEstateProject {
+  const bp = getBlueprintByType(typeId);
+  const uid = Date.now().toString(36);
+  const specRows = bp.defaultSpecs.map((item) => ({ ...item }));
+
+  return {
+    id: `proj-${typeId}-${uid}`,
+    slug: `${typeId}-project-${uid}`,
+    propertyType: bp.id,
+    propertyTypeLabel: bp.label,
+    title: "",
+    tagline: bp.summary,
+    builderName: "",
+    location: "",
+    city: "",
+    price: "",
+    pricePerSqFt: "",
+    area: "",
+    status: "New Launch",
+    possession: "Dec 2028",
+    primaryApprovalBadge: bp.defaultApprovalBadge,
+    reraNumber: "",
+    thumbnail: bp.defaultImage,
+    videoSrc: VIDEOS.feedBanner,
+    videoCount: 1,
+    videoDuration: "02:40",
+    highlights: ["Clear title & verified documentation", "Direct arterial road connectivity"],
+    agent: {
+      name: "Mira Shah",
+      role: "Senior Property Advisor",
+      agency: "Realty Vids Advisory Desk",
+      reraId: "A51900028910",
+      avatar: AVATARS.miraShah,
+      phone: "+91 98204 51200",
+      responseTime: "Replies in 5 mins",
+      rating: "4.9",
+      dealsClosed: "112",
+      verified: true,
+    },
+    overview: {
+      summary: "",
+      totalUnits: "",
+      landParcel: "",
+      density: "",
+      ownership: "Freehold",
+    },
+    pricingTiers:
+      typeId === "flats"
+        ? [
+            {
+              unitType: "3 BHK Residence",
+              carpetArea: "1,650 sq ft",
+              superArea: "2,280 sq ft",
+              priceRange: "₹4.20 - 4.65 Cr",
+              pricePerSqFt: "₹25,450 / sq ft",
+              availability: "Available",
+            },
+          ]
+        : [],
+    paymentPlan:
+      typeId === "flats"
+        ? [
+            { stage: "Booking Amount", percentage: "10%", note: "Allotment & RERA Agreement" },
+            { stage: "Plinth & Superstructure", percentage: "45%", note: "Slab-linked milestones" },
+            { stage: "Fit-outs & Finishing", percentage: "35%", note: "Facade & MEP works" },
+            { stage: "Possession & OC", percentage: "10%", note: "On Occupancy Certificate" },
+          ]
+        : [],
+    locationInfo: {
+      address: "",
+      microMarket: "",
+      pincode: "",
+      coordinates: "",
+      corridorTag: "",
+      mapImage: IMAGES.aerial,
+    },
+    landPlotDetails: bp.specBucket === "landPlotDetails" ? specRows : [],
+    flatSpecs: bp.specBucket === "flatSpecs" ? specRows : [],
+    villaDetails: bp.specBucket === "villaDetails" ? specRows : [],
+    commercialDetails: bp.specBucket === "commercialDetails" ? specRows : [],
+    amenities: bp.defaultAmenities.map((g) => ({
+      category: g.category,
+      items: [...g.items],
+    })),
+    builderProfile: {
+      name: "",
+      founded: "2010",
+      deliveredArea: "8.5M sq ft",
+      completedProjects: "24 Projects",
+      onTimeRecord: "96% On-Time",
+      bio: "",
+    },
+    architectProfile: {
+      name: "",
+      studio: "",
+      headquarters: "Mumbai & Singapore",
+      signatureStyle: "Contemporary Climate-Responsive Architecture",
+      bio: "",
+    },
+    legalApprovals: bp.defaultApprovals.map((a) => ({ ...a })),
+    floorPlans: [
+      {
+        id: `fp-${uid}-1`,
+        label: typeId === "plots" || typeId === "farm-lands" ? "Standard Master Layout" : "Signature Plan A",
+        configuration: bp.label,
+        carpetArea: "",
+        builtUpArea: "",
+        facing: "East Facing",
+        price: "",
+        image: "",
+        dimensions: [],
+      },
+    ],
+    gallery: [
+      {
+        id: `gal-${uid}-1`,
+        image: bp.defaultImage,
+        title: `${bp.label} Primary Elevation`,
+        category: "Exteriors",
+        caption: "Signature facade and arrival view.",
+      },
+    ],
+    videos: [
+      {
+        id: `vid-${uid}-1`,
+        image: bp.defaultImage,
+        videoSrc: VIDEOS.feedBanner,
+        title: `${bp.label} Walkthrough Film`,
+        category: "Flagship Film",
+        duration: "02:40",
+        summary: "Site walkthrough covering access, layout, and finishes.",
+      },
+    ],
+    documents: [
+      {
+        id: `doc-${uid}-1`,
+        title: `${bp.label} Official Brochure`,
+        category: "Brochure",
+        format: "PDF",
+        size: "6.4 MB",
+        updatedAt: "Updated Today",
+        verified: true,
+      },
+    ],
+    connectivity: [
+      {
+        name: "Expressway / Metro Access",
+        category: "Transit",
+        distance: "2.4 km",
+        duration: "6 mins",
+      },
+    ],
+    investmentInsights: {
+      score: 88,
+      estIrr: "13.5% p.a.",
+      rentalYield: "4.2%",
+      compGap: "7% Below Micro-Market Peak",
+      benchmarkRate: "",
+      verdict: "Strong long-term appreciation backed by verified approvals and corridor growth.",
+      appreciationTrend: [
+        { year: "2023", rate: 11200 },
+        { year: "2024", rate: 12600 },
+        { year: "2025", rate: 14100 },
+        { year: "2026", rate: 15800 },
+      ],
+    },
+    emiDefaults: {
+      propertyPriceLakhs: 250,
+      downPaymentPct: 20,
+      interestRate: 8.6,
+      tenureYears: 20,
+    },
+    customFieldValues: {},
+  };
+}
+
+export function cloneProjectAsDraft(project: RealEstateProject): RealEstateProject {
+  return JSON.parse(JSON.stringify(project)) as RealEstateProject;
+}
+
+export function parsePriceToLakhs(priceStr: string): number {
+  if (!priceStr) return 0;
+  const cleaned = priceStr.replace(/,/g, "");
+  const match = cleaned.match(/(\d+(?:\.\d+)?)\s*(cr|crore|l|lac|lakh|lakhs|k)?/i);
+  if (!match) return 0;
+  const value = Number.parseFloat(match[1]);
+  if (Number.isNaN(value)) return 0;
+  const unit = (match[2] ?? "").toLowerCase();
+  if (unit.startsWith("cr")) return value * 100;
+  if (unit === "k") return value / 100;
+  return value;
+}
+
+export function getSpecsForDraft(draft: RealEstateProject): { label: string; value: string }[] {
+  const bp = getBlueprintByType(draft.propertyType);
+  const bucket = draft[bp.specBucket];
+  return bucket.map((item) => ({ ...item }));
+}
+
+export function setSpecsOnDraft(
+  draft: RealEstateProject,
+  rows: { label: string; value: string }[],
+): RealEstateProject {
+  const bp = getBlueprintByType(draft.propertyType);
+  return {
+    ...draft,
+    [bp.specBucket]: rows,
+  };
+}
+
+export function getTabCompletion(draft: RealEstateProject, tabId: string): boolean {
+  switch (tabId) {
+    case "overview":
+      return Boolean(draft.title.trim() && draft.price.trim() && draft.area.trim());
+    case "pricing":
+      return draft.pricingTiers.length > 0;
+    case "specs":
+      return getSpecsForDraft(draft).some((s) => s.label.trim() && s.value.trim());
+    case "amenities":
+      return draft.amenities.some((g) => g.items.length > 0);
+    case "media":
+      return draft.floorPlans.length > 0 || draft.gallery.length > 0 || draft.videos.length > 0;
+    case "approvals":
+      return draft.legalApprovals.length > 0 || draft.documents.length > 0;
+    case "location":
+      return Boolean(
+        draft.location.trim() || draft.city.trim() || draft.locationInfo.address.trim(),
+      );
+    case "financials":
+      return Boolean(
+        draft.investmentInsights.estIrr.trim() || draft.investmentInsights.verdict.trim(),
+      );
+    default:
+      return false;
+  }
+}
+
+export function useProjectConfigurationStudio(
+  onFeedback: (msg: string) => void,
+  onPreviewProject?: () => void,
+) {
+  const { projects, saveProject, removeProject } = useProjectsCatalog();
+
+  const [mode, setMode] = useState<ProjectConfigViewMode>("browse");
+  const [pendingTypeId, setPendingTypeId] = useState<string | null>(null);
+  const [editingIsNew, setEditingIsNew] = useState(true);
+  const [draft, setDraft] = useState<RealEstateProject | null>(null);
+  const [activeTabId, setActiveTabId] = useState<string>("overview");
+  const [sectionLoading, setSectionLoading] = useState(false);
+  const loadingTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (loadingTimerRef.current !== null) {
+        window.clearTimeout(loadingTimerRef.current);
+      }
+    };
+  }, []);
+
+  const triggerSectionTransition = (action: () => void) => {
+    if (loadingTimerRef.current !== null) {
+      window.clearTimeout(loadingTimerRef.current);
+    }
+    action();
+    setSectionLoading(true);
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    loadingTimerRef.current = window.setTimeout(() => {
+      setSectionLoading(false);
+      loadingTimerRef.current = null;
+    }, 260);
+  };
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filterType, setFilterType] = useState<string>("all");
+  const [filterStatus, setFilterStatus] = useState<string>("all");
+  const [sortBy, setSortBy] = useState<ProjectSortOption>("default");
+  const [cardsLayout, setCardsLayout] = useState<ProjectCardsLayout>("grid");
+
+  const [newHighlight, setNewHighlight] = useState("");
+  const [amenityInputs, setAmenityInputs] = useState<Record<number, string>>({});
+  const [newAmenityCategory, setNewAmenityCategory] = useState("");
+
+  const activeBlueprint = useMemo(
+    () => (draft ? getBlueprintByType(draft.propertyType) : null),
+    [draft],
+  );
+
+  const activeTabs = useMemo(
+    () => (activeBlueprint ? activeBlueprint.tabs : []),
+    [activeBlueprint],
+  );
+
+  const activeTabIndex = useMemo(() => {
+    const idx = activeTabs.findIndex((t) => t.id === activeTabId);
+    return idx >= 0 ? idx : 0;
+  }, [activeTabs, activeTabId]);
+
+  const startAddFlow = () => {
+    setDraft(null);
+    setPendingTypeId(null);
+    setEditingIsNew(true);
+    setMode("pick-type");
+  };
+
+  const confirmSelectedPropertyType = () => {
+    if (!pendingTypeId) return;
+    selectPropertyTypeForNew(pendingTypeId);
+  };
+
+  const selectPropertyTypeForNew = (typeId: string) => {
+    triggerSectionTransition(() => {
+      const fresh = createDraftProjectForType(typeId);
+      const bp = getBlueprintByType(typeId);
+      setDraft(fresh);
+      setEditingIsNew(true);
+      setActiveTabId(bp.tabs[0]?.id ?? "overview");
+      setNewHighlight("");
+      setAmenityInputs({});
+      setMode("editor");
+    });
+  };
+
+  const startEditProject = (project: RealEstateProject) => {
+    triggerSectionTransition(() => {
+      const cloned = cloneProjectAsDraft(project);
+      const bp = getBlueprintByType(project.propertyType);
+      setDraft(cloned);
+      setEditingIsNew(false);
+      setActiveTabId(bp.tabs[0]?.id ?? "overview");
+      setNewHighlight("");
+      setAmenityInputs({});
+      setMode("editor");
+    });
+  };
+
+  const cancelFlow = () => {
+    if (loadingTimerRef.current !== null) {
+      window.clearTimeout(loadingTimerRef.current);
+      loadingTimerRef.current = null;
+    }
+    setSectionLoading(false);
+    setMode("browse");
+    setPendingTypeId(null);
+    setDraft(null);
+  };
+
+  const updateDraft = (updater: (prev: RealEstateProject) => RealEstateProject) => {
+    setDraft((prev) => (prev ? updater(prev) : prev));
+  };
+
+  const selectEditorTab = (tabId: string) => {
+    if (tabId === activeTabId) return;
+    triggerSectionTransition(() => {
+      setActiveTabId(tabId);
+    });
+  };
+
+  const goPrevTab = () => {
+    if (activeTabIndex > 0) {
+      triggerSectionTransition(() => {
+        setActiveTabId(activeTabs[activeTabIndex - 1].id);
+      });
+    }
+  };
+
+  const goNextTab = () => {
+    if (activeTabIndex < activeTabs.length - 1) {
+      triggerSectionTransition(() => {
+        setActiveTabId(activeTabs[activeTabIndex + 1].id);
+      });
+    }
+  };
+
+  const saveDraftProject = () => {
+    if (!draft) return;
+    const title = draft.title.trim();
+    if (!title) {
+      setActiveTabId("overview");
+      onFeedback("Please enter a project title before saving.");
+      return;
+    }
+
+    const bp = getBlueprintByType(draft.propertyType);
+    const cleanSlug =
+      draft.slug && !editingIsNew
+        ? draft.slug
+        : `${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "")}-${Date.now().toString(36).slice(-4)}`;
+
+    const finalized: RealEstateProject = {
+      ...draft,
+      title,
+      slug: cleanSlug,
+      propertyTypeLabel: bp.label,
+      builderName: draft.builderName.trim() || "Realty Vids Partner Developer",
+      location: draft.location.trim() || draft.locationInfo.microMarket.trim() || "Prime Corridor",
+      city: draft.city.trim() || "Mumbai",
+      price: draft.price.trim() || "Price on Request",
+      area: draft.area.trim() || "Custom Sizes",
+      videoCount: Math.max(1, draft.videos.length),
+      builderProfile: {
+        ...draft.builderProfile,
+        name: draft.builderProfile.name.trim() || draft.builderName.trim() || title,
+      },
+    };
+
+    saveProject(finalized);
+    setMode("browse");
+    setDraft(null);
+    onFeedback(
+      editingIsNew
+        ? `Added "${finalized.title}" (${bp.label})`
+        : `Updated "${finalized.title}"`,
     );
   };
 
-  const getTabIdForSectionInType = (sectionId: string, typeId: string) => {
-    const sec = config.sections.find((item) => item.id === sectionId);
-    if (!sec) return "overview";
-    return getSectionTabForPropertyType(config, sec, typeId);
+  const duplicateProject = (project: RealEstateProject) => {
+    const uid = Date.now().toString(36);
+    const cloned: RealEstateProject = {
+      ...cloneProjectAsDraft(project),
+      id: `proj-${project.propertyType}-${uid}`,
+      slug: `${project.slug}-copy-${uid.slice(-4)}`,
+      title: `${project.title} (Copy)`,
+    };
+    saveProject(cloned);
+    onFeedback(`Duplicated "${project.title}"`);
   };
 
-  const movePropertyTypeTab = (typeId: string, fromIndex: number, toIndex: number) => {
-    const current = getTabsForPropertyType(config, typeId);
-    if (toIndex < 0 || toIndex >= current.length) return;
-    const reordered = reorderOrderedItems(current, fromIndex, toIndex);
-    updateConfig((prev) => ({
-      ...prev,
-      tabsByPropertyType: {
-        ...prev.tabsByPropertyType,
-        [typeId]: reordered,
-      },
-    }));
+  const deleteProject = (project: RealEstateProject) => {
+    removeProject(project.id);
+    onFeedback(`Removed "${project.title}"`);
   };
 
-  const renamePropertyTypeTab = (typeId: string, tabId: string, label: string) => {
-    const current = getTabsForPropertyType(config, typeId);
-    updateConfig((prev) => ({
-      ...prev,
-      tabsByPropertyType: {
-        ...prev.tabsByPropertyType,
-        [typeId]: current.map((t) => (t.id === tabId ? { ...t, label } : t)),
-      },
-    }));
+  const openLiveProject = (project: RealEstateProject) => {
+    setSelectedProjectId(project.id);
+    onPreviewProject?.();
   };
 
-  const togglePropertyTypeTab = (typeId: string, tabId: string) => {
-    const current = getTabsForPropertyType(config, typeId);
-    updateConfig((prev) => ({
-      ...prev,
-      tabsByPropertyType: {
-        ...prev.tabsByPropertyType,
-        [typeId]: current.map((t) => (t.id === tabId ? { ...t, visible: !t.visible } : t)),
-      },
-    }));
-  };
+  const typeCounts = useMemo(() => {
+    const counts: Record<string, number> = { all: projects.length };
+    for (const bp of PROPERTY_TYPE_BLUEPRINTS) {
+      counts[bp.id] = 0;
+    }
+    for (const p of projects) {
+      counts[p.propertyType] = (counts[p.propertyType] ?? 0) + 1;
+    }
+    return counts;
+  }, [projects]);
 
-  const assignSectionToTabForType = (typeId: string, sectionId: string, tabId: string) => {
-    const typeTabs = getTabsForPropertyType(config, typeId);
-    updateConfig((prev) => ({
-      ...prev,
-      tabsByPropertyType: {
-        ...prev.tabsByPropertyType,
-        [typeId]: typeTabs.map((t) => (t.id === tabId ? { ...t, visible: true } : t)),
-      },
-      sectionTabsByPropertyType: {
-        ...prev.sectionTabsByPropertyType,
-        [typeId]: {
-          ...(prev.sectionTabsByPropertyType?.[typeId] ?? {}),
-          [sectionId]: tabId,
-        },
-      },
-      sections: prev.sections.map((s) => {
-        if (s.id !== sectionId) return s;
-        if (s.propertyTypes.includes("all") || s.propertyTypes.includes(typeId)) {
-          return { ...s, visible: true };
-        }
-        return { ...s, visible: true, propertyTypes: [...s.propertyTypes, typeId] };
-      }),
-    }));
-  };
+  const statusOptions = useMemo(() => {
+    const set = new Set<string>(projects.map((p) => p.status).filter(Boolean));
+    return ["all", ...Array.from(set)];
+  }, [projects]);
 
-  const toggleSectionForType = (typeId: string, sectionId: string) => {
-    const allTypeIds = config.propertyTypes.map((pt) => pt.id);
-    const targetTabId = getTabIdForSectionInType(sectionId, typeId);
-    const currentTabs = getTabsForPropertyType(config, typeId);
-    updateConfig((prev) => {
-      const nextSections = prev.sections.map((s) => {
-        if (s.id !== sectionId) return s;
-        const baseTypes = s.propertyTypes.includes("all")
-          ? [...allTypeIds]
-          : [...s.propertyTypes];
-        const exists = baseTypes.includes(typeId);
-        const nextTypes = exists
-          ? baseTypes.filter((id) => id !== typeId)
-          : [...baseTypes, typeId];
-        return {
-          ...s,
-          visible: nextTypes.length > 0 ? true : s.visible,
-          propertyTypes: nextTypes,
-        };
-      });
-      const willEnable = !isSectionEnabledForType(sectionId, typeId);
-      return {
-        ...prev,
-        sections: nextSections,
-        tabsByPropertyType: willEnable
-          ? {
-              ...prev.tabsByPropertyType,
-              [typeId]: currentTabs.map((t) =>
-                t.id === targetTabId ? { ...t, visible: true } : t,
-              ),
-            }
-          : prev.tabsByPropertyType,
-      };
-    });
-  };
-
-  const addCustomPropertyTypeTab = (typeId: string) => {
-    const label = newCustomTabLabel.trim();
-    if (!label) return;
-    const slug = label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
-    const id = `tab-${slug || "custom"}-${Date.now().toString(36)}`;
-    const current = getTabsForPropertyType(config, typeId);
-    const nextTabs = [
-      ...current,
-      { id, label, visible: true, order: current.length, isCustom: true },
-    ];
-    updateConfig((prev) => ({
-      ...prev,
-      tabsByPropertyType: {
-        ...prev.tabsByPropertyType,
-        [typeId]: nextTabs,
-      },
-      sectionTabsByPropertyType: newCustomTabSectionId
-        ? {
-            ...prev.sectionTabsByPropertyType,
-            [typeId]: {
-              ...(prev.sectionTabsByPropertyType?.[typeId] ?? {}),
-              [newCustomTabSectionId]: id,
-            },
-          }
-        : prev.sectionTabsByPropertyType,
-      sections: newCustomTabSectionId
-        ? prev.sections.map((s) => {
-            if (s.id !== newCustomTabSectionId) return s;
-            if (s.propertyTypes.includes("all") || s.propertyTypes.includes(typeId)) {
-              return { ...s, visible: true };
-            }
-            return { ...s, visible: true, propertyTypes: [...s.propertyTypes, typeId] };
-          })
-        : prev.sections,
-    }));
-    setNewCustomTabLabel("");
-    setNewCustomTabSectionId("");
-    const typeLabel = config.propertyTypes.find((pt) => pt.id === typeId)?.pluralLabel ?? typeId;
-    onFeedback(`Added custom tab "${label}" for ${typeLabel}`);
-  };
-
-  const deleteCustomPropertyTypeTab = (typeId: string, tabId: string) => {
-    const current = getTabsForPropertyType(config, typeId);
-    const nextTabs = current
-      .filter((t) => t.id !== tabId)
-      .map((t, idx) => ({ ...t, order: idx }));
-    updateConfig((prev) => {
-      const prevMap = { ...(prev.sectionTabsByPropertyType?.[typeId] ?? {}) };
-      Object.keys(prevMap).forEach((secId) => {
-        if (prevMap[secId] === tabId) delete prevMap[secId];
-      });
-      return {
-        ...prev,
-        tabsByPropertyType: {
-          ...prev.tabsByPropertyType,
-          [typeId]: nextTabs,
-        },
-        sectionTabsByPropertyType: {
-          ...prev.sectionTabsByPropertyType,
-          [typeId]: prevMap,
-        },
-      };
-    });
-    onFeedback("Removed custom tab");
-  };
-
-  const resetTabsForPropertyType = (typeId: string) => {
-    const defaults = getDefaultTabsForPropertyType(typeId);
-    const defaultSectionMap = DEFAULT_SECTION_TABS_BY_PROPERTY_TYPE[typeId];
-    updateConfig((prev) => {
-      const nextOverrides = { ...(prev.sectionTabsByPropertyType ?? {}) };
-      if (defaultSectionMap) {
-        nextOverrides[typeId] = { ...defaultSectionMap };
-      } else {
-        delete nextOverrides[typeId];
+  const filteredProjects = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    const list = projects.filter((p) => {
+      if (filterType !== "all" && p.propertyType !== filterType) return false;
+      if (filterStatus !== "all" && p.status !== filterStatus) return false;
+      if (q) {
+        const hay = [
+          p.title,
+          p.builderName,
+          p.location,
+          p.city,
+          p.propertyTypeLabel,
+          p.reraNumber,
+          p.primaryApprovalBadge,
+          p.status,
+        ]
+          .join(" ")
+          .toLowerCase();
+        if (!hay.includes(q)) return false;
       }
-      return {
-        ...prev,
-        tabsByPropertyType: {
-          ...prev.tabsByPropertyType,
-          [typeId]: defaults,
-        },
-        sectionTabsByPropertyType: nextOverrides,
-      };
+      return true;
     });
-    const typeLabel = config.propertyTypes.find((pt) => pt.id === typeId)?.pluralLabel ?? typeId;
-    onFeedback(`Reset tab controls & order for ${typeLabel}`);
-  };
 
-  const moveSection = (fromIndex: number, toIndex: number) => {
-    if (toIndex < 0 || toIndex >= orderedSections.length) return;
-    updateConfig((prev) => ({
-      ...prev,
-      sections: reorderOrderedItems(prev.sections, fromIndex, toIndex),
-    }));
-  };
-
-  const moveField = (fromIndex: number, toIndex: number) => {
-    if (toIndex < 0 || toIndex >= orderedFields.length) return;
-    updateConfig((prev) => ({
-      ...prev,
-      customFields: reorderOrderedItems(prev.customFields, fromIndex, toIndex),
-    }));
-  };
-
-  const moveTab = (fromIndex: number, toIndex: number) => {
-    if (toIndex < 0 || toIndex >= orderedTabs.length) return;
-    updateConfig((prev) => ({
-      ...prev,
-      tabs: reorderOrderedItems(prev.tabs, fromIndex, toIndex),
-    }));
-  };
-
-  const toggleSectionVisibility = (id: string) => {
-    updateConfig((prev) => ({
-      ...prev,
-      sections: prev.sections.map((s) => (s.id === id ? { ...s, visible: !s.visible } : s)),
-    }));
-  };
-
-  const updateSectionLabel = (id: string, label: string) => {
-    updateConfig((prev) => ({
-      ...prev,
-      sections: prev.sections.map((s) => (s.id === id ? { ...s, label } : s)),
-    }));
-  };
-
-  const updateSectionLayout = (id: string, layout: SectionLayoutMode) => {
-    updateConfig((prev) => ({
-      ...prev,
-      sections: prev.sections.map((s) => (s.id === id ? { ...s, layout } : s)),
-    }));
-  };
-
-  const updateSectionTab = (id: string, tabId: string) => {
-    updateConfig((prev) => ({
-      ...prev,
-      sections: prev.sections.map((s) => (s.id === id ? { ...s, tabId } : s)),
-    }));
-  };
-
-  const toggleSectionPropertyType = (sectionId: string, typeId: string) => {
-    updateConfig((prev) => ({
-      ...prev,
-      sections: prev.sections.map((s) => {
-        if (s.id !== sectionId) return s;
-        if (typeId === "all") return { ...s, propertyTypes: ["all"] };
-        const base = s.propertyTypes.includes("all") ? [] : [...s.propertyTypes];
-        const exists = base.includes(typeId);
-        const next = exists ? base.filter((t) => t !== typeId) : [...base, typeId];
-        return { ...s, propertyTypes: next.length === 0 ? ["all"] : next };
-      }),
-    }));
-  };
-
-  const toggleSectionRole = (sectionId: string, role: ViewerRole) => {
-    updateConfig((prev) => ({
-      ...prev,
-      sections: prev.sections.map((s) => {
-        if (s.id !== sectionId) return s;
-        const exists = s.roles.includes(role);
-        const next = exists ? s.roles.filter((r) => r !== role) : [...s.roles, role];
-        return { ...s, roles: next.length > 0 ? next : [role] };
-      }),
-    }));
-  };
-
-  const addCustomSection = () => {
-    const label = newSectionLabel.trim();
-    if (!label) return;
-    const slug = label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
-    const id = `custom-${slug || "section"}-${Date.now().toString(36)}`;
-    updateConfig((prev) => ({
-      ...prev,
-      sections: [
-        ...prev.sections,
-        {
-          id,
-          label,
-          subtitle: newSectionSubtitle.trim() || "Custom configurable metadata section",
-          tabId: newSectionTab,
-          visible: true,
-          order: prev.sections.length,
-          layout: newSectionLayout,
-          propertyTypes: ["all"],
-          roles: ["buyer", "investor", "agent", "admin"],
-          isCustom: true,
-        },
-      ],
-    }));
-    setNewSectionLabel("");
-    setNewSectionSubtitle("");
-    onFeedback(`Created custom section "${label}"`);
-  };
-
-  const deleteCustomSection = (id: string) => {
-    updateConfig((prev) => ({
-      ...prev,
-      sections: prev.sections
-        .filter((s) => s.id !== id)
-        .map((s, idx) => ({ ...s, order: idx })),
-    }));
-    onFeedback("Removed custom section");
-  };
-
-  const addCustomField = () => {
-    const label = newFieldLabel.trim();
-    if (!label) return;
-    const key = label
-      .replace(/[^a-zA-Z0-9 ]/g, "")
-      .split(/\s+/)
-      .map((w, idx) => (idx === 0 ? w.toLowerCase() : w[0].toUpperCase() + w.slice(1).toLowerCase()))
-      .join("");
-    const id = `cf-${Date.now().toString(36)}`;
-    updateConfig((prev) => ({
-      ...prev,
-      customFields: [
-        ...prev.customFields,
-        {
-          id,
-          key: key || id,
-          label,
-          type: newFieldType,
-          sectionId: newFieldSection,
-          visible: true,
-          showInSummary: newFieldInSummary,
-          required: false,
-          order: prev.customFields.length,
-          propertyTypes: ["all"],
-          roles: ["buyer", "investor", "agent", "admin"],
-          defaultValue: newFieldDefault.trim() || "Configured Value",
-        },
-      ],
-    }));
-    setNewFieldLabel("");
-    setNewFieldDefault("");
-    setNewFieldInSummary(false);
-    onFeedback(`Added custom field "${label}"`);
-  };
-
-  const deleteCustomField = (id: string) => {
-    updateConfig((prev) => ({
-      ...prev,
-      customFields: prev.customFields
-        .filter((f) => f.id !== id)
-        .map((f, idx) => ({ ...f, order: idx })),
-    }));
-    onFeedback("Removed custom field");
-  };
-
-  const addPropertyType = () => {
-    const label = newTypeName.trim();
-    if (!label) return;
-    const id = label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
-    if (config.propertyTypes.some((t) => t.id === id)) {
-      onFeedback(`Property type "${label}" already exists`);
-      return;
+    if (sortBy === "price-asc") {
+      return [...list].sort(
+        (a, b) => parsePriceToLakhs(a.price) - parsePriceToLakhs(b.price),
+      );
     }
-    updateConfig((prev) => ({
-      ...prev,
-      propertyTypes: [
-        ...prev.propertyTypes,
-        {
-          id,
-          label,
-          pluralLabel: label.endsWith("s") ? label : `${label}s`,
-          category: newTypeCategory,
-          enabled: true,
-          accent: "#c81e32",
-          isCustom: true,
-        },
-      ],
-    }));
-    setNewTypeName("");
-    onFeedback(`Registered property type "${label}"`);
-  };
-
-  const applyTemplate = (template: PropertyTemplateConfig) => {
-    updateConfig((prev) => ({
-      ...prev,
-      listingCard: {
-        ...prev.listingCard,
-        layout: template.cardLayout,
-      },
-      detailDisplay: {
-        ...prev.detailDisplay,
-        heroLayout: template.heroLayout,
-        summaryFields: template.summaryMetrics,
-      },
-      sections: prev.sections.map((s) => ({
-        ...s,
-        visible: template.enabledSections.includes(s.id) || Boolean(s.isCustom),
-      })),
-    }));
-    onFeedback(`Applied template "${template.name}" across listing and project detail`);
-  };
-
-  const createCustomTemplate = () => {
-    const name = newTemplateName.trim();
-    if (!name) return;
-    const enabledSections = config.sections.filter((s) => s.visible).map((s) => s.id);
-    updateConfig((prev) => ({
-      ...prev,
-      templates: [
-        ...prev.templates,
-        {
-          id: `tpl-${Date.now().toString(36)}`,
-          name,
-          description: `Custom snapshot (${enabledSections.length} sections · ${prev.detailDisplay.heroLayout} hero)`,
-          propertyTypeId: newTemplateType,
-          heroLayout: prev.detailDisplay.heroLayout,
-          cardLayout: prev.listingCard.layout,
-          enabledSections,
-          summaryMetrics: prev.detailDisplay.summaryFields,
-          isCustom: true,
-        },
-      ],
-    }));
-    setNewTemplateName("");
-    onFeedback(`Saved template "${name}"`);
-  };
-
-  const addCrmMapping = () => {
-    const sourceField = newMapSource.trim();
-    const crmField = newMapTarget.trim();
-    if (!sourceField || !crmField) return;
-    updateConfig((prev) => ({
-      ...prev,
-      leadsCrm: {
-        ...prev.leadsCrm,
-        mappings: [
-          ...prev.leadsCrm.mappings,
-          { id: `map-${Date.now().toString(36)}`, sourceField, crmField, enabled: true },
-        ],
-      },
-    }));
-    setNewMapSource("");
-    setNewMapTarget("");
-    onFeedback(`Mapped "${sourceField}" → "${crmField}"`);
-  };
-
-  const exportConfigJson = () => {
-    try {
-      const json = JSON.stringify(config, null, 2);
-      navigator.clipboard?.writeText(json).catch(() => {});
-      onFeedback("Copied metadata JSON configuration to clipboard");
-    } catch {
-      onFeedback("Metadata configuration ready");
+    if (sortBy === "price-desc") {
+      return [...list].sort(
+        (a, b) => parsePriceToLakhs(b.price) - parsePriceToLakhs(a.price),
+      );
     }
+    if (sortBy === "name-asc") {
+      return [...list].sort((a, b) => a.title.localeCompare(b.title));
+    }
+    if (sortBy === "score-desc") {
+      return [...list].sort(
+        (a, b) => b.investmentInsights.score - a.investmentInsights.score,
+      );
+    }
+    return list;
+  }, [projects, searchQuery, filterType, filterStatus, sortBy]);
+
+  const addHighlightItem = () => {
+    const val = newHighlight.trim();
+    if (!val) return;
+    updateDraft((prev) => ({
+      ...prev,
+      highlights: [...prev.highlights, val],
+    }));
+    setNewHighlight("");
   };
 
-  const handleReset = () => {
-    reset();
-    onFeedback("Restored default Project Configuration");
+  const removeHighlightItem = (index: number) => {
+    updateDraft((prev) => ({
+      ...prev,
+      highlights: prev.highlights.filter((_, i) => i !== index),
+    }));
+  };
+
+  const addSpecRow = () => {
+    updateDraft((prev) => {
+      const current = getSpecsForDraft(prev);
+      return setSpecsOnDraft(prev, [...current, { label: "", value: "" }]);
+    });
+  };
+
+  const updateSpecRow = (index: number, field: "label" | "value", value: string) => {
+    updateDraft((prev) => {
+      const current = getSpecsForDraft(prev);
+      const next = current.map((row, i) =>
+        i === index ? { ...row, [field]: value } : row,
+      );
+      return setSpecsOnDraft(prev, next);
+    });
+  };
+
+  const removeSpecRow = (index: number) => {
+    updateDraft((prev) => {
+      const current = getSpecsForDraft(prev);
+      return setSpecsOnDraft(
+        prev,
+        current.filter((_, i) => i !== index),
+      );
+    });
+  };
+
+  const addPricingTier = () => {
+    const nextRow: ProjectPricingTier = {
+      unitType: "",
+      carpetArea: "",
+      superArea: "",
+      priceRange: "",
+      pricePerSqFt: "",
+      availability: "Available",
+    };
+    updateDraft((prev) => ({
+      ...prev,
+      pricingTiers: [...prev.pricingTiers, nextRow],
+    }));
+  };
+
+  const updatePricingTier = (
+    index: number,
+    field: keyof ProjectPricingTier,
+    value: string,
+  ) => {
+    updateDraft((prev) => ({
+      ...prev,
+      pricingTiers: prev.pricingTiers.map((row, i) =>
+        i === index ? { ...row, [field]: value } : row,
+      ),
+    }));
+  };
+
+  const removePricingTier = (index: number) => {
+    updateDraft((prev) => ({
+      ...prev,
+      pricingTiers: prev.pricingTiers.filter((_, i) => i !== index),
+    }));
+  };
+
+  const addPaymentMilestone = () => {
+    const nextRow: ProjectPaymentMilestone = {
+      stage: "",
+      percentage: "",
+      note: "",
+    };
+    updateDraft((prev) => ({
+      ...prev,
+      paymentPlan: [...prev.paymentPlan, nextRow],
+    }));
+  };
+
+  const updatePaymentMilestone = (
+    index: number,
+    field: keyof ProjectPaymentMilestone,
+    value: string,
+  ) => {
+    updateDraft((prev) => ({
+      ...prev,
+      paymentPlan: prev.paymentPlan.map((row, i) =>
+        i === index ? { ...row, [field]: value } : row,
+      ),
+    }));
+  };
+
+  const removePaymentMilestone = (index: number) => {
+    updateDraft((prev) => ({
+      ...prev,
+      paymentPlan: prev.paymentPlan.filter((_, i) => i !== index),
+    }));
+  };
+
+  const addAmenityCategory = () => {
+    const cat = newAmenityCategory.trim();
+    if (!cat) return;
+    updateDraft((prev) => ({
+      ...prev,
+      amenities: [...prev.amenities, { category: cat, items: [] }],
+    }));
+    setNewAmenityCategory("");
+  };
+
+  const removeAmenityCategory = (catIdx: number) => {
+    updateDraft((prev) => ({
+      ...prev,
+      amenities: prev.amenities.filter((_, i) => i !== catIdx),
+    }));
+  };
+
+  const addAmenityChip = (catIdx: number) => {
+    const val = (amenityInputs[catIdx] ?? "").trim();
+    if (!val) return;
+    updateDraft((prev) => ({
+      ...prev,
+      amenities: prev.amenities.map((group, i) =>
+        i === catIdx ? { ...group, items: [...group.items, val] } : group,
+      ),
+    }));
+    setAmenityInputs((prev) => ({ ...prev, [catIdx]: "" }));
+  };
+
+  const removeAmenityChip = (catIdx: number, itemIdx: number) => {
+    updateDraft((prev) => ({
+      ...prev,
+      amenities: prev.amenities.map((group, i) =>
+        i === catIdx
+          ? { ...group, items: group.items.filter((_, idx) => idx !== itemIdx) }
+          : group,
+      ),
+    }));
+  };
+
+  const addFloorPlan = () => {
+    const nextPlan: ProjectFloorPlan = {
+      id: `fp-${Date.now().toString(36)}`,
+      label: "",
+      configuration: activeBlueprint?.label ?? "Unit",
+      carpetArea: "",
+      builtUpArea: "",
+      facing: "East Facing",
+      price: "",
+      image: "",
+      dimensions: [],
+    };
+    updateDraft((prev) => ({
+      ...prev,
+      floorPlans: [...prev.floorPlans, nextPlan],
+    }));
+  };
+
+  const updateFloorPlan = (
+    index: number,
+    field: keyof Omit<ProjectFloorPlan, "dimensions">,
+    value: string,
+  ) => {
+    updateDraft((prev) => ({
+      ...prev,
+      floorPlans: prev.floorPlans.map((plan, i) =>
+        i === index ? { ...plan, [field]: value } : plan,
+      ),
+    }));
+  };
+
+  const removeFloorPlan = (index: number) => {
+    updateDraft((prev) => ({
+      ...prev,
+      floorPlans: prev.floorPlans.filter((_, i) => i !== index),
+    }));
+  };
+
+  const addGalleryItem = () => {
+    const nextMedia: ProjectGalleryMedia = {
+      id: `gal-${Date.now().toString(36)}`,
+      image: activeBlueprint?.defaultImage ?? IMAGES.tower,
+      title: "",
+      category: "Exteriors",
+      caption: "",
+    };
+    updateDraft((prev) => ({
+      ...prev,
+      gallery: [...prev.gallery, nextMedia],
+    }));
+  };
+
+  const updateGalleryItem = (
+    index: number,
+    field: keyof ProjectGalleryMedia,
+    value: string,
+  ) => {
+    updateDraft((prev) => ({
+      ...prev,
+      gallery: prev.gallery.map((item, i) =>
+        i === index ? { ...item, [field]: value } : item,
+      ),
+    }));
+  };
+
+  const removeGalleryItem = (index: number) => {
+    updateDraft((prev) => ({
+      ...prev,
+      gallery: prev.gallery.filter((_, i) => i !== index),
+    }));
+  };
+
+  const addVideoItem = () => {
+    const nextVideo: ProjectWalkthroughVideo = {
+      id: `vid-${Date.now().toString(36)}`,
+      image: activeBlueprint?.defaultImage ?? IMAGES.tower,
+      videoSrc: VIDEOS.feedBanner,
+      title: "",
+      category: "Walkthrough",
+      duration: "02:30",
+      summary: "",
+    };
+    updateDraft((prev) => ({
+      ...prev,
+      videos: [...prev.videos, nextVideo],
+    }));
+  };
+
+  const updateVideoItem = (
+    index: number,
+    field: keyof ProjectWalkthroughVideo,
+    value: string,
+  ) => {
+    updateDraft((prev) => ({
+      ...prev,
+      videos: prev.videos.map((v, i) =>
+        i === index ? { ...v, [field]: value } : v,
+      ),
+    }));
+  };
+
+  const removeVideoItem = (index: number) => {
+    updateDraft((prev) => ({
+      ...prev,
+      videos: prev.videos.filter((_, i) => i !== index),
+    }));
+  };
+
+  const addApprovalItem = () => {
+    const nextItem: ProjectLegalApproval = {
+      authority: "",
+      code: "",
+      status: "Approved",
+      validUntil: "Active",
+      note: "",
+    };
+    updateDraft((prev) => ({
+      ...prev,
+      legalApprovals: [...prev.legalApprovals, nextItem],
+    }));
+  };
+
+  const updateApprovalItem = (
+    index: number,
+    field: keyof ProjectLegalApproval,
+    value: string,
+  ) => {
+    updateDraft((prev) => ({
+      ...prev,
+      legalApprovals: prev.legalApprovals.map((a, i) =>
+        i === index ? { ...a, [field]: value } : a,
+      ),
+    }));
+  };
+
+  const removeApprovalItem = (index: number) => {
+    updateDraft((prev) => ({
+      ...prev,
+      legalApprovals: prev.legalApprovals.filter((_, i) => i !== index),
+    }));
+  };
+
+  const addDocumentItem = () => {
+    const nextDoc: ProjectDocumentItem = {
+      id: `doc-${Date.now().toString(36)}`,
+      title: "",
+      category: "Brochure",
+      format: "PDF",
+      size: "4.2 MB",
+      updatedAt: "Updated Today",
+      verified: true,
+    };
+    updateDraft((prev) => ({
+      ...prev,
+      documents: [...prev.documents, nextDoc],
+    }));
+  };
+
+  const updateDocumentItem = (
+    index: number,
+    field: keyof ProjectDocumentItem,
+    value: string | boolean,
+  ) => {
+    updateDraft((prev) => ({
+      ...prev,
+      documents: prev.documents.map((d, i) =>
+        i === index ? { ...d, [field]: value } : d,
+      ),
+    }));
+  };
+
+  const removeDocumentItem = (index: number) => {
+    updateDraft((prev) => ({
+      ...prev,
+      documents: prev.documents.filter((_, i) => i !== index),
+    }));
+  };
+
+  const addConnectivityItem = () => {
+    const nextLandmark: ProjectConnectivityItem = {
+      name: "",
+      category: "Transit",
+      distance: "",
+      duration: "",
+    };
+    updateDraft((prev) => ({
+      ...prev,
+      connectivity: [...prev.connectivity, nextLandmark],
+    }));
+  };
+
+  const updateConnectivityItem = (
+    index: number,
+    field: keyof ProjectConnectivityItem,
+    value: string,
+  ) => {
+    updateDraft((prev) => ({
+      ...prev,
+      connectivity: prev.connectivity.map((c, i) =>
+        i === index ? { ...c, [field]: value } : c,
+      ),
+    }));
+  };
+
+  const removeConnectivityItem = (index: number) => {
+    updateDraft((prev) => ({
+      ...prev,
+      connectivity: prev.connectivity.filter((_, i) => i !== index),
+    }));
+  };
+
+  const handleImageFileUpload = (
+    file: File | undefined,
+    onLoaded: (dataUrl: string) => void,
+  ) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        onLoaded(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
   };
 
   return {
-    config,
-    updateConfig,
-    activeTab,
-    setActiveTab,
-    orderedSections,
-    orderedFields,
-    orderedTabs,
-    selectedTabPropertyType,
-    setSelectedTabPropertyType,
-    selectedTypeTabs,
-    newCustomTabLabel,
-    setNewCustomTabLabel,
-    newCustomTabSectionId,
-    setNewCustomTabSectionId,
-    isSectionEnabledForType,
-    getTabIdForSectionInType,
-    movePropertyTypeTab,
-    renamePropertyTypeTab,
-    togglePropertyTypeTab,
-    assignSectionToTabForType,
-    toggleSectionForType,
-    addCustomPropertyTypeTab,
-    deleteCustomPropertyTypeTab,
-    resetTabsForPropertyType,
-    dragSectionIndex,
-    setDragSectionIndex,
-    dragFieldIndex,
-    setDragFieldIndex,
-    dragTabIndex,
-    setDragTabIndex,
-    expandedSectionId,
-    setExpandedSectionId,
-    newSectionLabel,
-    setNewSectionLabel,
-    newSectionSubtitle,
-    setNewSectionSubtitle,
-    newSectionTab,
-    setNewSectionTab,
-    newSectionLayout,
-    setNewSectionLayout,
-    newFieldLabel,
-    setNewFieldLabel,
-    newFieldType,
-    setNewFieldType,
-    newFieldSection,
-    setNewFieldSection,
-    newFieldDefault,
-    setNewFieldDefault,
-    newFieldInSummary,
-    setNewFieldInSummary,
-    newTypeName,
-    setNewTypeName,
-    newTypeCategory,
-    setNewTypeCategory,
-    newTemplateName,
-    setNewTemplateName,
-    newTemplateType,
-    setNewTemplateType,
-    newMapSource,
-    setNewMapSource,
-    newMapTarget,
-    setNewMapTarget,
-    moveSection,
-    moveField,
-    moveTab,
-    toggleSectionVisibility,
-    updateSectionLabel,
-    updateSectionLayout,
-    updateSectionTab,
-    toggleSectionPropertyType,
-    toggleSectionRole,
-    addCustomSection,
-    deleteCustomSection,
-    addCustomField,
-    deleteCustomField,
-    addPropertyType,
-    applyTemplate,
-    createCustomTemplate,
-    addCrmMapping,
-    exportConfigJson,
-    handleReset,
+    projects,
+    filteredProjects,
+    typeCounts,
+    statusOptions,
+    mode,
+    setMode,
+    editingIsNew,
+    draft,
+    activeBlueprint,
+    activeTabs,
+    activeTabId,
+    setActiveTabId,
+    selectEditorTab,
+    sectionLoading,
+    activeTabIndex,
+    goPrevTab,
+    goNextTab,
+    startAddFlow,
+    pendingTypeId,
+    setPendingTypeId,
+    confirmSelectedPropertyType,
+    selectPropertyTypeForNew,
+    startEditProject,
+    cancelFlow,
+    updateDraft,
+    saveDraftProject,
+    duplicateProject,
+    deleteProject,
+    openLiveProject,
+    searchQuery,
+    setSearchQuery,
+    filterType,
+    setFilterType,
+    filterStatus,
+    setFilterStatus,
+    sortBy,
+    setSortBy,
+    cardsLayout,
+    setCardsLayout,
+    newHighlight,
+    setNewHighlight,
+    addHighlightItem,
+    removeHighlightItem,
+    addSpecRow,
+    updateSpecRow,
+    removeSpecRow,
+    addPricingTier,
+    updatePricingTier,
+    removePricingTier,
+    addPaymentMilestone,
+    updatePaymentMilestone,
+    removePaymentMilestone,
+    amenityInputs,
+    setAmenityInputs,
+    newAmenityCategory,
+    setNewAmenityCategory,
+    addAmenityCategory,
+    removeAmenityCategory,
+    addAmenityChip,
+    removeAmenityChip,
+    addFloorPlan,
+    updateFloorPlan,
+    removeFloorPlan,
+    addGalleryItem,
+    updateGalleryItem,
+    removeGalleryItem,
+    addVideoItem,
+    updateVideoItem,
+    removeVideoItem,
+    addApprovalItem,
+    updateApprovalItem,
+    removeApprovalItem,
+    addDocumentItem,
+    updateDocumentItem,
+    removeDocumentItem,
+    addConnectivityItem,
+    updateConnectivityItem,
+    removeConnectivityItem,
+    handleImageFileUpload,
   };
+}
+
+export type ProjectConfigStudioController = ReturnType<
+  typeof useProjectConfigurationStudio
+>;
+
+const DROPDOWN_TYPE_LABELS: Record<string, string> = {
+  flats: "Flats",
+  villas: "Villas",
+  plots: "Plots",
+  "farm-lands": "Farm Lands",
+  commercial: "Commercial",
+  "independent-houses": "Houses",
+  "office-spaces": "Offices",
+  "retail-shops": "Retail",
+  warehouses: "Warehouses",
+};
+
+export function PropertyTypeDropdown({
+  value,
+  onChange,
+  compact = false,
+}: {
+  value: string;
+  onChange: (next: string) => void;
+  compact?: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const handlePointerDown = (event: MouseEvent) => {
+      if (rootRef.current && !rootRef.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [open]);
+
+  const options: {
+    id: string;
+    label: string;
+    icon3d: Tab3DIconId;
+    category?: string;
+  }[] = [
+    { id: "all", label: "All Types", icon3d: "primaryMarket" },
+    ...PROPERTY_TYPE_BLUEPRINTS.map((bp) => ({
+      id: bp.id,
+      label: DROPDOWN_TYPE_LABELS[bp.id] ?? bp.pluralLabel,
+      icon3d: bp.icon3d,
+      category: bp.category,
+    })),
+  ];
+
+  const selected = options.find((opt) => opt.id === value) ?? options[0];
+
+  return (
+    <div ref={rootRef} className="relative shrink-0">
+      <button
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label="Filter by property type"
+        onClick={() => setOpen((prev) => !prev)}
+        className={`${
+          compact ? "h-9 px-2.5 text-[11.5px] min-w-[126px]" : "h-9.5 px-3 text-[12.5px] min-w-[164px]"
+        } rounded-[6px] bg-white dark:bg-[#141724] border inline-flex items-center justify-between gap-2 cursor-pointer transition rv-pressable ${
+          open
+            ? "border-[#c81e32] shadow-[0_0_0_3px_rgba(200,30,50,0.12)]"
+            : value !== "all"
+              ? "border-[#c81e32]/60 text-[var(--text-primary)]"
+              : "border-[var(--border-strong)] hover:border-[#c81e32]/70 text-[var(--text-primary)]"
+        }`}
+      >
+        <span className="inline-flex items-center gap-2 min-w-0">
+          <span className="w-5.5 h-5.5 rounded-[5px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] inline-flex items-center justify-center shrink-0">
+            <Modern3DTabIcon name={selected.icon3d} active size={14} />
+          </span>
+          <span className="font-bold truncate">{selected.label}</span>
+        </span>
+        <span
+          className={`inline-flex items-center shrink-0 transition-transform duration-200 ${
+            open ? "rotate-180 text-[#c81e32]" : "text-[var(--text-tertiary)]"
+          }`}
+        >
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </span>
+      </button>
+
+      <AnimatePresence>
+        {open && (
+          <m.div
+            role="listbox"
+            aria-label="Property types"
+            initial={{ opacity: 0, y: 6, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 4, scale: 0.97 }}
+            transition={{ duration: 0.16, ease: RV_EASE }}
+            className={`absolute right-0 top-[calc(100%+6px)] z-50 ${
+              compact ? "w-[205px]" : "w-[230px]"
+            } rounded-[10px] bg-white dark:bg-[#141724] border border-[var(--border-strong)] shadow-[0_18px_40px_rgba(15,23,42,0.14)] dark:shadow-[0_18px_40px_rgba(0,0,0,0.55)] p-1.5 max-h-[340px] overflow-y-auto`}
+          >
+            {options.map((opt) => {
+              const active = opt.id === value;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  role="option"
+                  aria-selected={active}
+                  onClick={() => {
+                    onChange(opt.id);
+                    setOpen(false);
+                  }}
+                  className={`w-full px-2.5 py-2 rounded-[7px] flex items-center justify-between gap-2.5 text-left transition cursor-pointer border-0 ${
+                    active
+                      ? "bg-[#c81e32]/10 text-[#c81e32] font-bold"
+                      : "bg-transparent text-[var(--text-primary)] hover:bg-[#f1f5f9] dark:hover:bg-white/[0.06] font-medium"
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-2.5 min-w-0">
+                    <span className="w-7 h-7 rounded-[6px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] inline-flex items-center justify-center shrink-0">
+                      <Modern3DTabIcon name={opt.icon3d} active={active} size={16} />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-[12.5px] leading-tight truncate">
+                        {opt.label}
+                      </span>
+                      {opt.category && (
+                        <span className="block text-[10px] font-medium text-[var(--text-tertiary)] mt-0.5 truncate">
+                          {opt.category}
+                        </span>
+                      )}
+                    </span>
+                  </span>
+                  {active && (
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.6"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                      className="shrink-0 text-[#c81e32]"
+                    >
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                  )}
+                </button>
+              );
+            })}
+          </m.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+export function ModernSelectDropdown({
+  value,
+  options,
+  onChange,
+  compact = false,
+  ariaLabel,
+  className = "",
+}: {
+  value: string;
+  options: readonly string[];
+  onChange: (next: string) => void;
+  compact?: boolean;
+  ariaLabel?: string;
+  className?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const handlePointerDown = (event: MouseEvent) => {
+      if (rootRef.current && !rootRef.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [open]);
+
+  return (
+    <div ref={rootRef} className={`relative ${className}`}>
+      <button
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label={ariaLabel}
+        onClick={() => setOpen((prev) => !prev)}
+        className={`w-full ${
+          compact ? "h-9 px-3 text-[12.5px]" : "h-10 px-3.5 text-[13px]"
+        } rounded-[8px] border inline-flex items-center justify-between gap-2 cursor-pointer transition ${
+          open
+            ? "bg-white dark:bg-[#141724] border-[#c81e32] shadow-[0_0_0_3px_rgba(200,30,50,0.1)]"
+            : "bg-[#f4f6f9] dark:bg-white/[0.05] border-transparent hover:border-[var(--border-strong)]"
+        } text-[var(--text-primary)]`}
+      >
+        <span className="truncate font-medium">{value || options[0]}</span>
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          className={`shrink-0 transition-transform duration-200 ${
+            open ? "rotate-180 text-[#c81e32]" : "text-[var(--text-tertiary)]"
+          }`}
+        >
+          <polyline points="6 9 12 15 18 9" />
+        </svg>
+      </button>
+
+      <AnimatePresence>
+        {open && (
+          <m.div
+            role="listbox"
+            initial={{ opacity: 0, y: 6, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 4, scale: 0.98 }}
+            transition={{ duration: 0.15, ease: RV_EASE }}
+            className="absolute left-0 right-0 top-[calc(100%+6px)] z-50 rounded-[10px] bg-white dark:bg-[#141724] border border-[var(--border-strong)] shadow-[0_16px_36px_rgba(15,23,42,0.14)] dark:shadow-[0_16px_36px_rgba(0,0,0,0.55)] p-1.5 max-h-[240px] overflow-y-auto"
+          >
+            {options.map((opt) => {
+              const active = opt === value;
+              return (
+                <button
+                  key={opt}
+                  type="button"
+                  role="option"
+                  aria-selected={active}
+                  onClick={() => {
+                    onChange(opt);
+                    setOpen(false);
+                  }}
+                  className={`w-full px-2.5 py-2 rounded-[7px] flex items-center justify-between gap-2 text-left text-[12.5px] transition cursor-pointer border-0 ${
+                    active
+                      ? "bg-[#c81e32]/10 text-[#c81e32] font-medium"
+                      : "bg-transparent text-[var(--text-primary)] hover:bg-[#f1f5f9] dark:hover:bg-white/[0.06]"
+                  }`}
+                >
+                  <span className="truncate">{opt}</span>
+                  {active && (
+                    <svg
+                      width="13"
+                      height="13"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                      className="shrink-0 text-[#c81e32]"
+                    >
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                  )}
+                </button>
+              );
+            })}
+          </m.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function CloudUploadIcon({ size = 15 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 19V11.5" />
+      <path d="M9 14.5L12 11.5L15 14.5" />
+      <path d="M16.2 19H17.5C19.985 19 22 16.985 22 14.5C22 12.238 20.332 10.367 18.16 10.048C17.657 7.185 15.16 5 12.15 5C8.78 5 6.05 7.73 6.05 11.1C6.05 11.24 6.055 11.378 6.065 11.515C3.78 12.025 2 14.063 2 16.5C2 19.32 4.28 19 7.8 19" />
+    </svg>
+  );
+}
+
+function SectionRowHeader({
+  title,
+  onAdd,
+  addLabel = "Add",
+}: {
+  title: string;
+  onAdd: () => void;
+  addLabel?: string;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-2">
+      <h4 className="text-[13.5px] font-medium text-[var(--text-primary)] truncate">
+        {title}
+      </h4>
+      <button
+        type="button"
+        onClick={onAdd}
+        className="h-8 px-3 rounded-full bg-[#c81e32] hover:bg-[#ad1729] text-white text-[11.5px] font-medium inline-flex items-center gap-1 shrink-0 cursor-pointer transition rv-pressable"
+      >
+        <Icon name="plus" size={12} />
+        <span>{addLabel}</span>
+      </button>
+    </div>
+  );
+}
+
+function RemoveIconButton({
+  onClick,
+  ariaLabel,
+  compact = false,
+}: {
+  onClick: () => void;
+  ariaLabel: string;
+  compact?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={ariaLabel}
+      className={`${
+        compact ? "w-6.5 h-6.5" : "w-8 h-8"
+      } rounded-full bg-[#f4f6f9] dark:bg-white/[0.06] hover:bg-[#fef2f2] dark:hover:bg-[#c81e32]/15 text-[#c81e32] inline-flex items-center justify-center shrink-0 cursor-pointer transition`}
+    >
+      <Icon name="close" size={compact ? 12 : 13} />
+    </button>
+  );
+}
+
+export function UploadedImagePreview({
+  src,
+  alt,
+  onRemove,
+  className = "w-full h-24",
+}: {
+  src: string;
+  alt: string;
+  onRemove?: () => void;
+  className?: string;
+}) {
+  const [previewOpen, setPreviewOpen] = useState(false);
+
+  useEffect(() => {
+    if (!previewOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPreviewOpen(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [previewOpen]);
+
+  return (
+    <>
+      <div
+        className={`relative rounded-[8px] overflow-hidden border border-[var(--border-subtle)] bg-[#f4f6f9] dark:bg-white/[0.05] group ${className}`}
+      >
+        <img
+          src={src}
+          alt={alt}
+          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+        />
+
+        <button
+          type="button"
+          onClick={() => setPreviewOpen(true)}
+          aria-label="View image"
+          className="absolute bottom-2 left-2 h-6.5 px-2.5 rounded-full bg-[#0f172a]/75 hover:bg-[#0f172a]/90 text-white text-[11px] font-medium backdrop-blur-sm inline-flex items-center gap-1 cursor-pointer transition rv-pressable shadow-sm"
+        >
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.1"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          <span>View</span>
+        </button>
+
+        {onRemove && (
+          <button
+            type="button"
+            onClick={onRemove}
+            aria-label="Remove image"
+            className="absolute top-2 right-2 w-6 h-6 rounded-full bg-[#0f172a]/75 hover:bg-[#c81e32] text-white backdrop-blur-sm inline-flex items-center justify-center cursor-pointer transition shadow-sm"
+          >
+            <Icon name="close" size={12} />
+          </button>
+        )}
+      </div>
+
+      {previewOpen &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            onClick={() => setPreviewOpen(false)}
+            className="fixed inset-0 z-[160] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="relative max-w-[820px] w-full rounded-[10px] overflow-hidden bg-[#111420] border border-white/15 shadow-2xl"
+            >
+              <button
+                type="button"
+                onClick={() => setPreviewOpen(false)}
+                aria-label="Close preview"
+                className="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-black/65 hover:bg-[#c81e32] text-white inline-flex items-center justify-center cursor-pointer transition"
+              >
+                <Icon name="close" size={14} />
+              </button>
+              <img
+                src={src}
+                alt={alt}
+                className="w-full max-h-[80vh] object-contain bg-black"
+              />
+            </div>
+          </div>,
+          document.body,
+        )}
+    </>
+  );
+}
+
+export function ProjectSectionSkeleton({ compact = false }: { compact?: boolean }) {
+  const rowCount = compact ? 5 : 4;
+  return (
+    <div
+      role="status"
+      aria-label="Loading section"
+      className={compact ? "space-y-3" : "space-y-3.5"}
+    >
+      <div
+        className={
+          compact
+            ? "grid grid-cols-1 gap-3"
+            : "grid grid-cols-1 md:grid-cols-2 gap-3.5"
+        }
+      >
+        {Array.from({ length: rowCount }).map((_, idx) => (
+          <div key={idx} className="space-y-1.5">
+            <div className="h-3 w-24 rounded-full bg-[#e2e8f0]/80 dark:bg-white/[0.08] animate-pulse" />
+            <div
+              className={`${
+                compact ? "h-9" : "h-10"
+              } w-full rounded-[8px] bg-[#f1f5f9] dark:bg-white/[0.05] animate-pulse`}
+            />
+          </div>
+        ))}
+      </div>
+      <div className="space-y-1.5">
+        <div className="h-3 w-32 rounded-full bg-[#e2e8f0]/80 dark:bg-white/[0.08] animate-pulse" />
+        <div className="h-24 w-full rounded-[8px] bg-[#f1f5f9] dark:bg-white/[0.05] animate-pulse" />
+      </div>
+    </div>
+  );
+}
+
+type ApprovalBadgeVariant = "completed" | "certified" | "verified" | "pending" | "danger";
+
+function resolveApprovalBadgeVariant(text: string): ApprovalBadgeVariant {
+  const normalized = text.toLowerCase();
+  if (/\b(reject|rejected|hold|cancel|cancelled|expired|revoked|blocked)\b/.test(normalized)) {
+    return "danger";
+  }
+  if (/\b(pending|progress|applied|review|await|awaiting|draft|process)\b/.test(normalized)) {
+    return "pending";
+  }
+  if (/\b(gold|platinum|leed|igbc|green)\b/.test(normalized)) {
+    return "certified";
+  }
+  if (/\b(completed|oc|ready)\b/.test(normalized)) {
+    return "completed";
+  }
+  return "verified";
+}
+
+function ApprovalBadgeIcon({
+  variant,
+  size,
+}: {
+  variant: ApprovalBadgeVariant;
+  size: number;
+}) {
+  if (variant === "danger") {
+    return (
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="shrink-0"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="9.5" />
+        <line x1="15" y1="9" x2="9" y2="15" />
+        <line x1="9" y1="9" x2="15" y2="15" />
+      </svg>
+    );
+  }
+  if (variant === "pending") {
+    return (
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="shrink-0"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="9.5" />
+        <polyline points="12 7 12 12 15.5 14" />
+      </svg>
+    );
+  }
+  if (variant === "certified") {
+    return (
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="shrink-0"
+        aria-hidden="true"
+      >
+        <path d="M12 2.5l7.5 3.2v5.8c0 4.8-3.2 8.9-7.5 10.5-4.3-1.6-7.5-5.7-7.5-10.5V5.7L12 2.5z" />
+        <polyline points="8.8 12.2 11 14.4 15.4 9.8" />
+      </svg>
+    );
+  }
+  if (variant === "completed") {
+    return (
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 24 24"
+        fill="none"
+        className="shrink-0"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="10" fill="currentColor" fillOpacity="0.16" />
+        <circle
+          cx="12"
+          cy="12"
+          r="9.25"
+          stroke="currentColor"
+          strokeWidth="2"
+        />
+        <polyline
+          points="8.2 12.3 10.8 14.9 16 9.5"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="shrink-0"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="9.5" />
+      <polyline points="8.5 12.2 10.9 14.6 15.7 9.6" />
+    </svg>
+  );
+}
+
+export function ApprovalBadgePill({
+  text,
+  compact = false,
+}: {
+  text: string;
+  compact?: boolean;
+}) {
+  const cleanText = text.trim();
+  if (!cleanText) return null;
+
+  const variant = resolveApprovalBadgeVariant(cleanText);
+  const isLong = cleanText.length > 20;
+  const iconSize = compact ? 14 : 15;
+
+  const toneClass =
+    variant === "danger"
+      ? "bg-[#fef2f2] dark:bg-[#c81e32]/15 text-[#c81e32] dark:text-[#fca5a5]"
+      : variant === "pending"
+        ? "bg-[#fffbeb] dark:bg-[#d97706]/15 text-[#b45309] dark:text-[#fbbf24]"
+        : "bg-[#ecfdf5] dark:bg-[#0d7a3e]/20 text-[#0d7a3e] dark:text-[#4ade80]";
+
+  const sizeClass = compact
+    ? isLong
+      ? "min-h-[22px] px-2 py-0.5 text-[9.5px] gap-1"
+      : "min-h-[22px] px-2 py-0.5 text-[10px] gap-1"
+    : isLong
+      ? "min-h-[24px] px-2.5 py-0.5 text-[10px] gap-1.5"
+      : "min-h-[24px] px-2.5 py-0.5 text-[10.5px] gap-1.5";
+
+  return (
+    <span
+      className={`inline-flex items-center w-fit max-w-full rounded-full font-medium leading-[1.2] ${toneClass} ${sizeClass}`}
+    >
+      <ApprovalBadgeIcon variant={variant} size={iconSize} />
+      <span className="min-w-0 break-words">{cleanText}</span>
+    </span>
+  );
+}
+
+export function ProjectSectionFields({
+  s,
+  compact = false,
+}: {
+  s: ProjectConfigStudioController;
+  compact?: boolean;
+}) {
+  const { draft, activeBlueprint, activeTabId } = s;
+  if (!draft || !activeBlueprint) return null;
+
+  const activeTabMeta =
+    activeBlueprint.tabs.find((t) => t.id === activeTabId) ?? activeBlueprint.tabs[0];
+  const specRows = getSpecsForDraft(draft);
+
+  const g2 = compact
+    ? "grid grid-cols-1 gap-2.5"
+    : "grid grid-cols-1 md:grid-cols-2 gap-3.5";
+  const g3 = compact
+    ? "grid grid-cols-1 gap-2"
+    : "grid grid-cols-1 md:grid-cols-3 gap-2";
+  const g4 = compact
+    ? "grid grid-cols-1 gap-2"
+    : "grid grid-cols-1 md:grid-cols-4 gap-2";
+  const g12 = compact
+    ? "grid grid-cols-1 gap-2"
+    : "grid grid-cols-1 md:grid-cols-12 gap-2 items-center";
+  const s2 = compact ? "" : "md:col-span-2";
+  const s3 = compact ? "" : "md:col-span-3";
+  const s4 = compact ? "" : "md:col-span-4";
+  const s5 = compact ? "" : "md:col-span-5";
+  const s7 = compact ? "" : "md:col-span-7";
+  const s1 = compact ? "" : "md:col-span-1";
+
+  const inputCls = compact
+    ? "w-full h-9 px-3 rounded-[8px] bg-[#f4f6f9] dark:bg-white/[0.05] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[12.5px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none transition"
+    : "w-full h-10 px-3.5 rounded-[8px] bg-[#f4f6f9] dark:bg-white/[0.05] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none transition";
+  const labelCls =
+    "block text-[10.5px] font-medium uppercase tracking-[0.05em] text-[var(--text-tertiary)] mb-1";
+  const subCardCls =
+    "pt-3.5 first:pt-0 border-t first:border-t-0 border-[var(--border-subtle)] space-y-2.5";
+
+  return (
+    <div className={compact ? "space-y-3" : "space-y-3.5"}>
+      {activeTabId === "overview" && (
+        <div className={compact ? "space-y-3" : "space-y-3.5"}>
+          <div className={g2}>
+            <div>
+              <label className={labelCls}>Project Name *</label>
+              <input
+                value={draft.title}
+                onChange={(e) =>
+                  s.updateDraft((p) => ({ ...p, title: e.target.value }))
+                }
+                placeholder={`e.g. Aurelia ${activeBlueprint.label}`}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Builder / Developer</label>
+              <input
+                value={draft.builderName}
+                onChange={(e) =>
+                  s.updateDraft((p) => ({ ...p, builderName: e.target.value }))
+                }
+                placeholder="e.g. Lodha / Prestige"
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Headline Price</label>
+              <input
+                value={draft.price}
+                onChange={(e) =>
+                  s.updateDraft((p) => ({ ...p, price: e.target.value }))
+                }
+                placeholder="e.g. ₹6.80 Cr onwards"
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Area / Size Range</label>
+              <input
+                value={draft.area}
+                onChange={(e) =>
+                  s.updateDraft((p) => ({ ...p, area: e.target.value }))
+                }
+                placeholder="e.g. 2,180 - 3,420 sq ft"
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Project Status</label>
+              <ModernSelectDropdown
+                value={draft.status}
+                options={PROJECT_STATUS_OPTIONS}
+                onChange={(val) => s.updateDraft((p) => ({ ...p, status: val }))}
+                compact={compact}
+                ariaLabel="Project status"
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Possession / Handover</label>
+              <input
+                value={draft.possession}
+                onChange={(e) =>
+                  s.updateDraft((p) => ({ ...p, possession: e.target.value }))
+                }
+                placeholder="e.g. Dec 2028"
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Approval Badge</label>
+              <input
+                value={draft.primaryApprovalBadge}
+                onChange={(e) =>
+                  s.updateDraft((p) => ({
+                    ...p,
+                    primaryApprovalBadge: e.target.value,
+                  }))
+                }
+                placeholder={activeBlueprint.defaultApprovalBadge}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>RERA / Approval Code</label>
+              <input
+                value={draft.reraNumber}
+                onChange={(e) =>
+                  s.updateDraft((p) => ({ ...p, reraNumber: e.target.value }))
+                }
+                placeholder="e.g. P51900054821"
+                className={inputCls}
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className={labelCls}>Overview Description</label>
+            <textarea
+              rows={5}
+              value={draft.overview.summary}
+              onChange={(e) =>
+                s.updateDraft((p) => ({
+                  ...p,
+                  overview: { ...p.overview, summary: e.target.value },
+                }))
+              }
+              placeholder="Concise summary for buyers and investors..."
+              className="w-full min-h-[120px] p-3.5 rounded-[8px] bg-[#f4f6f9] dark:bg-white/[0.05] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none resize-y transition"
+            />
+          </div>
+
+          <div className="flex items-center justify-between gap-3 pt-2 border-t border-[var(--border-subtle)]">
+            <div className="flex items-center gap-3 min-w-0">
+              <UploadedImagePreview
+                src={draft.thumbnail}
+                alt={draft.title || "Project cover"}
+                className="w-28 h-16 shrink-0"
+              />
+              <span className="block text-[12.5px] font-medium text-[var(--text-primary)] truncate">
+                Cover Image
+              </span>
+            </div>
+
+            <label className="h-9 px-3.5 rounded-[8px] bg-[#f4f6f9] dark:bg-white/[0.06] hover:border-[#c81e32] border border-transparent text-[12px] font-medium text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer transition shrink-0">
+              <CloudUploadIcon size={15} />
+              <span>Upload</span>
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => {
+                  s.handleImageFileUpload(e.target.files?.[0], (url) =>
+                    s.updateDraft((p) => ({ ...p, thumbnail: url })),
+                  );
+                  e.target.value = "";
+                }}
+              />
+            </label>
+          </div>
+        </div>
+      )}
+
+      {activeTabId === "pricing" && (
+        <div className={compact ? "space-y-4" : "space-y-5"}>
+          <div className={subCardCls}>
+            <SectionRowHeader
+              title="Unit Pricing Tiers"
+              onAdd={s.addPricingTier}
+            />
+            <div className="divide-y divide-[var(--border-subtle)]">
+              {draft.pricingTiers.map((tier, idx) => (
+                <div key={idx} className="py-3 first:pt-1 last:pb-0 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10.5px] font-medium uppercase tracking-[0.05em] text-[var(--text-tertiary)]">
+                      Tier {idx + 1}
+                    </span>
+                    <RemoveIconButton
+                      onClick={() => s.removePricingTier(idx)}
+                      ariaLabel="Remove tier"
+                      compact={compact}
+                    />
+                  </div>
+                  <div className={g3}>
+                    <input
+                      value={tier.unitType}
+                      onChange={(e) =>
+                        s.updatePricingTier(idx, "unitType", e.target.value)
+                      }
+                      placeholder="Unit Type (e.g. 3 BHK)"
+                      className={inputCls}
+                    />
+                    <input
+                      value={tier.carpetArea}
+                      onChange={(e) =>
+                        s.updatePricingTier(idx, "carpetArea", e.target.value)
+                      }
+                      placeholder="Carpet Area"
+                      className={inputCls}
+                    />
+                    <input
+                      value={tier.superArea}
+                      onChange={(e) =>
+                        s.updatePricingTier(idx, "superArea", e.target.value)
+                      }
+                      placeholder="Built-Up / Super Area"
+                      className={inputCls}
+                    />
+                    <input
+                      value={tier.priceRange}
+                      onChange={(e) =>
+                        s.updatePricingTier(idx, "priceRange", e.target.value)
+                      }
+                      placeholder="All-in Price"
+                      className={inputCls}
+                    />
+                    <input
+                      value={tier.pricePerSqFt}
+                      onChange={(e) =>
+                        s.updatePricingTier(idx, "pricePerSqFt", e.target.value)
+                      }
+                      placeholder="Rate / sq ft"
+                      className={inputCls}
+                    />
+                    <input
+                      value={tier.availability}
+                      onChange={(e) =>
+                        s.updatePricingTier(idx, "availability", e.target.value)
+                      }
+                      placeholder="Availability"
+                      className={inputCls}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className={subCardCls}>
+            <SectionRowHeader
+              title="Milestone Payment Schedule"
+              onAdd={s.addPaymentMilestone}
+            />
+            <div className={compact ? "divide-y divide-[var(--border-subtle)]" : "space-y-2.5"}>
+              {draft.paymentPlan.map((step, idx) =>
+                compact ? (
+                  <div key={idx} className="py-3 first:pt-1 last:pb-0 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10.5px] font-medium uppercase tracking-[0.05em] text-[var(--text-tertiary)]">
+                        Milestone {idx + 1}
+                      </span>
+                      <RemoveIconButton
+                        onClick={() => s.removePaymentMilestone(idx)}
+                        ariaLabel="Remove milestone"
+                        compact
+                      />
+                    </div>
+                    <input
+                      value={step.percentage}
+                      onChange={(e) =>
+                        s.updatePaymentMilestone(idx, "percentage", e.target.value)
+                      }
+                      placeholder="Percentage (e.g. 20%)"
+                      className={inputCls}
+                    />
+                    <input
+                      value={step.stage}
+                      onChange={(e) =>
+                        s.updatePaymentMilestone(idx, "stage", e.target.value)
+                      }
+                      placeholder="Stage title"
+                      className={inputCls}
+                    />
+                    <input
+                      value={step.note}
+                      onChange={(e) =>
+                        s.updatePaymentMilestone(idx, "note", e.target.value)
+                      }
+                      placeholder="Note"
+                      className={inputCls}
+                    />
+                  </div>
+                ) : (
+                  <div
+                    key={idx}
+                    className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center"
+                  >
+                    <input
+                      value={step.percentage}
+                      onChange={(e) =>
+                        s.updatePaymentMilestone(idx, "percentage", e.target.value)
+                      }
+                      placeholder="20%"
+                      className={`md:col-span-2 ${inputCls}`}
+                    />
+                    <input
+                      value={step.stage}
+                      onChange={(e) =>
+                        s.updatePaymentMilestone(idx, "stage", e.target.value)
+                      }
+                      placeholder="Stage title"
+                      className={`md:col-span-4 ${inputCls}`}
+                    />
+                    <input
+                      value={step.note}
+                      onChange={(e) =>
+                        s.updatePaymentMilestone(idx, "note", e.target.value)
+                      }
+                      placeholder="Note"
+                      className={`md:col-span-5 ${inputCls}`}
+                    />
+                    <div className="md:col-span-1 flex justify-end">
+                      <RemoveIconButton
+                        onClick={() => s.removePaymentMilestone(idx)}
+                        ariaLabel="Remove milestone"
+                      />
+                    </div>
+                  </div>
+                ),
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeTabId === "specs" && (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h4 className="text-[14px] font-medium text-[var(--text-primary)] truncate">
+              {activeTabMeta?.label}
+            </h4>
+            <button
+              type="button"
+              onClick={s.addSpecRow}
+              className="h-8 px-3 rounded-full bg-[#c81e32] hover:bg-[#ad1729] text-white text-[11.5px] font-medium inline-flex items-center gap-1 shrink-0 cursor-pointer transition rv-pressable"
+            >
+              <Icon name="plus" size={12} />
+              <span>Add</span>
+            </button>
+          </div>
+
+          <div className={compact ? "divide-y divide-[var(--border-subtle)]" : "space-y-2.5"}>
+            {specRows.map((row, idx) =>
+              compact ? (
+                <div key={idx} className="py-3 first:pt-1 last:pb-1 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10.5px] font-medium uppercase tracking-[0.05em] text-[var(--text-tertiary)]">
+                      Spec {idx + 1}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => s.removeSpecRow(idx)}
+                      aria-label="Remove spec"
+                      className="w-6.5 h-6.5 rounded-full bg-[#f4f6f9] dark:bg-white/[0.06] text-[#c81e32] inline-flex items-center justify-center shrink-0"
+                    >
+                      <Icon name="close" size={12} />
+                    </button>
+                  </div>
+                  <input
+                    value={row.label}
+                    onChange={(e) => s.updateSpecRow(idx, "label", e.target.value)}
+                    placeholder="Label"
+                    className={inputCls}
+                  />
+                  <input
+                    value={row.value}
+                    onChange={(e) => s.updateSpecRow(idx, "value", e.target.value)}
+                    placeholder="Value"
+                    className={inputCls}
+                  />
+                </div>
+              ) : (
+                <div
+                  key={idx}
+                  className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center"
+                >
+                  <input
+                    value={row.label}
+                    onChange={(e) => s.updateSpecRow(idx, "label", e.target.value)}
+                    placeholder="Label"
+                    className={`md:col-span-4 ${inputCls}`}
+                  />
+                  <input
+                    value={row.value}
+                    onChange={(e) => s.updateSpecRow(idx, "value", e.target.value)}
+                    placeholder="Value"
+                    className={`md:col-span-7 ${inputCls}`}
+                  />
+                  <div className="md:col-span-1 flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => s.removeSpecRow(idx)}
+                      aria-label="Remove spec"
+                      className="w-8 h-8 rounded-full bg-[#f4f6f9] dark:bg-white/[0.06] hover:bg-[#fef2f2] dark:hover:bg-[#c81e32]/15 text-[#c81e32] inline-flex items-center justify-center cursor-pointer transition"
+                    >
+                      <Icon name="close" size={13} />
+                    </button>
+                  </div>
+                </div>
+              ),
+            )}
+          </div>
+        </div>
+      )}
+
+      {activeTabId === "amenities" && (
+        <div className="space-y-3.5">
+          <div className="flex gap-2">
+            <input
+              value={s.newAmenityCategory}
+              onChange={(e) => s.setNewAmenityCategory(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  s.addAmenityCategory();
+                }
+              }}
+              placeholder="New category (e.g. Wellness & Spa)"
+              className={inputCls}
+            />
+            <button
+              type="button"
+              onClick={s.addAmenityCategory}
+              className={`${compact ? "h-9" : "h-10"} px-4 rounded-full bg-[#c81e32] hover:bg-[#ad1729] text-white text-[12px] font-medium shrink-0 cursor-pointer transition rv-pressable inline-flex items-center gap-1`}
+            >
+              <Icon name="plus" size={12} />
+              <span>Add</span>
+            </button>
+          </div>
+
+          <div className={g2}>
+            {draft.amenities.map((group, catIdx) => (
+              <div
+                key={`${group.category}-${catIdx}`}
+                className="pt-3.5 first:pt-0 border-t first:border-t-0 border-[var(--border-subtle)] space-y-2.5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[13.5px] font-medium text-[var(--text-primary)] truncate">
+                    {group.category}
+                  </span>
+                  <RemoveIconButton
+                    onClick={() => s.removeAmenityCategory(catIdx)}
+                    ariaLabel="Remove category"
+                    compact={compact}
+                  />
+                </div>
+
+                <div className="flex gap-2">
+                  <input
+                    value={s.amenityInputs[catIdx] ?? ""}
+                    onChange={(e) =>
+                      s.setAmenityInputs((prev) => ({
+                        ...prev,
+                        [catIdx]: e.target.value,
+                      }))
+                    }
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        s.addAmenityChip(catIdx);
+                      }
+                    }}
+                    placeholder="Add amenity item..."
+                    className={inputCls}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => s.addAmenityChip(catIdx)}
+                    className={`${compact ? "h-9" : "h-10"} px-3.5 rounded-full bg-[#f4f6f9] dark:bg-white/[0.06] hover:border-[#c81e32] border border-transparent text-[12px] font-medium text-[var(--text-primary)] shrink-0 cursor-pointer transition`}
+                  >
+                    Add
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap gap-1.5">
+                  {group.items.map((item, itemIdx) => (
+                    <span
+                      key={`${item}-${itemIdx}`}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#f4f6f9] dark:bg-white/[0.06] text-[11.5px] text-[var(--text-primary)]"
+                    >
+                      <span>{item}</span>
+                      <button
+                        type="button"
+                        onClick={() => s.removeAmenityChip(catIdx, itemIdx)}
+                        aria-label="Remove amenity"
+                        className="text-[var(--text-tertiary)] hover:text-[#c81e32] cursor-pointer"
+                      >
+                        <Icon name="close" size={11} />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {activeTabId === "media" && (
+        <div className={compact ? "space-y-4" : "space-y-5"}>
+          <div className={subCardCls}>
+            <SectionRowHeader
+              title="Floor Plans / Master Layouts"
+              onAdd={s.addFloorPlan}
+            />
+            <div className="divide-y divide-[var(--border-subtle)]">
+              {draft.floorPlans.map((plan, idx) => (
+                <div key={plan.id} className="py-3 first:pt-1 last:pb-0 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10.5px] font-medium uppercase tracking-[0.05em] text-[var(--text-tertiary)]">
+                      Plan {idx + 1}
+                    </span>
+                    <RemoveIconButton
+                      onClick={() => s.removeFloorPlan(idx)}
+                      ariaLabel="Remove floor plan"
+                      compact={compact}
+                    />
+                  </div>
+                  <div className={g3}>
+                    <input
+                      value={plan.label}
+                      onChange={(e) => s.updateFloorPlan(idx, "label", e.target.value)}
+                      placeholder="Plan Label"
+                      className={inputCls}
+                    />
+                    <input
+                      value={plan.carpetArea}
+                      onChange={(e) =>
+                        s.updateFloorPlan(idx, "carpetArea", e.target.value)
+                      }
+                      placeholder="Carpet / Plot Area"
+                      className={inputCls}
+                    />
+                    <input
+                      value={plan.builtUpArea}
+                      onChange={(e) =>
+                        s.updateFloorPlan(idx, "builtUpArea", e.target.value)
+                      }
+                      placeholder="Built-Up / Total Area"
+                      className={inputCls}
+                    />
+                    <input
+                      value={plan.facing}
+                      onChange={(e) => s.updateFloorPlan(idx, "facing", e.target.value)}
+                      placeholder="Facing"
+                      className={inputCls}
+                    />
+                    <input
+                      value={plan.price}
+                      onChange={(e) => s.updateFloorPlan(idx, "price", e.target.value)}
+                      placeholder="Plan Price"
+                      className={inputCls}
+                    />
+                    <label
+                      className={`${compact ? "h-9" : "h-10"} px-3 rounded-[8px] bg-[#f4f6f9] dark:bg-white/[0.06] hover:border-[#c81e32] border border-transparent text-[12px] font-medium text-[var(--text-primary)] inline-flex items-center justify-center gap-1.5 cursor-pointer transition`}
+                    >
+                      <CloudUploadIcon size={15} />
+                      <span>Plan Image</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          s.handleImageFileUpload(file, (url) =>
+                            s.updateFloorPlan(idx, "image", url),
+                          );
+                          e.target.value = "";
+                        }}
+                      />
+                    </label>
+                  </div>
+                  {plan.image && (
+                    <UploadedImagePreview
+                      src={plan.image}
+                      alt={plan.label || "Floor plan preview"}
+                      onRemove={() => s.updateFloorPlan(idx, "image", "")}
+                      className={compact ? "w-full h-36" : "w-56 h-28"}
+                    />
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className={subCardCls}>
+            <SectionRowHeader
+              title="Photo Gallery"
+              onAdd={s.addGalleryItem}
+            />
+            <div className={compact ? "divide-y divide-[var(--border-subtle)]" : "space-y-2.5"}>
+              {draft.gallery.map((item, idx) =>
+                compact ? (
+                  <div key={item.id} className="py-3 first:pt-1 last:pb-0 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10.5px] font-medium uppercase tracking-[0.05em] text-[var(--text-tertiary)]">
+                        Photo {idx + 1}
+                      </span>
+                      <RemoveIconButton
+                        onClick={() => s.removeGalleryItem(idx)}
+                        ariaLabel="Remove photo"
+                        compact
+                      />
+                    </div>
+                    <input
+                      value={item.title}
+                      onChange={(e) => s.updateGalleryItem(idx, "title", e.target.value)}
+                      placeholder="Photo title"
+                      className={inputCls}
+                    />
+                    <ModernSelectDropdown
+                      value={item.category}
+                      options={["Exteriors", "Interiors", "Masterplan", "Site Progress"]}
+                      onChange={(val) => s.updateGalleryItem(idx, "category", val)}
+                      compact
+                      ariaLabel="Gallery category"
+                    />
+                    <input
+                      value={item.caption}
+                      onChange={(e) =>
+                        s.updateGalleryItem(idx, "caption", e.target.value)
+                      }
+                      placeholder="Short caption"
+                      className={inputCls}
+                    />
+                  </div>
+                ) : (
+                  <div
+                    key={item.id}
+                    className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center"
+                  >
+                    <input
+                      value={item.title}
+                      onChange={(e) => s.updateGalleryItem(idx, "title", e.target.value)}
+                      placeholder="Photo title"
+                      className={`md:col-span-4 ${inputCls}`}
+                    />
+                    <ModernSelectDropdown
+                      value={item.category}
+                      options={["Exteriors", "Interiors", "Masterplan", "Site Progress"]}
+                      onChange={(val) => s.updateGalleryItem(idx, "category", val)}
+                      ariaLabel="Gallery category"
+                      className="md:col-span-3"
+                    />
+                    <input
+                      value={item.caption}
+                      onChange={(e) =>
+                        s.updateGalleryItem(idx, "caption", e.target.value)
+                      }
+                      placeholder="Short caption"
+                      className={`md:col-span-4 ${inputCls}`}
+                    />
+                    <div className="md:col-span-1 flex justify-end">
+                      <RemoveIconButton
+                        onClick={() => s.removeGalleryItem(idx)}
+                        ariaLabel="Remove photo"
+                      />
+                    </div>
+                  </div>
+                ),
+              )}
+            </div>
+          </div>
+
+          <div className={subCardCls}>
+            <SectionRowHeader
+              title="Walkthrough Videos"
+              onAdd={s.addVideoItem}
+            />
+            <div className={compact ? "divide-y divide-[var(--border-subtle)]" : "space-y-2.5"}>
+              {draft.videos.map((vid, idx) =>
+                compact ? (
+                  <div key={vid.id} className="py-3 first:pt-1 last:pb-0 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10.5px] font-medium uppercase tracking-[0.05em] text-[var(--text-tertiary)]">
+                        Video {idx + 1}
+                      </span>
+                      <RemoveIconButton
+                        onClick={() => s.removeVideoItem(idx)}
+                        ariaLabel="Remove video"
+                        compact
+                      />
+                    </div>
+                    <input
+                      value={vid.title}
+                      onChange={(e) => s.updateVideoItem(idx, "title", e.target.value)}
+                      placeholder="Video title"
+                      className={inputCls}
+                    />
+                    <input
+                      value={vid.category}
+                      onChange={(e) =>
+                        s.updateVideoItem(idx, "category", e.target.value)
+                      }
+                      placeholder="Category"
+                      className={inputCls}
+                    />
+                    <input
+                      value={vid.duration}
+                      onChange={(e) =>
+                        s.updateVideoItem(idx, "duration", e.target.value)
+                      }
+                      placeholder="02:45"
+                      className={inputCls}
+                    />
+                  </div>
+                ) : (
+                  <div
+                    key={vid.id}
+                    className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center"
+                  >
+                    <input
+                      value={vid.title}
+                      onChange={(e) => s.updateVideoItem(idx, "title", e.target.value)}
+                      placeholder="Video title"
+                      className={`md:col-span-5 ${inputCls}`}
+                    />
+                    <input
+                      value={vid.category}
+                      onChange={(e) =>
+                        s.updateVideoItem(idx, "category", e.target.value)
+                      }
+                      placeholder="Category"
+                      className={`md:col-span-3 ${inputCls}`}
+                    />
+                    <input
+                      value={vid.duration}
+                      onChange={(e) =>
+                        s.updateVideoItem(idx, "duration", e.target.value)
+                      }
+                      placeholder="02:45"
+                      className={`md:col-span-3 ${inputCls}`}
+                    />
+                    <div className="md:col-span-1 flex justify-end">
+                      <RemoveIconButton
+                        onClick={() => s.removeVideoItem(idx)}
+                        ariaLabel="Remove video"
+                      />
+                    </div>
+                  </div>
+                ),
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeTabId === "approvals" && (
+        <div className={compact ? "space-y-4" : "space-y-5"}>
+          <div className={subCardCls}>
+            <SectionRowHeader
+              title="Statutory Approvals & Clearances"
+              onAdd={s.addApprovalItem}
+            />
+            <div className="divide-y divide-[var(--border-subtle)]">
+              {draft.legalApprovals.map((app, idx) => (
+                <div key={idx} className="py-3 first:pt-1 last:pb-0 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10.5px] font-medium uppercase tracking-[0.05em] text-[var(--text-tertiary)]">
+                      Approval {idx + 1}
+                    </span>
+                    <RemoveIconButton
+                      onClick={() => s.removeApprovalItem(idx)}
+                      ariaLabel="Remove approval"
+                      compact={compact}
+                    />
+                  </div>
+                  <div className={g4}>
+                    <input
+                      value={app.authority}
+                      onChange={(e) =>
+                        s.updateApprovalItem(idx, "authority", e.target.value)
+                      }
+                      placeholder="Authority (RERA / HMDA)"
+                      className={inputCls}
+                    />
+                    <input
+                      value={app.code}
+                      onChange={(e) =>
+                        s.updateApprovalItem(idx, "code", e.target.value)
+                      }
+                      placeholder="Registration / NOC Code"
+                      className={inputCls}
+                    />
+                    <ModernSelectDropdown
+                      value={app.status}
+                      options={["Approved", "Verified", "Pre-Approved", "In Progress"]}
+                      onChange={(val) => s.updateApprovalItem(idx, "status", val)}
+                      compact={compact}
+                      ariaLabel="Approval status"
+                    />
+                    <input
+                      value={app.validUntil}
+                      onChange={(e) =>
+                        s.updateApprovalItem(idx, "validUntil", e.target.value)
+                      }
+                      placeholder="Validity"
+                      className={inputCls}
+                    />
+                  </div>
+                  <input
+                    value={app.note}
+                    onChange={(e) => s.updateApprovalItem(idx, "note", e.target.value)}
+                    placeholder="Verification note"
+                    className={inputCls}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className={subCardCls}>
+            <SectionRowHeader
+              title="Documents & Brochures"
+              onAdd={s.addDocumentItem}
+            />
+            <div className={compact ? "divide-y divide-[var(--border-subtle)]" : "space-y-2.5"}>
+              {draft.documents.map((doc, idx) =>
+                compact ? (
+                  <div key={doc.id} className="py-3 first:pt-1 last:pb-0 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10.5px] font-medium uppercase tracking-[0.05em] text-[var(--text-tertiary)]">
+                        Document {idx + 1}
+                      </span>
+                      <RemoveIconButton
+                        onClick={() => s.removeDocumentItem(idx)}
+                        ariaLabel="Remove document"
+                        compact
+                      />
+                    </div>
+                    <input
+                      value={doc.title}
+                      onChange={(e) => s.updateDocumentItem(idx, "title", e.target.value)}
+                      placeholder="Document title"
+                      className={inputCls}
+                    />
+                    <ModernSelectDropdown
+                      value={doc.category}
+                      options={["Brochure", "RERA & Legal", "Pricing", "Floor Plans"]}
+                      onChange={(val) => s.updateDocumentItem(idx, "category", val)}
+                      compact
+                      ariaLabel="Document category"
+                    />
+                    <input
+                      value={doc.size}
+                      onChange={(e) => s.updateDocumentItem(idx, "size", e.target.value)}
+                      placeholder="6.4 MB"
+                      className={inputCls}
+                    />
+                  </div>
+                ) : (
+                  <div
+                    key={doc.id}
+                    className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center"
+                  >
+                    <input
+                      value={doc.title}
+                      onChange={(e) => s.updateDocumentItem(idx, "title", e.target.value)}
+                      placeholder="Document title"
+                      className={`md:col-span-5 ${inputCls}`}
+                    />
+                    <ModernSelectDropdown
+                      value={doc.category}
+                      options={["Brochure", "RERA & Legal", "Pricing", "Floor Plans"]}
+                      onChange={(val) => s.updateDocumentItem(idx, "category", val)}
+                      ariaLabel="Document category"
+                      className="md:col-span-3"
+                    />
+                    <input
+                      value={doc.size}
+                      onChange={(e) => s.updateDocumentItem(idx, "size", e.target.value)}
+                      placeholder="6.4 MB"
+                      className={`md:col-span-3 ${inputCls}`}
+                    />
+                    <div className="md:col-span-1 flex justify-end">
+                      <RemoveIconButton
+                        onClick={() => s.removeDocumentItem(idx)}
+                        ariaLabel="Remove document"
+                      />
+                    </div>
+                  </div>
+                ),
+              )}
+            </div>
+          </div>
+
+          <div className={subCardCls}>
+            <h4 className="text-[13.5px] font-medium text-[var(--text-primary)]">
+              Builder &amp; Architect Details
+            </h4>
+            <div className={g2}>
+              <div>
+                <label className={labelCls}>Builder / Developer Group</label>
+                <input
+                  value={draft.builderProfile.name}
+                  onChange={(e) =>
+                    s.updateDraft((p) => ({
+                      ...p,
+                      builderProfile: { ...p.builderProfile, name: e.target.value },
+                    }))
+                  }
+                  placeholder="Builder legal name"
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Track Record / Projects</label>
+                <input
+                  value={draft.builderProfile.completedProjects}
+                  onChange={(e) =>
+                    s.updateDraft((p) => ({
+                      ...p,
+                      builderProfile: {
+                        ...p.builderProfile,
+                        completedProjects: e.target.value,
+                      },
+                    }))
+                  }
+                  placeholder="e.g. 24 Completed Projects"
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Lead Architect</label>
+                <input
+                  value={draft.architectProfile.name}
+                  onChange={(e) =>
+                    s.updateDraft((p) => ({
+                      ...p,
+                      architectProfile: { ...p.architectProfile, name: e.target.value },
+                    }))
+                  }
+                  placeholder="Architect name"
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Architecture Studio</label>
+                <input
+                  value={draft.architectProfile.studio}
+                  onChange={(e) =>
+                    s.updateDraft((p) => ({
+                      ...p,
+                      architectProfile: {
+                        ...p.architectProfile,
+                        studio: e.target.value,
+                      },
+                    }))
+                  }
+                  placeholder="Studio / Firm"
+                  className={inputCls}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeTabId === "location" && (
+        <div className="space-y-4">
+          <div className={subCardCls}>
+            <div className={g2}>
+              <div>
+                <label className={labelCls}>City</label>
+                <input
+                  value={draft.city}
+                  onChange={(e) =>
+                    s.updateDraft((p) => ({ ...p, city: e.target.value }))
+                  }
+                  placeholder="e.g. Mumbai / Hyderabad / Bengaluru"
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Micro-Market / Locality</label>
+                <input
+                  value={draft.location}
+                  onChange={(e) =>
+                    s.updateDraft((p) => ({
+                      ...p,
+                      location: e.target.value,
+                      locationInfo: { ...p.locationInfo, microMarket: e.target.value },
+                    }))
+                  }
+                  placeholder="e.g. Worli Sea Face / Mokila / Indiranagar"
+                  className={inputCls}
+                />
+              </div>
+              <div className={s2}>
+                <label className={labelCls}>Full Site Address</label>
+                <input
+                  value={draft.locationInfo.address}
+                  onChange={(e) =>
+                    s.updateDraft((p) => ({
+                      ...p,
+                      locationInfo: { ...p.locationInfo, address: e.target.value },
+                    }))
+                  }
+                  placeholder="Plot / Survey number, Road, Landmark"
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Pincode</label>
+                <input
+                  value={draft.locationInfo.pincode}
+                  onChange={(e) =>
+                    s.updateDraft((p) => ({
+                      ...p,
+                      locationInfo: { ...p.locationInfo, pincode: e.target.value },
+                    }))
+                  }
+                  placeholder="400018"
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Growth Corridor Tag</label>
+                <input
+                  value={draft.locationInfo.corridorTag}
+                  onChange={(e) =>
+                    s.updateDraft((p) => ({
+                      ...p,
+                      locationInfo: { ...p.locationInfo, corridorTag: e.target.value },
+                    }))
+                  }
+                  placeholder="e.g. Coastal Road Prime Zone"
+                  className={inputCls}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className={subCardCls}>
+            <SectionRowHeader
+              title="Nearby Connectivity & Landmarks"
+              onAdd={s.addConnectivityItem}
+            />
+            <div className={compact ? "divide-y divide-[var(--border-subtle)]" : "space-y-2.5"}>
+              {draft.connectivity.map((item, idx) =>
+                compact ? (
+                  <div key={idx} className="py-3 first:pt-1 last:pb-0 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10.5px] font-medium uppercase tracking-[0.05em] text-[var(--text-tertiary)]">
+                        Landmark {idx + 1}
+                      </span>
+                      <RemoveIconButton
+                        onClick={() => s.removeConnectivityItem(idx)}
+                        ariaLabel="Remove landmark"
+                        compact
+                      />
+                    </div>
+                    <input
+                      value={item.name}
+                      onChange={(e) =>
+                        s.updateConnectivityItem(idx, "name", e.target.value)
+                      }
+                      placeholder="Landmark name"
+                      className={inputCls}
+                    />
+                    <ModernSelectDropdown
+                      value={item.category}
+                      options={["Transit", "Work Hubs", "Schools", "Healthcare", "Lifestyle"]}
+                      onChange={(val) => s.updateConnectivityItem(idx, "category", val)}
+                      compact
+                      ariaLabel="Landmark category"
+                    />
+                    <input
+                      value={item.distance}
+                      onChange={(e) =>
+                        s.updateConnectivityItem(idx, "distance", e.target.value)
+                      }
+                      placeholder="Distance (e.g. 2.4 km)"
+                      className={inputCls}
+                    />
+                    <input
+                      value={item.duration}
+                      onChange={(e) =>
+                        s.updateConnectivityItem(idx, "duration", e.target.value)
+                      }
+                      placeholder="Duration (e.g. 6 mins)"
+                      className={inputCls}
+                    />
+                  </div>
+                ) : (
+                  <div
+                    key={idx}
+                    className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center"
+                  >
+                    <input
+                      value={item.name}
+                      onChange={(e) =>
+                        s.updateConnectivityItem(idx, "name", e.target.value)
+                      }
+                      placeholder="Landmark name"
+                      className={`md:col-span-4 ${inputCls}`}
+                    />
+                    <ModernSelectDropdown
+                      value={item.category}
+                      options={["Transit", "Work Hubs", "Schools", "Healthcare", "Lifestyle"]}
+                      onChange={(val) => s.updateConnectivityItem(idx, "category", val)}
+                      ariaLabel="Landmark category"
+                      className="md:col-span-3"
+                    />
+                    <input
+                      value={item.distance}
+                      onChange={(e) =>
+                        s.updateConnectivityItem(idx, "distance", e.target.value)
+                      }
+                      placeholder="2.4 km"
+                      className={`md:col-span-2 ${inputCls}`}
+                    />
+                    <input
+                      value={item.duration}
+                      onChange={(e) =>
+                        s.updateConnectivityItem(idx, "duration", e.target.value)
+                      }
+                      placeholder="6 mins"
+                      className={`md:col-span-2 ${inputCls}`}
+                    />
+                    <div className="md:col-span-1 flex justify-end">
+                      <RemoveIconButton
+                        onClick={() => s.removeConnectivityItem(idx)}
+                        ariaLabel="Remove landmark"
+                      />
+                    </div>
+                  </div>
+                ),
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeTabId === "financials" && (
+        <div className={compact ? "space-y-4" : "space-y-5"}>
+          <div className={subCardCls}>
+            <h4 className="text-[13.5px] font-medium text-[var(--text-primary)]">
+              Investment &amp; Yield Insights
+            </h4>
+            <div className={g2}>
+              <div>
+                <label className={labelCls}>Investment Score (0 - 100)</label>
+                <input
+                  type="number"
+                  min={0}
+                  max={100}
+                  value={draft.investmentInsights.score}
+                  onChange={(e) =>
+                    s.updateDraft((p) => ({
+                      ...p,
+                      investmentInsights: {
+                        ...p.investmentInsights,
+                        score: Math.min(100, Math.max(0, Number(e.target.value) || 0)),
+                      },
+                    }))
+                  }
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Estimated Annual IRR</label>
+                <input
+                  value={draft.investmentInsights.estIrr}
+                  onChange={(e) =>
+                    s.updateDraft((p) => ({
+                      ...p,
+                      investmentInsights: {
+                        ...p.investmentInsights,
+                        estIrr: e.target.value,
+                      },
+                    }))
+                  }
+                  placeholder="e.g. 14.2% p.a."
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Rental / Lease Yield</label>
+                <input
+                  value={draft.investmentInsights.rentalYield}
+                  onChange={(e) =>
+                    s.updateDraft((p) => ({
+                      ...p,
+                      investmentInsights: {
+                        ...p.investmentInsights,
+                        rentalYield: e.target.value,
+                      },
+                    }))
+                  }
+                  placeholder="e.g. 4.8% - 8.5%"
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Micro-Market Benchmark</label>
+                <input
+                  value={draft.investmentInsights.benchmarkRate}
+                  onChange={(e) =>
+                    s.updateDraft((p) => ({
+                      ...p,
+                      investmentInsights: {
+                        ...p.investmentInsights,
+                        benchmarkRate: e.target.value,
+                      },
+                    }))
+                  }
+                  placeholder="e.g. ₹32,000 / sq ft avg"
+                  className={inputCls}
+                />
+              </div>
+              <div className={s2}>
+                <label className={labelCls}>Analyst Verdict</label>
+                <textarea
+                  rows={3}
+                  value={draft.investmentInsights.verdict}
+                  onChange={(e) =>
+                    s.updateDraft((p) => ({
+                      ...p,
+                      investmentInsights: {
+                        ...p.investmentInsights,
+                        verdict: e.target.value,
+                      },
+                    }))
+                  }
+                  placeholder="Key valuation thesis & capital growth driver..."
+                  className="w-full p-3 rounded-[8px] bg-[#f4f6f9] dark:bg-white/[0.05] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none resize-y transition"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className={subCardCls}>
+            <strong className="block text-[12.5px] font-bold text-[var(--text-primary)]">
+              Assigned Project Advisor
+            </strong>
+            <div className={g2}>
+              <div>
+                <label className={labelCls}>Advisor Name</label>
+                <input
+                  value={draft.agent.name}
+                  onChange={(e) =>
+                    s.updateDraft((p) => ({
+                      ...p,
+                      agent: { ...p.agent, name: e.target.value },
+                    }))
+                  }
+                  placeholder="Mira Shah"
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Advisory Desk / Agency</label>
+                <input
+                  value={draft.agent.agency}
+                  onChange={(e) =>
+                    s.updateDraft((p) => ({
+                      ...p,
+                      agent: { ...p.agent, agency: e.target.value },
+                    }))
+                  }
+                  placeholder="South Mumbai Private Desk"
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Advisor RERA ID</label>
+                <input
+                  value={draft.agent.reraId}
+                  onChange={(e) =>
+                    s.updateDraft((p) => ({
+                      ...p,
+                      agent: { ...p.agent, reraId: e.target.value },
+                    }))
+                  }
+                  placeholder="A51900028910"
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Direct Contact</label>
+                <input
+                  value={draft.agent.phone}
+                  onChange={(e) =>
+                    s.updateDraft((p) => ({
+                      ...p,
+                      agent: { ...p.agent, phone: e.target.value },
+                    }))
+                  }
+                  placeholder="+91 98204 51200"
+                  className={inputCls}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }

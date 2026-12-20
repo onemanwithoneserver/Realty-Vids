@@ -52,16 +52,11 @@ export function DesktopSettingsPropertyPreferences({
 
   return (
     <div className="max-w-[600px] space-y-6">
-      <div>
-        <h2 className="text-[20px] font-bold text-[var(--text-primary)]">
-          Property &amp; Media Preferences
-        </h2>
-        <p className="text-[13px] text-[var(--text-secondary)] mt-1">
-          Tailor your real estate feed segments, active city radius, video playback, and language.
-        </p>
-      </div>
+      <h2 className="text-[20px] font-bold text-[var(--text-primary)]">
+        Property &amp; Media Preferences
+      </h2>
 
-      <div className="p-4 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] flex items-center justify-between gap-3">
+      <div className="p-4 rounded-[10px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <span className="w-9 h-9 rounded-full bg-white dark:bg-white/[0.06] border border-[var(--border-subtle)] text-[var(--accent)] grid place-items-center shrink-0">
             <Icon name="pin" size={15} />
@@ -109,7 +104,7 @@ export function DesktopSettingsPropertyPreferences({
         </div>
       </div>
 
-      <div className="divide-y divide-[var(--border-subtle)] rounded-[4px] border border-[var(--border-subtle)] bg-white dark:bg-white/[0.02]">
+      <div className="divide-y divide-[var(--border-subtle)] rounded-[10px] border border-[var(--border-subtle)] bg-white dark:bg-white/[0.02] overflow-hidden">
         {mediaToggles.map((item) => (
           <button
             key={item.label}
@@ -153,7 +148,7 @@ export function DesktopSettingsPropertyPreferences({
                   state.setLanguage(lang);
                   onFeedback(`Language set to ${lang}`);
                 }}
-                className={`h-9 px-3.5 rounded-[4px] border text-[12.5px] font-bold cursor-pointer transition ${
+                className={`h-9 px-3.5 rounded-[8px] border text-[12.5px] font-bold cursor-pointer transition ${
                   active
                     ? "bg-[#111116] dark:bg-white border-[#111116] dark:border-white text-white dark:text-[#111116]"
                     : "bg-[#f8fafc] dark:bg-white/[0.05] border-[var(--border-strong)] text-[var(--text-primary)]"

@@ -20,7 +20,19 @@ export type Tab3DIconId =
   | "expertAdvice"
   | "localityInsights"
   | "expertTalks"
-  | "industryUpdates";
+  | "industryUpdates"
+  | "farmLands"
+  | "independentHouses"
+  | "officeSpaces"
+  | "retailShops"
+  | "warehouses"
+  | "settingsProfile"
+  | "settingsNotifications"
+  | "settingsPrivacy"
+  | "settingsMessages"
+  | "settingsPreferences"
+  | "settingsVerification"
+  | "settingsProjectConfig";
 
 const RIM_STROKE = "rgba(15,23,42,0.34)";
 
@@ -369,6 +381,261 @@ function Tab3DIconBody({
           <rect x="6.8" y="7.4" width="10.4" height="2.2" rx="1" fill="#38bdf8" />
           <rect x="6.8" y="11.1" width="7.4" height="2" rx="1" fill="#34d399" />
           <rect x="6.8" y="14.6" width="8.8" height="2" rx="1" fill="#facc15" />
+        </>
+      );
+
+    case "farmLands":
+      return (
+        <>
+          <defs>
+            <linearGradient id={`${uid}-fm-sky`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#fde047" />
+              <stop offset="100%" stopColor="#f59e0b" />
+            </linearGradient>
+            <linearGradient id={`${uid}-fm-h1`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#4ade80" />
+              <stop offset="100%" stopColor="#16a34a" />
+            </linearGradient>
+            <linearGradient id={`${uid}-fm-h2`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#15803d" />
+              <stop offset="100%" stopColor="#14532d" />
+            </linearGradient>
+          </defs>
+          <circle cx="17.2" cy="6.6" r="3" fill={`url(#${uid}-fm-sky)`} stroke="#ffffff" strokeOpacity="0.5" strokeWidth="0.6" />
+          <rect x="7.4" y="10.5" width="2" height="5" rx="0.8" fill="#78350f" />
+          <circle cx="8.4" cy="8.2" r="3.8" fill="#16a34a" stroke="#ffffff" strokeOpacity="0.35" strokeWidth="0.6" />
+          <circle cx="6.2" cy="9.6" r="2.3" fill="#22c55e" />
+          <path d="M2.6 15.8C6 12.6 11.4 12.6 15.8 15.4L21.4 13.6V19.6C21.4 20.6 20.6 21.2 19.6 21.2H4.4C3.4 21.2 2.6 20.6 2.6 19.6V15.8Z" fill={`url(#${uid}-fm-h1)`} stroke={RIM_STROKE} strokeWidth="0.7" />
+          <path d="M2.6 18.2C7.6 15.4 13.6 16.4 21.4 15V19.6C21.4 20.6 20.6 21.2 19.6 21.2H4.4C3.4 21.2 2.6 20.6 2.6 19.6V18.2Z" fill={`url(#${uid}-fm-h2)`} />
+          <path d="M5.2 18.8C9.2 17.6 13.2 17.6 18.6 17" stroke="#bbf7d0" strokeWidth="0.9" strokeLinecap="round" fill="none" />
+        </>
+      );
+
+    case "independentHouses":
+      return (
+        <>
+          <defs>
+            <linearGradient id={`${uid}-ih-r`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#f43f5e" />
+              <stop offset="100%" stopColor="#9f1239" />
+            </linearGradient>
+            <linearGradient id={`${uid}-ih-w`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#fff7ed" />
+              <stop offset="100%" stopColor="#fed7aa" />
+            </linearGradient>
+          </defs>
+          <rect x="14.8" y="4.8" width="2.8" height="5" rx="0.6" fill="#be123c" stroke={RIM_STROKE} strokeWidth="0.6" />
+          <rect x="4.6" y="10.4" width="14.8" height="10.2" rx="1.6" fill={`url(#${uid}-ih-w)`} stroke={RIM_STROKE} strokeWidth="0.7" />
+          <path d="M2.8 11L12 3.8L21.2 11H2.8Z" fill={`url(#${uid}-ih-r)`} stroke="#ffffff" strokeOpacity="0.4" strokeWidth="0.7" />
+          <rect x="7" y="12.6" width="3.4" height="3.2" rx="0.7" fill="#38bdf8" stroke="#0369a1" strokeWidth="0.6" />
+          <rect x="12.4" y="14.2" width="4.4" height="6.4" rx="0.9" fill="#9f1239" />
+          <circle cx="15.8" cy="17.4" r="0.6" fill="#fde047" />
+          <rect x="3.2" y="19.6" width="17.6" height="2" rx="1" fill="#16a34a" />
+        </>
+      );
+
+    case "officeSpaces":
+      return (
+        <>
+          <defs>
+            <linearGradient id={`${uid}-os-a`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#3b82f6" />
+              <stop offset="100%" stopColor="#1e3a8a" />
+            </linearGradient>
+            <linearGradient id={`${uid}-os-b`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#60a5fa" />
+              <stop offset="100%" stopColor="#1d4ed8" />
+            </linearGradient>
+          </defs>
+          <path d="M12 2.4V5.2" stroke="#1e3a8a" strokeWidth="1.6" strokeLinecap="round" />
+          <rect x="3.2" y="9.2" width="7.2" height="11.4" rx="1.4" fill={`url(#${uid}-os-b)`} stroke={RIM_STROKE} strokeWidth="0.7" />
+          <rect x="9" y="4.8" width="9.8" height="15.8" rx="1.6" fill={`url(#${uid}-os-a)`} stroke="#ffffff" strokeOpacity="0.4" strokeWidth="0.7" />
+          <rect x="11.4" y="7.4" width="5" height="1.6" rx="0.5" fill="#bae6fd" />
+          <rect x="11.4" y="10.4" width="5" height="1.6" rx="0.5" fill="#bae6fd" />
+          <rect x="11.4" y="13.4" width="5" height="1.6" rx="0.5" fill="#7dd3fc" />
+          <rect x="5" y="11.6" width="2.4" height="1.8" rx="0.5" fill="#e0f2fe" />
+          <rect x="5" y="14.8" width="2.4" height="1.8" rx="0.5" fill="#e0f2fe" />
+          <rect x="12.6" y="17.2" width="2.6" height="3.4" rx="0.6" fill="#fde047" />
+          <rect x="2.6" y="20" width="18.8" height="1.4" rx="0.7" fill="#0f172a" />
+        </>
+      );
+
+    case "retailShops":
+      return (
+        <>
+          <defs>
+            <linearGradient id={`${uid}-rs-b`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#f5f3ff" />
+              <stop offset="100%" stopColor="#ddd6fe" />
+            </linearGradient>
+            <linearGradient id={`${uid}-rs-g`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#a78bfa" />
+              <stop offset="100%" stopColor="#6d28d9" />
+            </linearGradient>
+          </defs>
+          <rect x="4.2" y="9" width="15.6" height="11.4" rx="1.6" fill={`url(#${uid}-rs-b)`} stroke={RIM_STROKE} strokeWidth="0.7" />
+          <path d="M3 5.2H21L20 9.6C19.8 10.6 18.8 11.2 17.8 11.2C16.8 11.2 16 10.5 15.8 9.6C15.5 10.6 14.6 11.2 13.6 11.2C12.6 11.2 11.8 10.5 11.6 9.6C11.3 10.6 10.4 11.2 9.4 11.2C8.4 11.2 7.6 10.5 7.4 9.6C7.1 10.6 6.2 11.2 5.2 11.2C4.2 11.2 3.3 10.5 3.1 9.6L3 5.2Z" fill="#7c3aed" stroke="#ffffff" strokeOpacity="0.4" strokeWidth="0.6" />
+          <path d="M6.8 5.2H10.2L9.6 9.8H7.2L6.8 5.2Z" fill="#f9a8d4" />
+          <path d="M13.6 5.2H17L16.4 9.8H14L13.6 5.2Z" fill="#f9a8d4" />
+          <rect x="6.4" y="13.2" width="6.2" height="4.4" rx="0.8" fill={`url(#${uid}-rs-g)`} stroke="#4c1d95" strokeWidth="0.6" />
+          <rect x="14.2" y="13.2" width="3.6" height="7.2" rx="0.7" fill="#4c1d95" />
+          <rect x="3" y="20" width="18" height="1.5" rx="0.75" fill="#4c1d95" />
+        </>
+      );
+
+    case "warehouses":
+      return (
+        <>
+          <defs>
+            <linearGradient id={`${uid}-wh-r`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#475569" />
+              <stop offset="100%" stopColor="#1e293b" />
+            </linearGradient>
+            <linearGradient id={`${uid}-wh-c`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#fb923c" />
+              <stop offset="100%" stopColor="#c2410c" />
+            </linearGradient>
+          </defs>
+          <path d="M2.8 9.2L12 4.2L21.2 9.2V19.6C21.2 20.4 20.5 21 19.7 21H4.3C3.5 21 2.8 20.4 2.8 19.6V9.2Z" fill={`url(#${uid}-wh-r)`} stroke="#ffffff" strokeOpacity="0.35" strokeWidth="0.7" />
+          <path d="M1.8 9.8L12 3.4L22.2 9.8" stroke="#f97316" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          <rect x="6.4" y="11.6" width="11.2" height="9.4" rx="1" fill="#e2e8f0" stroke={RIM_STROKE} strokeWidth="0.6" />
+          <path d="M6.8 14H17.2M6.8 16.4H17.2M6.8 18.8H17.2" stroke="#64748b" strokeWidth="1" />
+          <rect x="8.6" y="15.8" width="4.4" height="4.4" rx="0.7" fill={`url(#${uid}-wh-c)`} stroke="#7c2d12" strokeWidth="0.6" />
+          <rect x="13.8" y="17" width="3" height="3.2" rx="0.6" fill="#fbbf24" stroke="#78350f" strokeWidth="0.5" />
+        </>
+      );
+
+    case "settingsProfile":
+      return (
+        <>
+          <defs>
+            <linearGradient id={`${uid}-sp-bg`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#3b82f6" />
+              <stop offset="100%" stopColor="#1d4ed8" />
+            </linearGradient>
+            <linearGradient id={`${uid}-sp-pen`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#fde047" />
+              <stop offset="100%" stopColor="#d97706" />
+            </linearGradient>
+          </defs>
+          <rect x="2.8" y="3.4" width="17.2" height="17.2" rx="4.4" fill="#1e3a8a" />
+          <rect x="2.8" y="2.6" width="17.2" height="17.2" rx="4.4" fill={`url(#${uid}-sp-bg)`} stroke="#ffffff" strokeOpacity="0.4" strokeWidth="0.7" />
+          <circle cx="11.4" cy="8.4" r="2.7" fill="#ffffff" />
+          <path d="M6.4 16.4C7.1 13.7 9 12.5 11.4 12.5C13.8 12.5 15.7 13.7 16.4 16.4" fill="#dbeafe" />
+          <circle cx="18.2" cy="17.8" r="3.4" fill={`url(#${uid}-sp-pen)`} stroke="#78350f" strokeWidth="0.6" />
+          <path d="M16.9 19.1L17.4 17.5L19 15.9L19.9 16.8L18.3 18.4L16.9 19.1Z" fill="#451a03" />
+        </>
+      );
+
+    case "settingsNotifications":
+      return (
+        <>
+          <defs>
+            <linearGradient id={`${uid}-sn-bell`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#fde047" />
+              <stop offset="100%" stopColor="#d97706" />
+            </linearGradient>
+          </defs>
+          <path d="M10.2 18.4C10.5 19.5 11.2 20.2 12 20.2C12.8 20.2 13.5 19.5 13.8 18.4" stroke="#92400e" strokeWidth="1.8" strokeLinecap="round" fill="none" />
+          <path d="M12 3.2V4.6" stroke="#b45309" strokeWidth="2" strokeLinecap="round" />
+          <path d="M6.5 10.6C6.5 7.4 8.9 5 12 5C15.1 5 17.5 7.4 17.5 10.6V14.2L19.4 16.6C19.7 17 19.4 17.6 18.9 17.6H5.1C4.6 17.6 4.3 17 4.6 16.6L6.5 14.2V10.6Z" fill={`url(#${uid}-sn-bell)`} stroke="#78350f" strokeWidth="0.7" />
+          <circle cx="17.8" cy="6.2" r="3" fill="#e11d48" stroke="#ffffff" strokeWidth="0.9" />
+        </>
+      );
+
+    case "settingsPrivacy":
+      return (
+        <>
+          <defs>
+            <linearGradient id={`${uid}-spr-b`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#10b981" />
+              <stop offset="100%" stopColor="#047857" />
+            </linearGradient>
+          </defs>
+          <path d="M7.6 10.4V7.8C7.6 5.4 9.6 3.6 12 3.6C14.4 3.6 16.4 5.4 16.4 7.8V10.4" stroke="#94a3b8" strokeWidth="2.4" strokeLinecap="round" fill="none" />
+          <rect x="4.8" y="10.4" width="14.4" height="10.8" rx="3" fill="#064e3b" />
+          <rect x="4.8" y="9.6" width="14.4" height="10.6" rx="3" fill={`url(#${uid}-spr-b)`} stroke="#ffffff" strokeOpacity="0.4" strokeWidth="0.7" />
+          <circle cx="12" cy="14" r="1.5" fill="#fde047" />
+          <path d="M12 15.2V17.4" stroke="#fde047" strokeWidth="1.7" strokeLinecap="round" />
+        </>
+      );
+
+    case "settingsMessages":
+      return (
+        <>
+          <defs>
+            <linearGradient id={`${uid}-smg-bg`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#a855f7" />
+              <stop offset="100%" stopColor="#6d28d9" />
+            </linearGradient>
+          </defs>
+          <rect x="2.8" y="5.6" width="18.4" height="13.6" rx="3.2" fill="#3b0764" />
+          <rect x="2.8" y="4.8" width="18.4" height="13.4" rx="3.2" fill={`url(#${uid}-smg-bg)`} stroke="#ffffff" strokeOpacity="0.42" strokeWidth="0.7" />
+          <path d="M4.6 7.4L12 12.6L19.4 7.4" stroke="#ffffff" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          <circle cx="18.4" cy="6.2" r="2.6" fill="#34d399" stroke="#ffffff" strokeWidth="0.8" />
+        </>
+      );
+
+    case "settingsPreferences":
+      return (
+        <>
+          <defs>
+            <linearGradient id={`${uid}-spf-bg`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#14b8a6" />
+              <stop offset="100%" stopColor="#0f766e" />
+            </linearGradient>
+            <linearGradient id={`${uid}-spf-play`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#fb7185" />
+              <stop offset="100%" stopColor="#c81e32" />
+            </linearGradient>
+          </defs>
+          <rect x="2.6" y="4.2" width="18" height="16.2" rx="4" fill="#134e4a" />
+          <rect x="2.6" y="3.4" width="18" height="16.2" rx="4" fill={`url(#${uid}-spf-bg)`} stroke="#ffffff" strokeOpacity="0.45" strokeWidth="0.7" />
+          <rect x="5.6" y="7.6" width="12" height="2.2" rx="1.1" fill="#ffffff" fillOpacity="0.38" />
+          <circle cx="9.2" cy="8.7" r="2" fill="#ffffff" stroke="#0f766e" strokeWidth="0.6" />
+          <rect x="5.6" y="13" width="12" height="2.2" rx="1.1" fill="#ffffff" fillOpacity="0.38" />
+          <circle cx="14.2" cy="14.1" r="2" fill="#fde047" stroke="#92400e" strokeWidth="0.6" />
+          <circle cx="18.4" cy="6.2" r="3.2" fill={`url(#${uid}-spf-play)`} stroke="#ffffff" strokeWidth="0.8" />
+          <path d="M17.5 4.9L19.8 6.2L17.5 7.5V4.9Z" fill="#ffffff" />
+        </>
+      );
+
+    case "settingsVerification":
+      return (
+        <>
+          <defs>
+            <linearGradient id={`${uid}-sv-s`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#0ea5e9" />
+              <stop offset="100%" stopColor="#0369a1" />
+            </linearGradient>
+          </defs>
+          <path d="M12 2.8L19.6 5.8V11.6C19.6 16.4 16.4 20.1 12 21.6C7.6 20.1 4.4 16.4 4.4 11.6V5.8L12 2.8Z" fill="#0c4a6e" transform="translate(0 0.7)" />
+          <path d="M12 2.4L19.6 5.4V11.2C19.6 16 16.4 19.7 12 21.2C7.6 19.7 4.4 16 4.4 11.2V5.4L12 2.4Z" fill={`url(#${uid}-sv-s)`} stroke="#ffffff" strokeOpacity="0.45" strokeWidth="0.7" />
+          <path d="M8.5 11.8L10.9 14.2L15.7 9.2" stroke="#fde047" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        </>
+      );
+
+    case "settingsProjectConfig":
+      return (
+        <>
+          <defs>
+            <linearGradient id={`${uid}-spc-card`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#6366f1" />
+              <stop offset="100%" stopColor="#3730a3" />
+            </linearGradient>
+            <linearGradient id={`${uid}-spc-gear`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#fb7185" />
+              <stop offset="100%" stopColor="#c81e32" />
+            </linearGradient>
+          </defs>
+          <rect x="3" y="3.8" width="15.6" height="16.4" rx="3.4" fill="#1e1b4b" />
+          <rect x="3" y="3" width="15.6" height="16.4" rx="3.4" fill={`url(#${uid}-spc-card)`} stroke="#ffffff" strokeOpacity="0.45" strokeWidth="0.7" />
+          <rect x="5.6" y="6" width="10.4" height="3.2" rx="1" fill="#ffffff" fillOpacity="0.9" />
+          <rect x="5.6" y="10.8" width="6.2" height="1.8" rx="0.9" fill="#bae6fd" />
+          <rect x="5.6" y="14" width="4.8" height="1.8" rx="0.9" fill="#fde047" />
+          <circle cx="16.8" cy="16.6" r="4.6" fill="#881337" />
+          <circle cx="16.8" cy="16.2" r="4.4" fill={`url(#${uid}-spc-gear)`} stroke="#ffffff" strokeWidth="0.8" />
+          <circle cx="16.8" cy="16.2" r="1.7" fill="#ffffff" />
         </>
       );
   }

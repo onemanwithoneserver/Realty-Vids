@@ -1,4 +1,11 @@
-import { DetailHeader, Icon } from "../../components/common";
+import { AnimatePresence, m } from "framer-motion";
+import {
+  DetailHeader,
+  Icon,
+  Modern3DTabIcon,
+  RV_EASE,
+  RV_SPRING,
+} from "../../components/common";
 import { useViewport } from "../../lib/viewport";
 import { SettingsEditProfile } from "./01-edit-profile";
 import { SettingsNotifications } from "./02-notifications";
@@ -8,80 +15,11 @@ import { SettingsPropertyPreferences } from "./05-property-preferences";
 import { SettingsReraVerification } from "./06-rera-verification";
 import { SettingsProjectConfiguration } from "./07-project-configuration";
 import {
+  getSetting3DIcon,
   useSettingsState,
-  type SettingsMenuItem,
   type SettingsPageProps,
   type SettingsSectionId,
 } from "./data";
-
-function SettingsNavGlyph({ icon }: { icon: SettingsMenuItem["icon"] }) {
-  switch (icon) {
-    case "user":
-      return <Icon name="user" size={17} />;
-    case "bell":
-      return <Icon name="bell" size={17} />;
-    case "mail":
-      return <Icon name="mail" size={17} />;
-    case "verified":
-      return <Icon name="verified" size={17} />;
-    case "lock":
-      return (
-        <svg
-          width="17"
-          height="17"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <rect x="4" y="11" width="16" height="10" rx="2" />
-          <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-        </svg>
-      );
-    case "sliders":
-      return (
-        <svg
-          width="17"
-          height="17"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <line x1="4" y1="6" x2="20" y2="6" />
-          <circle cx="9" cy="6" r="2" fill="currentColor" />
-          <line x1="4" y1="12" x2="20" y2="12" />
-          <circle cx="15" cy="12" r="2" fill="currentColor" />
-          <line x1="4" y1="18" x2="20" y2="18" />
-          <circle cx="10" cy="18" r="2" fill="currentColor" />
-        </svg>
-      );
-    case "layers":
-      return (
-        <svg
-          width="17"
-          height="17"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <polygon points="12 2 2 7 12 12 22 7 12 2" />
-          <polyline points="2 12 12 17 22 12" />
-          <polyline points="2 17 12 22 22 17" />
-        </svg>
-      );
-  }
-}
 
 function ActiveSettingsPanel({
   section,
@@ -143,12 +81,12 @@ export function DesktopSettings({
 
   return (
     <section className="rv-page">
-      <div className="max-w-[1200px] mx-auto space-y-4">
+      <div className="max-w-[1340px] mx-auto space-y-4">
         <DetailHeader label="SETTINGS" onBack={onBack} />
 
-        <div className="bg-white dark:bg-[var(--bg-elevated)] rounded-[4px] border border-[var(--border-subtle)] shadow-[var(--shadow-sm)] flex min-h-[640px] overflow-hidden">
-          <aside className="w-[300px] lg:w-[320px] shrink-0 border-r border-[var(--border-subtle)] flex flex-col">
-            <div className="p-5 pb-3 space-y-3.5">
+        <div className="bg-white dark:bg-[var(--bg-elevated)] rounded-[12px] border border-[var(--border-subtle)] shadow-[0_10px_34px_rgba(15,23,42,0.06)] dark:shadow-[0_10px_34px_rgba(0,0,0,0.4)] flex min-h-[660px] overflow-hidden">
+          <aside className="w-[290px] lg:w-[310px] shrink-0 bg-[#f8fafc]/80 dark:bg-white/[0.02] border-r border-[var(--border-subtle)] flex flex-col">
+            <div className="p-5 pb-3.5 space-y-3.5">
               <h1 className="text-[20px] font-bold tracking-[-0.02em] text-[var(--text-primary)]">
                 Settings
               </h1>
@@ -156,22 +94,22 @@ export function DesktopSettings({
               <div className="relative">
                 <Icon
                   name="search"
-                  size={15}
-                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-tertiary)] pointer-events-none"
+                  size={14}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-tertiary)] pointer-events-none"
                 />
                 <input
                   value={state.searchQuery}
                   onChange={(e) => state.setSearchQuery(e.target.value)}
-                  placeholder="Search"
+                  placeholder="Search settings..."
                   aria-label="Search settings"
-                  className="w-full h-9 pl-9 pr-8 rounded-full bg-[#f1f5f9] dark:bg-white/[0.07] border border-transparent focus:border-[var(--accent-border)] text-[13px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none transition"
+                  className="w-full h-9 pl-8.5 pr-8 rounded-[8px] bg-white dark:bg-white/[0.06] border border-[var(--border-subtle)] focus:border-[#c81e32] text-[12.5px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none transition"
                 />
                 {state.searchQuery && (
                   <button
                     type="button"
                     onClick={() => state.setSearchQuery("")}
                     aria-label="Clear search"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full text-[var(--text-tertiary)] hover:text-[var(--text-primary)] grid place-items-center cursor-pointer"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full text-[var(--text-tertiary)] hover:text-[var(--text-primary)] grid place-items-center cursor-pointer"
                   >
                     <Icon name="close" size={11} />
                   </button>
@@ -184,13 +122,13 @@ export function DesktopSettings({
               className="flex-1 overflow-y-auto px-3 pb-5 space-y-5"
             >
               {state.filteredGroups.length === 0 ? (
-                <div className="px-3 py-6 text-center text-[12.5px] text-[var(--text-tertiary)]">
+                <div className="px-3 py-8 text-center text-[12.5px] text-[var(--text-tertiary)]">
                   No matching settings
                 </div>
               ) : (
                 state.filteredGroups.map((group) => (
                   <div key={group.title} className="space-y-1">
-                    <span className="block px-3 pb-1 text-[11px] font-bold text-[var(--text-tertiary)]">
+                    <span className="block px-3 pb-1 text-[10.5px] font-medium uppercase tracking-[0.06em] text-[var(--text-tertiary)]">
                       {group.title}
                     </span>
                     {group.items.map((item) => {
@@ -200,20 +138,28 @@ export function DesktopSettings({
                           key={item.id}
                           type="button"
                           onClick={() => state.setActiveSection(item.id)}
-                          className={`w-full px-3 py-2.5 rounded-[4px] flex items-center gap-3 text-left cursor-pointer transition ${
+                          className={`relative isolate w-full px-3 py-2.5 rounded-[8px] flex items-center gap-3 text-left cursor-pointer transition bg-transparent border-0 ${
                             active
-                              ? "bg-[#f1f5f9] dark:bg-white/10 text-[var(--text-primary)] font-bold"
-                              : "text-[var(--text-secondary)] hover:bg-[#f8fafc] dark:hover:bg-white/[0.04] hover:text-[var(--text-primary)] font-medium"
+                              ? "text-[#c81e32] font-medium"
+                              : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/60 dark:hover:bg-white/[0.04] font-medium"
                           }`}
                         >
-                          <span
-                            className={`shrink-0 ${
-                              active ? "text-[var(--accent)]" : "text-[var(--text-secondary)]"
-                            }`}
-                          >
-                            <SettingsNavGlyph icon={item.icon} />
+                          {active && (
+                            <m.span
+                              layoutId="desktop-settings-nav-pill"
+                              transition={RV_SPRING}
+                              className="absolute inset-0 z-0 rounded-[8px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[0_2px_10px_rgba(15,23,42,0.06)]"
+                            />
+                          )}
+                          <Modern3DTabIcon
+                            name={getSetting3DIcon(item.icon)}
+                            active={active}
+                            size={20}
+                            className="relative z-10"
+                          />
+                          <span className="relative z-10 text-[13px] truncate">
+                            {item.label}
                           </span>
-                          <span className="text-[13.5px] truncate">{item.label}</span>
                         </button>
                       );
                     })}
@@ -224,15 +170,25 @@ export function DesktopSettings({
           </aside>
 
           <main className="flex-1 min-w-0 p-6 lg:p-8 overflow-y-auto">
-            <ActiveSettingsPanel
-              section={state.activeSection}
-              locationLabel={locationLabel}
-              radiusKm={radiusKm}
-              onEditLocation={onEditLocation}
-              onFeedback={onShareFeedback}
-              onOpenListing={onOpenListing}
-              onOpenProject={onOpenProject}
-            />
+            <AnimatePresence mode="wait">
+              <m.div
+                key={state.activeSection}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.16, ease: RV_EASE }}
+              >
+                <ActiveSettingsPanel
+                  section={state.activeSection}
+                  locationLabel={locationLabel}
+                  radiusKm={radiusKm}
+                  onEditLocation={onEditLocation}
+                  onFeedback={onShareFeedback}
+                  onOpenListing={onOpenListing}
+                  onOpenProject={onOpenProject}
+                />
+              </m.div>
+            </AnimatePresence>
           </main>
         </div>
       </div>

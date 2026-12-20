@@ -45,7 +45,6 @@ import NotificationsPage from "../features/07-notifications";
 import MyLists from "../features/08-upload-video";
 
 const ProfilePage = lazy(() => import("../features/09-profile"));
-const PrimaryResults = lazy(() => import("../features/10-primary-market"));
 const SecondaryResults = lazy(() => import("../features/11-secondary-market"));
 const ProjectDetail = lazy(() => import("../features/12-project-detail"));
 const ThirdPartyProfile = lazy(() => import("../features/16-third-party-profile"));
@@ -173,11 +172,10 @@ function ShellLayout({
       onLocationApplied(locationUpdate.city, locationUpdate.radius);
     }
     if (
-      (completedSheet === "location" || completedSheet === "filters") &&
-      view !== "primary-results" &&
+      completedSheet === "filters" &&
       view !== "secondary-results"
     ) {
-      setView("primary-results");
+      setView("secondary-results");
     }
     onShareFeedback(message);
   };
@@ -271,18 +269,6 @@ function ShellLayout({
             onVideo={() => openVideo("project")}
           />
         )}
-        {view === "primary-results" && (
-          <PrimaryResults
-            saved={saved}
-            toggle={toggle}
-            onBack={() => setView(null)}
-            onProject={() => setView("project")}
-            onVideo={(selected) => openVideo("project", "landscape", selected)}
-            onFilters={() => setSheet("filters")}
-            onEnquire={() => setSheet("enquiry")}
-            onConfigure={() => openSettings("project-configuration", "primary-results")}
-          />
-        )}
         {view === "secondary-results" && (
           <SecondaryResults
             saved={saved}
@@ -301,7 +287,6 @@ function ShellLayout({
             onVideo={(selected) => openVideo("project", "landscape", selected)}
             onEnquire={() => setSheet("enquiry")}
             onConfigure={() => openSettings("project-configuration", "project")}
-            onOpenListing={() => setView("primary-results")}
           />
         )}
         {view === "third-party-profile" && (
@@ -323,7 +308,6 @@ function ShellLayout({
             onBack={() => setView(fromView === undefined ? "profile" : fromView)}
             onEditLocation={() => setSheet("location")}
             initialSection={settingsSection}
-            onOpenListing={() => setView("primary-results")}
             onOpenProject={() => setView("project")}
           />
         )}

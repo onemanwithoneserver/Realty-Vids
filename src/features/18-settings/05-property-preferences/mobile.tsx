@@ -52,7 +52,7 @@ export function MobileSettingsPropertyPreferences({
 
   return (
     <div className="space-y-4">
-      <div className="p-3.5 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] flex items-center justify-between gap-2.5">
+      <div className="p-3.5 rounded-[10px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] flex items-center justify-between gap-2.5">
         <div className="flex items-center gap-2.5 min-w-0">
           <Icon name="pin" size={14} className="text-[var(--accent)] shrink-0" />
           <div className="min-w-0">
@@ -98,7 +98,7 @@ export function MobileSettingsPropertyPreferences({
         </div>
       </div>
 
-      <div className="divide-y divide-[var(--border-subtle)] rounded-[4px] border border-[var(--border-subtle)]">
+      <div className="divide-y divide-[var(--border-subtle)] rounded-[10px] border border-[var(--border-subtle)] bg-white dark:bg-white/[0.02] overflow-hidden">
         {mediaToggles.map((item) => (
           <button
             key={item.label}
@@ -142,7 +142,7 @@ export function MobileSettingsPropertyPreferences({
                   state.setLanguage(lang);
                   onFeedback(`Language set to ${lang}`);
                 }}
-                className={`h-8 px-3 rounded-[4px] border text-[11.5px] font-bold ${
+                className={`h-8 px-3 rounded-[8px] border text-[11.5px] font-bold ${
                   active
                     ? "bg-[#111116] dark:bg-white border-[#111116] dark:border-white text-white dark:text-[#111116]"
                     : "bg-[#f8fafc] dark:bg-white/[0.05] border-[var(--border-strong)] text-[var(--text-primary)]"

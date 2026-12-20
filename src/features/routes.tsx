@@ -13,7 +13,6 @@ const FEATURE_ROUTES = [
   { folder: "07-notifications", label: "Notifications", path: "/notifications" },
   { folder: "08-upload-video", label: "Upload Video", path: "/lists" },
   { folder: "09-profile", label: "Profile", path: "/profile" },
-  { folder: "10-primary-market", label: "Primary Market", path: "/primary-results" },
   { folder: "11-secondary-market", label: "Secondary Market", path: "/secondary-results" },
   { folder: "12-project-detail", label: "Project Detail", path: "/project" },
   {

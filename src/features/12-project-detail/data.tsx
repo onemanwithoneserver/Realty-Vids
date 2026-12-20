@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import {
   getProjectById,
   getRelatedProjects,
-  REAL_ESTATE_PROJECTS,
+  useProjectsCatalog,
   type ProjectDocumentItem,
   type RealEstateProject,
 } from "../../lib/project-catalog";
@@ -28,7 +28,6 @@ export interface ProjectDetailProps {
   onVideo: (selected?: SelectedVideo) => void;
   onEnquire: () => void;
   onConfigure?: () => void;
-  onOpenListing?: () => void;
 }
 
 export function renderSeoTemplate(template: string, project: RealEstateProject): string {
@@ -47,9 +46,16 @@ export function useProjectDetailController() {
   const navigate = useNavigate();
   const { pathname, state } = useLocation();
   const { config, updateConfig } = useProjectConfig();
+  const { projects: allProjects } = useProjectsCatalog();
   const [selectedProjectId, setSelectedProjectId] = useSelectedProjectId();
-  const project = useMemo(() => getProjectById(selectedProjectId), [selectedProjectId]);
-  const relatedProjects = useMemo(() => getRelatedProjects(project.id), [project.id]);
+  const project = useMemo(
+    () => allProjects.find((p) => p.id === selectedProjectId) ?? getProjectById(selectedProjectId),
+    [allProjects, selectedProjectId],
+  );
+  const relatedProjects = useMemo(
+    () => allProjects.filter((p) => p.id !== project.id).slice(0, 3),
+    [allProjects, project.id],
+  );
   const role = config.detailDisplay.activePreviewRole;
 
   const [activeTab, setActiveTab] = useState<string>("overview");
@@ -263,7 +269,7 @@ export function useProjectDetailController() {
   };
 
   return {
-    allProjects: REAL_ESTATE_PROJECTS,
+    allProjects,
     config,
     updateConfig,
     project,

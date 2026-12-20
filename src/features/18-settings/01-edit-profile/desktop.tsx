@@ -6,12 +6,7 @@ export function DesktopSettingsEditProfile({ onFeedback }: SettingsEditProfilePr
 
   return (
     <div className="max-w-[600px] space-y-6">
-      <div>
-        <h2 className="text-[20px] font-bold text-[var(--text-primary)]">Edit Profile</h2>
-        <p className="text-[13px] text-[var(--text-secondary)] mt-1">
-          Manage how your Realty Vids identity appears to advisors and verified buyers.
-        </p>
-      </div>
+      <h2 className="text-[20px] font-bold text-[var(--text-primary)]">Edit Profile</h2>
 
       <div className="p-4 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] flex items-center justify-between gap-4">
         <div className="flex items-center gap-3.5 min-w-0">

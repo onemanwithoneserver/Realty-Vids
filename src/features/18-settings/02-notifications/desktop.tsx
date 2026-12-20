@@ -9,12 +9,7 @@ export function DesktopSettingsNotifications({ onFeedback }: SettingsNotificatio
 
   return (
     <div className="max-w-[600px] space-y-6">
-      <div>
-        <h2 className="text-[20px] font-bold text-[var(--text-primary)]">Notifications</h2>
-        <p className="text-[13px] text-[var(--text-secondary)] mt-1">
-          Choose which Realty Vids property alerts, RERA updates, and advisor replies reach you.
-        </p>
-      </div>
+      <h2 className="text-[20px] font-bold text-[var(--text-primary)]">Notifications</h2>
 
       <div className="divide-y divide-[var(--border-subtle)] rounded-[4px] border border-[var(--border-subtle)] bg-white dark:bg-white/[0.02]">
         {NOTIFICATION_CONTROLS.map((item) => {

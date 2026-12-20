@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useState } from "react";
 import { AVATARS, IMAGES, VIDEOS } from "./assets";
 import type { SelectedVideo, VideoKind } from "./types";
 
@@ -2537,29 +2538,162 @@ export const REAL_ESTATE_PROJECTS: readonly RealEstateProject[] = [
   },
 ];
 
-export function getProjectById(projectId: string): RealEstateProject {
-  return (
-    REAL_ESTATE_PROJECTS.find((p) => p.id === projectId) ?? REAL_ESTATE_PROJECTS[0]
+const PROJECTS_STORAGE_KEY = "rv_projects_catalog_v1";
+
+interface StoredProjectsPatch {
+  custom: RealEstateProject[];
+  overrides: Record<string, RealEstateProject>;
+  deletedIds: string[];
+}
+
+const catalogListeners = new Set<() => void>();
+
+function readStoredProjectsPatch(): StoredProjectsPatch {
+  if (typeof window === "undefined") {
+    return { custom: [], overrides: {}, deletedIds: [] };
+  }
+  try {
+    const raw = window.localStorage.getItem(PROJECTS_STORAGE_KEY);
+    if (!raw) return { custom: [], overrides: {}, deletedIds: [] };
+    const parsed = JSON.parse(raw) as Partial<StoredProjectsPatch>;
+    return {
+      custom: Array.isArray(parsed.custom) ? parsed.custom : [],
+      overrides:
+        parsed.overrides && typeof parsed.overrides === "object" ? parsed.overrides : {},
+      deletedIds: Array.isArray(parsed.deletedIds) ? parsed.deletedIds : [],
+    };
+  } catch {
+    return { custom: [], overrides: {}, deletedIds: [] };
+  }
+}
+
+let currentPatch: StoredProjectsPatch = readStoredProjectsPatch();
+
+function persistPatch(next: StoredProjectsPatch) {
+  currentPatch = next;
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.setItem(PROJECTS_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      return;
+    }
+  }
+  catalogListeners.forEach((fn) => fn());
+}
+
+export function isBuiltInProject(projectId: string): boolean {
+  return REAL_ESTATE_PROJECTS.some((p) => p.id === projectId);
+}
+
+export function getAllProjects(): RealEstateProject[] {
+  const deleted = new Set(currentPatch.deletedIds);
+  const builtIns = REAL_ESTATE_PROJECTS.filter((p) => !deleted.has(p.id)).map(
+    (p) => currentPatch.overrides[p.id] ?? p,
   );
+  return [...currentPatch.custom, ...builtIns];
+}
+
+export function saveProjectToCatalog(project: RealEstateProject) {
+  const builtIn = isBuiltInProject(project.id);
+  if (builtIn) {
+    persistPatch({
+      ...currentPatch,
+      overrides: {
+        ...currentPatch.overrides,
+        [project.id]: project,
+      },
+      deletedIds: currentPatch.deletedIds.filter((id) => id !== project.id),
+    });
+    return;
+  }
+  const exists = currentPatch.custom.some((p) => p.id === project.id);
+  const nextCustom = exists
+    ? currentPatch.custom.map((p) => (p.id === project.id ? project : p))
+    : [project, ...currentPatch.custom];
+  persistPatch({
+    ...currentPatch,
+    custom: nextCustom,
+  });
+}
+
+export function deleteProjectFromCatalog(projectId: string) {
+  if (isBuiltInProject(projectId)) {
+    const nextOverrides = { ...currentPatch.overrides };
+    delete nextOverrides[projectId];
+    const nextDeleted = currentPatch.deletedIds.includes(projectId)
+      ? currentPatch.deletedIds
+      : [...currentPatch.deletedIds, projectId];
+    persistPatch({
+      ...currentPatch,
+      overrides: nextOverrides,
+      deletedIds: nextDeleted,
+    });
+    return;
+  }
+  persistPatch({
+    ...currentPatch,
+    custom: currentPatch.custom.filter((p) => p.id !== projectId),
+  });
+}
+
+export function resetProjectCatalog() {
+  persistPatch({ custom: [], overrides: {}, deletedIds: [] });
+}
+
+export function useProjectsCatalog() {
+  const [projects, setProjects] = useState<RealEstateProject[]>(() => getAllProjects());
+
+  useEffect(() => {
+    const sync = () => setProjects(getAllProjects());
+    catalogListeners.add(sync);
+    return () => {
+      catalogListeners.delete(sync);
+    };
+  }, []);
+
+  const saveProject = useCallback((project: RealEstateProject) => {
+    saveProjectToCatalog(project);
+  }, []);
+
+  const removeProject = useCallback((projectId: string) => {
+    deleteProjectFromCatalog(projectId);
+  }, []);
+
+  const resetCatalog = useCallback(() => {
+    resetProjectCatalog();
+  }, []);
+
+  return {
+    projects,
+    saveProject,
+    removeProject,
+    resetCatalog,
+  };
+}
+
+export function getProjectById(projectId: string): RealEstateProject {
+  const all = getAllProjects();
+  return all.find((p) => p.id === projectId) ?? all[0] ?? REAL_ESTATE_PROJECTS[0];
 }
 
 export function resolveProjectFromRoute(
   propertyType?: string,
   slug?: string,
 ): RealEstateProject | undefined {
+  const all = getAllProjects();
   if (slug) {
-    const bySlug = REAL_ESTATE_PROJECTS.find((p) => p.slug === slug);
+    const bySlug = all.find((p) => p.slug === slug);
     if (bySlug) return bySlug;
   }
   if (propertyType) {
-    const byType = REAL_ESTATE_PROJECTS.find((p) => p.propertyType === propertyType);
+    const byType = all.find((p) => p.propertyType === propertyType);
     if (byType) return byType;
   }
   return undefined;
 }
 
 export function getRelatedProjects(currentId: string): RealEstateProject[] {
-  return REAL_ESTATE_PROJECTS.filter((p) => p.id !== currentId).slice(0, 3);
+  return getAllProjects().filter((p) => p.id !== currentId).slice(0, 3);
 }
 
 const VIDEO_PROPERTY_TYPE_RULES: readonly {
@@ -2617,20 +2751,21 @@ export function resolveProjectFromVideo(
     .join(" ")
     .toLowerCase();
 
+  const all = getAllProjects();
   if (haystack.trim().length > 0) {
-    const byProjectTitle = REAL_ESTATE_PROJECTS.find((p) =>
+    const byProjectTitle = all.find((p) =>
       haystack.includes(p.title.toLowerCase()),
     );
     if (byProjectTitle) return byProjectTitle;
 
     for (const rule of VIDEO_PROPERTY_TYPE_RULES) {
       if (rule.keywords.some((kw) => haystack.includes(kw))) {
-        const matched = REAL_ESTATE_PROJECTS.find((p) => p.propertyType === rule.propertyType);
+        const matched = all.find((p) => p.propertyType === rule.propertyType);
         if (matched) return matched;
       }
     }
   }
 
   const fallbackType = kind === "opportunity" ? "commercial" : "flats";
-  return REAL_ESTATE_PROJECTS.find((p) => p.propertyType === fallbackType) ?? REAL_ESTATE_PROJECTS[0];
+  return all.find((p) => p.propertyType === fallbackType) ?? all[0] ?? REAL_ESTATE_PROJECTS[0];
 }

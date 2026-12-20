@@ -1,4 +1,6 @@
-import { Icon } from "../../components/common";
+import { useEffect, useRef, useState, type MutableRefObject } from "react";
+import { AnimatePresence, m } from "framer-motion";
+import { Icon, Modern3DTabIcon, RV_EASE } from "../../components/common";
 import { useViewport } from "../../lib/viewport";
 import { SettingsEditProfile } from "./01-edit-profile";
 import { SettingsNotifications } from "./02-notifications";
@@ -9,80 +11,11 @@ import { SettingsReraVerification } from "./06-rera-verification";
 import { SettingsProjectConfiguration } from "./07-project-configuration";
 import {
   ALL_SETTINGS_ITEMS,
+  getSetting3DIcon,
   useSettingsState,
-  type SettingsMenuItem,
   type SettingsPageProps,
   type SettingsSectionId,
 } from "./data";
-
-function MobileSettingsGlyph({ icon }: { icon: SettingsMenuItem["icon"] }) {
-  switch (icon) {
-    case "user":
-      return <Icon name="user" size={16} />;
-    case "bell":
-      return <Icon name="bell" size={16} />;
-    case "mail":
-      return <Icon name="mail" size={16} />;
-    case "verified":
-      return <Icon name="verified" size={16} />;
-    case "lock":
-      return (
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <rect x="4" y="11" width="16" height="10" rx="2" />
-          <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-        </svg>
-      );
-    case "sliders":
-      return (
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <line x1="4" y1="6" x2="20" y2="6" />
-          <circle cx="9" cy="6" r="2" fill="currentColor" />
-          <line x1="4" y1="12" x2="20" y2="12" />
-          <circle cx="15" cy="12" r="2" fill="currentColor" />
-          <line x1="4" y1="18" x2="20" y2="18" />
-          <circle cx="10" cy="18" r="2" fill="currentColor" />
-        </svg>
-      );
-    case "layers":
-      return (
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <polygon points="12 2 2 7 12 12 22 7 12 2" />
-          <polyline points="2 12 12 17 22 12" />
-          <polyline points="2 17 12 22 22 17" />
-        </svg>
-      );
-  }
-}
 
 function MobileSettingsDetail({
   section,
@@ -92,6 +25,9 @@ function MobileSettingsDetail({
   onFeedback,
   onOpenListing,
   onOpenProject,
+  backHandlerRef,
+  headerAddRef,
+  onBrowseModeChange,
 }: {
   section: SettingsSectionId;
   locationLabel: string;
@@ -100,6 +36,9 @@ function MobileSettingsDetail({
   onFeedback: (msg: string) => void;
   onOpenListing?: () => void;
   onOpenProject?: () => void;
+  backHandlerRef: MutableRefObject<(() => boolean) | null>;
+  headerAddRef: MutableRefObject<(() => void) | null>;
+  onBrowseModeChange: (isBrowse: boolean) => void;
 }) {
   switch (section) {
     case "edit-profile":
@@ -127,6 +66,9 @@ function MobileSettingsDetail({
           onFeedback={onFeedback}
           onPreviewListing={onOpenListing}
           onPreviewProject={onOpenProject}
+          backHandlerRef={backHandlerRef}
+          headerAddRef={headerAddRef}
+          onBrowseModeChange={onBrowseModeChange}
         />
       );
   }
@@ -141,118 +83,154 @@ export function MobileSettings({
 }: SettingsPageProps) {
   const { locationLabel, radiusKm, onShareFeedback } = useViewport();
   const state = useSettingsState(initialSection);
+  const detailBackRef = useRef<(() => boolean) | null>(null);
+  const headerAddRef = useRef<(() => void) | null>(null);
+  const [showProjectAdd, setShowProjectAdd] = useState(true);
 
   const activeMeta = state.mobileDetail
     ? ALL_SETTINGS_ITEMS.find((item) => item.id === state.mobileDetail) ?? null
     : null;
 
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [state.mobileDetail]);
+
   return (
-    <section className="rv-page-mobile !pt-0 !px-0 min-h-full bg-white dark:bg-[var(--bg-elevated)]">
-      <header className="sticky top-0 z-10 px-4 py-3 bg-white dark:bg-[var(--bg-elevated)] border-b border-[var(--border-subtle)] flex items-center gap-3">
-        <button
-          type="button"
-          onClick={() => {
-            if (state.mobileDetail) {
-              state.setMobileDetail(null);
-            } else {
-              onBack();
-            }
-          }}
-          aria-label={state.mobileDetail ? "Back to settings" : "Back"}
-          className="w-8 h-8 rounded-full bg-[#f8fafc] dark:bg-white/[0.06] border border-[var(--border-subtle)] text-[var(--text-primary)] grid place-items-center shrink-0"
-        >
-          <Icon name="back" size={14} />
-        </button>
-        <h1 className="text-[17px] font-bold text-[var(--text-primary)] truncate">
-          {activeMeta ? activeMeta.label : "Settings"}
-        </h1>
+    <section className="rv-page-mobile !pt-0 !px-0 !pb-[calc(var(--mobile-tabbar-h)/2+6px)] min-h-full bg-white dark:bg-[var(--bg-elevated)]">
+      <header className="sticky top-0 z-10 px-2.5 py-2 bg-white/95 dark:bg-[var(--bg-elevated)]/95 backdrop-blur-md flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <button
+            type="button"
+            onClick={() => {
+              if (detailBackRef.current?.()) {
+                return;
+              }
+              if (state.mobileDetail) {
+                state.setMobileDetail(null);
+              } else {
+                onBack();
+              }
+            }}
+            aria-label={state.mobileDetail ? "Back to settings" : "Back"}
+            className="w-8 h-8 rounded-full bg-[#f4f6f9] dark:bg-white/[0.08] text-[var(--text-primary)] grid place-items-center shrink-0 active:scale-95 transition"
+          >
+            <Icon name="back" size={14} />
+          </button>
+          <h1 className="text-[17px] font-bold tracking-[-0.015em] text-[var(--text-primary)] truncate">
+            {activeMeta ? activeMeta.label : "Settings"}
+          </h1>
+        </div>
+
+        {state.mobileDetail === "project-configuration" && showProjectAdd && (
+          <button
+            type="button"
+            onClick={() => headerAddRef.current?.()}
+            className="h-8 px-3 rounded-full text-[12px] font-medium inline-flex items-center gap-1 shrink-0 transition rv-pressable bg-[#c81e32] text-white shadow-[0_3px_10px_rgba(200,30,50,0.22)]"
+          >
+            <Icon name="plus" size={13} />
+            <span>Add</span>
+          </button>
+        )}
       </header>
 
-      {state.mobileDetail ? (
-        <div className="p-4">
-          <MobileSettingsDetail
-            section={state.mobileDetail}
-            locationLabel={locationLabel}
-            radiusKm={radiusKm}
-            onEditLocation={onEditLocation}
-            onFeedback={onShareFeedback}
-            onOpenListing={onOpenListing}
-            onOpenProject={onOpenProject}
-          />
-        </div>
-      ) : (
-        <div className="p-4 space-y-5">
-          <div className="relative">
-            <Icon
-              name="search"
-              size={15}
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-tertiary)] pointer-events-none"
+      <AnimatePresence mode="wait">
+        {state.mobileDetail ? (
+          <m.div
+            key={`mobile-detail-${state.mobileDetail}`}
+            initial={{ opacity: 0, x: 10 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -8 }}
+            transition={{ duration: 0.18, ease: RV_EASE }}
+            className="px-2.5 pt-1 pb-2"
+          >
+            <MobileSettingsDetail
+              section={state.mobileDetail}
+              locationLabel={locationLabel}
+              radiusKm={radiusKm}
+              onEditLocation={onEditLocation}
+              onFeedback={onShareFeedback}
+              onOpenListing={onOpenListing}
+              onOpenProject={onOpenProject}
+              backHandlerRef={detailBackRef}
+              headerAddRef={headerAddRef}
+              onBrowseModeChange={setShowProjectAdd}
             />
-            <input
-              value={state.searchQuery}
-              onChange={(e) => state.setSearchQuery(e.target.value)}
-              placeholder="Search"
-              aria-label="Search settings"
-              className="w-full h-10 pl-9 pr-8 rounded-full bg-[#f1f5f9] dark:bg-white/[0.07] border border-transparent focus:border-[var(--accent-border)] text-[13px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none"
-            />
-            {state.searchQuery && (
-              <button
-                type="button"
-                onClick={() => state.setSearchQuery("")}
-                aria-label="Clear search"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full text-[var(--text-tertiary)] grid place-items-center"
-              >
-                <Icon name="close" size={11} />
-              </button>
-            )}
-          </div>
-
-          {state.filteredGroups.length === 0 ? (
-            <div className="py-8 text-center text-[13px] text-[var(--text-tertiary)]">
-              No matching settings
+          </m.div>
+        ) : (
+          <m.div
+            key="mobile-settings-menu"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.18, ease: RV_EASE }}
+            className="px-2.5 pt-1 pb-2 space-y-3"
+          >
+            <div className="relative">
+              <Icon
+                name="search"
+                size={14}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-tertiary)] pointer-events-none"
+              />
+              <input
+                value={state.searchQuery}
+                onChange={(e) => state.setSearchQuery(e.target.value)}
+                placeholder="Search settings..."
+                aria-label="Search settings"
+                className="w-full h-9.5 pl-8.5 pr-8 rounded-[10px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[13px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none transition"
+              />
+              {state.searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => state.setSearchQuery("")}
+                  aria-label="Clear search"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full text-[var(--text-tertiary)] grid place-items-center"
+                >
+                  <Icon name="close" size={11} />
+                </button>
+              )}
             </div>
-          ) : (
-            <div className="space-y-5">
-              {state.filteredGroups.map((group) => (
-                <div key={group.title} className="space-y-1.5">
-                  <span className="block px-1 text-[11px] font-bold text-[var(--text-tertiary)]">
-                    {group.title}
-                  </span>
-                  <div className="divide-y divide-[var(--border-subtle)] rounded-[4px] border border-[var(--border-subtle)] overflow-hidden">
-                    {group.items.map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => state.setMobileDetail(item.id)}
-                        className="w-full px-3.5 py-3 flex items-center justify-between gap-3 text-left bg-white dark:bg-[var(--bg-elevated)] active:bg-[#f8fafc] dark:active:bg-white/[0.04]"
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <span className="text-[var(--text-primary)] shrink-0">
-                            <MobileSettingsGlyph icon={item.icon} />
-                          </span>
-                          <div className="min-w-0">
-                            <strong className="block text-[13.5px] font-bold text-[var(--text-primary)] truncate">
+
+            {state.filteredGroups.length === 0 ? (
+              <div className="py-8 text-center text-[13px] text-[var(--text-tertiary)]">
+                No matching settings
+              </div>
+            ) : (
+              <div className="space-y-3.5">
+                {state.filteredGroups.map((group) => (
+                  <div key={group.title} className="space-y-1.5">
+                    <span className="block px-1 text-[10.5px] font-medium uppercase tracking-[0.06em] text-[var(--text-tertiary)]">
+                      {group.title}
+                    </span>
+                    <div className="rounded-[12px] bg-[#f8fafc] dark:bg-white/[0.04] divide-y divide-[var(--border-subtle)] overflow-hidden">
+                      {group.items.map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => state.setMobileDetail(item.id)}
+                          className="w-full px-3 py-2.5 flex items-center gap-3 text-left active:bg-[#eef2f6] dark:active:bg-white/[0.07] transition"
+                        >
+                          <Modern3DTabIcon
+                            name={getSetting3DIcon(item.icon)}
+                            active
+                            size={22}
+                          />
+                          <div className="min-w-0 flex-1">
+                            <span className="block text-[13.5px] font-medium text-[var(--text-primary)] truncate">
                               {item.label}
-                            </strong>
-                            <span className="block text-[11.5px] text-[var(--text-secondary)] truncate">
-                              {item.subtitle}
                             </span>
                           </div>
-                        </div>
-                        <Icon
-                          name="chevron"
-                          size={16}
-                          className="text-[var(--text-tertiary)] shrink-0"
-                        />
-                      </button>
-                    ))}
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
+                ))}
+              </div>
+            )}
+          </m.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

@@ -45,14 +45,9 @@ export function DesktopSettingsMessagesEnquiries({ onFeedback }: SettingsMessage
 
   return (
     <div className="max-w-[600px] space-y-6">
-      <div>
-        <h2 className="text-[20px] font-bold text-[var(--text-primary)]">
-          Messages &amp; Enquiries
-        </h2>
-        <p className="text-[13px] text-[var(--text-secondary)] mt-1">
-          Control how advisors, developers, and buyers contact you or interact with your films.
-        </p>
-      </div>
+      <h2 className="text-[20px] font-bold text-[var(--text-primary)]">
+        Messages &amp; Enquiries
+      </h2>
 
       <div className="space-y-2.5">
         <span className="block text-[11px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">

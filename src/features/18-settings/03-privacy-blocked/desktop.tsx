@@ -44,14 +44,9 @@ export function DesktopSettingsPrivacyBlocked({ onFeedback }: SettingsPrivacyBlo
 
   return (
     <div className="max-w-[600px] space-y-6">
-      <div>
-        <h2 className="text-[20px] font-bold text-[var(--text-primary)]">
-          Profile Privacy &amp; Blocked
-        </h2>
-        <p className="text-[13px] text-[var(--text-secondary)] mt-1">
-          Control who can inspect your real estate profile, locality focus, and blocked brokers.
-        </p>
-      </div>
+      <h2 className="text-[20px] font-bold text-[var(--text-primary)]">
+        Profile Privacy &amp; Blocked
+      </h2>
 
       <div className="divide-y divide-[var(--border-subtle)] rounded-[4px] border border-[var(--border-subtle)] bg-white dark:bg-white/[0.02]">
         {toggles.map((item) => (

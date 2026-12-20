@@ -7,7 +7,6 @@ import { page as insights } from "../features/06-insights/data";
 import { page as notifications } from "../features/07-notifications/data";
 import { page as lists } from "../features/08-upload-video/data";
 import { page as profile } from "../features/09-profile/data";
-import { page as primaryResults } from "../features/10-primary-market/data";
 import { page as secondaryResults } from "../features/11-secondary-market/data";
 import { page as project } from "../features/12-project-detail/data";
 import { page as thirdPartyProfile } from "../features/16-third-party-profile/data";
@@ -27,7 +26,6 @@ export const pageRoutes = [
   notifications,
   lists,
   profile,
-  primaryResults,
   secondaryResults,
   project,
   thirdPartyProfile,
@@ -41,7 +39,6 @@ export const VIEW_PATHS: Record<Exclude<View, null>, string> = {
   notifications: "/notifications",
   lists: "/lists",
   profile: "/profile",
-  "primary-results": "/primary-results",
   "secondary-results": "/secondary-results",
   project: "/project",
   "third-party-profile": "/third-party-profile",

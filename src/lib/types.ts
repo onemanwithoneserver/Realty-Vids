@@ -13,7 +13,6 @@ export type View =
   | "lists"
   | "profile"
   | "notifications"
-  | "primary-results"
   | "secondary-results"
   | "project"
   | "third-party-profile"
