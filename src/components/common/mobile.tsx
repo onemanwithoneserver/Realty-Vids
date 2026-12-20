@@ -1,10 +1,12 @@
 import { useState, type ReactNode } from "react";
-import { m, useReducedMotion } from "framer-motion";
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { useViewport } from "../../lib/viewport";
 import type { VerticalVideoItem } from "../../lib/types";
 import {
   formatRadiusKm,
   RV_EASE,
+  RV_SPRING,
+  RV_VIEWPORT,
   useHorizontalScrollArrows,
   useInfiniteVideoFeed,
   useVideoPreview,
@@ -13,7 +15,46 @@ import {
   type VerticalFeedProps,
   type VideoCardProps,
 } from "./data";
-import { PlayOrb, SharedIcon } from "./desktop";
+import { PlayOrb, SharedIcon, SmoothImage } from "./desktop";
+
+export function MobilePageSkeleton() {
+  return (
+    <div className="rv-page-mobile space-y-4" aria-busy="true" aria-label="Loading page">
+      <div className="ios-card p-4 space-y-3">
+        <div className="h-3.5 w-24 rv-skeleton rounded-full" />
+        <div className="h-7 w-3/4 rv-skeleton" />
+        <div className="h-3.5 w-1/2 rv-skeleton" />
+      </div>
+      <div className="space-y-3.5">
+        {[0, 1, 2].map((idx) => (
+          <div key={idx} className="ios-card overflow-hidden">
+            <div className="aspect-[16/10] rv-skeleton rounded-none border-0" />
+            <div className="p-3.5 space-y-2">
+              <div className="h-4 w-4/5 rv-skeleton" />
+              <div className="h-3 w-1/2 rv-skeleton" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function MobileCardGridSkeleton({ count = 3 }: { count?: number }) {
+  return (
+    <div className="space-y-3.5" aria-busy="true" aria-label="Loading items">
+      {Array.from({ length: count }).map((_, idx) => (
+        <div key={idx} className="ios-card overflow-hidden">
+          <div className="aspect-[16/10] rv-skeleton rounded-none border-0" />
+          <div className="p-3.5 space-y-2">
+            <div className="h-4 w-4/5 rv-skeleton" />
+            <div className="h-3 w-1/2 rv-skeleton" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export function HorizontalScrollRail({
   children,
@@ -44,37 +85,51 @@ export function HorizontalScrollRail({
         {children}
       </div>
 
-      {canScrollLeft && (
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            scrollByStep(-1);
-          }}
-          aria-label="Scroll left"
-          className={`absolute ${
-            edgeBleed ? "-left-5" : "left-0"
-          } top-[calc(50%-8px)] -translate-y-1/2 z-20 w-7 h-9 rounded-r-full rounded-l-none ios-glass-heavy border border-l-0 border-[var(--border-strong)] text-[var(--text-primary)] shadow-lg grid place-items-center hover:w-8 active:scale-95 transition-all`}
-        >
-          <SharedIcon name="back" size={14} />
-        </button>
-      )}
+      <AnimatePresence>
+        {canScrollLeft && (
+          <m.button
+            key="rail-left"
+            type="button"
+            initial={{ opacity: 0, x: -6 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -6 }}
+            transition={{ duration: 0.16, ease: RV_EASE }}
+            onClick={(e) => {
+              e.stopPropagation();
+              scrollByStep(-1);
+            }}
+            aria-label="Scroll left"
+            className={`absolute ${
+              edgeBleed ? "-left-5" : "left-0"
+            } top-[calc(50%-8px)] -translate-y-1/2 z-20 w-7 h-9 rounded-r-full rounded-l-none ios-glass-heavy border border-l-0 border-[var(--border-strong)] text-[var(--text-primary)] shadow-lg grid place-items-center hover:w-8 active:scale-95 transition-all`}
+          >
+            <SharedIcon name="back" size={14} />
+          </m.button>
+        )}
+      </AnimatePresence>
 
-      {canScrollRight && (
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            scrollByStep(1);
-          }}
-          aria-label="Scroll right"
-          className={`absolute ${
-            edgeBleed ? "-right-5" : "right-0"
-          } top-[calc(50%-8px)] -translate-y-1/2 z-20 w-7 h-9 rounded-l-full rounded-r-none ios-glass-heavy border border-r-0 border-[var(--border-strong)] text-[var(--text-primary)] shadow-lg grid place-items-center hover:w-8 active:scale-95 transition-all`}
-        >
-          <SharedIcon name="chevron" size={16} />
-        </button>
-      )}
+      <AnimatePresence>
+        {canScrollRight && (
+          <m.button
+            key="rail-right"
+            type="button"
+            initial={{ opacity: 0, x: 6 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 6 }}
+            transition={{ duration: 0.16, ease: RV_EASE }}
+            onClick={(e) => {
+              e.stopPropagation();
+              scrollByStep(1);
+            }}
+            aria-label="Scroll right"
+            className={`absolute ${
+              edgeBleed ? "-right-5" : "right-0"
+            } top-[calc(50%-8px)] -translate-y-1/2 z-20 w-7 h-9 rounded-l-full rounded-r-none ios-glass-heavy border border-r-0 border-[var(--border-strong)] text-[var(--text-primary)] shadow-lg grid place-items-center hover:w-8 active:scale-95 transition-all`}
+          >
+            <SharedIcon name="chevron" size={16} />
+          </m.button>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
@@ -217,10 +272,13 @@ export function MobileVideoCard({
   onOpen,
 }: VideoCardProps) {
   const isSaved = saved.has(saveId);
+  const reduceMotion = useReducedMotion();
   return (
-    <article
+    <m.article
       onClick={onOpen}
-      className={`ios-card overflow-hidden shrink-0 snap-start cursor-pointer rv-pressable ${
+      whileTap={reduceMotion ? undefined : { scale: 0.98 }}
+      transition={RV_SPRING}
+      className={`ios-card overflow-hidden shrink-0 snap-start cursor-pointer ${
         portrait ? "w-[192px]" : "w-[276px]"
       }`}
     >
@@ -229,11 +287,12 @@ export function MobileVideoCard({
           portrait ? "aspect-[9/13.5]" : "aspect-[16/10]"
         }`}
       >
-        <img src={image} alt="" loading="lazy" className="w-full h-full object-cover" />
+        <SmoothImage src={image} alt="" className="w-full h-full object-cover" />
         <div className="absolute inset-0 bg-black/45" />
         <span className="rv-badge-glass absolute top-3 left-3 !py-1 !px-2.5">{label}</span>
-        <button
+        <m.button
           type="button"
+          whileTap={reduceMotion ? undefined : { scale: 0.86 }}
           onClick={(e) => {
             e.stopPropagation();
             toggle(saveId);
@@ -246,7 +305,7 @@ export function MobileVideoCard({
           }`}
         >
           <SharedIcon name={isSaved ? "bookmarkFilled" : "bookmark"} size={19} />
-        </button>
+        </m.button>
         <div className="absolute inset-0 grid place-items-center pointer-events-none">
           <PlayOrb small />
         </div>
@@ -262,7 +321,7 @@ export function MobileVideoCard({
           {creator} · {context}
         </p>
       </div>
-    </article>
+    </m.article>
   );
 }
 
@@ -293,7 +352,13 @@ function MobileVerticalCard({
     .slice(0, 2);
 
   return (
-    <article className="group ios-card overflow-hidden">
+    <m.article
+      initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={RV_VIEWPORT}
+      transition={{ duration: 0.28, ease: RV_EASE }}
+      className="group ios-card overflow-hidden"
+    >
       <button
         type="button"
         onClick={() =>
@@ -309,7 +374,7 @@ function MobileVerticalCard({
           item.format === "portrait" ? "aspect-[4/4.6]" : "aspect-[16/10]"
         }`}
       >
-        <img src={item.poster} alt="" loading="lazy" className="w-full h-full object-cover" />
+        <SmoothImage src={item.poster} alt="" className="w-full h-full object-cover" />
         <span className="absolute inset-0 bg-black/45" />
         <span className="rv-badge-glass absolute top-3 left-3">{item.category}</span>
         <span className="rv-badge-glass absolute bottom-3 right-3 tabular">
@@ -432,7 +497,7 @@ function MobileVerticalCard({
           </div>
         </div>
       </div>
-    </article>
+    </m.article>
   );
 }
 

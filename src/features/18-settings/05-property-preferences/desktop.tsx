@@ -1,4 +1,5 @@
-import { Icon } from "../../../components/common";
+import { m } from "framer-motion";
+import { Icon, RV_EASE, RV_SPRING } from "../../../components/common";
 import {
   APP_LANGUAGES,
   PROPERTY_SEGMENTS,
@@ -51,12 +52,17 @@ export function DesktopSettingsPropertyPreferences({
   ];
 
   return (
-    <div className="max-w-[600px] space-y-6">
+    <m.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.24, ease: RV_EASE }}
+      className="max-w-[600px] space-y-6"
+    >
       <h2 className="text-[20px] font-bold text-[var(--text-primary)]">
         Property &amp; Media Preferences
       </h2>
 
-      <div className="p-4 rounded-[10px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] flex items-center justify-between gap-3">
+      <div className="p-4 rounded-[10px] bg-[#f8fafc]/85 dark:bg-white/[0.04] backdrop-blur-md border border-[var(--border-subtle)] flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <span className="w-9 h-9 rounded-full bg-white dark:bg-white/[0.06] border border-[var(--border-subtle)] text-[var(--accent)] grid place-items-center shrink-0">
             <Icon name="pin" size={15} />
@@ -70,13 +76,14 @@ export function DesktopSettingsPropertyPreferences({
             </strong>
           </div>
         </div>
-        <button
+        <m.button
           type="button"
+          whileTap={{ scale: 0.95 }}
           onClick={onEditLocation}
           className="h-8 px-3.5 rounded-full bg-white dark:bg-white/[0.06] border border-[var(--border-strong)] hover:border-[var(--accent-border)] text-[12px] font-bold text-[var(--text-primary)] hover:text-[var(--accent)] cursor-pointer transition shrink-0"
         >
           Change Area
-        </button>
+        </m.button>
       </div>
 
       <div className="space-y-2.5">
@@ -87,30 +94,31 @@ export function DesktopSettingsPropertyPreferences({
           {PROPERTY_SEGMENTS.map((seg) => {
             const active = state.segments.has(seg);
             return (
-              <button
+              <m.button
                 key={seg}
                 type="button"
+                whileTap={{ scale: 0.94 }}
                 onClick={() => state.toggleSegment(seg)}
                 className={`h-9 px-3.5 rounded-full text-[12.5px] font-bold border cursor-pointer transition ${
                   active
-                    ? "bg-[#c81e32] border-[#c81e32] text-white"
+                    ? "bg-[#c81e32] border-[#c81e32] text-white shadow-[var(--accent-glow)]"
                     : "bg-[#f8fafc] dark:bg-white/[0.05] border-[var(--border-strong)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 {seg}
-              </button>
+              </m.button>
             );
           })}
         </div>
       </div>
 
-      <div className="divide-y divide-[var(--border-subtle)] rounded-[10px] border border-[var(--border-subtle)] bg-white dark:bg-white/[0.02] overflow-hidden">
+      <div className="divide-y divide-[var(--border-subtle)] rounded-[10px] border border-[var(--border-subtle)] bg-white/85 dark:bg-white/[0.03] backdrop-blur-md overflow-hidden">
         {mediaToggles.map((item) => (
           <button
             key={item.label}
             type="button"
             onClick={item.onToggle}
-            className="w-full p-4 flex items-center justify-between gap-4 text-left hover:bg-[#f8fafc] dark:hover:bg-white/[0.03] cursor-pointer transition"
+            className="w-full p-4 flex items-center justify-between gap-4 text-left hover:bg-[#f8fafc] dark:hover:bg-white/[0.04] cursor-pointer transition"
           >
             <div className="min-w-0">
               <strong className="block text-[13.5px] font-bold text-[var(--text-primary)]">
@@ -121,13 +129,13 @@ export function DesktopSettingsPropertyPreferences({
               </span>
             </div>
             <span
-              className={`w-11 h-6 rounded-full p-0.5 transition shrink-0 flex items-center ${
+              className={`w-11 h-6 rounded-full p-0.5 transition-colors duration-200 shrink-0 flex items-center ${
                 item.value
                   ? "bg-[#c81e32] justify-end"
                   : "bg-[#cbd5e1] dark:bg-white/20 justify-start"
               }`}
             >
-              <span className="w-5 h-5 rounded-full bg-white shadow-xs" />
+              <m.span layout transition={RV_SPRING} className="w-5 h-5 rounded-full bg-white shadow-xs" />
             </span>
           </button>
         ))}
@@ -141,9 +149,10 @@ export function DesktopSettingsPropertyPreferences({
           {APP_LANGUAGES.map((lang) => {
             const active = state.language === lang;
             return (
-              <button
+              <m.button
                 key={lang}
                 type="button"
+                whileTap={{ scale: 0.94 }}
                 onClick={() => {
                   state.setLanguage(lang);
                   onFeedback(`Language set to ${lang}`);
@@ -155,11 +164,11 @@ export function DesktopSettingsPropertyPreferences({
                 }`}
               >
                 {lang}
-              </button>
+              </m.button>
             );
           })}
         </div>
       </div>
-    </div>
+    </m.div>
   );
 }

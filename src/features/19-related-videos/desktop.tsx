@@ -1,5 +1,13 @@
-import { m } from "framer-motion";
-import { Icon, PlayButton, RV_EASE } from "../../components/common";
+import { AnimatePresence, m } from "framer-motion";
+import {
+  DesktopCardGridSkeleton,
+  Icon,
+  PlayButton,
+  RV_EASE,
+  RV_SPRING,
+  SmoothImage,
+  useBriefSkeleton,
+} from "../../components/common";
 import { useRelatedVideosController, type RelatedVideosPageProps } from "./data";
 
 export function DesktopRelatedVideos({
@@ -9,6 +17,7 @@ export function DesktopRelatedVideos({
   onVideo,
 }: RelatedVideosPageProps) {
   const ctrl = useRelatedVideosController();
+  const isFiltering = useBriefSkeleton(ctrl.selectedType);
 
   return (
     <section className="rv-page space-y-5">
@@ -59,126 +68,160 @@ export function DesktopRelatedVideos({
               key={typeLabel}
               type="button"
               onClick={() => ctrl.setSelectedType(typeLabel)}
-              className={`h-8 px-3.5 rounded-full text-[12px] font-bold cursor-pointer transition ${
+              className={`relative isolate h-8 px-3.5 rounded-full text-[12px] font-bold cursor-pointer transition rv-pressable ${
                 active
-                  ? "bg-[#c81e32] text-white"
-                  : "bg-white dark:bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  ? "text-white"
+                  : "rv-glass-pill text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
-              {typeLabel}
+              {active && (
+                <m.span
+                  layoutId="related-videos-desktop-tab"
+                  transition={RV_SPRING}
+                  className="absolute inset-0 z-0 rounded-full bg-[#c81e32] shadow-[var(--accent-glow)]"
+                />
+              )}
+              <span className="relative z-10">{typeLabel}</span>
             </button>
           );
         })}
       </div>
 
-      {ctrl.filteredVideos.length === 0 ? (
-        <div className="bg-white dark:bg-[var(--bg-elevated)] rounded-[8px] border border-[var(--border-subtle)] p-10 text-center space-y-2">
-          <strong className="block text-[14px] font-bold text-[var(--text-primary)]">
-            No matching videos found
-          </strong>
-          <p className="text-[12.5px] text-[var(--text-secondary)]">
-            Try clearing your search or selecting another property category.
-          </p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          {ctrl.filteredVideos.map((entry, idx) => {
-            const playing = ctrl.activeVideoId === entry.uniqueId;
-            const isSaved = saved.has(entry.uniqueId);
-            return (
-              <m.article
-                key={entry.uniqueId}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.25, delay: Math.min(idx * 0.03, 0.24), ease: RV_EASE }}
-                className="bg-white dark:bg-[var(--bg-elevated)] rounded-[8px] border border-[var(--border-subtle)] overflow-hidden shadow-[var(--shadow-sm)] flex flex-col justify-between"
-              >
-                <div>
-                  <div className="relative aspect-[16/9] bg-black overflow-hidden">
-                    {playing ? (
-                      <video
-                        src={entry.vid.videoSrc}
-                        poster={entry.vid.image}
-                        autoPlay
-                        controls
-                        playsInline
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => ctrl.setActiveVideoId(entry.uniqueId)}
-                        className="w-full h-full block p-0 border-0 cursor-pointer relative group"
-                      >
-                        <img
-                          src={entry.vid.image}
-                          alt={entry.vid.title}
-                          loading="lazy"
-                          className="w-full h-full object-cover group-hover:scale-[1.03] transition duration-500"
+      <AnimatePresence mode="wait">
+        {isFiltering ? (
+          <m.div
+            key="related-skeleton"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.14 }}
+          >
+            <DesktopCardGridSkeleton count={6} columns="grid-cols-1 md:grid-cols-2 xl:grid-cols-3" />
+          </m.div>
+        ) : ctrl.filteredVideos.length === 0 ? (
+          <m.div
+            key="related-empty"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: RV_EASE }}
+            className="ios-card p-10 text-center space-y-2"
+          >
+            <strong className="block text-[14px] font-bold text-[var(--text-primary)]">
+              No matching videos found
+            </strong>
+            <p className="text-[12.5px] text-[var(--text-secondary)]">
+              Try clearing your search or selecting another property category.
+            </p>
+          </m.div>
+        ) : (
+          <m.div
+            key={`related-grid-${ctrl.selectedType}`}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"
+          >
+            {ctrl.filteredVideos.map((entry, idx) => {
+              const playing = ctrl.activeVideoId === entry.uniqueId;
+              const isSaved = saved.has(entry.uniqueId);
+              return (
+                <m.article
+                  key={entry.uniqueId}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  whileHover={{ y: -3 }}
+                  transition={{ duration: 0.24, delay: Math.min(idx * 0.03, 0.2), ease: RV_EASE }}
+                  className="ios-card rounded-[8px] overflow-hidden flex flex-col justify-between hover:border-[var(--accent-border)]"
+                >
+                  <div>
+                    <div className="relative aspect-[16/9] bg-black overflow-hidden">
+                      {playing ? (
+                        <video
+                          src={entry.vid.videoSrc}
+                          poster={entry.vid.image}
+                          autoPlay
+                          controls
+                          playsInline
+                          className="w-full h-full object-cover"
                         />
-                        <div className="absolute inset-0 bg-black/30" />
-                        <span className="absolute inset-0 grid place-items-center">
-                          <PlayButton small />
-                        </span>
-                        <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-[4px] bg-[#11131a]/85 text-white text-[10px] font-bold">
-                          {entry.project.propertyTypeLabel}
-                        </span>
-                        <span className="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-[4px] bg-black/80 text-white text-[10.5px] font-bold tabular">
-                          {entry.vid.duration}
-                        </span>
-                      </button>
-                    )}
-                  </div>
-
-                  <div className="p-4 space-y-1.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#c81e32] dark:text-[#ff7a85] truncate">
-                        {entry.vid.category} · {entry.project.city}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => toggle(entry.uniqueId)}
-                        aria-label={isSaved ? "Remove saved video" : "Save video"}
-                        className={`w-7 h-7 rounded-full grid place-items-center cursor-pointer transition shrink-0 ${
-                          isSaved
-                            ? "bg-[#2563eb] text-white"
-                            : "bg-[#f8fafc] dark:bg-white/[0.06] text-[var(--text-secondary)] hover:text-[#2563eb]"
-                        }`}
-                      >
-                        <Icon name={isSaved ? "bookmarkFilled" : "bookmark"} size={13} />
-                      </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => ctrl.setActiveVideoId(entry.uniqueId)}
+                          className="w-full h-full block p-0 border-0 cursor-pointer relative group"
+                        >
+                          <SmoothImage
+                            src={entry.vid.image}
+                            alt={entry.vid.title}
+                            className="w-full h-full object-cover group-hover:scale-[1.03] transition duration-500"
+                          />
+                          <div className="absolute inset-0 bg-black/30" />
+                          <span className="absolute inset-0 grid place-items-center">
+                            <PlayButton small />
+                          </span>
+                          <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-[4px] bg-[#11131a]/80 backdrop-blur-md text-white text-[10px] font-bold">
+                            {entry.project.propertyTypeLabel}
+                          </span>
+                          <span className="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-[4px] bg-black/75 backdrop-blur-md text-white text-[10.5px] font-bold tabular">
+                            {entry.vid.duration}
+                          </span>
+                        </button>
+                      )}
                     </div>
-                    <strong className="block text-[14.5px] font-bold text-[var(--text-primary)] leading-snug">
-                      {entry.vid.title}
-                    </strong>
-                    <p className="text-[12px] text-[var(--text-secondary)] line-clamp-2 leading-relaxed">
-                      {entry.vid.summary}
-                    </p>
-                  </div>
-                </div>
 
-                <div className="px-4 py-3 border-t border-[var(--border-subtle)] bg-[#f8fafc] dark:bg-white/[0.02] flex items-center justify-between gap-2">
-                  <div className="min-w-0">
-                    <strong className="block text-[12px] font-bold text-[var(--text-primary)] truncate">
-                      {entry.project.title}
-                    </strong>
-                    <span className="block text-[11px] text-[var(--text-tertiary)] truncate">
-                      {entry.project.location} · {entry.project.price}
-                    </span>
+                    <div className="p-4 space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#c81e32] dark:text-[#ff7a85] truncate">
+                          {entry.vid.category} · {entry.project.city}
+                        </span>
+                        <m.button
+                          type="button"
+                          whileTap={{ scale: 0.86 }}
+                          onClick={() => toggle(entry.uniqueId)}
+                          aria-label={isSaved ? "Remove saved video" : "Save video"}
+                          className={`w-7 h-7 rounded-full grid place-items-center cursor-pointer transition shrink-0 ${
+                            isSaved
+                              ? "bg-[#2563eb] text-white"
+                              : "bg-[#f8fafc] dark:bg-white/[0.06] text-[var(--text-secondary)] hover:text-[#2563eb]"
+                          }`}
+                        >
+                          <Icon name={isSaved ? "bookmarkFilled" : "bookmark"} size={13} />
+                        </m.button>
+                      </div>
+                      <strong className="block text-[14.5px] font-bold text-[var(--text-primary)] leading-snug">
+                        {entry.vid.title}
+                      </strong>
+                      <p className="text-[12px] text-[var(--text-secondary)] line-clamp-2 leading-relaxed">
+                        {entry.vid.summary}
+                      </p>
+                    </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => ctrl.openProject(entry.project.id)}
-                    className="h-8 px-3.5 rounded-full bg-[#c81e32] hover:bg-[#ad1729] text-white text-[11.5px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition rv-pressable shrink-0"
-                  >
-                    <span>View Project</span>
-                  </button>
-                </div>
-              </m.article>
-            );
-          })}
-        </div>
-      )}
+
+                  <div className="px-4 py-3 border-t border-[var(--border-subtle)] bg-[#f8fafc]/70 dark:bg-white/[0.02] flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <strong className="block text-[12px] font-bold text-[var(--text-primary)] truncate">
+                        {entry.project.title}
+                      </strong>
+                      <span className="block text-[11px] text-[var(--text-tertiary)] truncate">
+                        {entry.project.location} · {entry.project.price}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => ctrl.openProject(entry.project.id)}
+                      className="h-8 px-3.5 rounded-full bg-[#c81e32] hover:bg-[#ad1729] text-white text-[11.5px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition rv-pressable shrink-0"
+                    >
+                      <span>View Project</span>
+                    </button>
+                  </div>
+                </m.article>
+              );
+            })}
+          </m.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
+import { m } from "framer-motion";
 import { useUploadStore } from "../../lib/upload-store";
-import { Icon } from "../../components/common";
+import { Icon, RV_EASE, RV_VIEWPORT, SmoothImage } from "../../components/common";
 import { useLikedPosts } from "../01-feed/data";
 import { FeedReelsSlider } from "../01-feed/desktop";
 import { SearchPopup } from "./01-search-popup";
@@ -98,8 +99,13 @@ export function MobileSearch({
               const isSaved = saved?.has(item.id) ?? false;
 
               return (
-                <article
+                <m.article
                   key={renderKey}
+                  initial={{ opacity: 0, y: 10 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={RV_VIEWPORT}
+                  whileTap={{ scale: 0.975 }}
+                  transition={{ duration: 0.24, delay: Math.min((idx % 6) * 0.03, 0.14), ease: RV_EASE }}
                   onClick={() => openItem(item)}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" || e.key === " ") {
@@ -114,10 +120,9 @@ export function MobileSearch({
                     useTall ? "row-span-2" : ""
                   }`}
                 >
-                  <img
+                  <SmoothImage
                     src={item.image}
                     alt={item.title}
-                    loading="lazy"
                     className="w-full h-full object-cover"
                   />
                   <div className="absolute inset-0 bg-black/45 pointer-events-none" />
@@ -173,7 +178,7 @@ export function MobileSearch({
                       <Icon name="chevron" size={12} />
                     </button>
                   </div>
-                </article>
+                </m.article>
               );
             })}
           </div>

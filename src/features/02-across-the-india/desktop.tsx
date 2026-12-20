@@ -1,6 +1,12 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
-import { GlassReveal, Icon, RV_EASE, RV_SPRING } from "../../components/common";
+import {
+  DesktopCardGridSkeleton,
+  GlassReveal,
+  Icon,
+  RV_EASE,
+  RV_SPRING,
+} from "../../components/common";
 import { useInfiniteFeedItems } from "../../lib/feed-utils";
 import {
   CITY_TIERS,
@@ -613,14 +619,22 @@ export function DesktopDiscover({
         })}
       </GlassReveal>
 
+      {loadingMore && (
+        <div className="pt-2">
+          <DesktopCardGridSkeleton count={3} columns="grid-cols-1 md:grid-cols-2 lg:grid-cols-3" />
+        </div>
+      )}
+
       <div ref={sentinelRef} className="py-4 flex items-center justify-center">
-        <button
-          type="button"
-          onClick={loadMore}
-          className="h-9 px-5 rounded-full rv-glass-pill text-[12px] font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--accent-border)] inline-flex items-center gap-2 transition cursor-pointer"
-        >
-          {loadingMore ? "Loading more listings..." : "Load More Listings"}
-        </button>
+        {!loadingMore && (
+          <button
+            type="button"
+            onClick={loadMore}
+            className="h-9 px-5 rounded-full rv-glass-pill text-[12px] font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--accent-border)] inline-flex items-center gap-2 transition cursor-pointer rv-pressable"
+          >
+            Load More Listings
+          </button>
+        )}
       </div>
     </section>
   );

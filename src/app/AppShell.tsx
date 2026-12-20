@@ -4,10 +4,11 @@ import {
   domAnimation,
   LazyMotion,
   m,
+  MotionConfig,
   useReducedMotion,
 } from "framer-motion";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Icon } from "../components/common";
+import { Icon, PageSkeleton, RV_EASE } from "../components/common";
 import { AppBottomChrome, AppSideChrome, AppTopChrome } from "../components/navigation";
 import PreviewBar from "../components/preview-bar";
 import { ActionSheet } from "../components/sheets";
@@ -230,12 +231,12 @@ function ShellLayout({
   const mainRoutes = (
     <m.main
       key={location.pathname}
-      initial={reduceMotion ? false : { opacity: 0.88, y: 4 }}
+      initial={reduceMotion ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: reduceMotion ? 0 : 0.13, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: reduceMotion ? 0 : 0.22, ease: RV_EASE }}
       className="flex-1 min-w-0"
     >
-      <Suspense fallback={null}>
+      <Suspense fallback={<PageSkeleton />}>
         {view === "lists" && (
           <MyLists
             saved={saved}
@@ -490,29 +491,31 @@ export default function AppShell({ theme, viewMode }: { theme: AppTheme; viewMod
   }, [toast]);
 
   return (
-    <LazyMotion features={domAnimation}>
-      <ViewportProvider
-        viewMode={viewMode}
-        theme={theme}
-        headerVisible={headerVisible}
-        locationLabel={locationLabel}
-        radiusKm={radiusKm}
-        onShareFeedback={showToast}
-      >
-        <ShellOuter
-          theme={theme}
+    <MotionConfig reducedMotion="user">
+      <LazyMotion features={domAnimation}>
+        <ViewportProvider
           viewMode={viewMode}
+          theme={theme}
           headerVisible={headerVisible}
-          setHeaderVisible={setHeaderVisible}
-          toast={toast}
-          onToastAction={handleToastAction}
-          onLocationApplied={(city, radius) => {
-            setLocationLabel(city);
-            setRadiusKm(radius);
-          }}
-        />
-      </ViewportProvider>
-    </LazyMotion>
+          locationLabel={locationLabel}
+          radiusKm={radiusKm}
+          onShareFeedback={showToast}
+        >
+          <ShellOuter
+            theme={theme}
+            viewMode={viewMode}
+            headerVisible={headerVisible}
+            setHeaderVisible={setHeaderVisible}
+            toast={toast}
+            onToastAction={handleToastAction}
+            onLocationApplied={(city, radius) => {
+              setLocationLabel(city);
+              setRadiusKm(radius);
+            }}
+          />
+        </ViewportProvider>
+      </LazyMotion>
+    </MotionConfig>
   );
 }
 

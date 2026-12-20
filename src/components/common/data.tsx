@@ -56,6 +56,41 @@ export const RV_SPRING = {
   mass: 0.85,
 } as const;
 
+export const RV_SPRING_SOFT = {
+  type: "spring",
+  stiffness: 320,
+  damping: 28,
+  mass: 0.9,
+} as const;
+
+export const RV_VIEWPORT = {
+  once: true,
+  amount: "some" as const,
+};
+
+export function useBriefSkeleton(triggerKey: string | number, durationMs = 170): boolean {
+  const [loading, setLoading] = useState(false);
+  const firstRenderRef = useRef(true);
+
+  useEffect(() => {
+    if (firstRenderRef.current) {
+      firstRenderRef.current = false;
+      return;
+    }
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+    setLoading(true);
+    const timer = window.setTimeout(() => setLoading(false), durationMs);
+    return () => window.clearTimeout(timer);
+  }, [triggerKey, durationMs]);
+
+  return loading;
+}
+
 export function formatRadiusKm(radiusKm: number): string {
   return radiusKm >= 100 ? "100+ km" : `${radiusKm} km`;
 }

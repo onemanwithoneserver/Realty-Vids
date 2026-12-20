@@ -24,7 +24,7 @@ export function DesktopSidebar({
   const expanded = sidebarPinned || hovered;
   const yardStackLogo = YARDSTACK_ASSETS[theme];
 
-  const rowBaseClass = `group/nav relative isolate w-full h-11 rounded-[4px] flex items-center border-0 transition-colors cursor-pointer ${
+  const rowBaseClass = `group/nav relative isolate w-full h-11 rounded-[4px] flex items-center border-0 transition-colors cursor-pointer rv-pressable ${
     expanded ? "px-3 gap-3.5 justify-start" : "justify-center px-0"
   }`;
 

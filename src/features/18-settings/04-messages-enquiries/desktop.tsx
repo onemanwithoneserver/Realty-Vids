@@ -1,3 +1,5 @@
+import { m } from "framer-motion";
+import { RV_EASE, RV_SPRING } from "../../../components/common";
 import {
   ENQUIRY_ACCESS_OPTIONS,
   useSettingsMessagesEnquiriesState,
@@ -44,7 +46,12 @@ export function DesktopSettingsMessagesEnquiries({ onFeedback }: SettingsMessage
   ];
 
   return (
-    <div className="max-w-[600px] space-y-6">
+    <m.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.24, ease: RV_EASE }}
+      className="max-w-[600px] space-y-6"
+    >
       <h2 className="text-[20px] font-bold text-[var(--text-primary)]">
         Messages &amp; Enquiries
       </h2>
@@ -57,14 +64,15 @@ export function DesktopSettingsMessagesEnquiries({ onFeedback }: SettingsMessage
           {ENQUIRY_ACCESS_OPTIONS.map((opt) => {
             const active = state.enquiryAccess === opt.id;
             return (
-              <button
+              <m.button
                 key={opt.id}
                 type="button"
+                whileTap={{ scale: 0.99 }}
                 onClick={() => state.selectAccess(opt.id, opt.label)}
-                className={`w-full p-3.5 rounded-[4px] border flex items-center justify-between gap-3 text-left cursor-pointer transition ${
+                className={`w-full p-3.5 rounded-[8px] border backdrop-blur-md flex items-center justify-between gap-3 text-left cursor-pointer transition ${
                   active
                     ? "bg-[#fff1f2] dark:bg-[var(--accent-soft)] border-[#c81e32]/35 dark:border-[var(--accent-border)]"
-                    : "bg-white dark:bg-white/[0.02] border-[var(--border-subtle)] hover:border-[var(--border-strong)]"
+                    : "bg-white/85 dark:bg-white/[0.03] border-[var(--border-subtle)] hover:border-[var(--border-strong)]"
                 }`}
               >
                 <div className="min-w-0">
@@ -76,25 +84,31 @@ export function DesktopSettingsMessagesEnquiries({ onFeedback }: SettingsMessage
                   </span>
                 </div>
                 <span
-                  className={`w-5 h-5 rounded-full border-2 grid place-items-center shrink-0 ${
+                  className={`w-5 h-5 rounded-full border-2 grid place-items-center shrink-0 transition-colors ${
                     active ? "border-[#c81e32]" : "border-[var(--border-strong)]"
                   }`}
                 >
-                  {active && <span className="w-2.5 h-2.5 rounded-full bg-[#c81e32]" />}
+                  {active && (
+                    <m.span
+                      layoutId="desktop-enquiry-radio"
+                      transition={RV_SPRING}
+                      className="w-2.5 h-2.5 rounded-full bg-[#c81e32]"
+                    />
+                  )}
                 </span>
-              </button>
+              </m.button>
             );
           })}
         </div>
       </div>
 
-      <div className="divide-y divide-[var(--border-subtle)] rounded-[4px] border border-[var(--border-subtle)] bg-white dark:bg-white/[0.02]">
+      <div className="divide-y divide-[var(--border-subtle)] rounded-[8px] border border-[var(--border-subtle)] bg-white/85 dark:bg-white/[0.03] backdrop-blur-md overflow-hidden">
         {interactionToggles.map((item) => (
           <button
             key={item.label}
             type="button"
             onClick={item.onToggle}
-            className="w-full p-4 flex items-center justify-between gap-4 text-left hover:bg-[#f8fafc] dark:hover:bg-white/[0.03] cursor-pointer transition"
+            className="w-full p-4 flex items-center justify-between gap-4 text-left hover:bg-[#f8fafc] dark:hover:bg-white/[0.04] cursor-pointer transition"
           >
             <div className="min-w-0">
               <strong className="block text-[13.5px] font-bold text-[var(--text-primary)]">
@@ -105,17 +119,17 @@ export function DesktopSettingsMessagesEnquiries({ onFeedback }: SettingsMessage
               </span>
             </div>
             <span
-              className={`w-11 h-6 rounded-full p-0.5 transition shrink-0 flex items-center ${
+              className={`w-11 h-6 rounded-full p-0.5 transition-colors duration-200 shrink-0 flex items-center ${
                 item.value
                   ? "bg-[#c81e32] justify-end"
                   : "bg-[#cbd5e1] dark:bg-white/20 justify-start"
               }`}
             >
-              <span className="w-5 h-5 rounded-full bg-white shadow-xs" />
+              <m.span layout transition={RV_SPRING} className="w-5 h-5 rounded-full bg-white shadow-xs" />
             </span>
           </button>
         ))}
       </div>
-    </div>
+    </m.div>
   );
 }

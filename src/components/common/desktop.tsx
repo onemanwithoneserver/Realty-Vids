@@ -7,6 +7,8 @@ import {
   formatRadiusKm,
   ICON_MAP,
   RV_EASE,
+  RV_SPRING,
+  RV_VIEWPORT,
   useInfiniteVideoFeed,
   useVideoPreview,
   type FeaturedBannerProps,
@@ -31,14 +33,92 @@ export function GlassReveal({
   }
   return (
     <m.div
-      initial={{ opacity: 0.92, y: 5 }}
+      initial={{ opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: "some" }}
-      transition={{ duration: 0.16, delay: Math.min(delay, 0.04), ease: RV_EASE }}
+      viewport={RV_VIEWPORT}
+      transition={{ duration: 0.3, delay: Math.min(delay, 0.18), ease: RV_EASE }}
       className={className}
     >
       {children}
     </m.div>
+  );
+}
+
+export function SmoothImage({
+  src,
+  alt = "",
+  className = "",
+  loading = "lazy",
+}: {
+  src: string;
+  alt?: string;
+  className?: string;
+  loading?: "eager" | "lazy";
+}) {
+  const [loaded, setLoaded] = useState(false);
+  return (
+    <>
+      {!loaded && <span aria-hidden="true" className="absolute inset-0 rv-skeleton rounded-none border-0" />}
+      <img
+        src={src}
+        alt={alt}
+        loading={loading}
+        onLoad={() => setLoaded(true)}
+        onError={() => setLoaded(true)}
+        className={`${className} transition-opacity duration-300 ${loaded ? "opacity-100" : "opacity-0"}`}
+      />
+    </>
+  );
+}
+
+export function DesktopPageSkeleton() {
+  return (
+    <div className="rv-page space-y-6" aria-busy="true" aria-label="Loading page">
+      <div className="ios-card p-6 space-y-4">
+        <div className="h-4 w-28 rv-skeleton rounded-full" />
+        <div className="h-9 w-2/5 rv-skeleton" />
+        <div className="h-4 w-3/5 rv-skeleton" />
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {[0, 1, 2, 3, 4, 5].map((idx) => (
+          <div key={idx} className="ios-card overflow-hidden">
+            <div className="aspect-[16/10] rv-skeleton rounded-none border-0" />
+            <div className="p-4 space-y-2.5">
+              <div className="h-4 w-4/5 rv-skeleton" />
+              <div className="h-3.5 w-1/2 rv-skeleton" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function DesktopCardGridSkeleton({
+  count = 6,
+  columns = "grid-cols-1 md:grid-cols-2 lg:grid-cols-3",
+  portrait = false,
+}: {
+  count?: number;
+  columns?: string;
+  portrait?: boolean;
+}) {
+  return (
+    <div className={`grid ${columns} gap-5`} aria-busy="true" aria-label="Loading items">
+      {Array.from({ length: count }).map((_, idx) => (
+        <div key={idx} className="ios-card overflow-hidden">
+          <div
+            className={`${
+              portrait ? "aspect-[9/14]" : "aspect-[16/10]"
+            } rv-skeleton rounded-none border-0`}
+          />
+          <div className="p-4 space-y-2.5">
+            <div className="h-4 w-4/5 rv-skeleton" />
+            <div className="h-3.5 w-1/2 rv-skeleton" />
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -149,9 +229,12 @@ export function DesktopFeaturedBanner(props: FeaturedBannerProps) {
   } = useVideoPreview(videoSrc, previewPaused);
 
   return (
-    <article
+    <m.article
       ref={containerRef}
       onClick={onWatch}
+      initial={reducedMotion ? false : { opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.36, ease: RV_EASE }}
       className={`rv-hero-banner rv-hero-banner-desktop group ${
         ready && !failed && !reducedMotion ? "is-video-ready" : ""
       }`}
@@ -246,7 +329,7 @@ export function DesktopFeaturedBanner(props: FeaturedBannerProps) {
           </div>
         </div>
       </div>
-    </article>
+    </m.article>
   );
 }
 
@@ -270,7 +353,7 @@ export function DesktopVideoCard({
       onClick={onOpen}
       whileHover={reduceMotion ? undefined : { y: -4 }}
       whileTap={reduceMotion ? undefined : { scale: 0.985 }}
-      transition={{ duration: 0.22, ease: RV_EASE }}
+      transition={RV_SPRING}
       className="group ios-card ios-card-interactive overflow-hidden cursor-pointer flex flex-col"
     >
       <div
@@ -278,16 +361,16 @@ export function DesktopVideoCard({
           portrait ? "aspect-[9/14]" : "aspect-[16/10]"
         }`}
       >
-        <img
+        <SmoothImage
           src={image}
           alt=""
-          loading="lazy"
           className="w-full h-full object-cover transition duration-500 group-hover:scale-105"
         />
         <div className="absolute inset-0 bg-black/45 pointer-events-none" />
         <span className="rv-badge-glass absolute top-3 left-3 !py-1 !px-2.5">{label}</span>
-        <button
+        <m.button
           type="button"
+          whileTap={reduceMotion ? undefined : { scale: 0.86 }}
           onClick={(e) => {
             e.stopPropagation();
             toggle(saveId);
@@ -300,7 +383,7 @@ export function DesktopVideoCard({
           }`}
         >
           <SharedIcon name={isSaved ? "bookmarkFilled" : "bookmark"} size={19} />
-        </button>
+        </m.button>
         <div className="absolute inset-0 grid place-items-center pointer-events-none opacity-90 group-hover:opacity-100 transition">
           <PlayOrb small />
         </div>
@@ -349,7 +432,13 @@ function DesktopVerticalCard({
     .slice(0, 2);
 
   return (
-    <article className="group ios-card overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-0">
+    <m.article
+      initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={RV_VIEWPORT}
+      transition={{ duration: 0.32, ease: RV_EASE }}
+      className="group ios-card overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-0 hover:border-[var(--border-strong)]"
+    >
       <button
         type="button"
         onClick={() =>
@@ -364,10 +453,9 @@ function DesktopVerticalCard({
         aria-label={`Play ${item.title}`}
         className="lg:col-span-7 relative aspect-[16/10] bg-black overflow-hidden group text-left border-0 p-0"
       >
-        <img
+        <SmoothImage
           src={item.poster}
           alt=""
-          loading="lazy"
           className="w-full h-full object-cover transition duration-500 group-hover:scale-105"
         />
         <span className="absolute inset-0 bg-black/45" />
@@ -502,7 +590,7 @@ function DesktopVerticalCard({
           </div>
         </div>
       </div>
-    </article>
+    </m.article>
   );
 }
 

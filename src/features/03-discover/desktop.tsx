@@ -1,6 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
-import { GlassReveal, Icon, Modern3DTabIcon, RV_EASE, RV_SPRING } from "../../components/common";
+import {
+  DesktopCardGridSkeleton,
+  GlassReveal,
+  Icon,
+  Modern3DTabIcon,
+  RV_EASE,
+  RV_SPRING,
+} from "../../components/common";
 import { useInfiniteFeedItems } from "../../lib/feed-utils";
 import {
   DISCOVER_CATEGORIES,
@@ -444,14 +451,22 @@ export function DesktopDiscover({
         })}
       </GlassReveal>
 
+      {loadingMore && (
+        <div className="pt-2">
+          <DesktopCardGridSkeleton count={3} columns="grid-cols-1 md:grid-cols-2 lg:grid-cols-3" />
+        </div>
+      )}
+
       <div ref={sentinelRef} className="py-4 flex items-center justify-center">
-        <button
-          type="button"
-          onClick={loadMore}
-          className="h-9 px-5 rounded-full rv-glass-pill text-[12px] font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--accent-border)] transition cursor-pointer"
-        >
-          {loadingMore ? "Loading more properties..." : "Load More Properties"}
-        </button>
+        {!loadingMore && (
+          <button
+            type="button"
+            onClick={loadMore}
+            className="h-9 px-5 rounded-full rv-glass-pill text-[12px] font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--accent-border)] transition cursor-pointer rv-pressable"
+          >
+            Load More Properties
+          </button>
+        )}
       </div>
     </section>
   );

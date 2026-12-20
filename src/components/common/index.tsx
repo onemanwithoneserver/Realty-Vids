@@ -7,35 +7,56 @@ import type {
 } from "./data";
 import {
   BrandLogo,
+  DesktopCardGridSkeleton,
   DesktopDetailHeader,
   DesktopFeaturedBanner,
+  DesktopPageSkeleton,
   DesktopResultsToolbar,
   DesktopVerticalFeed,
   DesktopVideoCard,
   GlassReveal,
   PlayOrb,
   SharedIcon,
+  SmoothImage,
 } from "./desktop";
 import {
   HorizontalScrollRail,
+  MobileCardGridSkeleton,
   MobileDetailHeader,
   MobileFeaturedBanner,
+  MobilePageSkeleton,
   MobileResultsToolbar,
   MobileVerticalFeed,
   MobileVideoCard,
 } from "./mobile";
 
-export { formatRadiusKm, RV_EASE, RV_SPRING, useHorizontalScrollArrows } from "./data";
+export {
+  formatRadiusKm,
+  RV_EASE,
+  RV_SPRING,
+  RV_SPRING_SOFT,
+  RV_VIEWPORT,
+  useBriefSkeleton,
+  useHorizontalScrollArrows,
+} from "./data";
 export { CloudUploadGlyph, PerimeterRedProgress, ShaderUploadButton } from "./ShaderUploadButton";
 export { Modern3DTabIcon, type Tab3DIconId } from "./ThreeDTabIcon";
 export {
   BrandLogo as Brand,
+  DesktopCardGridSkeleton,
   GlassReveal,
   HorizontalScrollRail,
+  MobileCardGridSkeleton,
   PlayOrb as PlayButton,
   SharedIcon as Icon,
+  SmoothImage,
 };
 export type { FeaturedBannerProps, ResultsToolbarProps, VerticalFeedProps, VideoCardProps };
+
+export function PageSkeleton() {
+  const isMobile = useIsMobile();
+  return isMobile ? <MobilePageSkeleton /> : <DesktopPageSkeleton />;
+}
 
 export function DetailHeader(_props: { label: string; onBack: () => void }) {
   return null;

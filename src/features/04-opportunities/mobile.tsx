@@ -1,6 +1,15 @@
 import { useMemo, useState } from "react";
-import { m } from "framer-motion";
-import { Icon, Modern3DTabIcon, RV_SPRING } from "../../components/common";
+import { AnimatePresence, m } from "framer-motion";
+import {
+  Icon,
+  MobileCardGridSkeleton,
+  Modern3DTabIcon,
+  RV_EASE,
+  RV_SPRING,
+  RV_VIEWPORT,
+  SmoothImage,
+  useBriefSkeleton,
+} from "../../components/common";
 import { useInfiniteFeedItems } from "../../lib/feed-utils";
 import {
   OPPORTUNITY_CATEGORIES,
@@ -22,6 +31,8 @@ export function MobileOpportunities({
   const [mode, setMode] = useState<OpportunityMode>("all");
   const [activeCategory, setActiveCategory] = useState("Hot Deals");
   const [showAllCategories, setShowAllCategories] = useState(true);
+  const filterKey = `${mode}-${activeCategory}-${showAllCategories}`;
+  const isFiltering = useBriefSkeleton(filterKey);
 
   const selectedCatCard =
     OPPORTUNITY_CATEGORIES.find((c) => c.label === activeCategory) ?? OPPORTUNITY_CATEGORIES[0];
@@ -239,113 +250,146 @@ export function MobileOpportunities({
         </span>
       </div>
 
-      <div className="space-y-3.5">
-        {infiniteDeals.map(({ item: deal, renderKey }) => {
-          const isSaved = saved.has(deal.id);
-          return (
-            <article key={renderKey} onClick={() => onOpportunity(deal.propertyType)} className="group ios-card overflow-hidden">
-              <div className="relative aspect-[16/10] bg-black">
-                <img
-                  src={deal.image}
-                  alt={deal.title}
-                  loading="lazy"
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-black/45" />
-                <span className="absolute top-0 left-0 px-2.5 py-1 rounded-br-[8px] bg-black/70 backdrop-blur-md border-b border-r border-white/15 text-[10px] font-bold text-white">
-                  {deal.advantageBadge}
-                </span>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    toggle(deal.id);
-                  }}
-                  aria-label="Save"
-                  className={`absolute top-1.5 right-1.5 w-8 h-8 rounded-full grid place-items-center backdrop-blur-md border transition ${
-                    isSaved
-                      ? "rv-save-fill border-white/60 text-white"
-                      : "bg-black/55 border-white/30 text-white"
-                  }`}
+      <AnimatePresence mode="wait">
+        {isFiltering ? (
+          <m.div
+            key="opp-mobile-skeleton"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.14 }}
+          >
+            <MobileCardGridSkeleton count={3} />
+          </m.div>
+        ) : (
+          <m.div
+            key={`opp-mobile-${filterKey}`}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="space-y-3.5"
+          >
+            {infiniteDeals.map(({ item: deal, renderKey }, idx) => {
+              const isSaved = saved.has(deal.id);
+              return (
+                <m.article
+                  key={renderKey}
+                  initial={{ opacity: 0, y: 10 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={RV_VIEWPORT}
+                  transition={{ duration: 0.24, delay: Math.min((idx % 4) * 0.03, 0.12), ease: RV_EASE }}
+                  onClick={() => onOpportunity(deal.propertyType)}
+                  className="group ios-card overflow-hidden"
                 >
-                  <Icon name={isSaved ? "bookmarkFilled" : "bookmark"} size={15} />
-                </button>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onVideo("opportunity", "landscape", {
-                      title: deal.title,
-                      creator: "Verification Desk",
-                      creatorMeta: `${deal.category} · ${deal.location}`,
-                      poster: deal.image,
-                      eyebrow: `${deal.advantageBadge} · ${deal.duration}`,
-                      videoSrc: deal.videoSrc,
-                    });
-                  }}
-                  className="absolute bottom-1.5 left-1.5 h-7 pl-1.5 pr-2.5 rounded-full bg-black/75 backdrop-blur-md border border-white/25 text-white text-[10.5px] font-medium inline-flex items-center gap-1.5 tabular"
-                >
-                  <span className="w-4 h-4 rounded-full bg-[#c81e32] grid place-items-center shrink-0">
-                    <Icon name="playTriangle" size={10} className="text-white" />
-                  </span>
-                  <span>Review · {deal.duration}</span>
-                </button>
-              </div>
+                  <div className="relative aspect-[16/10] bg-black">
+                    <SmoothImage
+                      src={deal.image}
+                      alt={deal.title}
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-black/45" />
+                    <span className="absolute top-0 left-0 px-2.5 py-1 rounded-br-[8px] bg-black/70 backdrop-blur-md border-b border-r border-white/15 text-[10px] font-bold text-white">
+                      {deal.advantageBadge}
+                    </span>
+                    <m.button
+                      type="button"
+                      whileTap={{ scale: 0.86 }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggle(deal.id);
+                      }}
+                      aria-label="Save"
+                      className={`absolute top-1.5 right-1.5 w-8 h-8 rounded-full grid place-items-center backdrop-blur-md border transition ${
+                        isSaved
+                          ? "rv-save-fill border-white/60 text-white"
+                          : "bg-black/55 border-white/30 text-white"
+                      }`}
+                    >
+                      <Icon name={isSaved ? "bookmarkFilled" : "bookmark"} size={15} />
+                    </m.button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onVideo("opportunity", "landscape", {
+                          title: deal.title,
+                          creator: "Verification Desk",
+                          creatorMeta: `${deal.category} · ${deal.location}`,
+                          poster: deal.image,
+                          eyebrow: `${deal.advantageBadge} · ${deal.duration}`,
+                          videoSrc: deal.videoSrc,
+                        });
+                      }}
+                      className="absolute bottom-1.5 left-1.5 h-7 pl-1.5 pr-2.5 rounded-full bg-black/75 backdrop-blur-md border border-white/25 text-white text-[10.5px] font-medium inline-flex items-center gap-1.5 tabular"
+                    >
+                      <span className="w-4 h-4 rounded-full bg-[#c81e32] grid place-items-center shrink-0">
+                        <Icon name="playTriangle" size={10} className="text-white" />
+                      </span>
+                      <span>Review · {deal.duration}</span>
+                    </button>
+                  </div>
 
-              <div className="p-3.5 space-y-1">
-                <div className="flex items-center justify-between gap-2 text-[10.5px] font-medium text-[var(--text-tertiary)] uppercase tracking-wider">
-                  <span className="truncate">{deal.location}</span>
-                  <span className="shrink-0 text-[var(--emerald)] font-bold">{deal.roiPotential}</span>
-                </div>
-                <div className="flex items-baseline justify-between gap-2">
-                  <h2 className="font-bold text-[15.5px] text-[var(--text-primary)] truncate">
-                    {deal.title}
-                  </h2>
-                  <strong className="text-[14.5px] font-bold text-[var(--accent)] tabular shrink-0">
-                    {deal.offerValue}
-                  </strong>
-                </div>
-                <p className="text-[12px] text-[var(--text-secondary)] truncate">
-                  {deal.growthIndicator} · {deal.demandSignal}
-                </p>
+                  <div className="p-3.5 space-y-1">
+                    <div className="flex items-center justify-between gap-2 text-[10.5px] font-medium text-[var(--text-tertiary)] uppercase tracking-wider">
+                      <span className="truncate">{deal.location}</span>
+                      <span className="shrink-0 text-[var(--emerald)] font-bold">{deal.roiPotential}</span>
+                    </div>
+                    <div className="flex items-baseline justify-between gap-2">
+                      <h2 className="font-bold text-[15.5px] text-[var(--text-primary)] truncate">
+                        {deal.title}
+                      </h2>
+                      <strong className="text-[14.5px] font-bold text-[var(--accent)] tabular shrink-0">
+                        {deal.offerValue}
+                      </strong>
+                    </div>
+                    <p className="text-[12px] text-[var(--text-secondary)] truncate">
+                      {deal.growthIndicator} · {deal.demandSignal}
+                    </p>
 
-                <div className="flex items-center gap-2 pt-2.5 mt-2 border-t border-[var(--border-subtle)]">
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onEnquire();
-                    }}
-                    className="flex-1 h-8 rounded-[4px] bg-[var(--emerald-soft)] border border-[var(--emerald)]/35 text-[var(--emerald)] text-[12px] font-bold"
-                  >
-                    Enquire
-                  </button>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onOpportunity(deal.propertyType);
-                    }}
-                    className="flex-1 btn-ios-primary !min-h-[32px] h-8 rounded-[4px] text-[12px] font-bold inline-flex items-center justify-center gap-1"
-                  >
-                    <span>View Deal</span>
-                    <Icon name="arrow" size={14} />
-                  </button>
-                </div>
-              </div>
-            </article>
-          );
-        })}
-      </div>
+                    <div className="flex items-center gap-2 pt-2.5 mt-2 border-t border-[var(--border-subtle)]">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onEnquire();
+                        }}
+                        className="flex-1 h-8 rounded-[4px] bg-[var(--emerald-soft)] border border-[var(--emerald)]/35 text-[var(--emerald)] text-[12px] font-bold rv-pressable"
+                      >
+                        Enquire
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onOpportunity(deal.propertyType);
+                        }}
+                        className="flex-1 btn-ios-primary !min-h-[32px] h-8 rounded-[4px] text-[12px] font-bold inline-flex items-center justify-center gap-1"
+                      >
+                        <span>View Deal</span>
+                        <Icon name="arrow" size={14} />
+                      </button>
+                    </div>
+                  </div>
+                </m.article>
+              );
+            })}
+          </m.div>
+        )}
+      </AnimatePresence>
+
+      {loadingMore && <MobileCardGridSkeleton count={1} />}
 
       <div ref={sentinelRef} className="py-3 flex items-center justify-center">
-        <button
-          type="button"
-          onClick={loadMore}
-          className="h-8 px-4 rounded-full rv-glass-pill text-[11.5px] font-bold text-[var(--text-secondary)]"
-        >
-          {loadingMore ? "Loading more..." : "Load More"}
-        </button>
+        {!loadingMore && (
+          <button
+            type="button"
+            onClick={loadMore}
+            className="h-8 px-4 rounded-full rv-glass-pill text-[11.5px] font-bold text-[var(--text-secondary)] rv-pressable"
+          >
+            Load More
+          </button>
+        )}
       </div>
     </section>
   );

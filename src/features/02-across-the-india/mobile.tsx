@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, m } from "framer-motion";
-import { Icon, RV_EASE, RV_SPRING } from "../../components/common";
+import { Icon, MobileCardGridSkeleton, RV_EASE, RV_SPRING } from "../../components/common";
 import { useInfiniteFeedItems } from "../../lib/feed-utils";
 import {
   CITY_TIERS,
@@ -460,14 +460,18 @@ export function MobileDiscover({
         })}
       </div>
 
+      {loadingMore && <MobileCardGridSkeleton count={1} />}
+
       <div ref={sentinelRef} className="py-3 flex items-center justify-center">
-        <button
-          type="button"
-          onClick={loadMore}
-          className="h-8 px-4 rounded-full rv-glass-pill text-[11.5px] font-bold text-[var(--text-secondary)]"
-        >
-          {loadingMore ? "Loading more..." : "Load More"}
-        </button>
+        {!loadingMore && (
+          <button
+            type="button"
+            onClick={loadMore}
+            className="h-8 px-4 rounded-full rv-glass-pill text-[11.5px] font-bold text-[var(--text-secondary)] rv-pressable"
+          >
+            Load More
+          </button>
+        )}
       </div>
     </section>
   );

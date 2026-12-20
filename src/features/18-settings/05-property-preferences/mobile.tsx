@@ -1,4 +1,5 @@
-import { Icon } from "../../../components/common";
+import { m } from "framer-motion";
+import { Icon, RV_EASE, RV_SPRING } from "../../../components/common";
 import {
   APP_LANGUAGES,
   PROPERTY_SEGMENTS,
@@ -51,8 +52,13 @@ export function MobileSettingsPropertyPreferences({
   ];
 
   return (
-    <div className="space-y-4">
-      <div className="p-3.5 rounded-[10px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] flex items-center justify-between gap-2.5">
+    <m.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.22, ease: RV_EASE }}
+      className="space-y-4"
+    >
+      <div className="p-3.5 rounded-[10px] bg-[#f8fafc]/85 dark:bg-white/[0.04] backdrop-blur-md border border-[var(--border-subtle)] flex items-center justify-between gap-2.5">
         <div className="flex items-center gap-2.5 min-w-0">
           <Icon name="pin" size={14} className="text-[var(--accent)] shrink-0" />
           <div className="min-w-0">
@@ -64,13 +70,14 @@ export function MobileSettingsPropertyPreferences({
             </strong>
           </div>
         </div>
-        <button
+        <m.button
           type="button"
+          whileTap={{ scale: 0.94 }}
           onClick={onEditLocation}
           className="h-7 px-3 rounded-full bg-white dark:bg-white/[0.06] border border-[var(--border-strong)] text-[11px] font-bold text-[var(--accent)] shrink-0"
         >
           Change
-        </button>
+        </m.button>
       </div>
 
       <div className="space-y-2">
@@ -81,24 +88,25 @@ export function MobileSettingsPropertyPreferences({
           {PROPERTY_SEGMENTS.map((seg) => {
             const active = state.segments.has(seg);
             return (
-              <button
+              <m.button
                 key={seg}
                 type="button"
+                whileTap={{ scale: 0.94 }}
                 onClick={() => state.toggleSegment(seg)}
-                className={`h-8 px-3 rounded-full text-[11.5px] font-bold border ${
+                className={`h-8 px-3 rounded-full text-[11.5px] font-bold border transition ${
                   active
                     ? "bg-[#c81e32] border-[#c81e32] text-white"
                     : "bg-[#f8fafc] dark:bg-white/[0.05] border-[var(--border-strong)] text-[var(--text-secondary)]"
                 }`}
               >
                 {seg}
-              </button>
+              </m.button>
             );
           })}
         </div>
       </div>
 
-      <div className="divide-y divide-[var(--border-subtle)] rounded-[10px] border border-[var(--border-subtle)] bg-white dark:bg-white/[0.02] overflow-hidden">
+      <div className="divide-y divide-[var(--border-subtle)] rounded-[10px] border border-[var(--border-subtle)] bg-white/85 dark:bg-white/[0.03] backdrop-blur-md overflow-hidden">
         {mediaToggles.map((item) => (
           <button
             key={item.label}
@@ -115,13 +123,13 @@ export function MobileSettingsPropertyPreferences({
               </span>
             </div>
             <span
-              className={`w-10 h-6 rounded-full p-0.5 transition shrink-0 flex items-center ${
+              className={`w-10 h-6 rounded-full p-0.5 transition-colors duration-200 shrink-0 flex items-center ${
                 item.value
                   ? "bg-[#c81e32] justify-end"
                   : "bg-[#cbd5e1] dark:bg-white/20 justify-start"
               }`}
             >
-              <span className="w-5 h-5 rounded-full bg-white shadow-xs" />
+              <m.span layout transition={RV_SPRING} className="w-5 h-5 rounded-full bg-white shadow-xs" />
             </span>
           </button>
         ))}
@@ -135,25 +143,26 @@ export function MobileSettingsPropertyPreferences({
           {APP_LANGUAGES.map((lang) => {
             const active = state.language === lang;
             return (
-              <button
+              <m.button
                 key={lang}
                 type="button"
+                whileTap={{ scale: 0.94 }}
                 onClick={() => {
                   state.setLanguage(lang);
                   onFeedback(`Language set to ${lang}`);
                 }}
-                className={`h-8 px-3 rounded-[8px] border text-[11.5px] font-bold ${
+                className={`h-8 px-3 rounded-[8px] border text-[11.5px] font-bold transition ${
                   active
                     ? "bg-[#111116] dark:bg-white border-[#111116] dark:border-white text-white dark:text-[#111116]"
                     : "bg-[#f8fafc] dark:bg-white/[0.05] border-[var(--border-strong)] text-[var(--text-primary)]"
                 }`}
               >
                 {lang}
-              </button>
+              </m.button>
             );
           })}
         </div>
       </div>
-    </div>
+    </m.div>
   );
 }
