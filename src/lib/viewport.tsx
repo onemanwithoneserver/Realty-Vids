@@ -20,6 +20,8 @@ interface ViewportContextValue {
   locationLabel: string;
   radiusKm: number;
   onShareFeedback: (message: string, options?: FeedbackOptions) => void;
+  onChangeTheme?: (nextTheme: AppTheme) => void;
+  onChangeLocation?: (city: string, radius: number) => void;
 }
 
 const ViewportContext = createContext<ViewportContextValue>({
@@ -40,6 +42,8 @@ export function ViewportProvider({
   locationLabel,
   radiusKm,
   onShareFeedback,
+  onChangeTheme,
+  onChangeLocation,
   children,
 }: {
   viewMode: ViewMode;
@@ -48,6 +52,8 @@ export function ViewportProvider({
   locationLabel: string;
   radiusKm: number;
   onShareFeedback: (message: string, options?: FeedbackOptions) => void;
+  onChangeTheme?: (nextTheme: AppTheme) => void;
+  onChangeLocation?: (city: string, radius: number) => void;
   children: ReactNode;
 }) {
   const [narrowScreen, setNarrowScreen] = useState(() =>
@@ -76,6 +82,8 @@ export function ViewportProvider({
         locationLabel,
         radiusKm,
         onShareFeedback,
+        onChangeTheme,
+        onChangeLocation,
       }}
     >
       {children}

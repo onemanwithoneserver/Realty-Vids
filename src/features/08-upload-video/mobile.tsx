@@ -2,20 +2,23 @@ import { useRef, useState } from "react";
 import { AnimatePresence, m } from "framer-motion";
 import { useViewport } from "../../lib/viewport";
 import {
-  DetailHeader,
+  CloudUploadGlyph,
+  Icon,
+  Modern3DTabIcon,
   RV_EASE,
-  ShaderUploadButton,
 } from "../../components/common";
 import {
-  UPLOAD_STEPS,
   useVideoUploadFlow,
   type SavedListsProps,
 } from "./data";
-import { DropzoneFilmIcon } from "./02-pickers";
 import { UploadFlightStage } from "./01-flight-stage";
 import { UploadStepsMobile } from "./03-steps";
 
-export function MobileSavedLists({ onBack, onPublished }: SavedListsProps) {
+export function MobileSavedLists({
+  onBack,
+  onPublished,
+  onConfigureProject,
+}: SavedListsProps) {
   const { onShareFeedback } = useViewport();
   const flow = useVideoUploadFlow(onShareFeedback, onPublished);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -34,8 +37,6 @@ export function MobileSavedLists({ onBack, onPublished }: SavedListsProps) {
 
   return (
     <section className="rv-page-mobile !pb-[calc(var(--mobile-tabbar-h)+24px)]">
-      <DetailHeader label="Upload Video" onBack={onBack} />
-
       <input
         ref={fileInputRef}
         type="file"
@@ -65,18 +66,33 @@ export function MobileSavedLists({ onBack, onPublished }: SavedListsProps) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.24, ease: RV_EASE }}
-            className="space-y-4 pt-2"
+            className="space-y-4 pt-1"
           >
-            <div className="text-center space-y-1.5 px-2">
-              <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--accent)]">
-                Realty Vids Atelier
-              </span>
-              <h1 className="text-[26px] font-bold tracking-[-0.025em] text-[var(--text-primary)] leading-tight">
-                Upload Property Video
-              </h1>
-              <p className="text-[12.5px] text-[var(--text-secondary)]">
-                Drop or select your video. Publishing steps reveal one by one.
-              </p>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <button
+                  type="button"
+                  onClick={onBack}
+                  aria-label="Back"
+                  className="w-8 h-8 rounded-full bg-[#f4f6f9] dark:bg-white/[0.06] text-[var(--text-primary)] inline-flex items-center justify-center shrink-0 rv-pressable"
+                >
+                  <Icon name="back" size={13} />
+                </button>
+                <h1 className="text-[17px] font-bold tracking-[-0.02em] text-[var(--text-primary)] truncate">
+                  Upload Property Video
+                </h1>
+              </div>
+
+              {onConfigureProject && (
+                <button
+                  type="button"
+                  onClick={onConfigureProject}
+                  className="h-8 px-2.5 rounded-full bg-white/85 dark:bg-white/[0.05] border border-[var(--border-subtle)] text-[11px] font-bold text-[var(--text-primary)] inline-flex items-center gap-1.5 shrink-0 rv-pressable"
+                >
+                  <Modern3DTabIcon name="settingsProjectConfig" size={14} />
+                  <span>Projects</span>
+                </button>
+              )}
             </div>
 
             <div
@@ -100,65 +116,36 @@ export function MobileSavedLists({ onBack, onPublished }: SavedListsProps) {
                 setDragging(false);
                 flow.handleVideoPick(e.dataTransfer.files?.[0]);
               }}
-              className={`relative overflow-hidden rounded-[4px] ios-card min-h-[310px] p-6 flex flex-col items-center justify-center text-center transition ${dragging ? "border-[#c81e32] shadow-[0_0_0_3px_rgba(200,30,50,0.16)]" : ""
-                }`}
+              className={`relative overflow-hidden rounded-[14px] min-h-[290px] p-6 border-2 border-dashed bg-white/85 dark:bg-[#141724]/85 backdrop-blur-xl flex flex-col items-center justify-center text-center transition ${
+                dragging
+                  ? "border-[#c81e32] bg-[#c81e32]/[0.03]"
+                  : "border-[var(--border-strong)]"
+              }`}
             >
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute top-3 left-3 w-4 h-4 border-t-2 border-l-2 border-[var(--border-strong)] rounded-tl-[2px]"
-              />
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute top-3 right-3 w-4 h-4 border-t-2 border-r-2 border-[var(--border-strong)] rounded-tr-[2px]"
-              />
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute bottom-3 left-3 w-4 h-4 border-b-2 border-l-2 border-[var(--border-strong)] rounded-bl-[2px]"
-              />
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute bottom-3 right-3 w-4 h-4 border-b-2 border-r-2 border-[var(--border-strong)] rounded-br-[2px]"
-              />
+              <span className="w-12 h-12 rounded-[12px] bg-[#7c3aed] text-white grid place-items-center mb-4 shadow-[0_8px_20px_rgba(124,58,237,0.28)]">
+                <CloudUploadGlyph size={22} />
+              </span>
 
-              <div className="w-15 h-15 rounded-full grid place-items-center mb-4 border rv-glass-tile border-[var(--border-strong)] text-[#c81e32]">
-                <DropzoneFilmIcon size={24} />
-              </div>
-
-              <h2 className="text-[17px] font-bold text-[var(--text-primary)]">
-                Drag &amp; drop or browse video
+              <h2 className="text-[16px] font-bold text-[var(--text-primary)]">
+                Upload Property Video
               </h2>
-              <p className="text-[12px] text-[var(--text-secondary)] mt-1">
-                MP4, MOV or WebM · Short 9:16 or Long 16:9
-              </p>
+              <span className="text-[11.5px] text-[var(--text-tertiary)] mt-1">
+                MP4, MOV or WebM · 9:16 &amp; 16:9
+              </span>
 
-              <div className="mt-5">
-                <ShaderUploadButton asSpan size="md" label="Upload Video File" />
-              </div>
+              <span className="mt-5 h-9.5 px-5 rounded-full bg-[#c81e32] text-white text-[12.5px] font-bold inline-flex items-center gap-1.5 shadow-[0_6px_16px_rgba(200,30,50,0.24)] rv-pressable">
+                <span>Upload Video File</span>
+                <Icon name="arrow" size={13} />
+              </span>
 
               {flow.fileError && (
                 <p
                   role="alert"
-                  className="mt-3 px-3 py-1 rounded-[4px] bg-[var(--accent-soft)] text-[11.5px] font-medium text-[var(--accent)]"
+                  className="mt-3 px-3 py-1 rounded-[8px] bg-[var(--accent-soft)] text-[11.5px] font-medium text-[var(--accent)]"
                 >
                   {flow.fileError}
                 </p>
               )}
-            </div>
-
-            <div className="grid grid-cols-2 gap-2">
-              {UPLOAD_STEPS.map((item) => (
-                <div
-                  key={item.code}
-                  className="px-3 py-2.5 rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-glass-tile)]/50 flex items-center gap-2 opacity-75"
-                >
-                  <span className="text-[10px] font-bold text-[var(--text-tertiary)] tabular">
-                    {item.code}
-                  </span>
-                  <span className="text-[11.5px] font-medium text-[var(--text-secondary)] truncate">
-                    {item.label}
-                  </span>
-                </div>
-              ))}
             </div>
           </m.div>
         ) : flow.publishState === "uploading" || flow.publishState === "blast" ? (
@@ -184,6 +171,7 @@ export function MobileSavedLists({ onBack, onPublished }: SavedListsProps) {
             newChannelName={newChannelName}
             setNewChannelName={setNewChannelName}
             submitNewChannel={submitNewChannel}
+            onConfigureProject={onConfigureProject}
           />
         )}
       </AnimatePresence>

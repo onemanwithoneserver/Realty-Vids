@@ -1,21 +1,62 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { IMAGES } from "../../lib/assets";
+import { useProjectsCatalog, type RealEstateProject } from "../../lib/project-catalog";
+import { setSelectedProjectId } from "../../lib/project-config-store";
 import {
   captureVideoFramePoster,
   startGlobalFilmUpload,
   undoPublishedFilm,
-  UPLOAD_DURATION_MS,
   useUploadStore,
 } from "../../lib/upload-store";
 import type { FeedbackOptions } from "../../lib/viewport";
 import { saveCustomFeedTab } from "../01-feed/data";
 import type { IconName } from "../../components/common/data";
+import type { Tab3DIconId } from "../../components/common";
 
 export const page = { path: "/lists", label: "Upload Video" } as const;
 
 export type UploadFormatId = "short" | "long";
 export type ReleaseModeId = "public" | "verified" | "scheduled";
 export type ThumbnailModeId = "video" | "custom";
+export type ProjectLinkMode = "project" | "standalone";
+export type ProjectVideoPlacement = "hero" | "plans-media" | "site-progress" | "related";
+
+export const PROJECT_VIDEO_PLACEMENTS: readonly {
+  id: ProjectVideoPlacement;
+  label: string;
+  badge: string;
+  hint: string;
+  icon3d: Tab3DIconId;
+}[] = [
+  {
+    id: "hero",
+    label: "Hero Walkthrough",
+    badge: "Overview",
+    hint: "Primary film at top of project page",
+    icon3d: "primaryMarket",
+  },
+  {
+    id: "plans-media",
+    label: "Plans & Media",
+    badge: "Gallery",
+    hint: "Attached inside Plans & Media tab",
+    icon3d: "allProperties",
+  },
+  {
+    id: "site-progress",
+    label: "Site Progress",
+    badge: "Updates",
+    hint: "Construction & site milestone reel",
+    icon3d: "marketUpdates",
+  },
+  {
+    id: "related",
+    label: "Related Videos",
+    badge: "Explore",
+    hint: "Shown in project walkthrough list",
+    icon3d: "expertTalks",
+  },
+] as const;
 
 export interface VideoFrameThumb {
   time: number;
@@ -45,11 +86,16 @@ export const UPLOAD_FORMATS: readonly {
   },
 ] as const;
 
-export const UPLOAD_STEPS = [
-  { step: 1, code: "01", label: "Format & Cut" },
-  { step: 2, code: "02", label: "Title & Story" },
-  { step: 3, code: "03", label: "Property & Address" },
-  { step: 4, code: "04", label: "Final Release" },
+export const UPLOAD_STEPS: readonly {
+  step: number;
+  code: string;
+  label: string;
+  icon3d: Tab3DIconId;
+}[] = [
+  { step: 1, code: "01", label: "Format & Cut", icon3d: "expertTalks" },
+  { step: 2, code: "02", label: "Title & Story", icon3d: "learn" },
+  { step: 3, code: "03", label: "Link Project", icon3d: "settingsProjectConfig" },
+  { step: 4, code: "04", label: "Final Release", icon3d: "earlyLaunches" },
 ] as const;
 
 export const RELEASE_MODES: readonly {
@@ -243,11 +289,13 @@ export function useVideoUploadFlow(
   onPublished?: () => void,
 ) {
   const store = useUploadStore();
+  const { projects, saveProject } = useProjectsCatalog();
   const [video, setVideo] = useState<UploadedVideoMeta | null>(null);
   const [fileError, setFileError] = useState<string>("");
 
   const preservedUrlsRef = useRef<Set<string>>(new Set());
   const mountedRef = useRef<boolean>(true);
+  const stepLoadingTimerRef = useRef<number | null>(null);
   const onPublishedRef = useRef(onPublished);
   onPublishedRef.current = onPublished;
 
@@ -255,12 +303,21 @@ export function useVideoUploadFlow(
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
+      if (stepLoadingTimerRef.current !== null) {
+        window.clearTimeout(stepLoadingTimerRef.current);
+      }
     };
   }, []);
 
   const [unlockedStep, setUnlockedStep] = useState<number>(0);
   const [activeStep, setActiveStep] = useState<number>(0);
   const [stepDirection, setStepDirection] = useState<1 | -1>(1);
+  const [sectionLoading, setSectionLoading] = useState<boolean>(false);
+
+  const [linkMode, setLinkMode] = useState<ProjectLinkMode>("project");
+  const [projectTypeFilter, setProjectTypeFilter] = useState<string>("all");
+  const [linkedProjectId, setLinkedProjectId] = useState<string>("");
+  const [linkedPlacement, setLinkedPlacement] = useState<ProjectVideoPlacement>("plans-media");
 
   const [format, setFormat] = useState<UploadFormatId>("short");
   const [trimEnd, setTrimEnd] = useState<number>(45);
@@ -302,6 +359,55 @@ export function useVideoUploadFlow(
     const merged = [...STUDIO_TOPICS, ...customChannels];
     return [...new Set(merged)];
   }, [customChannels]);
+
+  const filteredProjects = useMemo<RealEstateProject[]>(() => {
+    if (projectTypeFilter === "all") return projects;
+    return projects.filter((p) => p.propertyType === projectTypeFilter);
+  }, [projectTypeFilter, projects]);
+
+  const linkedProject = useMemo<RealEstateProject | null>(
+    () => projects.find((p) => p.id === linkedProjectId) ?? null,
+    [linkedProjectId, projects],
+  );
+
+  const selectLinkedProject = useCallback(
+    (projectId: string) => {
+      setLinkedProjectId(projectId);
+      const found = projects.find((p) => p.id === projectId);
+      if (found) {
+        setLinkMode("project");
+        setSelectedPresetId("custom");
+        setAddress((prev) => ({
+          ...prev,
+          building: found.title,
+          locality: found.locationInfo?.microMarket || found.location,
+          city: found.city,
+          street: found.locationInfo?.address || prev.street,
+          postalCode: found.locationInfo?.pincode || prev.postalCode,
+        }));
+      }
+    },
+    [projects],
+  );
+
+  const triggerStepTransition = useCallback((fn: () => void) => {
+    if (stepLoadingTimerRef.current !== null) {
+      window.clearTimeout(stepLoadingTimerRef.current);
+    }
+    fn();
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    ) {
+      setSectionLoading(false);
+      return;
+    }
+    setSectionLoading(true);
+    stepLoadingTimerRef.current = window.setTimeout(() => {
+      setSectionLoading(false);
+      stepLoadingTimerRef.current = null;
+    }, 160);
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -481,35 +587,43 @@ export function useVideoUploadFlow(
     setStepDirection(1);
     setTitle("");
     setCaption("");
+    setLinkedProjectId("");
+    setProjectTypeFilter("all");
+    setLinkMode("project");
+    setLinkedPlacement("plans-media");
     setLocalDone(false);
   }, []);
 
   const scrollUploadTop = useCallback(() => {
-    window.scrollTo({ top: 0, behavior: "auto" });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
   const advanceToStep = useCallback(
     (nextStep: number) => {
       const clamped = Math.max(1, Math.min(4, nextStep));
-      setStepDirection(clamped >= activeStep ? 1 : -1);
-      setUnlockedStep((prev) => Math.max(prev, clamped));
-      setActiveStep(clamped);
+      triggerStepTransition(() => {
+        setStepDirection(clamped >= activeStep ? 1 : -1);
+        setUnlockedStep((prev) => Math.max(prev, clamped));
+        setActiveStep(clamped);
+      });
       scrollUploadTop();
     },
-    [activeStep, scrollUploadTop],
+    [activeStep, scrollUploadTop, triggerStepTransition],
   );
 
   const selectStep = useCallback(
     (step: number) => {
       if (step <= unlockedStep) {
         if (step !== activeStep) {
-          setStepDirection(step >= activeStep ? 1 : -1);
+          triggerStepTransition(() => {
+            setStepDirection(step >= activeStep ? 1 : -1);
+            setActiveStep(step);
+          });
+          scrollUploadTop();
         }
-        setActiveStep(step);
-        scrollUploadTop();
       }
     },
-    [activeStep, unlockedStep, scrollUploadTop],
+    [activeStep, scrollUploadTop, triggerStepTransition, unlockedStep],
   );
 
   const addCustomChannel = useCallback(
@@ -585,6 +699,34 @@ export function useVideoUploadFlow(
       const activeMode =
         RELEASE_MODES.find((m) => m.id === releaseMode) ?? RELEASE_MODES[0];
       const finalTitle = title.trim() || cleanFileNameToTitle(video.name) || "Property Film";
+      const placementMeta =
+        PROJECT_VIDEO_PLACEMENTS.find((p) => p.id === linkedPlacement) ??
+        PROJECT_VIDEO_PLACEMENTS[1];
+      const activeLinkedProject = linkMode === "project" ? linkedProject : null;
+
+      if (activeLinkedProject) {
+        const newVideoEntry = {
+          id: `vid-upload-${Date.now().toString(36)}`,
+          image: freshPoster,
+          videoSrc: video.url,
+          title: finalTitle,
+          category: placementMeta.label,
+          duration: formatDuration(trimEnd || video.durationSec || 45),
+          summary: caption.trim() || `${activeLinkedProject.title} · ${placementMeta.label}`,
+        };
+        const updatedVideos =
+          linkedPlacement === "hero"
+            ? [newVideoEntry, ...activeLinkedProject.videos]
+            : [...activeLinkedProject.videos, newVideoEntry];
+        saveProject({
+          ...activeLinkedProject,
+          videoSrc: linkedPlacement === "hero" ? video.url : activeLinkedProject.videoSrc,
+          thumbnail: linkedPlacement === "hero" ? freshPoster : activeLinkedProject.thumbnail,
+          videos: updatedVideos,
+          videoCount: updatedVideos.length,
+        });
+        setSelectedProjectId(activeLinkedProject.id);
+      }
 
       startGlobalFilmUpload(
         {
@@ -595,7 +737,8 @@ export function useVideoUploadFlow(
           duration: formatDuration(trimEnd || video.durationSec || 45),
           videoSrc: video.url,
           poster: freshPoster,
-          building: address.building.trim() || "Verified Residence",
+          building:
+            address.building.trim() || activeLinkedProject?.title || "Verified Residence",
           shortAddress,
           completeAddress,
           releaseModeLabel:
@@ -605,13 +748,20 @@ export function useVideoUploadFlow(
           allowEnquiries,
           showPricePill,
           hideCounts,
+          linkedProjectId: activeLinkedProject?.id,
+          linkedProjectTitle: activeLinkedProject?.title,
+          linkedPropertyType: activeLinkedProject?.propertyType,
+          linkedPlacement: activeLinkedProject ? placementMeta.label : undefined,
         },
         {
           fileName: video.name,
           fileSizeLabel: formatFileSize(video.sizeBytes),
         },
         (published) => {
-          onShareFeedback(`Published "${published.title}" to Profile & Home Feed`, {
+          const linkedNote = activeLinkedProject
+            ? ` & linked to ${activeLinkedProject.title} (${placementMeta.label})`
+            : "";
+          onShareFeedback(`Published "${published.title}"${linkedNote}`, {
             durationMs: 7000,
             action: {
               label: "Undo",
@@ -640,8 +790,12 @@ export function useVideoUploadFlow(
       customThumbnail,
       format,
       hideCounts,
+      linkMode,
+      linkedPlacement,
+      linkedProject,
       onShareFeedback,
       releaseMode,
+      saveProject,
       scheduleDate,
       scheduleTime,
       scrollUploadTop,
@@ -670,6 +824,18 @@ export function useVideoUploadFlow(
     unlockedStep,
     activeStep,
     stepDirection,
+    sectionLoading,
+    projects,
+    filteredProjects,
+    linkMode,
+    setLinkMode,
+    projectTypeFilter,
+    setProjectTypeFilter,
+    linkedProjectId,
+    linkedProject,
+    selectLinkedProject,
+    linkedPlacement,
+    setLinkedPlacement,
     format,
     setFormat,
     trimEnd,
@@ -739,4 +905,5 @@ export interface SavedListsProps {
   onProject: () => void;
   onVideo: () => void;
   onPublished?: () => void;
+  onConfigureProject?: () => void;
 }

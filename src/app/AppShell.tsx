@@ -245,6 +245,7 @@ function ShellLayout({
             onProject={() => setView("project")}
             onVideo={() => openVideo("project")}
             onPublished={() => setView("profile")}
+            onConfigureProject={() => openSettings("project-configuration", "lists")}
           />
         )}
         {view === "profile" && (
@@ -470,11 +471,33 @@ interface ToastState {
 }
 
 export default function AppShell({ theme, viewMode }: { theme: AppTheme; viewMode: ViewMode }) {
+  const navigate = useNavigate();
+  const location = useLocation();
   const [headerVisible, setHeaderVisible] = useState(true);
   const [locationLabel, setLocationLabel] = useState("Mumbai");
   const [radiusKm, setRadiusKm] = useState(25);
   const [toast, setToast] = useState<ToastState | null>(null);
   const toastTimerRef = useRef<number | undefined>(undefined);
+
+  const handleThemeChange = useCallback(
+    (nextTheme: AppTheme) => {
+      if (nextTheme === theme) return;
+      const routePath =
+        location.pathname.replace(/^\/(?:light|dark)\/(?:desktop|mobile)(?=\/|$)/, "") || "/feed";
+      const existingState = (location.state as Record<string, unknown> | null) ?? {};
+      const nextState =
+        routePath === "/settings"
+          ? { ...existingState, settingsSection: "property-preferences" }
+          : existingState;
+      navigate(`/${nextTheme}/${viewMode}${routePath}`, { state: nextState });
+    },
+    [location.pathname, location.state, navigate, theme, viewMode],
+  );
+
+  const handleLocationChange = useCallback((city: string, radius: number) => {
+    setLocationLabel(city);
+    setRadiusKm(radius);
+  }, []);
 
   const showToast = useCallback((message: string, options?: FeedbackOptions) => {
     setToast({ message, action: options?.action });
@@ -500,6 +523,8 @@ export default function AppShell({ theme, viewMode }: { theme: AppTheme; viewMod
           locationLabel={locationLabel}
           radiusKm={radiusKm}
           onShareFeedback={showToast}
+          onChangeTheme={handleThemeChange}
+          onChangeLocation={handleLocationChange}
         >
           <ShellOuter
             theme={theme}

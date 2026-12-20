@@ -19,6 +19,10 @@ export interface PublishedUserFilm {
   allowEnquiries: boolean;
   showPricePill: boolean;
   hideCounts: boolean;
+  linkedProjectId?: string;
+  linkedProjectTitle?: string;
+  linkedPropertyType?: string;
+  linkedPlacement?: string;
 }
 
 export interface ActiveUploadJob {
