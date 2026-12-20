@@ -44,7 +44,14 @@ function MobileSettingsDetail({
     case "edit-profile":
       return <SettingsEditProfile onFeedback={onFeedback} />;
     case "notifications":
-      return <SettingsNotifications onFeedback={onFeedback} />;
+      return (
+        <SettingsNotifications
+          onFeedback={onFeedback}
+          backHandlerRef={backHandlerRef}
+          headerAddRef={headerAddRef}
+          onBrowseModeChange={onBrowseModeChange}
+        />
+      );
     case "privacy-blocked":
       return <SettingsPrivacyBlocked onFeedback={onFeedback} />;
     case "messages-enquiries":
@@ -123,7 +130,9 @@ export function MobileSettings({
           </h1>
         </div>
 
-        {state.mobileDetail === "project-configuration" && showProjectAdd && (
+        {(state.mobileDetail === "project-configuration" ||
+          state.mobileDetail === "notifications") &&
+          showProjectAdd && (
           <button
             type="button"
             onClick={() => headerAddRef.current?.()}

@@ -1,5 +1,6 @@
 import { AnimatePresence, m } from "framer-motion";
 import { IMAGES } from "../../lib/assets";
+import { queueComposeForHandle } from "../../lib/notifications-store";
 import { useViewport } from "../../lib/viewport";
 import { DetailHeader, Icon, RV_EASE } from "../../components/common";
 import { ProfileTabIcon } from "../09-profile/08-tab-icon";
@@ -109,7 +110,10 @@ export function MobileThirdPartyProfile({
 
                   <button
                     type="button"
-                    onClick={onEnquire}
+                    onClick={() => {
+                      queueComposeForHandle(THIRD_PARTY_MEMBER.handle);
+                      onEnquire();
+                    }}
                     className="h-8 px-3 rounded-full bg-[#c81e32] text-white text-[11.5px] font-bold inline-flex items-center gap-1"
                   >
                     <Icon name="mail" size={12} />
@@ -289,7 +293,7 @@ export function MobileThirdPartyProfile({
                 <p className="text-[var(--text-secondary)] leading-relaxed">
                   {THIRD_PARTY_MEMBER.aboutDetail}
                 </p>
-                <div className="p-3 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)]">
+                <div className="p-3 rounded-[12px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)]">
                   <span className="block text-[9.5px] font-bold uppercase text-[var(--text-tertiary)]">
                     Active Coverage
                   </span>
@@ -306,7 +310,7 @@ export function MobileThirdPartyProfile({
                 {THIRD_PARTY_EXPERTISE.map((exp) => (
                   <div
                     key={exp.title}
-                    className="p-3 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)] space-y-1"
+                    className="p-3 rounded-[12px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)] space-y-1"
                   >
                     <strong className="block text-[12.5px] font-bold text-[var(--text-primary)]">
                       {exp.title}
@@ -326,7 +330,7 @@ export function MobileThirdPartyProfile({
                 {THIRD_PARTY_EDUCATION.map((edu) => (
                   <div
                     key={edu.degree}
-                    className="p-3 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)] space-y-0.5"
+                    className="p-3 rounded-[12px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)] space-y-0.5"
                   >
                     <strong className="block text-[12.5px] font-bold text-[var(--text-primary)]">
                       {edu.degree}
@@ -345,7 +349,7 @@ export function MobileThirdPartyProfile({
                 {THIRD_PARTY_CERTIFICATIONS.map((cert) => (
                   <div
                     key={cert.credentialId}
-                    className="p-3 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)] space-y-1"
+                    className="p-3 rounded-[12px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)] space-y-1"
                   >
                     <strong className="block text-[12.5px] font-bold text-[var(--text-primary)]">
                       {cert.title}

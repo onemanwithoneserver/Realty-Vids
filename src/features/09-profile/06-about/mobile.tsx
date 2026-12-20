@@ -19,11 +19,11 @@ function MobileSectionHeading({
 }) {
   return (
     <div className="flex items-center justify-between gap-2">
-      <div className="flex items-center gap-2.5 min-w-0">
-        <span className="w-7 h-7 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.06] border border-[var(--border-subtle)] text-[var(--accent)] grid place-items-center shrink-0">
+      <div className="flex items-center gap-2 min-w-0">
+        <span className="w-7.5 h-7.5 rounded-[8px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-[var(--border-subtle)] text-[var(--accent)] grid place-items-center shrink-0">
           {icon}
         </span>
-        <h2 className="text-[14px] font-bold text-[var(--text-primary)] truncate">{title}</h2>
+        <h2 className="text-[14.5px] font-bold text-[var(--text-primary)] truncate">{title}</h2>
       </div>
       {action}
     </div>
@@ -33,7 +33,6 @@ function MobileSectionHeading({
 export function MobileProfileAboutSection({
   bio,
   displayedLocation,
-  onEditBio,
   onEditLocation,
   onPlayVideo,
   onFeedback,
@@ -47,28 +46,19 @@ export function MobileProfileAboutSection({
 
   return (
     <div className="p-1.5 space-y-5">
-      <ScrollReveal className="space-y-3">
+      <ScrollReveal className="rounded-[12px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] shadow-[0_2px_10px_rgba(15,23,42,0.04)] p-3.5 space-y-3">
         <MobileSectionHeading
           icon={<Icon name="user" size={14} />}
           title="About"
-          action={
-            <button
-              type="button"
-              onClick={onEditBio}
-              className="h-7 px-3 rounded-full bg-white dark:bg-white/[0.06] border border-[var(--border-strong)] text-[11px] font-bold text-[var(--text-primary)]"
-            >
-              Edit
-            </button>
-          }
         />
         <p className="text-[12.5px] text-[var(--text-secondary)] leading-relaxed">{bio}</p>
-        <div className="p-3 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)] flex items-center justify-between gap-2.5">
+        <div className="p-3 rounded-[10px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)] flex items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-7 h-7 rounded-full bg-white dark:bg-white/[0.06] border border-[var(--border-subtle)] text-[var(--accent)] grid place-items-center shrink-0">
+            <span className="w-7.5 h-7.5 rounded-full bg-white dark:bg-white/[0.06] border border-[var(--border-subtle)] text-[var(--accent)] grid place-items-center shrink-0">
               <Icon name="pin" size={12} />
             </span>
             <div className="min-w-0">
-              <span className="block text-[9.5px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+              <span className="block text-[9.5px] font-medium uppercase tracking-[0.06em] text-[var(--text-tertiary)]">
                 Search Region
               </span>
               <strong className="block text-[12px] font-bold text-[var(--text-primary)] truncate">
@@ -86,46 +76,40 @@ export function MobileProfileAboutSection({
         </div>
       </ScrollReveal>
 
-      <ScrollReveal delay={0.03} className="pt-4 border-t border-[var(--border-subtle)] space-y-2.5">
+      <ScrollReveal delay={0.03} className="space-y-2.5">
         <MobileSectionHeading icon={<Icon name="sparkle" size={14} />} title="Featured Interests" />
         <div className="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
           {PROFILE_FEATURED.map((item) => (
             <TiltCard
               key={item.id}
               onClick={onPlayVideo}
-              className="w-[218px] shrink-0 text-left rounded-[8px] border border-[var(--border-subtle)] bg-white dark:bg-white/[0.03] overflow-hidden cursor-pointer"
+              className="w-[216px] shrink-0 text-left rounded-[12px] border border-[var(--border-subtle)] bg-white dark:bg-[#141724] shadow-[0_2px_10px_rgba(15,23,42,0.04)] overflow-hidden cursor-pointer"
             >
-              <div className="relative aspect-[16/9] overflow-hidden bg-[#111522]">
+              <div className="aspect-[16/9] overflow-hidden bg-[#f1f5f9] dark:bg-white/[0.04]">
                 <img
                   src={item.image}
                   alt={item.title}
                   loading="lazy"
                   className="w-full h-full object-cover"
                 />
-                <div
-                  aria-hidden="true"
-                  style={{
-                    background:
-                      "linear-gradient(180deg, transparent 25%, rgba(11,15,25,0.68) 100%)",
-                  }}
-                  className="absolute inset-0"
-                />
-                <span className="absolute bottom-1.5 left-2 px-1.5 py-0.5 rounded-[4px] bg-black/55 text-[9.5px] font-bold text-white/95">
+              </div>
+              <div className="p-2.5 space-y-1">
+                <span className="inline-block px-2 py-0.5 rounded-full bg-[#f4f6f9] dark:bg-white/[0.06] text-[9.5px] font-medium text-[var(--text-secondary)]">
                   {item.subtitle}
                 </span>
-              </div>
-              <div className="p-2.5 flex items-center justify-between gap-1.5">
-                <strong className="text-[12px] font-bold text-[var(--text-primary)] truncate">
-                  {item.title}
-                </strong>
-                <Icon name="arrow" size={11} className="text-[var(--text-tertiary)] shrink-0" />
+                <div className="flex items-center justify-between gap-1.5">
+                  <strong className="text-[12px] font-bold text-[var(--text-primary)] truncate">
+                    {item.title}
+                  </strong>
+                  <Icon name="arrow" size={11} className="text-[var(--text-tertiary)] shrink-0" />
+                </div>
               </div>
             </TiltCard>
           ))}
         </div>
       </ScrollReveal>
 
-      <ScrollReveal delay={0.05} className="pt-4 border-t border-[var(--border-subtle)] space-y-2.5">
+      <ScrollReveal delay={0.05} className="space-y-2.5">
         <MobileSectionHeading
           icon={
             <svg
@@ -145,19 +129,29 @@ export function MobileProfileAboutSection({
           }
           title="Experience"
         />
-        <div className="divide-y divide-[var(--border-subtle)] rounded-[8px] border border-[var(--border-subtle)] bg-[#f8fafc]/60 dark:bg-white/[0.02] overflow-hidden">
-          {PROFILE_EXPERTISE.map((exp) => (
-            <div key={exp.title} className="p-3.5 flex items-start gap-3">
+        <div className="space-y-2">
+          {PROFILE_EXPERTISE.map((exp, idx) => (
+            <div
+              key={exp.title}
+              className="rounded-[12px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] p-3.5 flex items-start gap-3 shadow-[0_2px_8px_rgba(15,23,42,0.03)]"
+            >
               <img
                 src={exp.image}
                 alt={exp.organization}
                 loading="lazy"
                 className="w-10 h-10 rounded-[8px] object-cover border border-[var(--border-subtle)] shrink-0"
               />
-              <div className="min-w-0 space-y-0.5">
-                <strong className="block text-[12.5px] font-bold text-[var(--text-primary)] leading-snug">
-                  {exp.title}
-                </strong>
+              <div className="min-w-0 flex-1 space-y-0.5">
+                <div className="flex items-start justify-between gap-2">
+                  <strong className="block text-[12.5px] font-bold text-[var(--text-primary)] leading-snug">
+                    {exp.title}
+                  </strong>
+                  {idx === 0 && (
+                    <span className="px-2 py-0.5 rounded-full bg-[#ecfdf5] dark:bg-[#10b981]/15 text-[9.5px] font-bold text-[#0d7a3e] dark:text-[#34d399] shrink-0">
+                      Current
+                    </span>
+                  )}
+                </div>
                 <span className="block text-[11px] font-medium text-[var(--accent)]">
                   {exp.organization}
                 </span>
@@ -173,7 +167,7 @@ export function MobileProfileAboutSection({
         </div>
       </ScrollReveal>
 
-      <ScrollReveal delay={0.07} className="pt-4 border-t border-[var(--border-subtle)] space-y-2.5">
+      <ScrollReveal delay={0.07} className="space-y-2.5">
         <MobileSectionHeading
           icon={
             <svg
@@ -193,9 +187,12 @@ export function MobileProfileAboutSection({
           }
           title="Education"
         />
-        <div className="divide-y divide-[var(--border-subtle)] rounded-[8px] border border-[var(--border-subtle)] bg-[#f8fafc]/60 dark:bg-white/[0.02] overflow-hidden">
+        <div className="space-y-2">
           {PROFILE_EDUCATION.map((edu) => (
-            <div key={edu.degree} className="p-3.5 flex items-start gap-3">
+            <div
+              key={edu.degree}
+              className="rounded-[12px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] p-3.5 flex items-start gap-3 shadow-[0_2px_8px_rgba(15,23,42,0.03)]"
+            >
               <img
                 src={edu.image}
                 alt={edu.institution}
@@ -218,16 +215,16 @@ export function MobileProfileAboutSection({
         </div>
       </ScrollReveal>
 
-      <ScrollReveal delay={0.09} className="pt-4 border-t border-[var(--border-subtle)] space-y-2.5">
+      <ScrollReveal delay={0.09} className="space-y-2.5">
         <MobileSectionHeading
           icon={<Icon name="verified" size={14} />}
           title="Licenses & Certifications"
         />
-        <div className="space-y-2.5">
+        <div className="space-y-2">
           {PROFILE_CERTIFICATIONS.map((cert) => (
             <div
               key={cert.credentialId}
-              className="p-3.5 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)] space-y-2"
+              className="p-3.5 rounded-[12px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] shadow-[0_2px_8px_rgba(15,23,42,0.03)] space-y-2"
             >
               <div className="flex items-start gap-2.5">
                 <img
@@ -248,7 +245,7 @@ export function MobileProfileAboutSection({
               <button
                 type="button"
                 onClick={() => copyCredentialId(cert.credentialId)}
-                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white dark:bg-white/[0.06] border border-[var(--border-subtle)] text-[10px] font-bold text-[var(--text-secondary)] tabular"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#f4f6f9] dark:bg-white/[0.06] border border-[var(--border-subtle)] text-[10px] font-bold text-[var(--text-secondary)] tabular"
               >
                 <Icon name="verified" size={10} className="text-[#0d7a3e] dark:text-[#34d399]" />
                 <span>ID: {cert.credentialId}</span>

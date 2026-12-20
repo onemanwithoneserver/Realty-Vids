@@ -1,5 +1,6 @@
 import { AnimatePresence, m } from "framer-motion";
 import { IMAGES } from "../../lib/assets";
+import { queueComposeForHandle } from "../../lib/notifications-store";
 import { useViewport } from "../../lib/viewport";
 import { DetailHeader, Icon, PlayButton, RV_EASE } from "../../components/common";
 import { ProfileTabIcon } from "../09-profile/08-tab-icon";
@@ -112,7 +113,10 @@ export function DesktopThirdPartyProfile({
 
                     <button
                       type="button"
-                      onClick={onEnquire}
+                      onClick={() => {
+                        queueComposeForHandle(THIRD_PARTY_MEMBER.handle);
+                        onEnquire();
+                      }}
                       className="h-9 px-4 rounded-full bg-[#c81e32] hover:bg-[#ad1729] text-white text-[12.5px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition shadow-[0_6px_16px_rgba(200,30,50,0.22)]"
                     >
                       <Icon name="mail" size={14} />
@@ -323,7 +327,7 @@ export function DesktopThirdPartyProfile({
                     {THIRD_PARTY_MEMBER.aboutDetail}
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div className="p-3.5 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)] space-y-1">
+                    <div className="p-3.5 rounded-[12px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)] space-y-1">
                       <span className="block text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
                         Active Coverage
                       </span>
@@ -331,7 +335,7 @@ export function DesktopThirdPartyProfile({
                         {THIRD_PARTY_MEMBER.coverage}
                       </strong>
                     </div>
-                    <div className="p-3.5 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)] space-y-1">
+                    <div className="p-3.5 rounded-[12px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)] space-y-1">
                       <span className="block text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
                         Experience
                       </span>
@@ -339,7 +343,7 @@ export function DesktopThirdPartyProfile({
                         {THIRD_PARTY_MEMBER.experience}
                       </strong>
                     </div>
-                    <div className="p-3.5 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)] space-y-1">
+                    <div className="p-3.5 rounded-[12px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)] space-y-1">
                       <span className="block text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
                         Advisory Segment
                       </span>
@@ -358,7 +362,7 @@ export function DesktopThirdPartyProfile({
                     {THIRD_PARTY_EXPERTISE.map((exp) => (
                       <div
                         key={exp.title}
-                        className="p-4 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)] space-y-1.5"
+                        className="p-4 rounded-[12px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)] space-y-1.5"
                       >
                         <strong className="block text-[13.5px] font-bold text-[var(--text-primary)]">
                           {exp.title}
@@ -385,7 +389,7 @@ export function DesktopThirdPartyProfile({
                     {THIRD_PARTY_EDUCATION.map((edu) => (
                       <div
                         key={edu.degree}
-                        className="p-4 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)] space-y-1"
+                        className="p-4 rounded-[12px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)] space-y-1"
                       >
                         <strong className="block text-[13.5px] font-bold text-[var(--text-primary)]">
                           {edu.degree}
@@ -409,10 +413,10 @@ export function DesktopThirdPartyProfile({
                     {THIRD_PARTY_CERTIFICATIONS.map((cert) => (
                       <div
                         key={cert.credentialId}
-                        className="p-4 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)] space-y-2"
+                        className="p-4 rounded-[12px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)] space-y-2"
                       >
                         <div className="flex items-start gap-2.5">
-                          <span className="w-8 h-8 rounded-[4px] bg-white border border-[#e2e8f0] text-[#0d7a3e] grid place-items-center shrink-0">
+                          <span className="w-8 h-8 rounded-[8px] bg-white border border-[#e2e8f0] text-[#0d7a3e] grid place-items-center shrink-0">
                             <Icon name="verified" size={15} />
                           </span>
                           <div className="min-w-0">

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Tab3DIconId } from "../../components/common";
 
 export const page = { path: "/settings", label: "Settings" } as const;
@@ -142,6 +142,12 @@ export function useSettingsState(initialSection?: SettingsSectionId) {
     initialSection ?? null,
   );
   const [searchQuery, setSearchQuery] = useState("");
+
+  useEffect(() => {
+    if (!initialSection) return;
+    setActiveSection(initialSection);
+    setMobileDetail(initialSection);
+  }, [initialSection]);
 
   const filteredGroups = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();

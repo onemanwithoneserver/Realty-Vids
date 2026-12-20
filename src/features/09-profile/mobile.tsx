@@ -12,9 +12,7 @@ import { PhotoSourceModal } from "./05-photo-source";
 import { ProfileAboutSection } from "./06-about";
 import { ProfileSettingsModal } from "./07-settings";
 import { ProfileTabIcon } from "./08-tab-icon";
-import { EditProfileModal } from "./09-edit-profile";
 import {
-  AnimatedCounter,
   MagneticButton,
   ProfileMediaSkeleton,
   TiltCard,
@@ -57,7 +55,6 @@ export function MobileProfile({
   const { publishedFilms, recentPublishedId } = useUploadStore();
   const profile = useInstagramProfile(onShareFeedback);
   const displayedLocation = profile.location || `${locationLabel} · ${radiusKm} km`;
-  const coverInputRef = useRef<HTMLInputElement>(null);
   const avatarInputRef = useRef<HTMLInputElement>(null);
 
   const recentPublishedFilm = useMemo(
@@ -93,16 +90,6 @@ export function MobileProfile({
 
   return (
     <section className="rv-page-mobile !pt-0 !px-0 min-h-full bg-white dark:bg-[var(--bg-elevated)]">
-      <input
-        ref={coverInputRef}
-        type="file"
-        accept="image/*"
-        className="hidden"
-        onChange={(e) => {
-          profile.handleImageUpload(e.target.files?.[0], "cover");
-          e.target.value = "";
-        }}
-      />
       <input
         ref={avatarInputRef}
         type="file"
@@ -182,16 +169,12 @@ export function MobileProfile({
           />
           <div
             aria-hidden="true"
-            style={{
-              background:
-                "linear-gradient(180deg, rgba(11,15,25,0.08) 0%, rgba(11,15,25,0.52) 100%)",
-            }}
-            className="absolute inset-0"
+            className="absolute inset-0 bg-black/20"
           />
           <button
             type="button"
-            onClick={() => coverInputRef.current?.click()}
-            aria-label="Upload background cover"
+            onClick={() => profile.openCropperWithSrc("cover", profile.coverImage)}
+            aria-label="Edit background cover"
             className="absolute top-2.5 right-2.5 h-7 px-2.5 rounded-full bg-white/90 dark:bg-[#141724]/85 backdrop-blur-md border border-white/60 dark:border-white/15 text-[#111116] dark:text-white inline-flex items-center gap-1 text-[10.5px] font-bold shadow-sm"
           >
             <MobileCameraSvg size={11} />
@@ -252,27 +235,6 @@ export function MobileProfile({
                 </MagneticButton>
               )}
 
-              <MagneticButton
-                onClick={() => profile.setEditOpen(true)}
-                className="h-8 px-3 rounded-full bg-white dark:bg-white/[0.08] border border-[var(--border-strong)] text-[11px] font-bold text-[var(--text-primary)] shadow-[0_1px_4px_rgba(15,23,42,0.06)] inline-flex items-center gap-1.5"
-              >
-                <svg
-                  width="11"
-                  height="11"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M12 20h9" />
-                  <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" />
-                </svg>
-                <span>Edit Profile</span>
-              </MagneticButton>
-
               <div className="relative group">
                 <MagneticButton
                   onClick={() => {
@@ -312,7 +274,7 @@ export function MobileProfile({
               {profile.bio}
             </p>
 
-            <div className="pt-2.5 border-t border-[var(--border-subtle)] space-y-2.5">
+            <div className="pt-2.5 border-t border-[var(--border-subtle)]">
               <button
                 type="button"
                 onClick={onEditLocation}
@@ -321,48 +283,6 @@ export function MobileProfile({
                 <Icon name="pin" size={11} className="text-[var(--accent)]" />
                 <span>{displayedLocation}</span>
               </button>
-
-              <div className="grid grid-cols-3 gap-2">
-                <button
-                  type="button"
-                  onClick={() => profile.setActiveTab("reels")}
-                  className="p-2 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] text-center"
-                >
-                  <AnimatedCounter
-                    value={shortReels.length}
-                    className="block text-[14px] font-bold text-[var(--text-primary)]"
-                  />
-                  <span className="block text-[10px] font-medium text-[var(--text-secondary)]">
-                    Short Reels
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => profile.setActiveTab("long")}
-                  className="p-2 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] text-center"
-                >
-                  <AnimatedCounter
-                    value={longVideos.length}
-                    className="block text-[14px] font-bold text-[var(--text-primary)]"
-                  />
-                  <span className="block text-[10px] font-medium text-[var(--text-secondary)]">
-                    Video Tours
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={onOpenConnections}
-                  className="p-2 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] text-center"
-                >
-                  <AnimatedCounter
-                    value={profile.networkCount}
-                    className="block text-[14px] font-bold text-[var(--accent)]"
-                  />
-                  <span className="block text-[10px] font-medium text-[var(--text-secondary)]">
-                    Network
-                  </span>
-                </button>
-              </div>
             </div>
           </div>
         </div>
@@ -526,7 +446,6 @@ export function MobileProfile({
                   <ProfileAboutSection
                     bio={profile.bio}
                     displayedLocation={displayedLocation}
-                    onEditBio={() => profile.setEditOpen(true)}
                     onEditLocation={onEditLocation}
                     onPlayVideo={onPlayVideo}
                     onFeedback={onShareFeedback}
@@ -537,22 +456,6 @@ export function MobileProfile({
           </AnimatePresence>
         </div>
       </div>
-
-      <EditProfileModal
-        isOpen={profile.editOpen}
-        name={profile.displayName}
-        handle={profile.handle}
-        location={profile.location}
-        fallbackLocation={`${locationLabel} · ${radiusKm} km`}
-        bio={profile.bio}
-        coverImage={profile.coverImage}
-        avatarImage={profile.avatarImage}
-        initials={profile.initials}
-        onChangeCover={() => coverInputRef.current?.click()}
-        onChangeAvatar={() => profile.setPhotoSourceOpen(true)}
-        onSave={profile.saveProfileDetails}
-        onClose={() => profile.setEditOpen(false)}
-      />
 
       <PhotoSourceModal
         isOpen={profile.photoSourceOpen}
@@ -575,10 +478,9 @@ export function MobileProfile({
       <ProfileSettingsModal
         isOpen={profile.settingsOpen}
         locationLabel={displayedLocation}
-        onEditProfile={() => profile.setEditOpen(true)}
         onEditLocation={onEditLocation}
         onChangePhoto={() => profile.setPhotoSourceOpen(true)}
-        onChangeCover={() => coverInputRef.current?.click()}
+        onChangeCover={() => profile.openCropperWithSrc("cover", profile.coverImage)}
         onFeedback={onShareFeedback}
         onClose={() => profile.setSettingsOpen(false)}
       />

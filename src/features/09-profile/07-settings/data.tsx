@@ -13,7 +13,6 @@ export const PROFILE_SETTINGS_TOGGLES = [
 export interface ProfileSettingsModalProps {
   isOpen: boolean;
   locationLabel: string;
-  onEditProfile: () => void;
   onEditLocation: () => void;
   onChangePhoto: () => void;
   onChangeCover: () => void;

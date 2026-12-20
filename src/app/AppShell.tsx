@@ -35,6 +35,7 @@ import {
 } from "../lib/project-catalog";
 import { getSelectedProjectId, setSelectedProjectId } from "../lib/project-config-store";
 
+import type { SettingsSectionId } from "../features/18-settings/data";
 import VideoFeedHome from "../features/01-feed";
 import AcrossTheIndiaHome from "../features/02-across-the-india";
 import DiscoverHome from "../features/03-discover";
@@ -78,7 +79,7 @@ function ShellLayout({
   const fromView = (location.state as { fromView?: View } | null)?.fromView;
   const settingsSection = (
     location.state as {
-      settingsSection?: "project-configuration";
+      settingsSection?: SettingsSectionId;
     } | null
   )?.settingsSection;
   const active: Section = isSection(routeSection)
@@ -130,7 +131,7 @@ function ShellLayout({
   );
 
   const openSettings = useCallback(
-    (section?: "project-configuration", origin?: View) => {
+    (section?: SettingsSectionId, origin?: View) => {
       navigate(`/${theme}/${viewMode}${VIEW_PATHS.settings}`, {
         state: { active, fromView: origin, settingsSection: section },
       });
@@ -293,7 +294,7 @@ function ShellLayout({
           <ThirdPartyProfile
             onBack={() => setView(fromView === undefined ? "profile" : fromView)}
             onPlayVideo={() => openVideo("education")}
-            onEnquire={() => setSheet("enquiry")}
+            onEnquire={() => openSettings("notifications", "third-party-profile")}
           />
         )}
         {view === "connections" && (

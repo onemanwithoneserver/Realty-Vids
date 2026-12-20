@@ -11,7 +11,6 @@ export function MobileProfileSettingsModal(props: ProfileSettingsModalProps) {
   const {
     isOpen,
     locationLabel,
-    onEditProfile,
     onEditLocation,
     onChangePhoto,
     onChangeCover,
@@ -66,21 +65,6 @@ export function MobileProfileSettingsModal(props: ProfileSettingsModalProps) {
                   type="button"
                   onClick={() => {
                     onClose();
-                    onEditProfile();
-                  }}
-                  className="p-3 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] text-left"
-                >
-                  <strong className="block text-[12px] font-bold text-[var(--text-primary)]">
-                    Edit Bio
-                  </strong>
-                  <span className="block text-[10.5px] text-[var(--text-secondary)]">
-                    Update identity
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onClose();
                     onEditLocation();
                   }}
                   className="p-3 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] text-left"
@@ -116,10 +100,10 @@ export function MobileProfileSettingsModal(props: ProfileSettingsModalProps) {
                   className="p-3 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] text-left"
                 >
                   <strong className="block text-[12px] font-bold text-[var(--text-primary)]">
-                    Cover Banner
+                    Background Cover
                   </strong>
                   <span className="block text-[10.5px] text-[var(--text-secondary)]">
-                    Upload &amp; crop
+                    Upload &amp; adjust
                   </span>
                 </button>
               </div>

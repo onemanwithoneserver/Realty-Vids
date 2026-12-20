@@ -11,7 +11,6 @@ export function DesktopProfileSettingsModal(props: ProfileSettingsModalProps) {
   const {
     isOpen,
     locationLabel,
-    onEditProfile,
     onEditLocation,
     onChangePhoto,
     onChangeCover,
@@ -77,21 +76,6 @@ export function DesktopProfileSettingsModal(props: ProfileSettingsModalProps) {
                     type="button"
                     onClick={() => {
                       onClose();
-                      onEditProfile();
-                    }}
-                    className="p-3 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] hover:border-[var(--accent-border)] text-left cursor-pointer transition"
-                  >
-                    <strong className="block text-[12.5px] font-bold text-[var(--text-primary)]">
-                      Edit Bio &amp; Handle
-                    </strong>
-                    <span className="block text-[11px] text-[var(--text-secondary)]">
-                      Update identity details
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onClose();
                       onEditLocation();
                     }}
                     className="p-3 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] hover:border-[var(--accent-border)] text-left cursor-pointer transition"
@@ -127,10 +111,10 @@ export function DesktopProfileSettingsModal(props: ProfileSettingsModalProps) {
                     className="p-3 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] hover:border-[var(--accent-border)] text-left cursor-pointer transition"
                   >
                     <strong className="block text-[12.5px] font-bold text-[var(--text-primary)]">
-                      Cover Banner
+                      Background Cover
                     </strong>
                     <span className="block text-[11px] text-[var(--text-secondary)]">
-                      Upload &amp; crop frame
+                      Upload &amp; adjust banner
                     </span>
                   </button>
                 </div>

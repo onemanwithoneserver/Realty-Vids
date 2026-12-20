@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { IMAGES } from "../../lib/assets";
+import { useProfileIdentityStore } from "../../lib/profile-store";
 
 export const page = { path: "/profile", label: "Profile" } as const;
 
@@ -180,10 +181,10 @@ export interface ProfilePageProps {
 }
 
 export function useInstagramProfile(onFeedback: (msg: string) => void) {
+  const [identity, updateIdentity] = useProfileIdentityStore();
   const [activeTab, setActiveTab] = useState<ProfileTabId>("reels");
   const [tabLoading, setTabLoading] = useState(false);
   const tabTimerRef = useRef<number | null>(null);
-  const [editOpen, setEditOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   useEffect(() => {
@@ -214,14 +215,12 @@ export function useInstagramProfile(onFeedback: (msg: string) => void) {
     [activeTab],
   );
 
-  const [displayName, setDisplayName] = useState("Arjun Kapoor");
-  const [handle, setHandle] = useState("@arjunkapoor.realty");
-  const [bio, setBio] = useState(
-    "Exploring architectural sky-decks, seafront residences & RERA-verified coastal villas across Mumbai, Alibaug & Goa.",
-  );
-  const [location, setLocation] = useState("");
-  const [coverImage, setCoverImage] = useState<string>(IMAGES.skyline);
-  const [avatarImage, setAvatarImage] = useState<string>("");
+  const displayName = identity.displayName;
+  const handle = identity.handle;
+  const bio = identity.bio;
+  const location = identity.location;
+  const coverImage = identity.coverImage;
+  const avatarImage = identity.avatarImage;
   const [photoSourceOpen, setPhotoSourceOpen] = useState(false);
   const [cropDraft, setCropDraft] = useState<{ mode: "cover" | "avatar"; src: string } | null>(null);
 
@@ -246,15 +245,15 @@ export function useInstagramProfile(onFeedback: (msg: string) => void) {
     (croppedDataUrl: string) => {
       if (!cropDraft) return;
       if (cropDraft.mode === "cover") {
-        setCoverImage(croppedDataUrl);
+        updateIdentity({ coverImage: croppedDataUrl });
         onFeedback("Background cover updated");
       } else {
-        setAvatarImage(croppedDataUrl);
+        updateIdentity({ avatarImage: croppedDataUrl });
         onFeedback("Profile photo updated");
       }
       setCropDraft(null);
     },
-    [cropDraft, onFeedback],
+    [cropDraft, onFeedback, updateIdentity],
   );
 
   const closeCropper = useCallback(() => {
@@ -266,26 +265,9 @@ export function useInstagramProfile(onFeedback: (msg: string) => void) {
   }, []);
 
   const removeAvatarImage = useCallback(() => {
-    setAvatarImage("");
+    updateIdentity({ avatarImage: "" });
     onFeedback("Profile photo removed");
-  }, [onFeedback]);
-
-  const saveProfileDetails = useCallback(
-    (next: { name: string; handle: string; location: string; bio: string }) => {
-      if (next.name.trim()) setDisplayName(next.name.trim());
-      if (next.handle.trim()) {
-        const cleaned = next.handle.trim().startsWith("@")
-          ? next.handle.trim()
-          : `@${next.handle.trim()}`;
-        setHandle(cleaned);
-      }
-      setLocation(next.location.trim());
-      setBio(next.bio.trim());
-      setEditOpen(false);
-      onFeedback("Profile updated");
-    },
-    [onFeedback],
-  );
+  }, [onFeedback, updateIdentity]);
 
   const initials = useMemo(() => {
     return (
@@ -304,8 +286,6 @@ export function useInstagramProfile(onFeedback: (msg: string) => void) {
     setActiveTab: selectTab,
     tabLoading,
     networkCount: 5,
-    editOpen,
-    setEditOpen,
     settingsOpen,
     setSettingsOpen,
     displayName,
@@ -323,6 +303,5 @@ export function useInstagramProfile(onFeedback: (msg: string) => void) {
     applyCroppedImage,
     closeCropper,
     removeAvatarImage,
-    saveProfileDetails,
   };
 }

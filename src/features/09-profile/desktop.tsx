@@ -12,7 +12,6 @@ import { PhotoSourceModal } from "./05-photo-source";
 import { ProfileAboutSection } from "./06-about";
 import { ProfileSettingsModal } from "./07-settings";
 import { ProfileTabIcon } from "./08-tab-icon";
-import { EditProfileModal } from "./09-edit-profile";
 import {
   AnimatedCounter,
   MagneticButton,
@@ -58,7 +57,6 @@ export function DesktopProfile({
   const { publishedFilms, recentPublishedId } = useUploadStore();
   const profile = useInstagramProfile(onShareFeedback);
   const displayedLocation = profile.location || `${locationLabel}, India · ${radiusKm} km`;
-  const coverInputRef = useRef<HTMLInputElement>(null);
   const avatarInputRef = useRef<HTMLInputElement>(null);
 
   const recentPublishedFilm = useMemo(
@@ -102,16 +100,6 @@ export function DesktopProfile({
       >
         <DetailHeader label="PROFILE" onBack={onBack} />
 
-        <input
-          ref={coverInputRef}
-          type="file"
-          accept="image/*"
-          className="hidden"
-          onChange={(e) => {
-            profile.handleImageUpload(e.target.files?.[0], "cover");
-            e.target.value = "";
-          }}
-        />
         <input
           ref={avatarInputRef}
           type="file"
@@ -192,17 +180,13 @@ export function DesktopProfile({
             />
             <div
               aria-hidden="true"
-              style={{
-                background:
-                  "linear-gradient(180deg, rgba(11,15,25,0.08) 0%, rgba(11,15,25,0.28) 55%, rgba(11,15,25,0.62) 100%)",
-              }}
-              className="absolute inset-0"
+              className="absolute inset-0 bg-black/20"
             />
             <div className="absolute top-3.5 right-4 flex items-center gap-2">
               <MagneticButton
-                onClick={() => coverInputRef.current?.click()}
-                ariaLabel="Upload background cover"
-                title="Upload background cover"
+                onClick={() => profile.openCropperWithSrc("cover", profile.coverImage)}
+                ariaLabel="Edit background cover"
+                title="Edit background cover"
                 strength={0.18}
                 className="h-8 px-3.5 rounded-full bg-white/90 dark:bg-[#141724]/85 backdrop-blur-md border border-white/60 dark:border-white/15 text-[#111116] dark:text-white hover:text-[#c81e32] dark:hover:text-[#ff7a85] shadow-[0_6px_18px_rgba(15,23,42,0.18)] inline-flex items-center gap-1.5 text-[11.5px] font-bold cursor-pointer transition"
               >
@@ -272,27 +256,6 @@ export function DesktopProfile({
                     <span>My Network</span>
                   </MagneticButton>
                 )}
-
-                <MagneticButton
-                  onClick={() => profile.setEditOpen(true)}
-                  className="h-9 px-4 rounded-full bg-white dark:bg-white/[0.08] border border-[var(--border-strong)] hover:border-[#c81e32]/45 dark:hover:border-[var(--accent-border)] text-[12.5px] font-bold text-[var(--text-primary)] hover:text-[var(--accent)] shadow-[0_2px_8px_rgba(15,23,42,0.06)] inline-flex items-center gap-1.5 cursor-pointer transition"
-                >
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M12 20h9" />
-                    <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" />
-                  </svg>
-                  <span>Edit Profile</span>
-                </MagneticButton>
 
                 <div className="relative group">
                   <MagneticButton
@@ -573,7 +536,6 @@ export function DesktopProfile({
                     <ProfileAboutSection
                       bio={profile.bio}
                       displayedLocation={displayedLocation}
-                      onEditBio={() => profile.setEditOpen(true)}
                       onEditLocation={onEditLocation}
                       onPlayVideo={onPlayVideo}
                       onFeedback={onShareFeedback}
@@ -585,22 +547,6 @@ export function DesktopProfile({
           </div>
         </div>
       </m.div>
-
-      <EditProfileModal
-        isOpen={profile.editOpen}
-        name={profile.displayName}
-        handle={profile.handle}
-        location={profile.location}
-        fallbackLocation={`${locationLabel}, India · ${radiusKm} km`}
-        bio={profile.bio}
-        coverImage={profile.coverImage}
-        avatarImage={profile.avatarImage}
-        initials={profile.initials}
-        onChangeCover={() => coverInputRef.current?.click()}
-        onChangeAvatar={() => profile.setPhotoSourceOpen(true)}
-        onSave={profile.saveProfileDetails}
-        onClose={() => profile.setEditOpen(false)}
-      />
 
       <PhotoSourceModal
         isOpen={profile.photoSourceOpen}
@@ -623,10 +569,9 @@ export function DesktopProfile({
       <ProfileSettingsModal
         isOpen={profile.settingsOpen}
         locationLabel={displayedLocation}
-        onEditProfile={() => profile.setEditOpen(true)}
         onEditLocation={onEditLocation}
         onChangePhoto={() => profile.setPhotoSourceOpen(true)}
-        onChangeCover={() => coverInputRef.current?.click()}
+        onChangeCover={() => profile.openCropperWithSrc("cover", profile.coverImage)}
         onFeedback={onShareFeedback}
         onClose={() => profile.setSettingsOpen(false)}
       />

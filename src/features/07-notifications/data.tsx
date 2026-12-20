@@ -1,30 +1,16 @@
 import { useMemo, useState } from "react";
 import type { IconName } from "../../components/common/data";
-import { IMAGES } from "../../lib/assets";
+import {
+  INITIAL_NOTIFICATIONS,
+  useInboxNotificationsStore,
+  type NotificationItem,
+  type NotificationReason,
+} from "../../lib/notifications-store";
 import { useViewport } from "../../lib/viewport";
 
 export const page = { path: "/notifications", label: "Notifications" } as const;
 
-export type NotificationReason = "project" | "property" | "opportunity" | "insight";
-
-export interface NotificationItem {
-  id: string;
-  source: string;
-  sourceMeta: string;
-  title: string;
-  summary: string;
-  reason: NotificationReason;
-  reasonLabel: string;
-  metric: string;
-  actionLabel: string;
-  thumbnail: string;
-  hasVideo: boolean;
-  group: "Today" | "Earlier";
-  time: string;
-  unread: boolean;
-  saved: boolean;
-  done: boolean;
-}
+export { INITIAL_NOTIFICATIONS, type NotificationItem, type NotificationReason };
 
 export interface CustomNotificationFilter {
   id: string;
@@ -74,117 +60,6 @@ export const REASON_FILTER_OPTIONS: readonly {
   { id: "insight", label: "Insights" },
 ] as const;
 
-export const INITIAL_NOTIFICATIONS: readonly NotificationItem[] = [
-  {
-    id: "notif-1",
-    source: "The Reserve · Alibaug",
-    sourceMeta: "Lodha Group",
-    title: "2 new coastal residences released below benchmark comp",
-    summary: "Updated phase inventory & verified architectural walkthrough added.",
-    reason: "opportunity",
-    reasonLabel: "Verified Deal",
-    metric: "-8% vs Comp",
-    actionLabel: "View Deal",
-    thumbnail: IMAGES.discover03,
-    hasVideo: true,
-    group: "Today",
-    time: "14m ago",
-    unread: true,
-    saved: true,
-    done: false,
-  },
-  {
-    id: "notif-2",
-    source: "Rhea Mehta · Insights",
-    sourceMeta: "Market Economist",
-    title: "New briefing: South Mumbai luxury supply & RERA velocity",
-    summary: "12-minute video breakdown of Q4 registered transactions across Worli.",
-    reason: "insight",
-    reasonLabel: "Expert Briefing",
-    metric: "12m Video",
-    actionLabel: "Play Briefing",
-    thumbnail: IMAGES.lounge,
-    hasVideo: true,
-    group: "Today",
-    time: "1h ago",
-    unread: true,
-    saved: false,
-    done: false,
-  },
-  {
-    id: "notif-3",
-    source: "Aurelia Residences · Worli",
-    sourceMeta: "K Raheja Corp",
-    title: "Sky residence tour published in 4K landscape & vertical",
-    summary: "Includes evening seafront drone pass and podium amenity inspection.",
-    reason: "project",
-    reasonLabel: "New Film",
-    metric: "4K HDR",
-    actionLabel: "Watch Tour",
-    thumbnail: IMAGES.tower,
-    hasVideo: true,
-    group: "Today",
-    time: "3h ago",
-    unread: true,
-    saved: false,
-    done: false,
-  },
-  {
-    id: "notif-4",
-    source: "Altamount Road Resale",
-    sourceMeta: "Secondary Desk",
-    title: "Seller uploaded verified OC & society NOC dossier",
-    summary: "All title checks cleared for confidential private viewing slots.",
-    reason: "property",
-    reasonLabel: "Doc Verified",
-    metric: "OC & NOC",
-    actionLabel: "Open Dossier",
-    thumbnail: IMAGES.interior,
-    hasVideo: false,
-    group: "Today",
-    time: "6h ago",
-    unread: false,
-    saved: true,
-    done: false,
-  },
-  {
-    id: "notif-5",
-    source: "Parkside Residences · Lower Parel",
-    sourceMeta: "Opportunity Desk",
-    title: "Reminder: 12% sub-registrar advantage window closes in 6 days",
-    summary: "2 ready 3 BHK units remain in this verified allocation.",
-    reason: "opportunity",
-    reasonLabel: "Expiring Soon",
-    metric: "6d Window",
-    actionLabel: "Inspect Deal",
-    thumbnail: IMAGES.skyline,
-    hasVideo: false,
-    group: "Earlier",
-    time: "1d ago",
-    unread: false,
-    saved: false,
-    done: false,
-  },
-  {
-    id: "notif-6",
-    source: "Maison 77 · Bandra West",
-    sourceMeta: "Project Watch",
-    title: "Possession timeline confirmed for Q2 next year",
-    summary: "Structure topping-out video and facade sample review added.",
-    reason: "project",
-    reasonLabel: "Milestone",
-    metric: "Q2 Handover",
-    actionLabel: "View Project",
-    thumbnail: IMAGES.discover04,
-    hasVideo: true,
-    group: "Earlier",
-    time: "2d ago",
-    unread: false,
-    saved: false,
-    done: true,
-  },
-];
-
 export const INITIAL_CUSTOM_FILTERS: readonly CustomNotificationFilter[] = [
   { id: "cf-deals", label: "Price & Deal Alerts", reason: "opportunity", query: "" },
   { id: "cf-worli", label: "Worli & South Mumbai", reason: "all", query: "Worli" },
@@ -212,6 +87,114 @@ export const SUBSCRIBED_SOURCES = [
   "Altamount Road Resale",
 ] as const;
 
+export interface NotificationPreviewContent {
+  facts: readonly { label: string; value: string }[];
+  highlights: readonly string[];
+}
+
+export function getNotificationPreviewContent(
+  item: NotificationItem,
+): NotificationPreviewContent {
+  switch (item.id) {
+    case "notif-1":
+      return {
+        facts: [
+          { label: "Pricing", value: item.metric },
+          { label: "Inventory", value: "2 Villas" },
+          { label: "Media", value: "Walkthrough" },
+        ],
+        highlights: [
+          "2 corner coastal residences unlocked 8% below recent Alibaug sub-registrar comps",
+          "Updated site drone pass and architectural floorplan walkthrough included",
+          "Private viewing slots open directly via the Lodha Group desk",
+        ],
+      };
+    case "notif-2":
+      return {
+        facts: [
+          { label: "Runtime", value: item.metric },
+          { label: "Micro-Market", value: "Worli · Q4" },
+          { label: "Analyst", value: "Rhea Mehta" },
+        ],
+        highlights: [
+          "Video breakdown of Q4 RERA-registered luxury transactions across Worli",
+          "Supply absorption velocity and benchmark price-per-sq-ft comparison",
+          "Actionable outlook for South Mumbai end-users and long-term buyers",
+        ],
+      };
+    case "notif-3":
+      return {
+        facts: [
+          { label: "Format", value: item.metric },
+          { label: "Developer", value: "K Raheja Corp" },
+          { label: "Aspect", value: "Dual Feed" },
+        ],
+        highlights: [
+          "Evening seafront drone pass highlighting uninterrupted Arabian Sea frontage",
+          "Podium amenity deck, private elevator foyer, and sky-club tour",
+          "Stream-ready in 4K landscape and mobile vertical formats",
+        ],
+      };
+    case "notif-4":
+      return {
+        facts: [
+          { label: "Status", value: item.metric },
+          { label: "Segment", value: "Resale" },
+          { label: "Access", value: "Private Slot" },
+        ],
+        highlights: [
+          "Verified Occupancy Certificate and society transfer NOC dossier uploaded",
+          "Complete title chain cleared for confidential buyer inspection",
+          "Direct viewing windows available through Secondary Desk",
+        ],
+      };
+    case "notif-5":
+      return {
+        facts: [
+          { label: "Window", value: item.metric },
+          { label: "Advantage", value: "12% Below" },
+          { label: "Units Left", value: "2 × 3 BHK" },
+        ],
+        highlights: [
+          "12% sub-registrar pricing advantage closes within 6 days",
+          "Only 2 ready-to-move 3 BHK units remain in this verified allocation",
+          "Immediate possession readiness with audited developer schedule",
+        ],
+      };
+    case "notif-6":
+      return {
+        facts: [
+          { label: "Handover", value: item.metric },
+          { label: "Stage", value: "Topped Out" },
+          { label: "Locality", value: "Bandra West" },
+        ],
+        highlights: [
+          "Super-structure topped out with possession locked for Q2 next year",
+          "Facade material review and construction milestone film published",
+          "Watchlist timeline automatically updated with latest RERA milestone",
+        ],
+      };
+    default: {
+      const bodyLines = (item.mailBody || item.summary)
+        .split(/\n+/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const recipientsLabel = item.recipients?.length
+        ? item.recipients.join(", ")
+        : item.sourceMeta;
+      return {
+        facts: [
+          { label: "Category", value: item.reasonLabel },
+          { label: "Highlight", value: item.metric },
+          { label: "Recipients", value: recipientsLabel },
+        ],
+        highlights:
+          bodyLines.length > 0 ? bodyLines : [item.summary],
+      };
+    }
+  }
+}
+
 export interface NotificationsPageProps {
   onBack: () => void;
   onProject: () => void;
@@ -223,7 +206,7 @@ export interface NotificationsPageProps {
 
 export function useNotificationsInbox(actions: NotificationsPageProps) {
   const { onShareFeedback } = useViewport();
-  const [items, setItems] = useState<NotificationItem[]>(() => [...INITIAL_NOTIFICATIONS]);
+  const [items, setItems] = useInboxNotificationsStore();
   const [customFilters, setCustomFilters] = useState<CustomNotificationFilter[]>(() => [
     ...INITIAL_CUSTOM_FILTERS,
   ]);
@@ -240,6 +223,12 @@ export function useNotificationsInbox(actions: NotificationsPageProps) {
   const [channels, setChannels] = useState<Set<string>>(() => new Set(["inbox", "whatsapp"]));
   const [digest, setDigest] = useState<string>("Daily");
   const [mutedSources, setMutedSources] = useState<Set<string>>(() => new Set());
+  const [previewId, setPreviewId] = useState<string | null>(null);
+
+  const previewItem = useMemo(
+    () => items.find((i) => i.id === previewId) ?? null,
+    [items, previewId],
+  );
 
   const activeCustomFilter = customFilters.find((f) => f.id === activeFilterId) ?? null;
 
@@ -435,8 +424,18 @@ export function useNotificationsInbox(actions: NotificationsPageProps) {
     onShareFeedback("All muted projects and creators restored.");
   };
 
+  const openPreview = (item: NotificationItem) => {
+    setItems((prev) => prev.map((x) => (x.id === item.id ? { ...x, unread: false } : x)));
+    setPreviewId(item.id);
+  };
+
+  const closePreview = () => {
+    setPreviewId(null);
+  };
+
   const openNotificationTarget = (item: NotificationItem) => {
     setItems((prev) => prev.map((x) => (x.id === item.id ? { ...x, unread: false } : x)));
+    setPreviewId(null);
     if (item.reason === "opportunity") actions.onOpportunity();
     else if (item.reason === "property") actions.onProperty();
     else if (item.reason === "insight") actions.onExpert();
@@ -486,6 +485,9 @@ export function useNotificationsInbox(actions: NotificationsPageProps) {
     toggleChannel,
     toggleMuteSource,
     clearMutedSources,
+    previewItem,
+    openPreview,
+    closePreview,
     openNotificationTarget,
   };
 }

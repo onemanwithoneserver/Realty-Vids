@@ -8,16 +8,6 @@ export interface ImageCropModalProps {
   onClose: () => void;
 }
 
-export function formatAspect(w: number, h: number) {
-  if (!w || !h) return "—";
-  const ratio = w / h;
-  if (Math.abs(ratio - 1) < 0.04) return "1:1";
-  if (Math.abs(ratio - 3) < 0.12) return "3:1";
-  if (Math.abs(ratio - 16 / 9) < 0.08) return "16:9";
-  if (Math.abs(ratio - 4 / 3) < 0.06) return "4:3";
-  return `${ratio.toFixed(2)}:1`;
-}
-
 export function useImageCropState({
   isOpen,
   mode,
@@ -25,21 +15,38 @@ export function useImageCropState({
   onApply,
   onClose,
 }: ImageCropModalProps) {
+  const [activeSrc, setActiveSrc] = useState(src);
   const [zoom, setZoom] = useState(1);
-  const [fitMode, setFitMode] = useState<"fill" | "uncut">("fill");
+  const [rotation, setRotation] = useState(0);
+  const [straighten, setStraighten] = useState(0);
+  const [brightness, setBrightness] = useState(0);
+  const [contrast, setContrast] = useState(0);
+  const [saturation, setSaturation] = useState(0);
+  const [vignette, setVignette] = useState(0);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [naturalSize, setNaturalSize] = useState({ w: 0, h: 0 });
-  const [frameBox, setFrameBox] = useState({ w: 0, h: 0 });
+  const [frameSize, setFrameSize] = useState({ w: 0, h: 0 });
   const [dragging, setDragging] = useState(false);
   const dragStartRef = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
 
+  const resetAllAdjustments = () => {
+    setZoom(1);
+    setRotation(0);
+    setStraighten(0);
+    setBrightness(0);
+    setContrast(0);
+    setSaturation(0);
+    setVignette(0);
+    setOffset({ x: 0, y: 0 });
+  };
+
   useEffect(() => {
     if (!isOpen) return;
-    setZoom(1);
-    setFitMode("fill");
-    setOffset({ x: 0, y: 0 });
+    setActiveSrc(src);
+    resetAllAdjustments();
+    setNaturalSize({ w: 0, h: 0 });
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
@@ -48,61 +55,50 @@ export function useImageCropState({
   }, [isOpen, src, mode, onClose]);
 
   useEffect(() => {
-    if (!isOpen || !frameRef.current) return;
+    if (!isOpen || !activeSrc) return;
     const el = frameRef.current;
-    const sync = () => {
-      setFrameBox({ w: el.clientWidth, h: el.clientHeight });
+    if (!el) return;
+    const updateSize = () => {
+      setFrameSize({ w: el.clientWidth, h: el.clientHeight });
     };
-    sync();
-    const observer = new ResizeObserver(sync);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [isOpen, mode]);
+    updateSize();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(updateSize);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [isOpen, activeSrc]);
+
+  const loadFile = (file: File | undefined | null) => {
+    if (!file || !file.type.startsWith("image/")) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result !== "string") return;
+      setActiveSrc(reader.result);
+      resetAllAdjustments();
+      setNaturalSize({ w: 0, h: 0 });
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const rotateQuarter = () => {
+    setRotation((prev) => (prev + 90) % 360);
+  };
+
+  const isAdjusted =
+    zoom !== 1 ||
+    rotation !== 0 ||
+    straighten !== 0 ||
+    brightness !== 0 ||
+    contrast !== 0 ||
+    saturation !== 0 ||
+    vignette !== 0 ||
+    offset.x !== 0 ||
+    offset.y !== 0;
 
   const isAvatar = mode === "avatar";
   const outW = isAvatar ? 512 : 1200;
-  const outH = isAvatar ? 512 : 400;
-  const displaySpec = isAvatar ? "128 × 128 px · Circle" : "940 × 176 px · Banner";
+  const outH = isAvatar ? 512 : 300;
   const maxPan = 220;
-
-  const fw = frameBox.w || (isAvatar ? 288 : 680);
-  const fh = frameBox.h || (isAvatar ? 288 : 227);
-
-  let visiblePctW = 100;
-  let visiblePctH = 100;
-  let uncutSummary = "Loading dimensions…";
-
-  if (naturalSize.w > 0 && naturalSize.h > 0) {
-    const baseScale =
-      fitMode === "uncut"
-        ? Math.min(fw / naturalSize.w, fh / naturalSize.h)
-        : Math.max(fw / naturalSize.w, fh / naturalSize.h);
-    const totalScale = baseScale * zoom;
-    const drawnW = naturalSize.w * totalScale;
-    const drawnH = naturalSize.h * totalScale;
-    const imgLeft = (fw - drawnW) / 2 + offset.x;
-    const imgTop = (fh - drawnH) / 2 + offset.y;
-
-    const visLeft = Math.max(0, imgLeft);
-    const visTop = Math.max(0, imgTop);
-    const visRight = Math.min(fw, imgLeft + drawnW);
-    const visBottom = Math.min(fh, imgTop + drawnH);
-    const visW = Math.max(0, visRight - visLeft);
-    const visH = Math.max(0, visBottom - visTop);
-
-    visiblePctW = Math.min(100, Math.round((visW / drawnW) * 100));
-    visiblePctH = Math.min(100, Math.round((visH / drawnH) * 100));
-
-    if (visiblePctW >= 99 && visiblePctH >= 99) {
-      uncutSummary = "100% Uncut · Full image preserved";
-    } else if (visiblePctW >= 99) {
-      uncutSummary = `Full width · ${visiblePctH}% height in frame`;
-    } else if (visiblePctH >= 99) {
-      uncutSummary = `${visiblePctW}% width · Full height in frame`;
-    } else {
-      uncutSummary = `${visiblePctW}% W × ${visiblePctH}% H visible`;
-    }
-  }
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -130,11 +126,93 @@ export function useImageCropState({
     dragStartRef.current = null;
   };
 
+  const isQuarterTurn = Math.abs(rotation) % 180 === 90;
+
+  const adjustmentSliders = [
+    {
+      key: "zoom",
+      label: "Zoom",
+      min: 1,
+      max: 2.5,
+      step: 0.05,
+      value: zoom,
+      display: `${zoom.toFixed(1)}×`,
+      onChange: (val: number) => setZoom(val),
+    },
+    {
+      key: "straighten",
+      label: "Straighten",
+      min: -45,
+      max: 45,
+      step: 1,
+      value: straighten,
+      display: `${straighten > 0 ? `+${straighten}` : straighten}°`,
+      onChange: (val: number) => setStraighten(val),
+    },
+    {
+      key: "brightness",
+      label: "Brightness",
+      min: -50,
+      max: 50,
+      step: 1,
+      value: brightness,
+      display: `${brightness > 0 ? `+${brightness}` : brightness}`,
+      onChange: (val: number) => setBrightness(val),
+    },
+    {
+      key: "contrast",
+      label: "Contrast",
+      min: -50,
+      max: 50,
+      step: 1,
+      value: contrast,
+      display: `${contrast > 0 ? `+${contrast}` : contrast}`,
+      onChange: (val: number) => setContrast(val),
+    },
+    {
+      key: "saturation",
+      label: "Saturation",
+      min: -50,
+      max: 50,
+      step: 1,
+      value: saturation,
+      display: `${saturation > 0 ? `+${saturation}` : saturation}`,
+      onChange: (val: number) => setSaturation(val),
+    },
+    {
+      key: "vignette",
+      label: "Vignette",
+      min: 0,
+      max: 100,
+      step: 1,
+      value: vignette,
+      display: `${vignette}%`,
+      onChange: (val: number) => setVignette(val),
+    },
+  ];
+
+  const imgDimensions = (() => {
+    if (!naturalSize.w || !naturalSize.h || !frameSize.w || !frameSize.h) {
+      return undefined;
+    }
+    const effW = isQuarterTurn ? naturalSize.h : naturalSize.w;
+    const effH = isQuarterTurn ? naturalSize.w : naturalSize.h;
+    const baseScale = Math.max(frameSize.w / effW, frameSize.h / effH);
+    return {
+      width: `${naturalSize.w * baseScale}px`,
+      height: `${naturalSize.h * baseScale}px`,
+    };
+  })();
+
+  const filterString = `brightness(${100 + brightness}%) contrast(${100 + contrast}%) saturate(${100 + saturation}%)`;
+  const totalDeg = rotation + straighten;
+
   const handleApplyCrop = () => {
+    if (!activeSrc) return;
     const img = imgRef.current;
     const frame = frameRef.current;
     if (!img || !frame || naturalSize.w === 0 || naturalSize.h === 0) {
-      onApply(src);
+      onApply(activeSrc);
       return;
     }
 
@@ -143,80 +221,84 @@ export function useImageCropState({
     canvas.height = outH;
     const ctx = canvas.getContext("2d");
     if (!ctx) {
-      onApply(src);
+      onApply(activeSrc);
       return;
     }
 
     const activeFw = frame.clientWidth || outW;
     const activeFh = frame.clientHeight || outH;
-    const baseScale =
-      fitMode === "uncut"
-        ? Math.min(activeFw / naturalSize.w, activeFh / naturalSize.h)
-        : Math.max(activeFw / naturalSize.w, activeFh / naturalSize.h);
-    const totalScale = baseScale * zoom;
-    const drawnW = naturalSize.w * totalScale;
-    const drawnH = naturalSize.h * totalScale;
-    const imgLeft = (activeFw - drawnW) / 2 + offset.x;
-    const imgTop = (activeFh - drawnH) / 2 + offset.y;
+    const scaleX = outW / activeFw;
+    const scaleY = outH / activeFh;
 
-    const visLeft = Math.max(0, imgLeft);
-    const visTop = Math.max(0, imgTop);
-    const visRight = Math.min(activeFw, imgLeft + drawnW);
-    const visBottom = Math.min(activeFh, imgTop + drawnH);
-    const visW = Math.max(1, visRight - visLeft);
-    const visH = Math.max(1, visBottom - visTop);
-
-    const sx = ((visLeft - imgLeft) / drawnW) * naturalSize.w;
-    const sy = ((visTop - imgTop) / drawnH) * naturalSize.h;
-    const sw = (visW / drawnW) * naturalSize.w;
-    const sh = (visH / drawnH) * naturalSize.h;
-
-    const dx = (visLeft / activeFw) * outW;
-    const dy = (visTop / activeFh) * outH;
-    const dw = (visW / activeFw) * outW;
-    const dh = (visH / activeFh) * outH;
+    const effW = isQuarterTurn ? naturalSize.h : naturalSize.w;
+    const effH = isQuarterTurn ? naturalSize.w : naturalSize.h;
+    const baseScale = Math.max(outW / effW, outH / effH);
+    const drawnW = naturalSize.w * baseScale * zoom;
+    const drawnH = naturalSize.h * baseScale * zoom;
 
     ctx.fillStyle = "#141926";
     ctx.fillRect(0, 0, outW, outH);
-    ctx.drawImage(
-      img,
-      Math.max(0, sx),
-      Math.max(0, sy),
-      Math.max(1, sw),
-      Math.max(1, sh),
-      dx,
-      dy,
-      dw,
-      dh,
-    );
+
+    ctx.save();
+    ctx.filter = filterString;
+    ctx.translate(outW / 2 + offset.x * scaleX, outH / 2 + offset.y * scaleY);
+    ctx.rotate((totalDeg * Math.PI) / 180);
+    ctx.drawImage(img, -drawnW / 2, -drawnH / 2, drawnW, drawnH);
+    ctx.restore();
+
+    if (vignette > 0) {
+      const rOuter = Math.hypot(outW / 2, outH / 2);
+      const grad = ctx.createRadialGradient(
+        outW / 2,
+        outH / 2,
+        rOuter * 0.3,
+        outW / 2,
+        outH / 2,
+        rOuter,
+      );
+      grad.addColorStop(0, "rgba(0,0,0,0)");
+      grad.addColorStop(1, `rgba(0,0,0,${(vignette / 100) * 0.72})`);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, outW, outH);
+    }
 
     try {
-      const result = canvas.toDataURL("image/jpeg", 0.92);
+      const result = canvas.toDataURL("image/jpeg", 0.85);
       onApply(result);
     } catch {
-      onApply(src);
+      onApply(activeSrc);
     }
   };
 
   return {
+    activeSrc,
+    loadFile,
     zoom,
     setZoom,
-    fitMode,
-    setFitMode,
+    rotation,
+    rotateQuarter,
+    straighten,
+    setStraighten,
+    brightness,
+    setBrightness,
+    contrast,
+    setContrast,
+    saturation,
+    setSaturation,
+    vignette,
+    setVignette,
+    adjustmentSliders,
     offset,
-    setOffset,
-    naturalSize,
     setNaturalSize,
+    imgDimensions,
+    filterString,
+    totalDeg,
+    isAdjusted,
     dragging,
     frameRef,
     imgRef,
     isAvatar,
-    outW,
-    outH,
-    displaySpec,
-    visiblePctW,
-    visiblePctH,
-    uncutSummary,
+    resetFrame: resetAllAdjustments,
     handlePointerDown,
     handlePointerMove,
     handlePointerUp,
