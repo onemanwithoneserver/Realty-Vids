@@ -1490,7 +1490,7 @@ export function DesktopFeed({
   onOpenThirdParty,
   onOpenOwnProfile,
 }: FeedProps) {
-  const { locationLabel } = useViewport();
+  const { locationLabel, headerVisible } = useViewport();
   const { activeJob, publishedFilms } = useUploadStore();
   const [tabs, setTabs] = useState<string[]>(() => loadFeedTabs());
   const [feed, setFeed] = useState<string>("All");
@@ -1543,7 +1543,11 @@ export function DesktopFeed({
 
   return (
     <section className="w-full pb-16">
-      <header className="sticky top-0 z-30 h-14 px-6 lg:px-8 rv-liquid-bar flex items-center justify-between gap-4">
+      <header
+        className={`sticky z-30 h-16 px-6 lg:px-8 bg-[var(--bg-page)]/85 dark:bg-[#060811]/85 backdrop-blur-2xl backdrop-saturate-150 border-b border-[var(--border-subtle)]/55 flex items-center justify-between gap-4 transition-[top] duration-200 ${
+          headerVisible ? "top-[var(--preview-bar-h)]" : "top-0"
+        }`}
+      >
         {onLocation && (
           <button
             type="button"

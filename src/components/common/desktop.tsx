@@ -166,10 +166,10 @@ export function BrandLogo({
   if (compact) {
     return (
       <div
-        className={`w-9 h-9 rounded-[4px] grid place-items-center shrink-0 select-none backdrop-blur-md transition ${
+        className={`w-9 h-9 rounded-[4px] grid place-items-center shrink-0 select-none backdrop-blur-md transition-colors duration-200 ${
           activeTheme === "dark"
-            ? "bg-white/10 border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]"
-            : "bg-[var(--accent-soft)] border border-[var(--accent-border)] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]"
+            ? "bg-white/[0.08] border border-white/15 hover:border-white/30"
+            : "bg-[var(--accent-soft)] border border-[var(--accent-border)] hover:border-[var(--accent)]"
         } ${className}`}
       >
         <img src={brand.symbol} alt="Realty Vids" className="w-6 h-6 object-contain" />

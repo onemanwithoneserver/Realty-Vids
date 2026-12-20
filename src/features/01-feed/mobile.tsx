@@ -78,7 +78,7 @@ export function MobileFeed({
   const { feedEntries, loading, sentinelRef } = useInfiniteFeedPosts(posts, feed, 5);
 
   return (
-    <section className="rv-page-mobile !px-3 !pt-0">
+    <section className="rv-page-mobile !py-0 !px-2 !pt-0">
       <div
         className="sticky top-0 z-20 -mx-3 px-3 scroll-px-3 py-2 rv-liquid-bar flex items-center gap-2 overflow-x-auto no-scrollbar mb-3"
         role="tablist"

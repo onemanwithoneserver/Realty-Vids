@@ -53,16 +53,16 @@ export function DesktopSidebar({
         }
       }}
       aria-expanded={expanded}
-      className={`fixed left-0 bottom-0 z-40 px-3 pt-6 pb-5 bg-[var(--bg-sidebar)] backdrop-blur-3xl border-r border-[var(--border-subtle)] shadow-[var(--glass-inner-glow),0_12px_40px_rgba(15,20,36,0.08)] flex flex-col justify-between overflow-x-hidden overflow-y-auto no-scrollbar transition-[width,top,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+      className={`fixed left-0 bottom-0 z-40 px-3 pb-5 bg-[var(--bg-sidebar)] backdrop-blur-3xl border-r border-[var(--border-subtle)]/80 shadow-[4px_0_24px_rgba(15,20,36,0.04)] dark:shadow-[8px_0_28px_rgba(0,0,0,0.32)] flex flex-col justify-between overflow-x-hidden overflow-y-auto no-scrollbar transition-[width,top,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
         headerVisible ? "top-[var(--preview-bar-h)]" : "top-0"
       } ${
         expanded
-          ? "w-[var(--sidebar-w)] shadow-[var(--shadow-xl),var(--glass-inner-glow)]"
+          ? "w-[var(--sidebar-w)] shadow-[var(--shadow-xl)]"
           : "w-[var(--sidebar-collapsed-w)]"
       }`}
     >
       <div
-        className={`shrink-0 flex items-center h-10 ${
+        className={`h-16 shrink-0 flex items-center ${
           expanded ? "justify-between px-2.5" : "justify-center"
         }`}
       >
