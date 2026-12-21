@@ -10,6 +10,7 @@ const FEATURE_ROUTES = [
   { folder: "04-opportunities", label: "Opportunities", path: "/opportunities" },
   { folder: "05-search", label: "Explore", path: "/search" },
   { folder: "06-insights", label: "Insights", path: "/insights" },
+  { folder: "06-insights/detail", label: "Insights · Read", path: "/insights/read" },
   { folder: "07-notifications", label: "Notifications", path: "/notifications" },
   { folder: "08-upload-video", label: "Upload Video", path: "/lists" },
   { folder: "09-profile", label: "Profile", path: "/profile" },

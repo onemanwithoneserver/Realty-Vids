@@ -41,6 +41,7 @@ export function UploadStepsMobile({
   setNewChannelName,
   submitNewChannel,
   onConfigureProject,
+  onConfigureInsights,
 }: UploadStepsBaseProps) {
   const tabRefs = useRef<Record<number, HTMLButtonElement | null>>({});
   const tabOverflow = useHorizontalTabOverflow(`mobile-upload-tabs-${flow.activeStep}`);
@@ -592,7 +593,12 @@ export function UploadStepsMobile({
               transition={{ duration: 0.2, ease: RV_EASE }}
               className="space-y-4"
             >
-              <ProjectLinkSection flow={flow} compact onConfigureProject={onConfigureProject} />
+              <ProjectLinkSection
+                flow={flow}
+                compact
+                onConfigureProject={onConfigureProject}
+                onConfigureInsights={onConfigureInsights}
+              />
 
               <div className="flex items-center justify-between gap-2 pt-3 border-t border-[var(--border-subtle)]">
                 <button

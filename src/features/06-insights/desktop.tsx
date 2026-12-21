@@ -1,470 +1,532 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import {
   DesktopCardGridSkeleton,
-  GlassReveal,
   Icon,
   Modern3DTabIcon,
   RV_EASE,
-  RV_SPRING,
-  useHorizontalScrollArrows,
+  useBriefSkeleton,
+  type Tab3DIconId,
 } from "../../components/common";
 import { useInfiniteFeedItems } from "../../lib/feed-utils";
 import {
-  INSIGHT_CATEGORIES,
-  INSIGHT_CONTENT_FORMATS,
-  INSIGHT_COPY,
-  INSIGHT_EXPERT_SPOTLIGHT,
-  INSIGHT_LESSONS,
-  type InsightContentFormat,
+  INSIGHT_CATEGORIES_META,
+  useInsightsStore,
+  type InsightCategoryId,
+} from "../../lib/insights-store";
+import { ModernSelectDropdown } from "../18-settings/07-project-configuration/data";
+import {
+  formatViewsCompact,
+  getCategoryMeta,
+  INSIGHT_FORMAT_FILTERS,
+  InsightMediaFrame,
+  interleaveShortAndLongInsights,
+  truncateWords,
+  type InsightFormatFilter,
   type InsightsProps,
 } from "./data";
 
-export function DesktopInsights({ saved, toggle, onVideo, onExpert }: InsightsProps) {
+const CATEGORY_TABS: readonly {
+  id: "all" | InsightCategoryId;
+  label: string;
+  icon: Tab3DIconId;
+}[] = [
+  { id: "all", label: "All", icon: "settingsInsights" },
+  ...INSIGHT_CATEGORIES_META.map((cat) => ({
+    id: cat.id,
+    label: cat.label,
+    icon: cat.icon,
+  })),
+];
+
+export function DesktopInsights({
+  saved,
+  toggle,
+  onOpenInsight,
+  onOpenAuthor,
+}: InsightsProps) {
   const reduceMotion = useReducedMotion();
-  const { railRef, canScrollLeft, canScrollRight, scrollByStep } = useHorizontalScrollArrows();
-  const [activeCategory, setActiveCategory] = useState<string>("Learn");
-  const [filterByCategory, setFilterByCategory] = useState(false);
-  const [contentFormat, setContentFormat] = useState<InsightContentFormat>("All Formats");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [savedOnly, setSavedOnly] = useState(false);
+  const allInsights = useInsightsStore();
+  const [activeCategory, setActiveCategory] = useState<"all" | InsightCategoryId>("all");
+  const [contentFormat, setContentFormat] = useState<InsightFormatFilter>("All Formats");
+  const [shortNewsSort, setShortNewsSort] = useState<"latest" | "popular">("latest");
+  const [leadPlayingVideo, setLeadPlayingVideo] = useState(false);
 
-  const hero = INSIGHT_COPY[activeCategory] ?? INSIGHT_COPY.Learn;
-
-  const savedLessonsCount = useMemo(
-    () => INSIGHT_LESSONS.filter((l) => saved.has(l.id)).length,
-    [saved],
+  const publishedInsights = useMemo(
+    () => allInsights.filter((item) => item.status === "published"),
+    [allInsights],
   );
 
-  const filteredLessons = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return INSIGHT_LESSONS.filter((lesson) => {
-      if (savedOnly && !saved.has(lesson.id)) return false;
-      if (filterByCategory && lesson.topic !== activeCategory) return false;
-      if (contentFormat !== "All Formats" && lesson.contentType !== contentFormat) return false;
-      if (
-        q &&
-        !`${lesson.title} ${lesson.topic} ${lesson.contentType} ${lesson.speaker}`
-          .toLowerCase()
-          .includes(q)
-      ) {
-        return false;
-      }
+  const filterKey = `${activeCategory}-${contentFormat}`;
+  const isFiltering = useBriefSkeleton(filterKey);
+
+  const filteredInsights = useMemo(() => {
+    const exact = publishedInsights.filter((article) => {
+      if (activeCategory !== "all" && article.category !== activeCategory) return false;
+      if (contentFormat !== "All Formats" && article.contentType !== contentFormat) return false;
       return true;
     });
-  }, [activeCategory, contentFormat, filterByCategory, saved, savedOnly, searchQuery]);
+    return exact.length > 0 ? exact : publishedInsights;
+  }, [activeCategory, contentFormat, publishedInsights]);
 
-  const { entries: infiniteLessons, loadingMore, sentinelRef, loadMore } = useInfiniteFeedItems(
-    filteredLessons,
-    `${activeCategory}-${filterByCategory}-${contentFormat}-${savedOnly}-${searchQuery}`,
-    6,
-    6,
-  );
+  const leadArticle = useMemo(() => {
+    if (publishedInsights.length === 0) return null;
+    return publishedInsights.find((a) => a.featured) ?? publishedInsights[0] ?? null;
+  }, [publishedInsights]);
+
+  useEffect(() => {
+    setLeadPlayingVideo(false);
+  }, [leadArticle?.id]);
+
+  const shortNewsList = useMemo(() => {
+    const base = leadArticle
+      ? publishedInsights.filter((a) => a.id !== leadArticle.id)
+      : [...publishedInsights];
+    const sorted = [...base];
+    if (shortNewsSort === "popular") {
+      sorted.sort((a, b) => b.viewsCount - a.viewsCount);
+    }
+    return interleaveShortAndLongInsights(sorted).slice(0, 4);
+  }, [leadArticle, publishedInsights, shortNewsSort]);
+
+  const feedSource = useMemo(() => {
+    const usedIds = new Set<string>();
+    if (leadArticle) usedIds.add(leadArticle.id);
+    for (const item of shortNewsList) usedIds.add(item.id);
+    const rest = filteredInsights.filter((a) => !usedIds.has(a.id));
+    return interleaveShortAndLongInsights(rest.length > 0 ? rest : filteredInsights);
+  }, [filteredInsights, leadArticle, shortNewsList]);
+
+  const infiniteFeed = useInfiniteFeedItems(feedSource, filterKey, 6, 6);
 
   return (
-    <section className="rv-page space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-4 pb-2">
-        <h1 className="ios-large-title text-[30px] xl:text-[34px] leading-tight">Insights</h1>
+    <section className="rv-page !pt-2 space-y-4">
+      <h1 className="text-[22px] xl:text-[24px] font-bold tracking-[-0.02em] text-[var(--text-primary)] leading-tight">
+        Insights
+      </h1>
 
-        <div className="flex items-center gap-2.5 flex-wrap">
-          <div className="relative w-[240px]">
-          </div>
-
-          <div
-            className="inline-flex items-center p-1 rounded-full rv-glass-tile border border-[var(--border-subtle)]"
-            role="group"
-            aria-label="Filter saved insights"
+      {leadArticle && (
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+          <m.article
+            key={`lead-${leadArticle.id}`}
+            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.2, ease: RV_EASE }}
+            onClick={() => onOpenInsight(leadArticle.slug, true)}
+            className="xl:col-span-7 group h-full rounded-[8px] overflow-hidden bg-white dark:bg-[#141724] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] shadow-[0_2px_12px_rgba(15,23,42,0.05)] hover:shadow-[0_14px_32px_rgba(15,23,42,0.1)] flex flex-col cursor-pointer transition-all"
           >
-            {[
-              { id: false, label: "All Videos" },
-              { id: true, label: `Saved (${savedLessonsCount})` },
-            ].map((item) => {
-              const active = savedOnly === item.id;
-              return (
-                <button
-                  key={String(item.id)}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setSavedOnly(item.id)}
-                  className={`relative isolate h-8 px-3.5 rounded-full text-[12.5px] font-medium transition cursor-pointer ${
-                    active
-                      ? "text-white font-bold"
-                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                  }`}
-                >
-                  {active && (
-                    <m.span
-                      layoutId="insights-saved-seg"
-                      transition={RV_SPRING}
-                      className="absolute inset-0 z-0 pointer-events-none rounded-full rv-accent-fill"
-                    />
-                  )}
-                  <span className="relative z-10">{item.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </header>
-
-      <div
-        className="flex flex-wrap items-center gap-2.5"
-        role="tablist"
-        aria-label="Insights knowledge hubs"
-      >
-        {INSIGHT_CATEGORIES.map((cat) => {
-          const active = activeCategory === cat.label;
-          return (
-            <button
-              key={cat.label}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => {
-                setActiveCategory(cat.label);
-                setFilterByCategory(true);
-              }}
-              className={`h-10 px-4 rounded-[4px] inline-flex items-center gap-2.5 text-[13px] whitespace-nowrap transition-all cursor-pointer shrink-0 rv-pressable border ${
-                active
-                  ? "bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent)] font-bold"
-                  : "rv-glass-tile border-[var(--border-subtle)] text-[var(--text-secondary)] font-medium hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-              }`}
-            >
-              <Modern3DTabIcon name={cat.icon} active={active} size={20} />
-              <span>{cat.label}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      <GlassReveal className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
-        <div
-          onClick={() =>
-            onVideo("education", "landscape", {
-              title: hero.title,
-              creator: hero.creator,
-              creatorMeta: `${activeCategory} · Realty Vids Learning`,
-              poster: hero.poster,
-              eyebrow: `${hero.badge} · ${hero.duration}`,
-              videoSrc: hero.videoSrc,
-            })
-          }
-          className="xl:col-span-7 relative min-h-[340px] rounded-[4px] overflow-hidden bg-black border border-[var(--border-subtle)] shadow-[var(--shadow-md)] group cursor-pointer"
-        >
-          <AnimatePresence mode="wait">
-            <m.img
-              key={activeCategory}
-              src={hero.poster}
-              alt={hero.title}
-              initial={reduceMotion ? false : { opacity: 0.5, scale: 1.03 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={reduceMotion ? undefined : { opacity: 0.5 }}
-              transition={{ duration: 0.28, ease: RV_EASE }}
-              className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500"
-            />
-          </AnimatePresence>
-          <div className="absolute inset-0 bg-black/45" />
-
-          <div className="absolute top-0 left-0 right-0 flex items-start justify-between gap-3 z-10">
-            <span className="px-3 py-1 rounded-br-[4px] rv-accent-fill text-[10px] font-bold tracking-[0.08em] uppercase text-white shadow-sm">
-              Knowledge Bank
-            </span>
-            <span className="px-3 py-1 rounded-bl-[4px] bg-black/70 backdrop-blur-md border-b border-l border-white/15 text-[10.5px] font-bold tracking-wider uppercase text-white tabular">
-              {hero.badge} · {hero.duration}
-            </span>
-          </div>
-
-          <div className="absolute inset-x-5 bottom-5 flex flex-wrap items-end justify-between gap-4 z-10">
-            <div className="max-w-md space-y-1">
-              <span className="block text-[10.5px] font-bold tracking-[0.08em] uppercase text-[#ffa3aa]">
-                {hero.eyebrow}
-              </span>
-              <h2 className="font-bold text-[22px] xl:text-[24px] leading-tight text-white">
-                {hero.title}
-              </h2>
-              <p className="text-[13px] text-white/85 line-clamp-2 leading-relaxed">
-                {hero.description}
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onExpert();
-              }}
-              className="btn-ios-primary !w-auto !min-h-[38px] h-[38px] px-4 rounded-[4px] text-[12.5px] font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
-            >
-              <span>Meet Expert</span>
-              <Icon name="arrow" size={15} />
-            </button>
-          </div>
-        </div>
-
-        <div className="xl:col-span-5 flex flex-col justify-between gap-4">
-          <div className="flex-1 min-h-[160px] bg-white rounded-[4px] border border-black/[0.08] shadow-[var(--shadow-sm)] grid place-items-center p-4">
-            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#5d5f6e]">
-              AD
-            </span>
-          </div>
-
-          <div
-            onClick={onExpert}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                onExpert();
-              }
-            }}
-            className="group bg-white rounded-[4px] p-4 border border-black/[0.08] shadow-[var(--shadow-sm)] hover:border-[#c81e32]/45 text-[#111116] flex items-center gap-4 cursor-pointer transition"
-          >
-            <img
-              src={INSIGHT_EXPERT_SPOTLIGHT.image}
-              alt={INSIGHT_EXPERT_SPOTLIGHT.title}
-              className="w-[82px] h-[82px] rounded-[4px] object-cover border border-black/10 shrink-0 group-hover:scale-105 transition duration-500"
-            />
-            <div className="min-w-0 flex-1 space-y-1">
-              <div className="flex items-center gap-2">
-                <span className="px-1.5 py-0.5 rounded-[2px] bg-white border border-[#c81e32]/35 text-[#c81e32] text-[9px] font-bold tracking-wider uppercase shrink-0">
-                  {INSIGHT_EXPERT_SPOTLIGHT.badge}
-                </span>
-                <span className="text-[11px] font-medium text-[#5d5f6e] truncate">
-                  {INSIGHT_EXPERT_SPOTLIGHT.subtitle}
-                </span>
+            {leadPlayingVideo && leadArticle.videoSrc ? (
+              <div className="relative w-full flex-1 min-h-[248px] max-h-[304px] bg-[#0c0f17] overflow-hidden shrink-0">
+                <video
+                  src={leadArticle.videoSrc}
+                  poster={leadArticle.videoPoster || leadArticle.coverImage}
+                  autoPlay
+                  controls
+                  playsInline
+                  onClick={(e) => e.stopPropagation()}
+                  className="w-full h-full object-cover"
+                />
               </div>
-              <h4 className="text-[15px] font-bold text-[#111116] leading-snug truncate">
-                {INSIGHT_EXPERT_SPOTLIGHT.title}
-              </h4>
-              <p className="text-[11.5px] text-[#3f4150] truncate">
-                {INSIGHT_EXPERT_SPOTLIGHT.offer}
-              </p>
-              <div className="pt-1.5 flex items-center justify-end">
+            ) : (
+              <div
+                onClick={(e) => {
+                  if (leadArticle.videoSrc) {
+                    e.stopPropagation();
+                    setLeadPlayingVideo(true);
+                  }
+                }}
+                className="w-full flex-1 min-h-[248px] max-h-[304px] shrink-0"
+              >
+                <InsightMediaFrame
+                  src={leadArticle.videoPoster || leadArticle.coverImage}
+                  alt={leadArticle.title}
+                  isShort={leadArticle.videoFormat === "portrait"}
+                  loading="eager"
+                  className="w-full h-full"
+                >
+                  <span
+                    style={{ backgroundColor: getCategoryMeta(leadArticle.category).accentColor }}
+                    className="absolute z-[2] top-0 left-0 h-6 px-2.5 rounded-br-[4px] text-[10px] font-bold tracking-[0.02em] text-white inline-flex items-center gap-1 shadow-[0_2px_8px_rgba(15,23,42,0.2)]"
+                  >
+                    <span>{getCategoryMeta(leadArticle.category).label}</span>
+                    {leadArticle.videoFormat === "portrait" && <span>· Short</span>}
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggle(leadArticle.id);
+                    }}
+                    aria-label={saved.has(leadArticle.id) ? "Remove bookmark" : "Bookmark"}
+                    className={`absolute z-[2] top-2 right-2 w-7.5 h-7.5 rounded-full grid place-items-center backdrop-blur-md border cursor-pointer transition ${
+                      saved.has(leadArticle.id)
+                        ? "rv-save-fill border-white/60 text-white"
+                        : "bg-black/55 border-white/25 text-white hover:bg-black/80"
+                    }`}
+                  >
+                    <Icon
+                      name={saved.has(leadArticle.id) ? "bookmarkFilled" : "bookmark"}
+                      size={13}
+                    />
+                  </button>
+
+                  {leadArticle.videoSrc && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setLeadPlayingVideo(true);
+                      }}
+                      className="absolute z-[2] bottom-2.5 left-2.5 h-8 pl-2 pr-3.5 rounded-full bg-black/80 hover:bg-[#c81e32] backdrop-blur-md border border-white/30 text-white text-[11.5px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition shadow-lg rv-pressable"
+                    >
+                      <span className="w-5 h-5 rounded-full bg-[#c81e32] grid place-items-center shrink-0">
+                        <Icon name="playTriangle" size={10} className="text-white" />
+                      </span>
+                      <span>Watch Video · {leadArticle.videoDuration || "Play"}</span>
+                    </button>
+                  )}
+                </InsightMediaFrame>
+              </div>
+            )}
+
+            <div className="p-4 flex flex-col gap-2.5">
+              <div className="space-y-1">
+                <span className="block text-[10.5px] font-bold uppercase tracking-[0.06em] text-[#c81e32]">
+                  {leadArticle.contentType} · {leadArticle.publishedAt} · {leadArticle.readTime}
+                </span>
+                <h2 className="text-[18px] xl:text-[19px] font-bold tracking-[-0.02em] text-[var(--text-primary)] group-hover:text-[#c81e32] line-clamp-2 leading-snug transition-colors">
+                  {leadArticle.title}
+                </h2>
+                <p className="text-[12.5px] text-[var(--text-secondary)] leading-relaxed">
+                  {truncateWords(leadArticle.summary, 24)}
+                </p>
+              </div>
+
+              <div className="pt-2.5 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
                 <button
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
-                    onExpert();
+                    onOpenAuthor?.({
+                      name: leadArticle.authorName,
+                      role: leadArticle.authorRole,
+                      avatar: leadArticle.authorAvatar,
+                    });
                   }}
-                  className="h-8 px-3 rounded-[4px] bg-[#0d7a3e]/10 border border-[#0d7a3e]/35 text-[#0d7a3e] hover:bg-[#0d7a3e] hover:text-white text-[11.5px] font-bold transition rv-pressable cursor-pointer"
+                  aria-label={`View profile of ${leadArticle.authorName}`}
+                  className="group/author flex items-center gap-2 min-w-0 bg-transparent border-0 p-0 text-left cursor-pointer rounded-[4px] focus:outline-none"
                 >
-                  {INSIGHT_EXPERT_SPOTLIGHT.cta}
+                  <img
+                    src={leadArticle.authorAvatar}
+                    alt={leadArticle.authorName}
+                    className="w-6.5 h-6.5 rounded-full object-cover border border-[var(--border-subtle)] group-hover/author:border-[#c81e32] shrink-0 transition-colors"
+                  />
+                  <span className="text-[12px] font-bold text-[var(--text-primary)] group-hover/author:text-[#c81e32] group-hover/author:underline truncate transition-colors">
+                    {leadArticle.authorName}
+                  </span>
+                  <span className="text-[11px] text-[var(--text-tertiary)] shrink-0">
+                    · {formatViewsCompact(leadArticle.viewsCount)}
+                  </span>
                 </button>
+
+                <span className="h-8 px-3.5 rounded-full bg-[#c81e32] text-white text-[11.5px] font-bold inline-flex items-center gap-1.5 shrink-0">
+                  <span>Watch &amp; Read</span>
+                  <Icon name="arrow" size={12} />
+                </span>
               </div>
             </div>
-          </div>
+          </m.article>
+
+          <aside className="xl:col-span-5 h-full flex flex-col gap-2.5">
+            <div className="flex items-center justify-between gap-2 shrink-0">
+              <h2 className="text-[12.5px] font-bold uppercase tracking-[0.08em] text-[var(--text-primary)]">
+                Short Sorted News
+              </h2>
+
+              <div className="inline-flex items-center p-0.5 rounded-[4px] bg-white dark:bg-[#141724] border border-[var(--border-strong)]">
+                {(
+                  [
+                    { id: "latest", label: "Latest" },
+                    { id: "popular", label: "Most Read" },
+                  ] as const
+                ).map((opt) => {
+                  const active = shortNewsSort === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setShortNewsSort(opt.id)}
+                      className={`h-6.5 px-2.5 rounded-[2px] text-[10.5px] font-bold cursor-pointer transition border-0 ${
+                        active
+                          ? "bg-[#c81e32] text-white"
+                          : "bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="flex-1 flex flex-col justify-between gap-2.5">
+              {shortNewsList.map((item) => {
+                const catMeta = getCategoryMeta(item.category);
+                const isSaved = saved.has(item.id);
+                const itemShort = item.videoFormat === "portrait";
+                return (
+                  <m.article
+                    key={item.id}
+                    whileHover={reduceMotion ? undefined : { x: 2 }}
+                    transition={{ duration: 0.16, ease: RV_EASE }}
+                    onClick={() => onOpenInsight(item.slug, true)}
+                    className="group flex-1 min-h-[84px] rounded-[8px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] shadow-[0_2px_8px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_20px_rgba(15,23,42,0.08)] p-2.5 flex items-center gap-3 cursor-pointer transition"
+                  >
+                    <InsightMediaFrame
+                      src={item.videoPoster || item.coverImage}
+                      alt={item.title}
+                      isShort={itemShort}
+                      compact
+                      className="w-[104px] h-[64px] rounded-[4px] shrink-0 border border-[var(--border-subtle)]"
+                    >
+                      {item.videoSrc && (
+                        <span className="absolute z-[2] bottom-1 left-1 px-1.5 py-0.5 rounded-[2px] bg-black/80 text-white text-[9px] font-bold inline-flex items-center gap-0.5 tabular">
+                          <Icon name="playTriangle" size={7} />
+                          {item.videoDuration || "Play"}
+                        </span>
+                      )}
+                    </InsightMediaFrame>
+
+                    <div className="min-w-0 flex-1 space-y-0.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <span
+                            style={{ color: catMeta.accentColor }}
+                            className="text-[9.5px] font-bold uppercase tracking-[0.06em] truncate"
+                          >
+                            {catMeta.label} · {item.publishedAt}
+                          </span>
+                          {itemShort && (
+                            <span className="px-1.5 py-0.5 rounded-[2px] bg-[#c81e32]/12 text-[#c81e32] text-[8.5px] font-bold uppercase leading-none shrink-0">
+                              Short
+                            </span>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggle(item.id);
+                          }}
+                          aria-label={isSaved ? "Remove bookmark" : "Bookmark"}
+                          className={`w-6 h-6 rounded-full grid place-items-center shrink-0 cursor-pointer transition ${
+                            isSaved
+                              ? "text-[#1d4ed8] dark:text-[#60a5fa]"
+                              : "text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
+                          }`}
+                        >
+                          <Icon name={isSaved ? "bookmarkFilled" : "bookmark"} size={12} />
+                        </button>
+                      </div>
+
+                      <h3 className="text-[13px] font-bold text-[var(--text-primary)] group-hover:text-[#c81e32] line-clamp-2 leading-snug transition-colors">
+                        {item.title}
+                      </h3>
+
+                      <p className="text-[11px] text-[var(--text-secondary)] truncate leading-snug">
+                        {truncateWords(item.summary, 9)}
+                      </p>
+                    </div>
+                  </m.article>
+                );
+              })}
+            </div>
+          </aside>
         </div>
-      </GlassReveal>
+      )}
 
-      <div className="flex items-center gap-2 pt-1 max-w-full">
-        {canScrollLeft && (
-          <button
-            type="button"
-            onClick={() => scrollByStep(-1)}
-            aria-label="Scroll formats left"
-            className="w-7 h-7 rounded-full rv-glass-pill border border-[var(--border-subtle)] text-[var(--text-primary)] grid place-items-center shrink-0 hover:border-[var(--accent-border)] hover:text-[var(--accent)] transition rv-pressable cursor-pointer"
-          >
-            <Icon name="back" size={11} />
-          </button>
-        )}
-
-        <nav
-          ref={railRef}
-          aria-label="Knowledge content formats"
-          className="flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 scroll-smooth"
+      <div className="flex items-center justify-between gap-2.5 flex-wrap">
+        <div
+          className="flex flex-wrap items-center gap-2 min-w-0 flex-1"
+          role="tablist"
+          aria-label="Insight topics"
         >
-          {INSIGHT_CONTENT_FORMATS.map((fmt) => {
-            const active = contentFormat === fmt;
+          {CATEGORY_TABS.map((tab) => {
+            const active = activeCategory === tab.id;
             return (
               <button
-                key={fmt}
+                key={tab.id}
                 type="button"
-                aria-pressed={active}
-                onClick={() => {
-                  setContentFormat(fmt);
-                  setFilterByCategory(false);
-                }}
-                className={`relative isolate h-9 px-3.5 rounded-full text-[12.5px] font-medium transition shrink-0 rv-pressable cursor-pointer ${
+                role="tab"
+                aria-selected={active}
+                onClick={() => setActiveCategory(tab.id)}
+                className={`h-9 px-3.5 rounded-[4px] inline-flex items-center gap-2 text-[12.5px] whitespace-nowrap transition-all cursor-pointer shrink-0 rv-pressable border ${
                   active
-                    ? "text-white font-bold"
-                    : "rv-glass-pill text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    ? "bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent)] font-bold"
+                    : "rv-glass-tile border-[var(--border-subtle)] text-[var(--text-secondary)] font-medium hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
                 }`}
               >
-                {active && (
-                  <m.span
-                    layoutId="insights-desktop-fmt-pill"
-                    transition={RV_SPRING}
-                    className="absolute inset-0 z-0 pointer-events-none rounded-full rv-accent-fill"
-                  />
-                )}
-                <span className="relative z-10">{fmt}</span>
+                <Modern3DTabIcon name={tab.icon} active={active} size={18} />
+                <span>{tab.label}</span>
               </button>
             );
           })}
-        </nav>
+        </div>
 
-        {canScrollRight && (
-          <button
-            type="button"
-            onClick={() => scrollByStep(1)}
-            aria-label="Scroll formats right"
-            className="w-7 h-7 rounded-full rv-glass-pill border border-[var(--border-subtle)] text-[var(--text-primary)] grid place-items-center shrink-0 hover:border-[var(--accent-border)] hover:text-[var(--accent)] transition rv-pressable cursor-pointer"
-          >
-            <Icon name="back" size={11} className="rotate-180" />
-          </button>
-        )}
+        <div className="w-[158px] shrink-0">
+          <ModernSelectDropdown
+            value={contentFormat}
+            options={INSIGHT_FORMAT_FILTERS}
+            onChange={(next) => setContentFormat(next as InsightFormatFilter)}
+            compact
+            outlined
+            ariaLabel="Filter by format"
+          />
+        </div>
       </div>
 
-      {filteredLessons.length === 0 ? (
-        <div className="ios-card p-10 text-center">
-          <p className="text-[14.5px] font-bold text-[var(--text-primary)]">
-            No video insights match your current filter.
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              setFilterByCategory(false);
-              setContentFormat("All Formats");
-              setSavedOnly(false);
-              setSearchQuery("");
-            }}
-            className="mt-3 h-9 px-4 rounded-full rv-accent-fill text-white text-[12px] font-bold cursor-pointer"
+      <AnimatePresence mode="wait">
+        {isFiltering ? (
+          <m.div
+            key="insights-grid-skeleton"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.14 }}
           >
-            Show All Videos
-          </button>
-        </div>
-      ) : (
-        <>
-          <GlassReveal className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 rv-stagger">
-            {infiniteLessons.map(({ item: lesson, renderKey }) => {
-              const isSaved = saved.has(lesson.id);
-              const openLesson = () =>
-                onVideo("education", "landscape", {
-                  title: lesson.title,
-                  creator: lesson.speaker,
-                  creatorMeta: `${lesson.contentType} · ${lesson.speakerRole}`,
-                  poster: lesson.image,
-                  eyebrow: `${lesson.moduleCode} · ${lesson.duration}`,
-                  videoSrc: lesson.videoSrc,
-                });
+            <DesktopCardGridSkeleton count={6} />
+          </m.div>
+        ) : (
+          <m.div
+            key={`insights-feed-${filterKey}`}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
+            className="space-y-4"
+          >
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
+              {infiniteFeed.entries.map(({ renderKey, item: article }) => {
+                const isSaved = saved.has(article.id);
+                const catMeta = getCategoryMeta(article.category);
+                const isShort = article.videoFormat === "portrait";
 
-              return (
-                <m.article
-                  key={renderKey}
-                  onClick={openLesson}
-                  whileHover={reduceMotion ? undefined : { y: -3 }}
-                  transition={{ duration: 0.2, ease: RV_EASE }}
-                  className="group ios-card ios-card-interactive overflow-hidden flex flex-col justify-between cursor-pointer"
-                >
-                  <div>
-                    <div className="relative aspect-[16/10] bg-black overflow-hidden">
-                      <img
-                        src={lesson.image}
-                        alt={lesson.title}
-                        loading="lazy"
-                        className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                      />
-                      <div className="absolute inset-0 bg-black/45" />
-
-                      <span className="absolute top-0 left-0 px-3 py-1 rounded-br-[4px] bg-black/70 backdrop-blur-md border-b border-r border-white/15 text-[10.5px] font-bold text-white uppercase">
-                        {lesson.moduleCode}
+                return (
+                  <m.article
+                    key={renderKey}
+                    layout
+                    initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    whileHover={reduceMotion ? undefined : { y: -2 }}
+                    transition={{ duration: 0.18, ease: RV_EASE }}
+                    onClick={() => onOpenInsight(article.slug, true)}
+                    className="group h-full flex flex-col justify-between rounded-[8px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] shadow-[0_2px_12px_rgba(15,23,42,0.05)] hover:shadow-[0_14px_32px_rgba(15,23,42,0.1)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.28)] overflow-hidden cursor-pointer transition-all"
+                  >
+                    <InsightMediaFrame
+                      src={article.videoPoster || article.coverImage}
+                      alt={article.title}
+                      isShort={isShort}
+                      className="shrink-0 aspect-[16/9]"
+                    >
+                      <span
+                        style={{ backgroundColor: catMeta.accentColor }}
+                        className="absolute z-[2] top-0 left-0 h-6 px-2.5 rounded-br-[4px] text-[10px] font-bold tracking-[0.02em] text-white inline-flex items-center gap-1 shadow-[0_2px_6px_rgba(15,23,42,0.2)]"
+                      >
+                        <span>{catMeta.label}</span>
+                        {isShort && <span>· Short</span>}
                       </span>
 
                       <button
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
-                          toggle(lesson.id);
+                          toggle(article.id);
                         }}
                         aria-label={isSaved ? "Remove bookmark" : "Bookmark"}
-                        className={`absolute top-1.5 right-1.5 w-8 h-8 rounded-full grid place-items-center backdrop-blur-md border transition cursor-pointer ${
+                        className={`absolute z-[2] top-2 right-2 w-7.5 h-7.5 rounded-full grid place-items-center backdrop-blur-md border transition cursor-pointer ${
                           isSaved
                             ? "rv-save-fill border-white/60 text-white"
                             : "bg-black/55 border-white/30 text-white hover:bg-black/80"
                         }`}
                       >
-                        <Icon name={isSaved ? "bookmarkFilled" : "bookmark"} size={15} />
+                        <Icon name={isSaved ? "bookmarkFilled" : "bookmark"} size={13} />
                       </button>
 
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          openLesson();
-                        }}
-                        className="group/tour absolute bottom-1.5 left-1.5 h-7 pl-1.5 pr-2.5 rounded-full bg-black/75 hover:bg-[#c81e32] backdrop-blur-md border border-white/25 text-white text-[11px] font-medium inline-flex items-center gap-1.5 transition tabular cursor-pointer"
-                      >
-                        <span className="w-4 h-4 rounded-full bg-[#c81e32] group-hover/tour:bg-white/20 grid place-items-center shrink-0">
-                          <Icon name="playTriangle" size={10} className="text-white" />
-                        </span>
-                        <span>Watch · {lesson.duration}</span>
-                      </button>
-                    </div>
+                      {article.videoSrc && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onOpenInsight(article.slug, true);
+                          }}
+                          className="group/play absolute z-[2] bottom-2 left-2 h-7 pl-1.5 pr-2.5 rounded-full bg-black/75 hover:bg-[#c81e32] backdrop-blur-md border border-white/25 text-white text-[11px] font-bold inline-flex items-center gap-1.5 transition tabular cursor-pointer"
+                        >
+                          <span className="w-4 h-4 rounded-full bg-[#c81e32] group-hover/play:bg-white/20 grid place-items-center shrink-0">
+                            <Icon name="playTriangle" size={9} className="text-white" />
+                          </span>
+                          <span>{article.videoDuration || "Play"}</span>
+                        </button>
+                      )}
+                    </InsightMediaFrame>
 
-                    <div className="p-4 space-y-1.5">
-                      <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-[var(--text-tertiary)] uppercase tracking-wider">
-                        <span className="truncate">{lesson.contentType}</span>
-                        <span className="shrink-0">{lesson.topic}</span>
+                    <div className="p-3.5 flex-1 min-w-0 flex flex-col justify-between gap-2.5">
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between gap-2 text-[10.5px] font-bold">
+                          <span className="text-[#c81e32] truncate">{article.contentType}</span>
+                          <span className="text-[var(--text-tertiary)] shrink-0 tabular">
+                            {article.readTime}
+                          </span>
+                        </div>
+
+                        <h3 className="text-[15px] font-bold tracking-[-0.015em] text-[var(--text-primary)] group-hover:text-[#c81e32] line-clamp-2 leading-snug transition-colors">
+                          {article.title}
+                        </h3>
+
+                        <p className="text-[12px] text-[var(--text-secondary)] leading-relaxed">
+                          {truncateWords(article.summary, 16)}
+                        </p>
                       </div>
 
-                      <h3 className="font-bold text-[16px] text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors line-clamp-2 leading-snug">
-                        {lesson.title}
-                      </h3>
-
-                      <p className="text-[12px] text-[var(--text-secondary)] truncate">
-                        {lesson.speaker} · {lesson.speakerRole}
-                      </p>
+                      <div className="pt-2.5 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onOpenAuthor?.({
+                              name: article.authorName,
+                              role: article.authorRole,
+                              avatar: article.authorAvatar,
+                            });
+                          }}
+                          aria-label={`View profile of ${article.authorName}`}
+                          className="group/author flex items-center gap-2 min-w-0 bg-transparent border-0 p-0 text-left cursor-pointer focus:outline-none"
+                        >
+                          <img
+                            src={article.authorAvatar}
+                            alt={article.authorName}
+                            className="w-6 h-6 rounded-full object-cover border border-[var(--border-subtle)] group-hover/author:border-[#c81e32] shrink-0 transition-colors"
+                          />
+                          <span className="text-[11.5px] font-medium text-[var(--text-secondary)] group-hover/author:text-[#c81e32] group-hover/author:underline truncate transition-colors">
+                            {article.authorName} · {article.publishedAt}
+                          </span>
+                        </button>
+                        <span className="text-[11px] font-bold text-[#c81e32] inline-flex items-center gap-1 shrink-0">
+                          <span>{formatViewsCompact(article.viewsCount)}</span>
+                          <Icon name="arrow" size={11} />
+                        </span>
+                      </div>
                     </div>
-                  </div>
-
-                  <div className="px-4 pb-3.5 pt-2.5 border-t border-[var(--border-subtle)] flex items-center gap-2.5">
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onExpert();
-                      }}
-                      className="flex-1 h-9 px-3.5 rounded-[4px] bg-[var(--emerald-soft)] border border-[var(--emerald)]/35 text-[var(--emerald)] hover:bg-[var(--emerald)] hover:text-white text-[12.5px] font-bold transition rv-pressable cursor-pointer"
-                    >
-                      Meet Expert
-                    </button>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        openLesson();
-                      }}
-                      className="flex-1 btn-ios-primary !min-h-[36px] h-9 px-3.5 rounded-[4px] text-[12.5px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
-                    >
-                      <span>Watch Video</span>
-                      <Icon name="arrow" size={15} />
-                    </button>
-                  </div>
-                </m.article>
-              );
-            })}
-          </GlassReveal>
-
-          {loadingMore && (
-            <div className="pt-2">
-              <DesktopCardGridSkeleton count={3} columns="grid-cols-1 md:grid-cols-2 lg:grid-cols-3" />
+                  </m.article>
+                );
+              })}
             </div>
-          )}
 
-          <div ref={sentinelRef} className="py-4 flex items-center justify-center">
-            {!loadingMore && (
-              <button
-                type="button"
-                onClick={loadMore}
-                className="h-9 px-5 rounded-full rv-glass-pill text-[12px] font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--accent-border)] transition cursor-pointer rv-pressable"
-              >
-                Load More Insights
-              </button>
-            )}
-          </div>
-        </>
-      )}
+            {infiniteFeed.loadingMore && <DesktopCardGridSkeleton count={3} />}
+            <div ref={infiniteFeed.sentinelRef} className="h-6 w-full" aria-hidden="true" />
+          </m.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

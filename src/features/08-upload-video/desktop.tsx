@@ -18,6 +18,7 @@ export function DesktopSavedLists({
   onBack,
   onPublished,
   onConfigureProject,
+  onConfigureInsights,
 }: SavedListsProps) {
   const { onShareFeedback } = useViewport();
   const flow = useVideoUploadFlow(onShareFeedback, onPublished);
@@ -248,6 +249,7 @@ export function DesktopSavedLists({
             setNewChannelName={setNewChannelName}
             submitNewChannel={submitNewChannel}
             onConfigureProject={onConfigureProject}
+            onConfigureInsights={onConfigureInsights}
           />
         )}
       </AnimatePresence>

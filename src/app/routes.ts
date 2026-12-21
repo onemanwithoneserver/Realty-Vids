@@ -4,6 +4,7 @@ import { page as discover } from "../features/03-discover/data";
 import { page as opportunities } from "../features/04-opportunities/data";
 import { page as search } from "../features/05-search/data";
 import { page as insights } from "../features/06-insights/data";
+import { page as insightsRead } from "../features/06-insights/detail/data";
 import { page as notifications } from "../features/07-notifications/data";
 import { page as lists } from "../features/08-upload-video/data";
 import { page as profile } from "../features/09-profile/data";
@@ -22,6 +23,7 @@ export const pageRoutes = [
   discover,
   opportunities,
   insights,
+  insightsRead,
   search,
   notifications,
   lists,
@@ -45,6 +47,7 @@ export const VIEW_PATHS: Record<Exclude<View, null>, string> = {
   connections: "/connections",
   settings: "/settings",
   "related-videos": "/related-videos",
+  "insight-detail": "/insights/read",
   routes: "/routes",
 };
 

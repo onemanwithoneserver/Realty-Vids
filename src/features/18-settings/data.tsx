@@ -10,14 +10,15 @@ export type SettingsSectionId =
   | "messages-enquiries"
   | "property-preferences"
   | "rera-verification"
-  | "project-configuration";
+  | "project-configuration"
+  | "insights-management";
 
 export interface SettingsMenuItem {
   id: SettingsSectionId;
   label: string;
   subtitle: string;
   keywords: string;
-  icon: "user" | "bell" | "lock" | "mail" | "sliders" | "verified" | "layers";
+  icon: "user" | "bell" | "lock" | "mail" | "sliders" | "verified" | "layers" | "insights";
 }
 
 export interface SettingsMenuGroup {
@@ -99,6 +100,14 @@ export const SETTINGS_GROUPS: readonly SettingsMenuGroup[] = [
           "project configuration flats villas plots commercial warehouse add edit",
         icon: "layers",
       },
+      {
+        id: "insights-management",
+        label: "Insights Management",
+        subtitle: "Publish & manage news, guides & learning videos",
+        keywords:
+          "insights management news articles education learning video publish draft editorial",
+        icon: "insights",
+      },
     ],
   },
 ] as const;
@@ -119,6 +128,8 @@ export function getSetting3DIcon(icon: SettingsMenuItem["icon"]): Tab3DIconId {
       return "settingsVerification";
     case "layers":
       return "settingsProjectConfig";
+    case "insights":
+      return "settingsInsights";
   }
 }
 
@@ -132,6 +143,9 @@ export interface SettingsPageProps {
   initialSection?: SettingsSectionId;
   onOpenListing?: () => void;
   onOpenProject?: () => void;
+  onOpenInsight?: (slug: string) => void;
+  saved?: Set<string>;
+  onToggleSave?: (id: string) => void;
 }
 
 export function useSettingsState(initialSection?: SettingsSectionId) {

@@ -14,6 +14,7 @@ import { SettingsMessagesEnquiries } from "./04-messages-enquiries";
 import { SettingsPropertyPreferences } from "./05-property-preferences";
 import { SettingsReraVerification } from "./06-rera-verification";
 import { SettingsProjectConfiguration } from "./07-project-configuration";
+import { SettingsInsightsManagement } from "./08-insights-management";
 import {
   getSetting3DIcon,
   useSettingsState,
@@ -29,6 +30,9 @@ function ActiveSettingsPanel({
   onFeedback,
   onOpenListing,
   onOpenProject,
+  onOpenInsight,
+  saved,
+  onToggleSave,
 }: {
   section: SettingsSectionId;
   locationLabel: string;
@@ -37,6 +41,9 @@ function ActiveSettingsPanel({
   onFeedback: (msg: string) => void;
   onOpenListing?: () => void;
   onOpenProject?: () => void;
+  onOpenInsight?: (slug: string) => void;
+  saved?: Set<string>;
+  onToggleSave?: (id: string) => void;
 }) {
   switch (section) {
     case "edit-profile":
@@ -66,6 +73,15 @@ function ActiveSettingsPanel({
           onPreviewProject={onOpenProject}
         />
       );
+    case "insights-management":
+      return (
+        <SettingsInsightsManagement
+          onFeedback={onFeedback}
+          onPreviewInsight={onOpenInsight}
+          saved={saved}
+          onToggleSave={onToggleSave}
+        />
+      );
   }
 }
 
@@ -75,6 +91,9 @@ export function DesktopSettings({
   initialSection,
   onOpenListing,
   onOpenProject,
+  onOpenInsight,
+  saved,
+  onToggleSave,
 }: SettingsPageProps) {
   const { locationLabel, radiusKm, onShareFeedback } = useViewport();
   const state = useSettingsState(initialSection);
@@ -186,6 +205,9 @@ export function DesktopSettings({
                   onFeedback={onShareFeedback}
                   onOpenListing={onOpenListing}
                   onOpenProject={onOpenProject}
+                  onOpenInsight={onOpenInsight}
+                  saved={saved}
+                  onToggleSave={onToggleSave}
                 />
               </m.div>
             </AnimatePresence>

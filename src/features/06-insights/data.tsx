@@ -1,324 +1,271 @@
-import { IMAGES, VIDEOS } from "../../lib/assets";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  INSIGHT_CATEGORIES_META,
+  INSIGHT_CONTENT_TYPES,
+  type InsightArticle,
+  type InsightCategoryId,
+  type InsightContentType,
+} from "../../lib/insights-store";
 import type { SelectedVideo, VideoFormat, VideoKind } from "../../lib/types";
-import type { Tab3DIconId } from "../../components/common";
 
 export const page = { path: "/insights", label: "Insights" } as const;
 
-export interface InsightCategoryCard {
-  label: string;
-  icon: Tab3DIconId;
-  image: string;
-  badge: string;
-  tagline: string;
-  note: string;
-  signalMetric: string;
-  signalLabel: string;
-}
+export type InsightFormatFilter = "All Formats" | InsightContentType;
+export type InsightSortMode = "latest" | "popular" | "video";
 
-export const INSIGHT_CATEGORIES: readonly InsightCategoryCard[] = [
-  {
-    label: "Learn",
-    icon: "learn",
-    image: IMAGES.discover02,
-    badge: "05:42",
-    tagline: "Buyer & Investor Fundamentals",
-    note: "Your real estate knowledge bank — practical guides to carpet area, timelines and RERA checks.",
-    signalMetric: "10 Guides",
-    signalLabel: "Video Learning Bank",
-  },
-  {
-    label: "Market Updates",
-    icon: "marketUpdates",
-    image: IMAGES.skyline,
-    badge: "Q2 Data",
-    tagline: "Supply, Rates & Absorption",
-    note: "Quarterly macroeconomic briefings on home loan spreads, housing demand and launches.",
-    signalMetric: "8.35% Avg",
-    signalLabel: "Home Loan Benchmark",
-  },
-  {
-    label: "Expert Advice",
-    icon: "expertAdvice",
-    image: IMAGES.discover03,
-    badge: "RERA",
-    tagline: "Legal & Compliance Checklists",
-    note: "Advisor reviews covering title search, escrow discipline and builder agreement clauses.",
-    signalMetric: "98.4% Clear",
-    signalLabel: "Escrow Audit Rate",
-  },
-  {
-    label: "Locality Insights",
-    icon: "localityInsights",
-    image: IMAGES.discover01,
-    badge: "Corridors",
-    tagline: "Micro-Market Video Deep Dives",
-    note: "Understand connectivity, infrastructure catalysts and daily livability across prime nodes.",
-    signalMetric: "-24 min",
-    signalLabel: "Coastal Link Commute",
-  },
-  {
-    label: "Expert Talks",
-    icon: "expertTalks",
-    image: IMAGES.lounge,
-    badge: "Round Table",
-    tagline: "Independent Specialist Debates",
-    note: "Candid video panels comparing end-use buying, rental yields and capital appreciation.",
-    signalMetric: "5.8% Net",
-    signalLabel: "Grade-A Office Yield",
-  },
-  {
-    label: "Industry Updates",
-    icon: "industryUpdates",
-    image: IMAGES.aerial,
-    badge: "FY26 Tax",
-    tagline: "Government Policies & Taxation",
-    note: "Plain-language video breakdowns of stamp duty, capital gains tax and municipal FSI rules.",
-    signalMetric: "12.5% / 20%",
-    signalLabel: "LTCG Policy Watch",
-  },
-] as const;
-
-export const INSIGHT_CONTENT_FORMATS = [
+export const INSIGHT_FORMAT_FILTERS: readonly InsightFormatFilter[] = [
   "All Formats",
-  "Video Learning",
-  "Educational Articles",
-  "Market Reports",
-  "Industry Trends",
-  "Expert Opinions",
-  "Regulatory Updates",
-  "Buying & Selling Guides",
-  "Investment Strategies",
-  "Legal & Compliance",
-  "Policies & Taxation",
+  ...INSIGHT_CONTENT_TYPES,
 ] as const;
 
-export type InsightContentFormat = (typeof INSIGHT_CONTENT_FORMATS)[number];
+export const INSIGHT_SORT_OPTIONS: readonly { id: InsightSortMode; label: string }[] = [
+  { id: "latest", label: "Latest" },
+  { id: "popular", label: "Most Read" },
+  { id: "video", label: "With Video" },
+] as const;
 
-export const INSIGHT_COPY: Record<
-  string,
-  {
-    eyebrow: string;
-    title: string;
-    description: string;
-    creator: string;
-    duration: string;
-    badge: string;
-    poster: string;
-    videoSrc: string;
-  }
-> = {
-  Learn: {
-    eyebrow: "RHEA MEHTA · 05:42",
-    title: "How to read a project before you visit.",
-    description:
-      "A practical video guide to timelines, RERA approvals and the questions worth asking.",
-    creator: "Rhea Mehta",
-    duration: "05:42",
-    badge: "VIDEO LESSON",
-    poster: IMAGES.discover02,
-    videoSrc: VIDEOS.insightsBanner,
-  },
-  "Market Updates": {
-    eyebrow: "REALTY VIDS RESEARCH · 08:15",
-    title: "Is 2026 the year to buy — or wait?",
-    description: "Three market voices unpack rates, supply and key residential corridors.",
-    creator: "Realty Vids Research",
-    duration: "08:15",
-    badge: "MARKET REPORT",
-    poster: IMAGES.skyline,
-    videoSrc: VIDEOS.preview,
-  },
-  "Expert Advice": {
-    eyebrow: "NAINA SHAH · 06:28",
-    title: "Five questions to ask before you shortlist.",
-    description: "Independent advisors share the legal and builder checks that matter most.",
-    creator: "Naina Shah",
-    duration: "06:28",
-    badge: "BUYING GUIDE",
-    poster: IMAGES.discover03,
-    videoSrc: VIDEOS.insightsBanner,
-  },
-  "Locality Insights": {
-    eyebrow: "MIRA SHAH · 07:04",
-    title: "Worli beyond the skyline.",
-    description: "Connectivity, supply pipeline and daily livability through local voices.",
-    creator: "Mira Shah",
-    duration: "07:04",
-    badge: "LOCALITY VIDEO",
-    poster: IMAGES.discover01,
-    videoSrc: VIDEOS.discoverPrimary,
-  },
-  "Expert Talks": {
-    eyebrow: "VIKRAM SETHI · 11:20",
-    title: "What informed buyers are doing differently.",
-    description: "Candid discussion with three Mumbai residential & commercial specialists.",
-    creator: "Vikram Sethi",
-    duration: "11:20",
-    badge: "EXPERT OPINION",
-    poster: IMAGES.lounge,
-    videoSrc: VIDEOS.insightsBanner,
-  },
-  "Industry Updates": {
-    eyebrow: "ANIKA DESAI · 05:18",
-    title: "What the latest policy changes mean for you.",
-    description: "Plain-language video guide on stamp duty, capital gains tax & RERA updates.",
-    creator: "Anika Desai",
-    duration: "05:18",
-    badge: "POLICY & TAX",
-    poster: IMAGES.aerial,
-    videoSrc: VIDEOS.feedBanner,
-  },
-};
-
-export const INSIGHT_EXPERT_SPOTLIGHT = {
-  badge: "AD",
-  subtitle: "Chief Property Economist · Mumbai",
-  title: "Rhea Mehta · Realty Vids Learning",
-  offer: "Macro cycles, RERA compliance & registered price indices",
-  cta: "Meet Expert",
-  image: IMAGES.discover02,
-} as const;
-
-export interface InsightLesson {
-  id: string;
-  moduleCode: string;
-  topic: string;
-  contentType: Exclude<InsightContentFormat, "All Formats">;
-  title: string;
-  speaker: string;
-  speakerRole: string;
-  duration: string;
-  image: string;
-  videoSrc: string;
+export function getCategoryMeta(category: InsightCategoryId) {
+  return (
+    INSIGHT_CATEGORIES_META.find((item) => item.id === category) ?? INSIGHT_CATEGORIES_META[0]
+  );
 }
 
-export const INSIGHT_LESSONS: readonly InsightLesson[] = [
-  {
-    id: "ins-01",
-    moduleCode: "VIDEO LESSON",
-    topic: "Learn",
-    contentType: "Video Learning",
-    title: "How to Audit Carpet vs Loading Ratios Before You Visit",
-    speaker: "Rhea Mehta",
-    speakerRole: "Property Economist",
-    duration: "03:18",
-    image: IMAGES.discover02,
-    videoSrc: VIDEOS.insightsBanner,
-  },
-  {
-    id: "ins-02",
-    moduleCode: "MARKET REPORT",
-    topic: "Market Updates",
-    contentType: "Market Reports",
-    title: "Mumbai Supply Pipeline & Absorption Across Q1–Q2",
-    speaker: "Realty Vids Research",
-    speakerRole: "Quantitative Desk",
-    duration: "04:42",
-    image: IMAGES.skyline,
-    videoSrc: VIDEOS.preview,
-  },
-  {
-    id: "ins-03",
-    moduleCode: "LEGAL & RERA",
-    topic: "Expert Advice",
-    contentType: "Legal & Compliance",
-    title: "Five Clauses in Builder Agreements Worth Reviewing",
-    speaker: "Naina Shah",
-    speakerRole: "Legal & RERA Advisor",
-    duration: "05:27",
-    image: IMAGES.discover03,
-    videoSrc: VIDEOS.insightsBanner,
-  },
-  {
-    id: "ins-04",
-    moduleCode: "BUYING GUIDE",
-    topic: "Locality Insights",
-    contentType: "Buying & Selling Guides",
-    title: "Worli Seaface vs Bandra West: Livability & Liquidity",
-    speaker: "Mira Shah",
-    speakerRole: "Coastal Corridor Desk",
-    duration: "06:54",
-    image: IMAGES.discover01,
-    videoSrc: VIDEOS.discoverPrimary,
-  },
-  {
-    id: "ins-05",
-    moduleCode: "INVESTMENT STRATEGY",
-    topic: "Expert Talks",
-    contentType: "Investment Strategies",
-    title: "End-Use Family vs Capital Appreciation Strategies",
-    speaker: "Vikram Sethi",
-    speakerRole: "Investment Strategist",
-    duration: "11:20",
-    image: IMAGES.lounge,
-    videoSrc: VIDEOS.insightsBanner,
-  },
-  {
-    id: "ins-06",
-    moduleCode: "POLICY & TAX",
-    topic: "Industry Updates",
-    contentType: "Policies & Taxation",
-    title: "Stamp Duty Credits, Capital Gains & Ready-Reckoner Rates",
-    speaker: "Anika Desai",
-    speakerRole: "Policy Analyst",
-    duration: "05:18",
-    image: IMAGES.aerial,
-    videoSrc: VIDEOS.feedBanner,
-  },
-  {
-    id: "ins-07",
-    moduleCode: "EDUCATIONAL ARTICLE",
-    topic: "Learn",
-    contentType: "Educational Articles",
-    title: "A Simple Guide to Project Timelines & Escrow Milestones",
-    speaker: "Rhea Mehta",
-    speakerRole: "Property Economist",
-    duration: "04:12",
-    image: IMAGES.discover10,
-    videoSrc: VIDEOS.preview,
-  },
-  {
-    id: "ins-08",
-    moduleCode: "REGULATORY UPDATE",
-    topic: "Industry Updates",
-    contentType: "Regulatory Updates",
-    title: "MahaRERA New Quality Assurance & Defect Liability Norms",
-    speaker: "Naina Shah",
-    speakerRole: "Legal & RERA Advisor",
-    duration: "04:55",
-    image: IMAGES.discover12,
-    videoSrc: VIDEOS.discoverSecondary,
-  },
-  {
-    id: "ins-09",
-    moduleCode: "INDUSTRY TRENDS",
-    topic: "Market Updates",
-    contentType: "Industry Trends",
-    title: "Why Low-Density Villa & Plotted Enclaves Are Outperforming",
-    speaker: "Vikram Sethi",
-    speakerRole: "Investment Strategist",
-    duration: "06:10",
-    image: IMAGES.pool,
-    videoSrc: VIDEOS.opportunitiesBanner,
-  },
-  {
-    id: "ins-10",
-    moduleCode: "EXPERT OPINION",
-    topic: "Expert Talks",
-    contentType: "Expert Opinions",
-    title: "When a Site Visit Should Make You Walk Away",
-    speaker: "Mira Shah",
-    speakerRole: "Coastal Corridor Desk",
-    duration: "05:48",
-    image: IMAGES.discover05,
-    videoSrc: VIDEOS.insightsBanner,
-  },
-] as const;
+export function formatViewsCompact(count: number): string {
+  if (count >= 1000) {
+    return `${(count / 1000).toFixed(1).replace(/\.0$/, "")}k reads`;
+  }
+  return `${count} reads`;
+}
+
+export function truncateWords(text: string, maxWords: number): string {
+  const words = text.trim().split(/\s+/).filter(Boolean);
+  if (words.length <= maxWords) return text.trim();
+  const slice = words.slice(0, maxWords).join(" ").replace(/[,;:\-–—]+$/, "");
+  return `${slice}...`;
+}
+
+export function getRelatedInsights(
+  current: InsightArticle,
+  all: readonly InsightArticle[],
+  limit = 6,
+): InsightArticle[] {
+  const published = all.filter((item) => item.status === "published" && item.id !== current.id);
+  const currentTags = new Set(current.tags.map((t) => t.toLowerCase()));
+
+  const scored = published.map((item) => {
+    let score = 0;
+    if (item.category === current.category) score += 4;
+    if (item.contentType === current.contentType) score += 2;
+    if (item.videoSrc) score += 2;
+    for (const tag of item.tags) {
+      if (currentTags.has(tag.toLowerCase())) score += 2;
+    }
+    if (item.featured) score += 1;
+    return { item, score };
+  });
+
+  scored.sort((a, b) => b.score - a.score || b.item.viewsCount - a.item.viewsCount);
+  return scored.slice(0, limit).map((entry) => entry.item);
+}
+
+export function getRelatedVideoInsights(
+  current: InsightArticle,
+  all: readonly InsightArticle[],
+): InsightArticle[] {
+  const published = all.filter((item) => item.status === "published" && item.id !== current.id);
+  const currentTags = new Set(current.tags.map((t) => t.toLowerCase()));
+
+  const scored = published.map((item) => {
+    let score = 0;
+    if (item.videoSrc) score += 5;
+    if (item.category === current.category) score += 4;
+    if (item.contentType === current.contentType) score += 2;
+    for (const tag of item.tags) {
+      if (currentTags.has(tag.toLowerCase())) score += 2;
+    }
+    return { item, score };
+  });
+
+  scored.sort((a, b) => b.score - a.score || b.item.viewsCount - a.item.viewsCount);
+  return interleaveShortAndLongInsights(scored.map((entry) => entry.item));
+}
+
+export function interleaveShortAndLongInsights<T extends InsightArticle>(items: readonly T[]): T[] {
+  const shorts = items.filter((item) => item.videoFormat === "portrait");
+  const longs = items.filter((item) => item.videoFormat !== "portrait");
+  if (shorts.length === 0 || longs.length === 0) return [...items];
+
+  const mixed: T[] = [];
+  const maxLen = Math.max(shorts.length, longs.length);
+  for (let i = 0; i < maxLen; i += 1) {
+    if (i < longs.length) mixed.push(longs[i]);
+    if (i < shorts.length) mixed.push(shorts[i]);
+  }
+  return mixed;
+}
+
+export interface InfiniteFeedEntry<T extends InsightArticle = InsightArticle> {
+  key: string;
+  article: T;
+  cycle: number;
+}
+
+export function useInfiniteInsightsFeed<T extends InsightArticle>(
+  sourceItems: readonly T[],
+  resetKey: string,
+  initialBatch = 6,
+  stepBatch = 6,
+) {
+  const [visibleCount, setVisibleCount] = useState(initialBatch);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
+  const timerRef = useRef<number | null>(null);
+  const loadingRef = useRef(false);
+
+  useEffect(() => {
+    setVisibleCount(initialBatch);
+    setLoadingMore(false);
+    loadingRef.current = false;
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  }, [resetKey, initialBatch]);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    const node = sentinelRef.current;
+    if (!node || sourceItems.length === 0) return;
+
+    const triggerLoad = () => {
+      if (loadingRef.current) return;
+      loadingRef.current = true;
+      setLoadingMore(true);
+      timerRef.current = window.setTimeout(() => {
+        setVisibleCount((prev) => prev + stepBatch);
+        setLoadingMore(false);
+        loadingRef.current = false;
+        timerRef.current = null;
+      }, 260);
+    };
+
+    if (typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          triggerLoad();
+        }
+      },
+      { rootMargin: "260px 0px" },
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [sourceItems.length, stepBatch, resetKey, visibleCount]);
+
+  const entries: InfiniteFeedEntry<T>[] = useMemo(() => {
+    if (sourceItems.length === 0) return [];
+    const total = Math.max(initialBatch, visibleCount);
+    const list: InfiniteFeedEntry<T>[] = [];
+    for (let i = 0; i < total; i += 1) {
+      const cycle = Math.floor(i / sourceItems.length);
+      const article = sourceItems[i % sourceItems.length];
+      list.push({
+        key: `${article.id}-c${cycle}-i${i}`,
+        article,
+        cycle,
+      });
+    }
+    return list;
+  }, [initialBatch, sourceItems, visibleCount]);
+
+  return {
+    entries,
+    loadingMore,
+    sentinelRef,
+  };
+}
+
+export interface InsightAuthorRef {
+  name: string;
+  role?: string;
+  avatar?: string;
+}
+
+export interface InsightMediaFrameProps {
+  src: string;
+  alt: string;
+  isShort?: boolean;
+  compact?: boolean;
+  loading?: "lazy" | "eager";
+  className?: string;
+  children?: ReactNode;
+}
+
+export function InsightMediaFrame({
+  src,
+  alt,
+  isShort = false,
+  compact = false,
+  loading = "lazy",
+  className = "",
+  children,
+}: InsightMediaFrameProps) {
+  return (
+    <div className={`relative overflow-hidden bg-[#0c0f17] ${className}`}>
+      {isShort ? (
+        <>
+          <img
+            src={src}
+            alt=""
+            aria-hidden="true"
+            loading={loading}
+            className="absolute inset-0 w-full h-full object-cover scale-110 blur-[10px] opacity-55 pointer-events-none"
+          />
+          <div className="absolute inset-0 bg-black/30 pointer-events-none" />
+          <div
+            className={`relative z-[1] w-full h-full flex items-center justify-center ${
+              compact ? "py-1" : "py-2"
+            }`}
+          >
+            <img
+              src={src}
+              alt={alt}
+              loading={loading}
+              className="h-full aspect-[9/16] rounded-[4px] object-cover ring-1 ring-white/30 shadow-[0_4px_12px_rgba(0,0,0,0.45)] group-hover:scale-[1.04] transition-transform duration-500 ease-out"
+            />
+          </div>
+        </>
+      ) : (
+        <>
+          <img
+            src={src}
+            alt={alt}
+            loading={loading}
+            className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500 ease-out"
+          />
+          <div className="absolute inset-0 bg-black/15 group-hover:bg-black/5 transition-colors pointer-events-none" />
+        </>
+      )}
+      {children}
+    </div>
+  );
+}
 
 export interface InsightsProps {
   saved: Set<string>;
   toggle: (id: string) => void;
   onVideo: (kind: VideoKind, format?: VideoFormat, selected?: SelectedVideo) => void;
-  onExpert: () => void;
-  previewPaused: boolean;
+  onOpenInsight: (slug: string, openVideo?: boolean) => void;
+  onManageInsights?: () => void;
+  onOpenAuthor?: (author: InsightAuthorRef) => void;
+  initialTag?: string;
+  previewPaused?: boolean;
 }

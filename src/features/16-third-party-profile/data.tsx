@@ -116,7 +116,27 @@ export const THIRD_PARTY_CERTIFICATIONS = [
   },
 ] as const;
 
-export const THIRD_PARTY_MEMBER = {
+export interface ThirdPartyAuthorRef {
+  name: string;
+  role?: string;
+  avatar?: string;
+}
+
+export interface ThirdPartyMemberProfile {
+  name: string;
+  initials: string;
+  avatarImage: string;
+  handle: string;
+  badge: string;
+  headline: string;
+  location: string;
+  specialty: string;
+  experience: string;
+  coverage: string;
+  aboutDetail: string;
+}
+
+export const THIRD_PARTY_MEMBER: ThirdPartyMemberProfile = {
   name: "Rhea Mehta",
   initials: "RM",
   avatarImage: AVATARS.rheaMehta,
@@ -129,18 +149,93 @@ export const THIRD_PARTY_MEMBER = {
   coverage: "Worli · South Mumbai · Alibaug · North Goa",
   aboutDetail:
     "Translates sub-registrar transaction deeds, MahaRERA quarterly filings, and infrastructure timelines into clear, evidence-backed guidance for end-use families and long-horizon investors.",
-} as const;
+};
+
+const ADVISOR_DIRECTORY: readonly ThirdPartyMemberProfile[] = [
+  THIRD_PARTY_MEMBER,
+  {
+    name: "Mira Shah",
+    initials: "MS",
+    avatarImage: AVATARS.miraShah,
+    handle: "@mirashah.macro",
+    badge: "Verified Economist",
+    headline: "Senior Real Estate Economist · Housing credit cycles, RERA supply & yield underwriting.",
+    location: "BKC, Mumbai · India",
+    specialty: "Institutional Research & Market Cycles",
+    experience: "11+ Years Research · 64 Briefings",
+    coverage: "Mumbai MMR · Bengaluru · Hyderabad · Pune",
+    aboutDetail:
+      "Tracks quarterly housing absorption, institutional office-led residential spillover, and capital gains taxation across India's top eight property markets.",
+  },
+  {
+    name: "Vikram Sethi",
+    initials: "VS",
+    avatarImage: AVATARS.vikramSethi,
+    handle: "@vikramsethi.arch",
+    badge: "Verified Architect",
+    headline: "Principal Architect & Design Critic · Structural audits, Mivan formwork & sustainable housing.",
+    location: "Indiranagar, Bengaluru · India",
+    specialty: "Structural Quality · Transit & TOD Planning",
+    experience: "14+ Years Practice · 52 Briefings",
+    coverage: "Bengaluru · Pune · NCR · Coastal Corridors",
+    aboutDetail:
+      "Inspects high-rise structural execution, IGBC green-building performance, carpet-efficiency floor plates, and pedestrian TOD masterplans across Indian metros.",
+  },
+  {
+    name: "Arjun Kapoor",
+    initials: "AK",
+    avatarImage: AVATARS.arjunKapoor,
+    handle: "@arjunkapoor.realty",
+    badge: "Verified Editorial Lead",
+    headline: "Editorial Lead · Buyer checklists, RERA compliance & technical walkthroughs.",
+    location: "Worli, Mumbai · India",
+    specialty: "Legal Due Diligence & RERA Audits",
+    experience: "9+ Years Advisory · 48 Briefings",
+    coverage: "Mumbai · Thane · Navi Mumbai · Alibaug",
+    aboutDetail:
+      "Produces step-by-step legal checklists, carpet area audits, and developer agreement explainers for first-time and upgrade homebuyers.",
+  },
+];
+
+export function resolveThirdPartyMember(author?: ThirdPartyAuthorRef | null): ThirdPartyMemberProfile {
+  if (!author?.name) return THIRD_PARTY_MEMBER;
+  const normalized = author.name.trim().toLowerCase();
+  const matched = ADVISOR_DIRECTORY.find((item) => item.name.toLowerCase() === normalized);
+  if (matched) {
+    return {
+      ...matched,
+      avatarImage: author.avatar || matched.avatarImage,
+      headline: author.role ? `${author.role} · ${matched.coverage}` : matched.headline,
+    };
+  }
+  const parts = author.name.trim().split(/\s+/);
+  const initials = parts
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() ?? "")
+    .join("");
+  const slug = author.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "");
+  return {
+    ...THIRD_PARTY_MEMBER,
+    name: author.name.trim(),
+    initials: initials || "RV",
+    avatarImage: author.avatar || AVATARS.rheaMehta,
+    handle: `@${slug || "advisor"}.realty`,
+    headline: author.role || THIRD_PARTY_MEMBER.headline,
+  };
+}
 
 export interface ThirdPartyProfileProps {
   onBack: () => void;
   onPlayVideo: () => void;
   onEnquire: () => void;
+  author?: ThirdPartyAuthorRef | null;
 }
 
 export type ConnectionStatus = "none" | "requested" | "connected";
 
 export function useThirdPartyProfile(
   onFeedback: (msg: string, options?: FeedbackOptions) => void,
+  member: ThirdPartyMemberProfile = THIRD_PARTY_MEMBER,
 ) {
   const [activeTab, setActiveTab] = useState<ThirdPartyTabId>("reels");
   const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>("none");
@@ -149,16 +244,24 @@ export function useThirdPartyProfile(
   const [moreOpen, setMoreOpen] = useState(false);
 
   useEffect(() => {
+    setActiveTab("reels");
+    setConnectionStatus("none");
+    setShowConnectedBadge(false);
+    setBlocked(false);
+    setMoreOpen(false);
+  }, [member.name]);
+
+  useEffect(() => {
     if (connectionStatus !== "requested" || blocked) return;
     const timer = window.setTimeout(() => {
       setConnectionStatus("connected");
       setShowConnectedBadge(true);
-      onFeedback(`${THIRD_PARTY_MEMBER.name} accepted your connection request`, {
+      onFeedback(`${member.name} accepted your connection request`, {
         durationMs: 5000,
       });
     }, 2200);
     return () => window.clearTimeout(timer);
-  }, [blocked, connectionStatus, onFeedback]);
+  }, [blocked, connectionStatus, member.name, onFeedback]);
 
   useEffect(() => {
     if (!showConnectedBadge) return;
@@ -172,7 +275,7 @@ export function useThirdPartyProfile(
     if (blocked) return;
     if (connectionStatus === "none") {
       setConnectionStatus("requested");
-      onFeedback(`Connection request sent to ${THIRD_PARTY_MEMBER.name}`);
+      onFeedback(`Connection request sent to ${member.name}`);
       return;
     }
     if (connectionStatus === "requested") {
@@ -185,7 +288,7 @@ export function useThirdPartyProfile(
     setConnectionStatus("none");
     setShowConnectedBadge(false);
     setMoreOpen(false);
-    onFeedback(`Removed connection with ${THIRD_PARTY_MEMBER.name}`);
+    onFeedback(`Removed connection with ${member.name}`);
   };
 
   const toggleBlock = () => {
@@ -197,7 +300,7 @@ export function useThirdPartyProfile(
       }
       setMoreOpen(false);
       onFeedback(
-        next ? `Blocked ${THIRD_PARTY_MEMBER.name}` : `Unblocked ${THIRD_PARTY_MEMBER.name}`,
+        next ? `Blocked ${member.name}` : `Unblocked ${member.name}`,
       );
       return next;
     });

@@ -1,5 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { IMAGES } from "../../lib/assets";
+import {
+  attachVideoToInsight,
+  createEmptyInsightDraft,
+  saveInsightArticle,
+  slugifyInsight,
+  useInsightsStore,
+  type InsightArticle,
+  type InsightCategoryId,
+  type InsightContentType,
+} from "../../lib/insights-store";
 import { useProjectsCatalog, type RealEstateProject } from "../../lib/project-catalog";
 import { setSelectedProjectId } from "../../lib/project-config-store";
 import {
@@ -18,7 +28,8 @@ export const page = { path: "/lists", label: "Upload Video" } as const;
 export type UploadFormatId = "short" | "long";
 export type ReleaseModeId = "public" | "verified" | "scheduled";
 export type ThumbnailModeId = "video" | "custom";
-export type ProjectLinkMode = "project" | "standalone";
+export type ProjectLinkMode = "project" | "insight" | "standalone";
+export type InsightLinkAction = "attach" | "create";
 export type ProjectVideoPlacement = "hero" | "plans-media" | "site-progress" | "related";
 
 export const PROJECT_VIDEO_PLACEMENTS: readonly {
@@ -94,7 +105,7 @@ export const UPLOAD_STEPS: readonly {
 }[] = [
   { step: 1, code: "01", label: "Format & Cut", icon3d: "expertTalks" },
   { step: 2, code: "02", label: "Title & Story", icon3d: "learn" },
-  { step: 3, code: "03", label: "Link Project", icon3d: "settingsProjectConfig" },
+  { step: 3, code: "03", label: "Link Content", icon3d: "settingsProjectConfig" },
   { step: 4, code: "04", label: "Final Release", icon3d: "earlyLaunches" },
 ] as const;
 
@@ -290,6 +301,7 @@ export function useVideoUploadFlow(
 ) {
   const store = useUploadStore();
   const { projects, saveProject } = useProjectsCatalog();
+  const insights = useInsightsStore();
   const [video, setVideo] = useState<UploadedVideoMeta | null>(null);
   const [fileError, setFileError] = useState<string>("");
 
@@ -318,6 +330,14 @@ export function useVideoUploadFlow(
   const [projectTypeFilter, setProjectTypeFilter] = useState<string>("all");
   const [linkedProjectId, setLinkedProjectId] = useState<string>("");
   const [linkedPlacement, setLinkedPlacement] = useState<ProjectVideoPlacement>("plans-media");
+
+  const [insightAction, setInsightAction] = useState<InsightLinkAction>("attach");
+  const [linkedInsightId, setLinkedInsightId] = useState<string>("");
+  const [insightCategory, setInsightCategory] = useState<InsightCategoryId>("Learn");
+  const [insightContentType, setInsightContentType] = useState<InsightContentType>("Video Lesson");
+  const [insightSubtitle, setInsightSubtitle] = useState<string>("");
+  const [insightTakeaway, setInsightTakeaway] = useState<string>("");
+  const [updateInsightCover, setUpdateInsightCover] = useState<boolean>(true);
 
   const [format, setFormat] = useState<UploadFormatId>("short");
   const [trimEnd, setTrimEnd] = useState<number>(45);
@@ -368,6 +388,11 @@ export function useVideoUploadFlow(
   const linkedProject = useMemo<RealEstateProject | null>(
     () => projects.find((p) => p.id === linkedProjectId) ?? null,
     [linkedProjectId, projects],
+  );
+
+  const linkedInsight = useMemo<InsightArticle | null>(
+    () => insights.find((item) => item.id === linkedInsightId) ?? insights[0] ?? null,
+    [insights, linkedInsightId],
   );
 
   const selectLinkedProject = useCallback(
@@ -591,6 +616,13 @@ export function useVideoUploadFlow(
     setProjectTypeFilter("all");
     setLinkMode("project");
     setLinkedPlacement("plans-media");
+    setInsightAction("attach");
+    setLinkedInsightId("");
+    setInsightCategory("Learn");
+    setInsightContentType("Video Lesson");
+    setInsightSubtitle("");
+    setInsightTakeaway("");
+    setUpdateInsightCover(true);
     setLocalDone(false);
   }, []);
 
@@ -703,6 +735,55 @@ export function useVideoUploadFlow(
         PROJECT_VIDEO_PLACEMENTS.find((p) => p.id === linkedPlacement) ??
         PROJECT_VIDEO_PLACEMENTS[1];
       const activeLinkedProject = linkMode === "project" ? linkedProject : null;
+      const durationStr = formatDuration(trimEnd || video.durationSec || 45);
+      let linkedInsightLabel = "";
+
+      if (linkMode === "insight") {
+        if (insightAction === "attach" && linkedInsight) {
+          attachVideoToInsight(linkedInsight.id, {
+            videoSrc: video.url,
+            videoPoster: freshPoster,
+            videoDuration: durationStr,
+            videoTitle: finalTitle,
+            updateCover: updateInsightCover,
+          });
+          linkedInsightLabel = linkedInsight.title;
+        } else {
+          const baseDraft = createEmptyInsightDraft();
+          const savedInsight = saveInsightArticle({
+            ...baseDraft,
+            title: finalTitle,
+            slug: slugifyInsight(finalTitle),
+            subtitle: insightSubtitle.trim() || caption.trim() || finalTitle,
+            summary: caption.trim() || insightSubtitle.trim() || finalTitle,
+            category: insightCategory,
+            contentType: insightContentType,
+            status: "published",
+            coverImage: freshPoster,
+            coverCaption: `${finalTitle} · Video briefing`,
+            videoSrc: video.url,
+            videoPoster: freshPoster,
+            videoDuration: durationStr,
+            videoTitle: finalTitle,
+            keyTakeaways: insightTakeaway.trim()
+              ? [insightTakeaway.trim()]
+              : [`Video explainer covering ${finalTitle}.`],
+            sections: [
+              {
+                id: `sec-${Date.now()}`,
+                heading: "Video Briefing Notes",
+                paragraphs: [
+                  caption.trim() ||
+                    insightSubtitle.trim() ||
+                    `Watch the full ${durationStr} video briefing for structured educational insights on ${finalTitle}.`,
+                ],
+              },
+            ],
+            tags: [insightCategory, insightContentType],
+          });
+          linkedInsightLabel = savedInsight.title;
+        }
+      }
 
       if (activeLinkedProject) {
         const newVideoEntry = {
@@ -711,7 +792,7 @@ export function useVideoUploadFlow(
           videoSrc: video.url,
           title: finalTitle,
           category: placementMeta.label,
-          duration: formatDuration(trimEnd || video.durationSec || 45),
+          duration: durationStr,
           summary: caption.trim() || `${activeLinkedProject.title} · ${placementMeta.label}`,
         };
         const updatedVideos =
@@ -732,13 +813,15 @@ export function useVideoUploadFlow(
         {
           title: finalTitle,
           caption: caption.trim() || completeAddress,
-          topic,
+          topic: linkMode === "insight" ? "Education" : topic,
           format: format === "short" ? "portrait" : "landscape",
-          duration: formatDuration(trimEnd || video.durationSec || 45),
+          duration: durationStr,
           videoSrc: video.url,
           poster: freshPoster,
           building:
-            address.building.trim() || activeLinkedProject?.title || "Verified Residence",
+            address.building.trim() ||
+            activeLinkedProject?.title ||
+            (linkMode === "insight" ? `Insights · ${insightCategory}` : "Verified Residence"),
           shortAddress,
           completeAddress,
           releaseModeLabel:
@@ -751,7 +834,11 @@ export function useVideoUploadFlow(
           linkedProjectId: activeLinkedProject?.id,
           linkedProjectTitle: activeLinkedProject?.title,
           linkedPropertyType: activeLinkedProject?.propertyType,
-          linkedPlacement: activeLinkedProject ? placementMeta.label : undefined,
+          linkedPlacement: activeLinkedProject
+            ? placementMeta.label
+            : linkMode === "insight"
+              ? `Insights · ${insightCategory}`
+              : undefined,
         },
         {
           fileName: video.name,
@@ -760,7 +847,9 @@ export function useVideoUploadFlow(
         (published) => {
           const linkedNote = activeLinkedProject
             ? ` & linked to ${activeLinkedProject.title} (${placementMeta.label})`
-            : "";
+            : linkedInsightLabel
+              ? ` & published to Insights ("${linkedInsightLabel}")`
+              : "";
           onShareFeedback(`Published "${published.title}"${linkedNote}`, {
             durationMs: 7000,
             action: {
@@ -790,7 +879,13 @@ export function useVideoUploadFlow(
       customThumbnail,
       format,
       hideCounts,
+      insightAction,
+      insightCategory,
+      insightContentType,
+      insightSubtitle,
+      insightTakeaway,
       linkMode,
+      linkedInsight,
       linkedPlacement,
       linkedProject,
       onShareFeedback,
@@ -806,6 +901,7 @@ export function useVideoUploadFlow(
       title,
       topic,
       trimEnd,
+      updateInsightCover,
       video,
     ],
   );
@@ -836,6 +932,22 @@ export function useVideoUploadFlow(
     selectLinkedProject,
     linkedPlacement,
     setLinkedPlacement,
+    insights,
+    insightAction,
+    setInsightAction,
+    linkedInsightId,
+    setLinkedInsightId,
+    linkedInsight,
+    insightCategory,
+    setInsightCategory,
+    insightContentType,
+    setInsightContentType,
+    insightSubtitle,
+    setInsightSubtitle,
+    insightTakeaway,
+    setInsightTakeaway,
+    updateInsightCover,
+    setUpdateInsightCover,
     format,
     setFormat,
     trimEnd,
@@ -906,4 +1018,5 @@ export interface SavedListsProps {
   onVideo: () => void;
   onPublished?: () => void;
   onConfigureProject?: () => void;
+  onConfigureInsights?: () => void;
 }

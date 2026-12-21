@@ -44,6 +44,7 @@ export function UploadStepsDesktop({
   setNewChannelName,
   submitNewChannel,
   onConfigureProject,
+  onConfigureInsights,
 }: UploadStepsDesktopProps) {
   const tabRefs = useRef<Record<number, HTMLButtonElement | null>>({});
   const tabOverflow = useHorizontalTabOverflow(`desktop-upload-tabs-${flow.activeStep}`);
@@ -692,7 +693,11 @@ export function UploadStepsDesktop({
                 transition={{ duration: 0.22, ease: RV_EASE }}
                 className="space-y-5"
               >
-                <ProjectLinkSection flow={flow} onConfigureProject={onConfigureProject} />
+                <ProjectLinkSection
+                  flow={flow}
+                  onConfigureProject={onConfigureProject}
+                  onConfigureInsights={onConfigureInsights}
+                />
 
                 <div className="flex items-center justify-between gap-3 pt-4 border-t border-[var(--border-subtle)]">
                   <button

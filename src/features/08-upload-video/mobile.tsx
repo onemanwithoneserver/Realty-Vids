@@ -19,6 +19,7 @@ export function MobileSavedLists({
   onBack,
   onPublished,
   onConfigureProject,
+  onConfigureInsights,
 }: SavedListsProps) {
   const { onShareFeedback } = useViewport();
   const flow = useVideoUploadFlow(onShareFeedback, onPublished);
@@ -190,6 +191,7 @@ export function MobileSavedLists({
             setNewChannelName={setNewChannelName}
             submitNewChannel={submitNewChannel}
             onConfigureProject={onConfigureProject}
+            onConfigureInsights={onConfigureInsights}
           />
         )}
       </AnimatePresence>

@@ -5,246 +5,305 @@ import {
   MobileCardGridSkeleton,
   Modern3DTabIcon,
   RV_EASE,
-  RV_SPRING,
-  RV_VIEWPORT,
-  SmoothImage,
   useBriefSkeleton,
+  type Tab3DIconId,
 } from "../../components/common";
 import { useInfiniteFeedItems } from "../../lib/feed-utils";
 import {
-  INSIGHT_CATEGORIES,
-  INSIGHT_CONTENT_FORMATS,
-  INSIGHT_COPY,
-  INSIGHT_EXPERT_SPOTLIGHT,
-  INSIGHT_LESSONS,
-  type InsightContentFormat,
+  INSIGHT_CATEGORIES_META,
+  useInsightsStore,
+  type InsightCategoryId,
+} from "../../lib/insights-store";
+import {
+  formatViewsCompact,
+  getCategoryMeta,
+  InsightMediaFrame,
+  interleaveShortAndLongInsights,
+  truncateWords,
   type InsightsProps,
 } from "./data";
 
-export function MobileInsights({ saved, toggle, onVideo, onExpert }: InsightsProps) {
-  const [activeCategory, setActiveCategory] = useState("Learn");
-  const [filterByCategory, setFilterByCategory] = useState(false);
-  const [contentFormat, setContentFormat] = useState<InsightContentFormat>("All Formats");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [savedOnly, setSavedOnly] = useState(false);
-  const filterKey = `${activeCategory}-${filterByCategory}-${contentFormat}-${savedOnly}`;
-  const isFiltering = useBriefSkeleton(filterKey);
+const CATEGORY_TABS: readonly {
+  id: "all" | InsightCategoryId;
+  label: string;
+  icon: Tab3DIconId;
+}[] = [
+  { id: "all", label: "All", icon: "settingsInsights" },
+  ...INSIGHT_CATEGORIES_META.map((cat) => ({
+    id: cat.id,
+    label: cat.label,
+    icon: cat.icon,
+  })),
+];
 
-  const selectedHub =
-    INSIGHT_CATEGORIES.find((c) => c.label === activeCategory) ?? INSIGHT_CATEGORIES[0];
-  const hero = INSIGHT_COPY[activeCategory] ?? INSIGHT_COPY.Learn;
+export function MobileInsights({
+  saved,
+  toggle,
+  onOpenInsight,
+  onOpenAuthor,
+}: InsightsProps) {
+  const allInsights = useInsightsStore();
+  const [activeCategory, setActiveCategory] = useState<"all" | InsightCategoryId>("all");
+  const [shortNewsSort, setShortNewsSort] = useState<"latest" | "popular">("latest");
 
-  const savedLessonsCount = useMemo(
-    () => INSIGHT_LESSONS.filter((l) => saved.has(l.id)).length,
-    [saved],
+  const publishedInsights = useMemo(
+    () => allInsights.filter((item) => item.status === "published"),
+    [allInsights],
   );
 
-  const filteredLessons = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return INSIGHT_LESSONS.filter((lesson) => {
-      if (savedOnly && !saved.has(lesson.id)) return false;
-      if (filterByCategory && lesson.topic !== activeCategory) return false;
-      if (contentFormat !== "All Formats" && lesson.contentType !== contentFormat) return false;
-      if (
-        q &&
-        !`${lesson.title} ${lesson.topic} ${lesson.contentType} ${lesson.speaker}`
-          .toLowerCase()
-          .includes(q)
-      ) {
-        return false;
-      }
+  const isFiltering = useBriefSkeleton(activeCategory);
+
+  const filteredInsights = useMemo(() => {
+    const exact = publishedInsights.filter((article) => {
+      if (activeCategory !== "all" && article.category !== activeCategory) return false;
       return true;
     });
-  }, [activeCategory, contentFormat, filterByCategory, saved, savedOnly, searchQuery]);
+    return exact.length > 0 ? exact : publishedInsights;
+  }, [activeCategory, publishedInsights]);
 
-  const { entries: infiniteLessons, loadingMore, sentinelRef, loadMore } = useInfiniteFeedItems(
-    filteredLessons,
-    `${activeCategory}-${filterByCategory}-${contentFormat}-${savedOnly}-${searchQuery}`,
-    6,
-    6,
-  );
+  const leadArticle = useMemo(() => {
+    if (publishedInsights.length === 0) return null;
+    return publishedInsights.find((a) => a.featured) ?? publishedInsights[0] ?? null;
+  }, [publishedInsights]);
+
+  const shortNewsList = useMemo(() => {
+    const base = leadArticle
+      ? publishedInsights.filter((a) => a.id !== leadArticle.id)
+      : [...publishedInsights];
+    const sorted = [...base];
+    if (shortNewsSort === "popular") {
+      sorted.sort((a, b) => b.viewsCount - a.viewsCount);
+    }
+    return interleaveShortAndLongInsights(sorted).slice(0, 3);
+  }, [leadArticle, publishedInsights, shortNewsSort]);
+
+  const feedSource = useMemo(() => {
+    const usedIds = new Set<string>();
+    if (leadArticle) usedIds.add(leadArticle.id);
+    for (const item of shortNewsList) usedIds.add(item.id);
+    const rest = filteredInsights.filter((a) => !usedIds.has(a.id));
+    return interleaveShortAndLongInsights(rest.length > 0 ? rest : filteredInsights);
+  }, [filteredInsights, leadArticle, shortNewsList]);
+
+  const infiniteFeed = useInfiniteFeedItems(feedSource, activeCategory, 4, 4);
 
   return (
-    <section className="rv-page-mobile space-y-3.5">
-      <div className="space-y-2.5">
-        <div className="flex items-center justify-between gap-2">
-          <h1 className="ios-large-title text-[24px] leading-tight">Insights</h1>
-          <button
-            type="button"
-            onClick={() => setSavedOnly((v) => !v)}
-            className={`h-8 px-3 rounded-full text-[11px] font-bold inline-flex items-center gap-1.5 shrink-0 ${
-              savedOnly
-                ? "rv-save-fill text-white border-0"
-                : "rv-glass-pill text-[var(--text-primary)]"
-            }`}
+    <section className="rv-page-mobile !pt-2 space-y-3">
+      <h1 className="text-[21px] font-bold tracking-[-0.02em] text-[var(--text-primary)] leading-tight">
+        Insights
+      </h1>
+
+      {leadArticle && (
+        <div className="space-y-3">
+          <article
+            onClick={() => onOpenInsight(leadArticle.slug, true)}
+            className="rounded-[8px] overflow-hidden bg-white dark:bg-[#141724] border border-[var(--border-subtle)] shadow-[0_3px_14px_rgba(15,23,42,0.06)]"
           >
-            <Icon name={savedOnly ? "bookmarkFilled" : "bookmark"} size={14} />
-            <span>Saved ({savedLessonsCount})</span>
-          </button>
-        </div>
+            <InsightMediaFrame
+              src={leadArticle.videoPoster || leadArticle.coverImage}
+              alt={leadArticle.title}
+              isShort={leadArticle.videoFormat === "portrait"}
+              loading="eager"
+              className="aspect-[16/9]"
+            >
+              <span
+                style={{ backgroundColor: getCategoryMeta(leadArticle.category).accentColor }}
+                className="absolute z-[2] top-0 left-0 h-5.5 px-2.5 rounded-br-[4px] text-[9.5px] font-bold tracking-[0.02em] text-white inline-flex items-center gap-1"
+              >
+                <span>{getCategoryMeta(leadArticle.category).label}</span>
+                {leadArticle.videoFormat === "portrait" && <span>· Short</span>}
+              </span>
 
-        <div className="relative">
-          <Icon
-            name="search"
-            size={15}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-secondary)] pointer-events-none"
-          />
-          <input
-            type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search RERA, tax, guides..."
-            aria-label="Search insights"
-            className="w-full h-9 pl-9 pr-3 rounded-full rv-glass-tile border border-[var(--border-subtle)] text-[12px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none"
-          />
-        </div>
-      </div>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  toggle(leadArticle.id);
+                }}
+                aria-label="Bookmark"
+                className={`absolute z-[2] top-2 right-2 w-7.5 h-7.5 rounded-full grid place-items-center backdrop-blur-md border ${
+                  saved.has(leadArticle.id)
+                    ? "rv-save-fill border-white/60 text-white"
+                    : "bg-black/60 border-white/25 text-white"
+                }`}
+              >
+                <Icon
+                  name={saved.has(leadArticle.id) ? "bookmarkFilled" : "bookmark"}
+                  size={13}
+                />
+              </button>
 
-      <div className="-mx-3 px-3 flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
-        {INSIGHT_CATEGORIES.map((cat) => {
-          const active = activeCategory === cat.label;
+              {leadArticle.videoSrc && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onOpenInsight(leadArticle.slug, true);
+                  }}
+                  className="absolute z-[2] bottom-2.5 left-2.5 h-7.5 pl-2 pr-3 rounded-full bg-black/80 backdrop-blur-md border border-white/25 text-white text-[10.5px] font-bold inline-flex items-center gap-1.5 tabular"
+                >
+                  <span className="w-4.5 h-4.5 rounded-full bg-[#c81e32] grid place-items-center">
+                    <Icon name="playTriangle" size={9} />
+                  </span>
+                  <span>Watch · {leadArticle.videoDuration || "Play"}</span>
+                </button>
+              )}
+            </InsightMediaFrame>
+
+            <div className="p-3 space-y-1.5">
+              <span className="block text-[10px] font-bold uppercase tracking-wider text-[#c81e32]">
+                {leadArticle.contentType} · {leadArticle.readTime}
+              </span>
+              <h2 className="text-[15.5px] font-bold text-[var(--text-primary)] leading-snug line-clamp-2">
+                {leadArticle.title}
+              </h2>
+              <p className="text-[11.5px] text-[var(--text-secondary)] leading-relaxed">
+                {truncateWords(leadArticle.summary, 18)}
+              </p>
+              <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--border-subtle)]">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onOpenAuthor?.({
+                      name: leadArticle.authorName,
+                      role: leadArticle.authorRole,
+                      avatar: leadArticle.authorAvatar,
+                    });
+                  }}
+                  aria-label={`View profile of ${leadArticle.authorName}`}
+                  className="flex items-center gap-2 min-w-0 bg-transparent border-0 p-0 text-left"
+                >
+                  <img
+                    src={leadArticle.authorAvatar}
+                    alt={leadArticle.authorName}
+                    className="w-5.5 h-5.5 rounded-full object-cover shrink-0"
+                  />
+                  <span className="text-[11px] font-bold text-[var(--text-primary)] truncate">
+                    {leadArticle.authorName}
+                  </span>
+                </button>
+                <span className="text-[11px] font-bold text-[#c81e32] inline-flex items-center gap-1 shrink-0">
+                  <span>Watch &amp; Read</span>
+                  <Icon name="arrow" size={11} />
+                </span>
+              </div>
+            </div>
+          </article>
+
+          {shortNewsList.length > 0 && (
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-[12px] font-bold uppercase tracking-[0.08em] text-[var(--text-primary)]">
+                  Short Sorted News
+                </h2>
+                <div className="inline-flex items-center p-0.5 rounded-[4px] bg-white dark:bg-[#141724] border border-[var(--border-strong)]">
+                  {(
+                    [
+                      { id: "latest", label: "Latest" },
+                      { id: "popular", label: "Most Read" },
+                    ] as const
+                  ).map((opt) => {
+                    const active = shortNewsSort === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setShortNewsSort(opt.id)}
+                        className={`h-6 px-2 rounded-[2px] text-[10px] font-bold transition border-0 ${
+                          active
+                            ? "bg-[#c81e32] text-white"
+                            : "bg-transparent text-[var(--text-secondary)]"
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                {shortNewsList.map((item) => {
+                  const catMeta = getCategoryMeta(item.category);
+                  const itemShort = item.videoFormat === "portrait";
+                  return (
+                    <article
+                      key={item.id}
+                      onClick={() => onOpenInsight(item.slug, true)}
+                      className="rounded-[8px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] p-2.5 flex items-center gap-2.5 shadow-[0_2px_8px_rgba(15,23,42,0.04)]"
+                    >
+                      <InsightMediaFrame
+                        src={item.videoPoster || item.coverImage}
+                        alt={item.title}
+                        isShort={itemShort}
+                        compact
+                        className="w-[100px] h-[64px] rounded-[4px] shrink-0 border border-[var(--border-subtle)]"
+                      >
+                        {item.videoSrc && (
+                          <span className="absolute z-[2] bottom-1 left-1 px-1.5 py-0.5 rounded-[2px] bg-black/80 text-white text-[8.5px] font-bold inline-flex items-center gap-0.5 tabular">
+                            <Icon name="playTriangle" size={7} />
+                            {item.videoDuration || "Play"}
+                          </span>
+                        )}
+                      </InsightMediaFrame>
+
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <span
+                            style={{ color: catMeta.accentColor }}
+                            className="text-[9.5px] font-bold uppercase tracking-wider truncate"
+                          >
+                            {catMeta.label} · {item.publishedAt}
+                          </span>
+                          {itemShort && (
+                            <span className="px-1 py-0.5 rounded-[2px] bg-[#c81e32]/12 text-[#c81e32] text-[8px] font-bold uppercase leading-none shrink-0">
+                              Short
+                            </span>
+                          )}
+                        </div>
+                        <h3 className="text-[12.5px] font-bold text-[var(--text-primary)] line-clamp-2 leading-snug">
+                          {item.title}
+                        </h3>
+                        <p className="text-[11px] text-[var(--text-secondary)] truncate leading-snug">
+                          {truncateWords(item.summary, 8)}
+                        </p>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      <div
+        role="tablist"
+        aria-label="Insight topics"
+        className="-mx-3 px-3 flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5"
+      >
+        {CATEGORY_TABS.map((tab) => {
+          const active = activeCategory === tab.id;
           return (
             <button
-              key={cat.label}
+              key={tab.id}
               type="button"
-              onClick={() => {
-                setActiveCategory(cat.label);
-                setFilterByCategory(true);
-              }}
+              role="tab"
+              aria-selected={active}
+              onClick={() => setActiveCategory(tab.id)}
               className={`h-9 px-3 rounded-[4px] inline-flex items-center gap-1.5 text-[12px] whitespace-nowrap shrink-0 border transition rv-pressable ${
                 active
                   ? "bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent)] font-bold"
                   : "rv-glass-tile border-[var(--border-subtle)] text-[var(--text-secondary)] font-medium"
               }`}
             >
-              <Modern3DTabIcon name={cat.icon} active={active} size={17} />
-              <span>{cat.label}</span>
+              <Modern3DTabIcon name={tab.icon} active={active} size={16} />
+              <span>{tab.label}</span>
             </button>
           );
         })}
       </div>
-
-      <div className="space-y-3">
-        <div
-          onClick={() =>
-            onVideo("education", "landscape", {
-              title: hero.title,
-              creator: hero.creator,
-              creatorMeta: `${activeCategory} · Realty Vids Learning`,
-              poster: hero.poster,
-              eyebrow: `${hero.badge} · ${hero.duration}`,
-              videoSrc: hero.videoSrc,
-            })
-          }
-          className="relative h-[196px] rounded-[4px] overflow-hidden bg-black border border-[var(--border-subtle)] shadow-[var(--shadow-sm)]"
-        >
-          <img src={hero.poster} alt={hero.title} className="w-full h-full object-cover" />
-          <div className="absolute inset-0 bg-black/45" />
-          <div className="absolute top-0 left-0 right-0 flex items-start justify-between gap-2">
-            <span className="px-2.5 py-1 rounded-br-[4px] rv-accent-fill text-[9.5px] font-bold tracking-wider uppercase text-white">
-              Knowledge Bank
-            </span>
-            <span className="px-2.5 py-1 rounded-bl-[4px] bg-black/70 backdrop-blur-md border-b border-l border-white/15 text-[9.5px] font-bold uppercase text-white tabular truncate">
-              {hero.badge} · {hero.duration}
-            </span>
-          </div>
-          <div className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-2.5">
-            <div className="min-w-0 flex-1 space-y-0.5">
-              <span className="block text-[9.5px] font-bold uppercase tracking-wider text-[#ffa3aa] truncate">
-                {hero.eyebrow}
-              </span>
-              <strong className="block text-[15px] font-bold text-white leading-tight truncate">
-                {hero.title}
-              </strong>
-            </div>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onExpert();
-              }}
-              className="btn-ios-primary !w-auto !min-h-[30px] h-[30px] px-3 rounded-[4px] text-[11px] font-bold inline-flex items-center gap-1 shrink-0"
-            >
-              <span>Expert</span>
-              <Icon name="arrow" size={12} />
-            </button>
-          </div>
-        </div>
-
-        <div className="bg-white p-3 rounded-[4px] border border-black/[0.08] shadow-[var(--shadow-sm)] text-[#111116] flex items-center justify-between gap-2.5">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-9 h-9 rounded-[4px] bg-[#f8fafc] border border-black/[0.07] grid place-items-center shrink-0">
-              <Modern3DTabIcon name={selectedHub.icon} active size={20} />
-            </span>
-            <div className="min-w-0">
-              <strong className="block text-[13.5px] font-bold text-[#111116] truncate">
-                {selectedHub.label} · {selectedHub.signalMetric}
-              </strong>
-              <span className="block text-[10.5px] text-[#5d5f6e] truncate">
-                Your real estate knowledge bank.
-              </span>
-            </div>
-          </div>
-          <span className="px-2 py-0.5 rounded-full bg-[#0d7a3e]/10 text-[#0d7a3e] text-[10px] font-bold shrink-0">
-            {selectedHub.badge}
-          </span>
-        </div>
-
-        <div
-          onClick={onExpert}
-          className="bg-white p-3 rounded-[4px] border border-black/[0.08] shadow-[var(--shadow-sm)] text-[#111116] flex items-center gap-3"
-        >
-          <img
-            src={INSIGHT_EXPERT_SPOTLIGHT.image}
-            alt={INSIGHT_EXPERT_SPOTLIGHT.title}
-            className="w-16 h-16 rounded-[4px] object-cover border border-black/10 shrink-0"
-          />
-          <div className="min-w-0 flex-1 space-y-0.5">
-            <div className="flex items-center gap-1.5">
-              <span className="px-1.5 py-0.5 rounded-[2px] bg-white border border-[#c81e32]/35 text-[#c81e32] text-[8.5px] font-bold tracking-wider uppercase shrink-0">
-                {INSIGHT_EXPERT_SPOTLIGHT.badge}
-              </span>
-              <span className="text-[10px] font-medium text-[#5d5f6e] truncate">
-                {INSIGHT_EXPERT_SPOTLIGHT.subtitle}
-              </span>
-            </div>
-            <strong className="block text-[13.5px] font-bold text-[#111116] truncate">
-              {INSIGHT_EXPERT_SPOTLIGHT.title}
-            </strong>
-          </div>
-        </div>
-      </div>
-
-      <nav
-        aria-label="Knowledge content formats"
-        className="-mx-3 px-3 py-0.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar"
-      >
-        {INSIGHT_CONTENT_FORMATS.map((fmt) => {
-          const active = contentFormat === fmt;
-          return (
-            <button
-              key={fmt}
-              type="button"
-              onClick={() => {
-                setContentFormat(fmt);
-                setFilterByCategory(false);
-              }}
-              className={`relative isolate h-8 px-3 rounded-full text-[11.5px] font-medium shrink-0 transition rv-pressable ${
-                active ? "text-white font-bold" : "rv-glass-pill text-[var(--text-secondary)]"
-              }`}
-            >
-              {active && (
-                <m.span
-                  layoutId="insights-mobile-fmt-pill"
-                  transition={RV_SPRING}
-                  className="absolute inset-0 z-0 pointer-events-none rounded-full rv-accent-fill"
-                />
-              )}
-              <span className="relative z-10">{fmt}</span>
-            </button>
-          );
-        })}
-      </nav>
 
       <AnimatePresence mode="wait">
         {isFiltering ? (
@@ -259,132 +318,120 @@ export function MobileInsights({ saved, toggle, onVideo, onExpert }: InsightsPro
           </m.div>
         ) : (
           <m.div
-            key={`insights-mobile-${filterKey}`}
+            key={`insights-mobile-${activeCategory}`}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
-            className="space-y-3.5"
+            transition={{ duration: 0.16 }}
+            className="space-y-3"
           >
-            {infiniteLessons.map(({ item: lesson, renderKey }, idx) => {
-              const isSaved = saved.has(lesson.id);
-              const openLesson = () =>
-                onVideo("education", "landscape", {
-                  title: lesson.title,
-                  creator: lesson.speaker,
-                  creatorMeta: `${lesson.contentType} · ${lesson.speakerRole}`,
-                  poster: lesson.image,
-                  eyebrow: `${lesson.moduleCode} · ${lesson.duration}`,
-                  videoSrc: lesson.videoSrc,
-                });
+            <div className="grid grid-cols-1 gap-3">
+              {infiniteFeed.entries.map(({ renderKey, item: article }) => {
+                const isSaved = saved.has(article.id);
+                const catMeta = getCategoryMeta(article.category);
+                const isShort = article.videoFormat === "portrait";
 
-              return (
-                <m.article
-                  key={renderKey}
-                  initial={{ opacity: 0, y: 10 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={RV_VIEWPORT}
-                  transition={{ duration: 0.24, delay: Math.min((idx % 4) * 0.03, 0.12), ease: RV_EASE }}
-                  onClick={openLesson}
-                  className="group ios-card overflow-hidden"
-                >
-                  <div className="relative aspect-[16/10] bg-black">
-                    <SmoothImage
-                      src={lesson.image}
-                      alt={lesson.title}
-                      className="w-full h-full object-cover"
-                    />
-                    <div className="absolute inset-0 bg-black/45" />
-                    <span className="absolute top-0 left-0 px-2.5 py-1 rounded-br-[4px] bg-black/70 backdrop-blur-md border-b border-r border-white/15 text-[10px] font-bold text-white uppercase">
-                      {lesson.moduleCode}
-                    </span>
-                    <m.button
-                      type="button"
-                      whileTap={{ scale: 0.86 }}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        toggle(lesson.id);
-                      }}
-                      aria-label="Bookmark"
-                      className={`absolute top-1.5 right-1.5 w-8 h-8 rounded-full grid place-items-center backdrop-blur-md border transition ${
-                        isSaved
-                          ? "rv-save-fill border-white/60 text-white"
-                          : "bg-black/55 border-white/30 text-white"
-                      }`}
+                return (
+                  <m.article
+                    key={renderKey}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.18, ease: RV_EASE }}
+                    onClick={() => onOpenInsight(article.slug, true)}
+                    className="rounded-[8px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] shadow-[0_3px_12px_rgba(15,23,42,0.05)] overflow-hidden"
+                  >
+                    <InsightMediaFrame
+                      src={article.videoPoster || article.coverImage}
+                      alt={article.title}
+                      isShort={isShort}
+                      className="shrink-0 aspect-[16/9]"
                     >
-                      <Icon name={isSaved ? "bookmarkFilled" : "bookmark"} size={15} />
-                    </m.button>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        openLesson();
-                      }}
-                      className="absolute bottom-1.5 left-1.5 h-7 pl-1.5 pr-2.5 rounded-full bg-black/75 backdrop-blur-md border border-white/25 text-white text-[10.5px] font-medium inline-flex items-center gap-1.5 tabular"
-                    >
-                      <span className="w-4 h-4 rounded-full bg-[#c81e32] grid place-items-center shrink-0">
-                        <Icon name="playTriangle" size={10} className="text-white" />
+                      <span
+                        style={{ backgroundColor: catMeta.accentColor }}
+                        className="absolute z-[2] top-0 left-0 h-5 px-2 rounded-br-[4px] text-[9px] font-bold text-white inline-flex items-center gap-1"
+                      >
+                        <span>{catMeta.label}</span>
+                        {isShort && <span>· Short</span>}
                       </span>
-                      <span>Watch · {lesson.duration}</span>
-                    </button>
-                  </div>
 
-                  <div className="p-3.5 space-y-1">
-                    <div className="flex items-center justify-between gap-2 text-[10.5px] font-medium text-[var(--text-tertiary)] uppercase tracking-wider">
-                      <span className="truncate">{lesson.contentType}</span>
-                      <span className="shrink-0">{lesson.topic}</span>
-                    </div>
-                    <h2 className="font-bold text-[15px] text-[var(--text-primary)] line-clamp-2 leading-snug">
-                      {lesson.title}
-                    </h2>
-                    <p className="text-[12px] text-[var(--text-secondary)] truncate">
-                      {lesson.speaker} · {lesson.speakerRole}
-                    </p>
-
-                    <div className="flex items-center gap-2 pt-2.5 mt-2 border-t border-[var(--border-subtle)]">
                       <button
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
-                          onExpert();
+                          toggle(article.id);
                         }}
-                        className="flex-1 h-8 rounded-[4px] bg-[var(--emerald-soft)] border border-[var(--emerald)]/35 text-[var(--emerald)] text-[12px] font-bold rv-pressable"
+                        aria-label="Bookmark"
+                        className={`absolute z-[2] top-1.5 right-1.5 w-7 h-7 rounded-full grid place-items-center backdrop-blur-md border ${
+                          isSaved
+                            ? "rv-save-fill border-white/60 text-white"
+                            : "bg-black/55 border-white/30 text-white"
+                        }`}
                       >
-                        Meet Expert
+                        <Icon name={isSaved ? "bookmarkFilled" : "bookmark"} size={12} />
                       </button>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          openLesson();
-                        }}
-                        className="flex-1 btn-ios-primary !min-h-[32px] h-8 rounded-[4px] text-[12px] font-bold inline-flex items-center justify-center gap-1"
-                      >
-                        <span>Watch Video</span>
-                        <Icon name="arrow" size={14} />
-                      </button>
+
+                      {article.videoSrc && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onOpenInsight(article.slug, true);
+                          }}
+                          className="absolute z-[2] bottom-1.5 left-1.5 h-6 pl-1.5 pr-2 rounded-full bg-black/75 backdrop-blur-md border border-white/25 text-white text-[9.5px] font-bold inline-flex items-center gap-1 tabular"
+                        >
+                          <Icon name="playTriangle" size={9} />
+                          <span>{article.videoDuration || "Play"}</span>
+                        </button>
+                      )}
+                    </InsightMediaFrame>
+
+                    <div className="p-3 flex-1 min-w-0 flex flex-col justify-between gap-1.5">
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between gap-2 text-[10px] font-bold">
+                          <span className="text-[#c81e32] truncate">{article.contentType}</span>
+                          <span className="text-[var(--text-tertiary)] shrink-0">
+                            {article.readTime}
+                          </span>
+                        </div>
+                        <h3 className="text-[14px] font-bold text-[var(--text-primary)] line-clamp-2 leading-snug">
+                          {article.title}
+                        </h3>
+                        <p className="text-[11.5px] text-[var(--text-secondary)] leading-relaxed">
+                          {truncateWords(article.summary, 14)}
+                        </p>
+                      </div>
+
+                      <div className="pt-1.5 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2 text-[10.5px] text-[var(--text-tertiary)]">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onOpenAuthor?.({
+                              name: article.authorName,
+                              role: article.authorRole,
+                              avatar: article.authorAvatar,
+                            });
+                          }}
+                          aria-label={`View profile of ${article.authorName}`}
+                          className="font-medium text-[var(--text-secondary)] truncate bg-transparent border-0 p-0 text-left"
+                        >
+                          {article.authorName}
+                        </button>
+                        <span className="shrink-0 tabular">
+                          {formatViewsCompact(article.viewsCount)}
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                </m.article>
-              );
-            })}
+                  </m.article>
+                );
+              })}
+            </div>
+
+            {infiniteFeed.loadingMore && <MobileCardGridSkeleton count={2} />}
+            <div ref={infiniteFeed.sentinelRef} className="h-6 w-full" aria-hidden="true" />
           </m.div>
         )}
       </AnimatePresence>
-
-      {loadingMore && <MobileCardGridSkeleton count={1} />}
-
-      <div ref={sentinelRef} className="py-3 flex items-center justify-center">
-        {!loadingMore && (
-          <button
-            type="button"
-            onClick={loadMore}
-            className="h-8 px-4 rounded-full rv-glass-pill text-[11.5px] font-bold text-[var(--text-secondary)] rv-pressable"
-          >
-            Load More
-          </button>
-        )}
-      </div>
     </section>
   );
 }

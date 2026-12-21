@@ -32,7 +32,8 @@ export type Tab3DIconId =
   | "settingsMessages"
   | "settingsPreferences"
   | "settingsVerification"
-  | "settingsProjectConfig";
+  | "settingsProjectConfig"
+  | "settingsInsights";
 
 const RIM_STROKE = "rgba(15,23,42,0.34)";
 
@@ -636,6 +637,34 @@ function Tab3DIconBody({
           <circle cx="16.8" cy="16.6" r="4.6" fill="#881337" />
           <circle cx="16.8" cy="16.2" r="4.4" fill={`url(#${uid}-spc-gear)`} stroke="#ffffff" strokeWidth="0.8" />
           <circle cx="16.8" cy="16.2" r="1.7" fill="#ffffff" />
+        </>
+      );
+
+    case "settingsInsights":
+      return (
+        <>
+          <defs>
+            <linearGradient id={`${uid}-si-sheet`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#1e293b" />
+              <stop offset="100%" stopColor="#0f172a" />
+            </linearGradient>
+            <linearGradient id={`${uid}-si-play`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#fb7185" />
+              <stop offset="100%" stopColor="#c81e32" />
+            </linearGradient>
+            <linearGradient id={`${uid}-si-accent`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#38bdf8" />
+              <stop offset="100%" stopColor="#0284c7" />
+            </linearGradient>
+          </defs>
+          <rect x="2.8" y="3.8" width="15.8" height="16.6" rx="3.4" fill="#020617" fillOpacity="0.45" />
+          <rect x="2.8" y="3" width="15.8" height="16.6" rx="3.4" fill={`url(#${uid}-si-sheet)`} stroke="#ffffff" strokeOpacity="0.45" strokeWidth="0.7" />
+          <rect x="5.4" y="5.8" width="10.6" height="3.2" rx="1" fill="#ffffff" />
+          <rect x="5.4" y="10.7" width="6.4" height="1.9" rx="0.95" fill={`url(#${uid}-si-accent)`} />
+          <rect x="5.4" y="14" width="5.2" height="1.9" rx="0.95" fill="#fde047" />
+          <circle cx="16.8" cy="16.6" r="4.6" fill="#881337" />
+          <circle cx="16.8" cy="16.2" r="4.4" fill={`url(#${uid}-si-play)`} stroke="#ffffff" strokeWidth="0.8" />
+          <path d="M15.6 14.3L19 16.2L15.6 18.1V14.3Z" fill="#ffffff" />
         </>
       );
   }

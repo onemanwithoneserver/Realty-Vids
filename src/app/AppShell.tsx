@@ -57,6 +57,7 @@ const ThirdPartyProfile = lazy(() => import("../features/16-third-party-profile"
 const ConnectionsPage = lazy(() => import("../features/17-connections"));
 const SettingsPage = lazy(() => import("../features/18-settings"));
 const RelatedVideosPage = lazy(() => import("../features/19-related-videos"));
+const InsightDetailPage = lazy(() => import("../features/06-insights/detail"));
 const RoutesPage = lazy(() => import("../features/routes"));
 
 function ShellLayout({
@@ -83,19 +84,46 @@ function ShellLayout({
   const routeSection = routePath.slice(1);
   const previousSection = (location.state as { active?: unknown } | null)?.active;
   const fromView = (location.state as { fromView?: View } | null)?.fromView;
+  const fromPath = (location.state as { fromPath?: string } | null)?.fromPath;
+  const thirdPartyAuthor = (
+    location.state as {
+      thirdPartyAuthor?: { name: string; role?: string; avatar?: string } | null;
+    } | null
+  )?.thirdPartyAuthor;
   const settingsSection = (
     location.state as {
       settingsSection?: SettingsSectionId;
     } | null
   )?.settingsSection;
-  const active: Section = isSection(routeSection)
-    ? routeSection
-    : isSection(previousSection)
-      ? previousSection
-      : "feed";
+  const insightTag = (location.state as { insightTag?: string } | null)?.insightTag;
+  const insightOpenVideo = Boolean(
+    (location.state as { insightOpenVideo?: boolean } | null)?.insightOpenVideo,
+  );
   const isProjectSubRoute = routePath === "/project" || routePath.startsWith("/project/");
+  const isInsightDetailRoute =
+    routePath === "/insights/read" ||
+    routePath.startsWith("/insights/read/") ||
+    (routePath.startsWith("/insights/") && routePath.length > "/insights/".length);
+  const routeInsightSlug = routePath.startsWith("/insights/read/")
+    ? decodeURIComponent(routePath.slice("/insights/read/".length))
+    : routePath === "/insights/read"
+      ? undefined
+      : isInsightDetailRoute
+        ? decodeURIComponent(routePath.slice("/insights/".length))
+        : undefined;
+  const active: Section = isInsightDetailRoute
+    ? "insights"
+    : isSection(routeSection)
+      ? routeSection
+      : isSection(previousSection)
+        ? previousSection
+        : "feed";
   const [, , routePropertyType, routeProjectSlug] = routePath.split("/");
-  const view: View = isProjectSubRoute ? "project" : (PATH_VIEWS[routePath] ?? null);
+  const view: View = isProjectSubRoute
+    ? "project"
+    : isInsightDetailRoute
+      ? "insight-detail"
+      : (PATH_VIEWS[routePath] ?? null);
 
   useEffect(() => {
     if (!isProjectSubRoute) return;
@@ -128,12 +156,17 @@ function ShellLayout({
   );
 
   const openThirdParty = useCallback(
-    (origin: View) => {
+    (origin: View, author?: { name: string; role?: string; avatar?: string }) => {
       navigate(`/${theme}/${viewMode}${VIEW_PATHS["third-party-profile"]}`, {
-        state: { active, fromView: origin },
+        state: {
+          active,
+          fromView: origin,
+          fromPath: location.pathname,
+          thirdPartyAuthor: author ?? null,
+        },
       });
     },
-    [active, navigate, theme, viewMode],
+    [active, location.pathname, navigate, theme, viewMode],
   );
 
   const openSettings = useCallback(
@@ -143,6 +176,15 @@ function ShellLayout({
       });
     },
     [active, navigate, theme, viewMode],
+  );
+
+  const openInsight = useCallback(
+    (slug: string, origin?: View, openVideo?: boolean) => {
+      navigate(`/${theme}/${viewMode}/insights/read/${encodeURIComponent(slug)}`, {
+        state: { active: "insights", fromView: origin, insightOpenVideo: Boolean(openVideo) },
+      });
+    },
+    [navigate, theme, viewMode],
   );
 
   const openSection = (section: Section) => {
@@ -251,6 +293,7 @@ function ShellLayout({
             onVideo={() => openVideo("project")}
             onPublished={() => setView("profile")}
             onConfigureProject={() => openSettings("project-configuration", "lists")}
+            onConfigureInsights={() => openSettings("insights-management", "lists")}
           />
         )}
         {view === "profile" && (
@@ -299,7 +342,12 @@ function ShellLayout({
         )}
         {view === "third-party-profile" && (
           <ThirdPartyProfile
-            onBack={() => setView(fromView === undefined ? "profile" : fromView)}
+            author={thirdPartyAuthor}
+            onBack={() =>
+              fromPath && fromView === "insight-detail"
+                ? navigate(fromPath, { state: { active: "insights", insightOpenVideo: true } })
+                : setView(fromView === undefined ? "profile" : fromView)
+            }
             onPlayVideo={() => openVideo("education")}
             onEnquire={() => openSettings("notifications", "third-party-profile")}
           />
@@ -317,6 +365,31 @@ function ShellLayout({
             onEditLocation={() => setSheet("location")}
             initialSection={settingsSection}
             onOpenProject={() => setView("project")}
+            onOpenInsight={(slug) => openInsight(slug, "settings", true)}
+            saved={saved}
+            onToggleSave={toggle}
+          />
+        )}
+        {view === "insight-detail" && (
+          <InsightDetailPage
+            slug={routeInsightSlug}
+            initialMediaMode="video"
+            saved={saved}
+            toggle={toggle}
+            onBack={() =>
+              fromView === "settings"
+                ? openSettings("insights-management", "profile")
+                : openSection("insights")
+            }
+            onOpenInsight={(slug, playVideo) => openInsight(slug, fromView, playVideo)}
+            onSelectTag={(tag) =>
+              navigate(`/${theme}/${viewMode}/insights`, {
+                state: { active: "insights", insightTag: tag },
+              })
+            }
+            onVideo={openVideo}
+            onManageInsights={() => openSettings("insights-management", "insight-detail")}
+            onOpenAuthor={(author) => openThirdParty("insight-detail", author)}
           />
         )}
         {view === "related-videos" && (
@@ -390,7 +463,10 @@ function ShellLayout({
             saved={saved}
             toggle={toggle}
             onVideo={openVideo}
-            onExpert={() => openThirdParty(null)}
+            onOpenInsight={(slug, playVideo) => openInsight(slug, null, playVideo)}
+            onManageInsights={() => openSettings("insights-management", null)}
+            onOpenAuthor={(author) => openThirdParty(null, author)}
+            initialTag={insightTag}
             previewPaused={false}
           />
         )}

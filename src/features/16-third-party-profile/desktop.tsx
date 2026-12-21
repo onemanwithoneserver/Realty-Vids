@@ -5,11 +5,11 @@ import { useViewport } from "../../lib/viewport";
 import { DetailHeader, Icon, PlayButton, RV_EASE } from "../../components/common";
 import { ProfileTabIcon } from "../09-profile/08-tab-icon";
 import {
+  resolveThirdPartyMember,
   THIRD_PARTY_CERTIFICATIONS,
   THIRD_PARTY_EDUCATION,
   THIRD_PARTY_EXPERTISE,
   THIRD_PARTY_LONG_VIDEOS,
-  THIRD_PARTY_MEMBER,
   THIRD_PARTY_REELS,
   THIRD_PARTY_TABS,
   useThirdPartyProfile,
@@ -20,9 +20,11 @@ export function DesktopThirdPartyProfile({
   onBack,
   onPlayVideo,
   onEnquire,
+  author,
 }: ThirdPartyProfileProps) {
   const { onShareFeedback } = useViewport();
-  const profile = useThirdPartyProfile(onShareFeedback);
+  const member = resolveThirdPartyMember(author);
+  const profile = useThirdPartyProfile(onShareFeedback, member);
 
   return (
     <section className="rv-page">
@@ -44,13 +46,13 @@ export function DesktopThirdPartyProfile({
               <div className="relative shrink-0">
                 <div className="w-28 h-28 lg:w-32 lg:h-32 rounded-full border-4 border-white dark:border-[#1a1d2c] bg-[#0f766e] text-white font-bold text-[34px] grid place-items-center shadow-[0_10px_28px_rgba(15,23,42,0.18)] overflow-hidden select-none">
                   <img
-                    src={THIRD_PARTY_MEMBER.avatarImage}
-                    alt={THIRD_PARTY_MEMBER.name}
+                    src={member.avatarImage}
+                    alt={member.name}
                     className="w-full h-full object-cover object-top"
                   />
                 </div>
                 <span
-                  title={THIRD_PARTY_MEMBER.badge}
+                  title={member.badge}
                   className="absolute bottom-1 right-1 w-8 h-8 rounded-full bg-white border border-[#e2e8f0] shadow-sm grid place-items-center"
                 >
                   <Icon name="verified" size={18} className="text-[#0d7a3e]" />
@@ -114,7 +116,7 @@ export function DesktopThirdPartyProfile({
                     <button
                       type="button"
                       onClick={() => {
-                        queueComposeForHandle(THIRD_PARTY_MEMBER.handle);
+                        queueComposeForHandle(member.handle);
                         onEnquire();
                       }}
                       className="h-9 px-4 rounded-full bg-[#c81e32] hover:bg-[#ad1729] text-white text-[12.5px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition shadow-[0_6px_16px_rgba(200,30,50,0.22)]"
@@ -188,26 +190,26 @@ export function DesktopThirdPartyProfile({
             <div className="mt-5 space-y-3.5">
               <div className="space-y-1">
                 <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#f8fafc] dark:bg-white/[0.06] border border-[var(--border-subtle)] text-[11.5px] font-medium text-[var(--text-secondary)]">
-                  {THIRD_PARTY_MEMBER.handle}
+                  {member.handle}
                 </span>
                 <div className="flex flex-wrap items-center gap-2">
                   <h1 className="text-[24px] font-bold tracking-[-0.025em] text-[var(--text-primary)]">
-                    {THIRD_PARTY_MEMBER.name}
+                    {member.name}
                   </h1>
                 </div>
               </div>
 
               <p className="border-l-2 border-[#c81e32] dark:border-[var(--accent)] pl-3.5 py-0.5 text-[13.5px] font-medium text-[var(--text-secondary)] leading-relaxed">
-                {THIRD_PARTY_MEMBER.headline}
+                {member.headline}
               </p>
 
               <div className="flex flex-wrap items-center gap-2 pt-0.5">
                 <span className="h-7 px-3 rounded-full bg-[#f8fafc] dark:bg-white/[0.05] border border-[var(--border-subtle)] text-[11.5px] font-medium text-[var(--text-primary)] inline-flex items-center gap-1.5">
                   <Icon name="pin" size={12} className="text-[var(--accent)]" />
-                  <span>{THIRD_PARTY_MEMBER.location}</span>
+                  <span>{member.location}</span>
                 </span>
                 <span className="h-7 px-3 rounded-full bg-[#f8fafc] dark:bg-white/[0.05] border border-[var(--border-subtle)] text-[11.5px] font-medium text-[var(--text-secondary)] inline-flex items-center">
-                  {THIRD_PARTY_MEMBER.specialty}
+                  {member.specialty}
                 </span>
               </div>
             </div>
@@ -324,7 +326,7 @@ export function DesktopThirdPartyProfile({
                     Detailed Summary
                   </h2>
                   <p className="text-[13.5px] text-[var(--text-secondary)] leading-relaxed">
-                    {THIRD_PARTY_MEMBER.aboutDetail}
+                    {member.aboutDetail}
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div className="p-3.5 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)] space-y-1">
@@ -332,7 +334,7 @@ export function DesktopThirdPartyProfile({
                         Active Coverage
                       </span>
                       <strong className="block text-[13px] font-bold text-[var(--text-primary)]">
-                        {THIRD_PARTY_MEMBER.coverage}
+                        {member.coverage}
                       </strong>
                     </div>
                     <div className="p-3.5 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)] space-y-1">
@@ -340,7 +342,7 @@ export function DesktopThirdPartyProfile({
                         Experience
                       </span>
                       <strong className="block text-[13px] font-bold text-[var(--text-primary)]">
-                        {THIRD_PARTY_MEMBER.experience}
+                        {member.experience}
                       </strong>
                     </div>
                     <div className="p-3.5 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)] space-y-1">
@@ -348,7 +350,7 @@ export function DesktopThirdPartyProfile({
                         Advisory Segment
                       </span>
                       <strong className="block text-[13px] font-bold text-[var(--text-primary)]">
-                        {THIRD_PARTY_MEMBER.specialty}
+                        {member.specialty}
                       </strong>
                     </div>
                   </div>

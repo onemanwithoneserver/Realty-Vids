@@ -40,6 +40,11 @@ function AppRoutes() {
             path={`/${theme}/${viewMode}/project/*`}
             element={<AppShell theme={theme} viewMode={viewMode} />}
           />,
+          <Route
+            key={`${theme}-${viewMode}-insights-nested`}
+            path={`/${theme}/${viewMode}/insights/*`}
+            element={<AppShell theme={theme} viewMode={viewMode} />}
+          />,
           ...pageRoutes.map(({ path }) => (
             <Route
               key={`${theme}-${viewMode}${path}`}

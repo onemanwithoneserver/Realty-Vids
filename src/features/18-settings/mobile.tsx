@@ -9,6 +9,7 @@ import { SettingsMessagesEnquiries } from "./04-messages-enquiries";
 import { SettingsPropertyPreferences } from "./05-property-preferences";
 import { SettingsReraVerification } from "./06-rera-verification";
 import { SettingsProjectConfiguration } from "./07-project-configuration";
+import { SettingsInsightsManagement } from "./08-insights-management";
 import {
   ALL_SETTINGS_ITEMS,
   getSetting3DIcon,
@@ -25,6 +26,9 @@ function MobileSettingsDetail({
   onFeedback,
   onOpenListing,
   onOpenProject,
+  onOpenInsight,
+  saved,
+  onToggleSave,
   backHandlerRef,
   headerAddRef,
   onBrowseModeChange,
@@ -36,6 +40,9 @@ function MobileSettingsDetail({
   onFeedback: (msg: string) => void;
   onOpenListing?: () => void;
   onOpenProject?: () => void;
+  onOpenInsight?: (slug: string) => void;
+  saved?: Set<string>;
+  onToggleSave?: (id: string) => void;
   backHandlerRef: MutableRefObject<(() => boolean) | null>;
   headerAddRef: MutableRefObject<(() => void) | null>;
   onBrowseModeChange: (isBrowse: boolean) => void;
@@ -78,6 +85,18 @@ function MobileSettingsDetail({
           onBrowseModeChange={onBrowseModeChange}
         />
       );
+    case "insights-management":
+      return (
+        <SettingsInsightsManagement
+          onFeedback={onFeedback}
+          onPreviewInsight={onOpenInsight}
+          saved={saved}
+          onToggleSave={onToggleSave}
+          backHandlerRef={backHandlerRef}
+          headerAddRef={headerAddRef}
+          onBrowseModeChange={onBrowseModeChange}
+        />
+      );
   }
 }
 
@@ -87,6 +106,9 @@ export function MobileSettings({
   initialSection,
   onOpenListing,
   onOpenProject,
+  onOpenInsight,
+  saved,
+  onToggleSave,
 }: SettingsPageProps) {
   const { locationLabel, radiusKm, onShareFeedback } = useViewport();
   const state = useSettingsState(initialSection);
@@ -131,7 +153,8 @@ export function MobileSettings({
         </div>
 
         {(state.mobileDetail === "project-configuration" ||
-          state.mobileDetail === "notifications") &&
+          state.mobileDetail === "notifications" ||
+          state.mobileDetail === "insights-management") &&
           showProjectAdd && (
           <button
             type="button"
@@ -162,6 +185,9 @@ export function MobileSettings({
               onFeedback={onShareFeedback}
               onOpenListing={onOpenListing}
               onOpenProject={onOpenProject}
+              onOpenInsight={onOpenInsight}
+              saved={saved}
+              onToggleSave={onToggleSave}
               backHandlerRef={detailBackRef}
               headerAddRef={headerAddRef}
               onBrowseModeChange={setShowProjectAdd}

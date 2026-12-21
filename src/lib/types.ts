@@ -19,6 +19,7 @@ export type View =
   | "connections"
   | "settings"
   | "related-videos"
+  | "insight-detail"
   | "routes"
   | null;
 

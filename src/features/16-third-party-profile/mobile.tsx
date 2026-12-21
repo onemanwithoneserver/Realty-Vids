@@ -5,11 +5,11 @@ import { useViewport } from "../../lib/viewport";
 import { DetailHeader, Icon, RV_EASE } from "../../components/common";
 import { ProfileTabIcon } from "../09-profile/08-tab-icon";
 import {
+  resolveThirdPartyMember,
   THIRD_PARTY_CERTIFICATIONS,
   THIRD_PARTY_EDUCATION,
   THIRD_PARTY_EXPERTISE,
   THIRD_PARTY_LONG_VIDEOS,
-  THIRD_PARTY_MEMBER,
   THIRD_PARTY_REELS,
   THIRD_PARTY_TABS,
   useThirdPartyProfile,
@@ -20,9 +20,11 @@ export function MobileThirdPartyProfile({
   onBack,
   onPlayVideo,
   onEnquire,
+  author,
 }: ThirdPartyProfileProps) {
   const { onShareFeedback } = useViewport();
-  const profile = useThirdPartyProfile(onShareFeedback);
+  const member = resolveThirdPartyMember(author);
+  const profile = useThirdPartyProfile(onShareFeedback, member);
 
   return (
     <section className="rv-page-mobile !pt-0 !px-0 min-h-full bg-white dark:bg-[var(--bg-elevated)]">
@@ -45,8 +47,8 @@ export function MobileThirdPartyProfile({
             <div className="relative shrink-0">
               <div className="w-20 h-20 rounded-full border-[3px] border-white dark:border-[#1a1d2c] bg-[#0f766e] text-white font-bold text-[24px] grid place-items-center shadow-md overflow-hidden">
                 <img
-                  src={THIRD_PARTY_MEMBER.avatarImage}
-                  alt={THIRD_PARTY_MEMBER.name}
+                  src={member.avatarImage}
+                  alt={member.name}
                   className="w-full h-full object-cover object-top"
                 />
               </div>
@@ -111,7 +113,7 @@ export function MobileThirdPartyProfile({
                   <button
                     type="button"
                     onClick={() => {
-                      queueComposeForHandle(THIRD_PARTY_MEMBER.handle);
+                      queueComposeForHandle(member.handle);
                       onEnquire();
                     }}
                     className="h-8 px-3 rounded-full bg-[#c81e32] text-white text-[11.5px] font-bold inline-flex items-center gap-1"
@@ -184,11 +186,11 @@ export function MobileThirdPartyProfile({
           <div className="space-y-2.5">
             <div className="space-y-1">
               <span className="inline-block px-2 py-0.5 rounded-full bg-[#f8fafc] dark:bg-white/[0.06] border border-[var(--border-subtle)] text-[10.5px] font-medium text-[var(--text-secondary)]">
-                {THIRD_PARTY_MEMBER.handle}
+                {member.handle}
               </span>
               <div className="flex items-center gap-1.5 flex-wrap">
                 <h1 className="text-[18px] font-bold text-[var(--text-primary)]">
-                  {THIRD_PARTY_MEMBER.name}
+                  {member.name}
                 </h1>
                 <Icon
                   name="verified"
@@ -198,12 +200,12 @@ export function MobileThirdPartyProfile({
               </div>
             </div>
             <p className="border-l-2 border-[#c81e32] dark:border-[var(--accent)] pl-2.5 text-[12.5px] font-medium text-[var(--text-secondary)] leading-snug">
-              {THIRD_PARTY_MEMBER.headline}
+              {member.headline}
             </p>
             <div className="pt-0.5 flex flex-wrap items-center gap-1.5">
               <span className="h-6 px-2.5 rounded-full bg-[#f8fafc] dark:bg-white/[0.05] border border-[var(--border-subtle)] text-[10.5px] font-medium text-[var(--text-primary)] inline-flex items-center gap-1">
                 <Icon name="pin" size={10} className="text-[var(--accent)]" />
-                <span>{THIRD_PARTY_MEMBER.location}</span>
+                <span>{member.location}</span>
               </span>
             </div>
           </div>
@@ -291,14 +293,14 @@ export function MobileThirdPartyProfile({
                   Detailed Summary
                 </h2>
                 <p className="text-[var(--text-secondary)] leading-relaxed">
-                  {THIRD_PARTY_MEMBER.aboutDetail}
+                  {member.aboutDetail}
                 </p>
                 <div className="p-3 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)]">
                   <span className="block text-[9.5px] font-bold uppercase text-[var(--text-tertiary)]">
                     Active Coverage
                   </span>
                   <strong className="text-[var(--text-primary)]">
-                    {THIRD_PARTY_MEMBER.coverage}
+                    {member.coverage}
                   </strong>
                 </div>
               </div>

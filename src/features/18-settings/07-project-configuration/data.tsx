@@ -1389,6 +1389,93 @@ const DROPDOWN_TYPE_LABELS: Record<string, string> = {
   warehouses: "Warehouses",
 };
 
+interface FloatingMenuStyle {
+  top?: number;
+  bottom?: number;
+  left: number;
+  width: number;
+  placement: "top" | "bottom";
+}
+
+export function useFloatingDropdown(
+  open: boolean,
+  setOpen: (next: boolean) => void,
+  triggerRef: { current: HTMLElement | null },
+  menuRef: { current: HTMLDivElement | null },
+  align: "left" | "right" | "stretch" = "stretch",
+  fixedWidth?: number,
+) {
+  const [menuStyle, setMenuStyle] = useState<FloatingMenuStyle | null>(null);
+
+  useEffect(() => {
+    if (!open) {
+      setMenuStyle(null);
+      return;
+    }
+
+    const updatePosition = () => {
+      const trigger = triggerRef.current;
+      if (!trigger || typeof window === "undefined") return;
+      const rect = trigger.getBoundingClientRect();
+      const width = align === "stretch" ? rect.width : (fixedWidth ?? rect.width);
+      const clampedLeft =
+        align === "right"
+          ? Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8))
+          : Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
+
+      const spaceBelow = window.innerHeight - rect.bottom - 12;
+      const spaceAbove = rect.top - 12;
+      const openUpward = spaceBelow < 220 && spaceAbove > spaceBelow;
+
+      setMenuStyle(
+        openUpward
+          ? {
+              bottom: Math.max(8, window.innerHeight - rect.top + 6),
+              left: clampedLeft,
+              width,
+              placement: "top",
+            }
+          : {
+              top: rect.bottom + 6,
+              left: clampedLeft,
+              width,
+              placement: "bottom",
+            },
+      );
+    };
+
+    updatePosition();
+
+    const handlePointerDown = (event: MouseEvent) => {
+      const target = event.target as Node;
+      if (
+        !triggerRef.current?.contains(target) &&
+        !menuRef.current?.contains(target)
+      ) {
+        setOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+      }
+    };
+
+    window.addEventListener("resize", updatePosition);
+    window.addEventListener("scroll", updatePosition, true);
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("resize", updatePosition);
+      window.removeEventListener("scroll", updatePosition, true);
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [align, fixedWidth, menuRef, open, setOpen, triggerRef]);
+
+  return menuStyle;
+}
+
 export function PropertyTypeDropdown({
   value,
   onChange,
@@ -1399,27 +1486,10 @@ export function PropertyTypeDropdown({
   compact?: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const handlePointerDown = (event: MouseEvent) => {
-      if (rootRef.current && !rootRef.current.contains(event.target as Node)) {
-        setOpen(false);
-      }
-    };
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [open]);
+  const buttonRef = useRef<HTMLButtonElement | null>(null);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+  const menuWidth = compact ? 205 : 230;
+  const menuStyle = useFloatingDropdown(open, setOpen, buttonRef, menuRef, "right", menuWidth);
 
   const options: {
     id: string;
@@ -1438,9 +1508,87 @@ export function PropertyTypeDropdown({
 
   const selected = options.find((opt) => opt.id === value) ?? options[0];
 
+  const menuContent = (
+    <AnimatePresence>
+      {open && menuStyle && (
+        <m.div
+          ref={menuRef}
+          role="listbox"
+          aria-label="Property types"
+          initial={{ opacity: 0, y: menuStyle.placement === "top" ? -6 : 6, scale: 0.97 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: menuStyle.placement === "top" ? -4 : 4, scale: 0.97 }}
+          transition={{ duration: 0.16, ease: RV_EASE }}
+          style={{
+            position: "fixed",
+            top: menuStyle.top,
+            bottom: menuStyle.bottom,
+            left: menuStyle.left,
+            width: menuStyle.width,
+          }}
+          className="z-[240] rounded-[8px] bg-white dark:bg-[#141724] border border-[var(--border-strong)] shadow-[0_18px_40px_rgba(15,23,42,0.16)] dark:shadow-[0_18px_40px_rgba(0,0,0,0.6)] p-1.5 max-h-[340px] overflow-y-auto"
+        >
+          {options.map((opt) => {
+            const active = opt.id === value;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                role="option"
+                aria-selected={active}
+                onClick={() => {
+                  onChange(opt.id);
+                  setOpen(false);
+                }}
+                className={`w-full px-2.5 py-2 rounded-[4px] flex items-center justify-between gap-2.5 text-left transition cursor-pointer border-0 ${
+                  active
+                    ? "bg-[#c81e32]/10 text-[#c81e32] font-bold"
+                    : "bg-transparent text-[var(--text-primary)] hover:bg-[#f1f5f9] dark:hover:bg-white/[0.06] font-medium"
+                }`}
+              >
+                <span className="inline-flex items-center gap-2.5 min-w-0">
+                  <span className="w-7 h-7 rounded-[4px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] inline-flex items-center justify-center shrink-0">
+                    <Modern3DTabIcon name={opt.icon3d} active={active} size={16} />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-[12.5px] leading-tight truncate">
+                      {opt.label}
+                    </span>
+                    {opt.category && (
+                      <span className="block text-[10px] font-medium text-[var(--text-tertiary)] mt-0.5 truncate">
+                        {opt.category}
+                      </span>
+                    )}
+                  </span>
+                </span>
+                {active && (
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                    className="shrink-0 text-[#c81e32]"
+                  >
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                )}
+              </button>
+            );
+          })}
+        </m.div>
+      )}
+    </AnimatePresence>
+  );
+
   return (
-    <div ref={rootRef} className="relative shrink-0">
+    <div className={`relative shrink-0 ${open ? "z-[240]" : ""}`}>
       <button
+        ref={buttonRef}
         type="button"
         aria-haspopup="listbox"
         aria-expanded={open}
@@ -1483,74 +1631,7 @@ export function PropertyTypeDropdown({
         </span>
       </button>
 
-      <AnimatePresence>
-        {open && (
-          <m.div
-            role="listbox"
-            aria-label="Property types"
-            initial={{ opacity: 0, y: 6, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 4, scale: 0.97 }}
-            transition={{ duration: 0.16, ease: RV_EASE }}
-            className={`absolute right-0 top-[calc(100%+6px)] z-50 ${
-              compact ? "w-[205px]" : "w-[230px]"
-            } rounded-[8px] bg-white dark:bg-[#141724] border border-[var(--border-strong)] shadow-[0_18px_40px_rgba(15,23,42,0.14)] dark:shadow-[0_18px_40px_rgba(0,0,0,0.55)] p-1.5 max-h-[340px] overflow-y-auto`}
-          >
-            {options.map((opt) => {
-              const active = opt.id === value;
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  role="option"
-                  aria-selected={active}
-                  onClick={() => {
-                    onChange(opt.id);
-                    setOpen(false);
-                  }}
-                  className={`w-full px-2.5 py-2 rounded-[4px] flex items-center justify-between gap-2.5 text-left transition cursor-pointer border-0 ${
-                    active
-                      ? "bg-[#c81e32]/10 text-[#c81e32] font-bold"
-                      : "bg-transparent text-[var(--text-primary)] hover:bg-[#f1f5f9] dark:hover:bg-white/[0.06] font-medium"
-                  }`}
-                >
-                  <span className="inline-flex items-center gap-2.5 min-w-0">
-                    <span className="w-7 h-7 rounded-[4px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] inline-flex items-center justify-center shrink-0">
-                      <Modern3DTabIcon name={opt.icon3d} active={active} size={16} />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block text-[12.5px] leading-tight truncate">
-                        {opt.label}
-                      </span>
-                      {opt.category && (
-                        <span className="block text-[10px] font-medium text-[var(--text-tertiary)] mt-0.5 truncate">
-                          {opt.category}
-                        </span>
-                      )}
-                    </span>
-                  </span>
-                  {active && (
-                    <svg
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.6"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                      className="shrink-0 text-[#c81e32]"
-                    >
-                      <polyline points="20 6 9 17 4 12" />
-                    </svg>
-                  )}
-                </button>
-              );
-            })}
-          </m.div>
-        )}
-      </AnimatePresence>
+      {typeof document !== "undefined" ? createPortal(menuContent, document.body) : menuContent}
     </div>
   );
 }
@@ -1560,6 +1641,7 @@ export function ModernSelectDropdown({
   options,
   onChange,
   compact = false,
+  outlined = false,
   ariaLabel,
   className = "",
 }: {
@@ -1567,35 +1649,81 @@ export function ModernSelectDropdown({
   options: readonly string[];
   onChange: (next: string) => void;
   compact?: boolean;
+  outlined?: boolean;
   ariaLabel?: string;
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement | null>(null);
+  const buttonRef = useRef<HTMLButtonElement | null>(null);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+  const menuStyle = useFloatingDropdown(open, setOpen, buttonRef, menuRef, "stretch");
 
-  useEffect(() => {
-    if (!open) return;
-    const handlePointerDown = (event: MouseEvent) => {
-      if (rootRef.current && !rootRef.current.contains(event.target as Node)) {
-        setOpen(false);
-      }
-    };
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [open]);
+  const menuContent = (
+    <AnimatePresence>
+      {open && menuStyle && (
+        <m.div
+          ref={menuRef}
+          role="listbox"
+          initial={{ opacity: 0, y: menuStyle.placement === "top" ? -6 : 6, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: menuStyle.placement === "top" ? -4 : 4, scale: 0.98 }}
+          transition={{ duration: 0.15, ease: RV_EASE }}
+          style={{
+            position: "fixed",
+            top: menuStyle.top,
+            bottom: menuStyle.bottom,
+            left: menuStyle.left,
+            width: menuStyle.width,
+          }}
+          className="z-[240] rounded-[8px] bg-white dark:bg-[#141724] border border-[var(--border-strong)] shadow-[0_16px_36px_rgba(15,23,42,0.16)] dark:shadow-[0_16px_36px_rgba(0,0,0,0.6)] p-1.5 max-h-[240px] overflow-y-auto"
+        >
+          {options.map((opt) => {
+            const active = opt === value;
+            return (
+              <button
+                key={opt}
+                type="button"
+                role="option"
+                aria-selected={active}
+                onClick={() => {
+                  onChange(opt);
+                  setOpen(false);
+                }}
+                className={`w-full px-2.5 py-2 rounded-[4px] flex items-center justify-between gap-2 text-left text-[12.5px] transition cursor-pointer border-0 ${
+                  active
+                    ? "bg-[#c81e32]/10 text-[#c81e32] font-medium"
+                    : "bg-transparent text-[var(--text-primary)] hover:bg-[#f1f5f9] dark:hover:bg-white/[0.06]"
+                }`}
+              >
+                <span className="truncate">{opt}</span>
+                {active && (
+                  <svg
+                    width="13"
+                    height="13"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                    className="shrink-0 text-[#c81e32]"
+                  >
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                )}
+              </button>
+            );
+          })}
+        </m.div>
+      )}
+    </AnimatePresence>
+  );
 
   return (
-    <div ref={rootRef} className={`relative ${className}`}>
+    <div className={`relative ${open ? "z-[240]" : ""} ${className}`}>
       <button
+        ref={buttonRef}
         type="button"
         aria-haspopup="listbox"
         aria-expanded={open}
@@ -1606,7 +1734,9 @@ export function ModernSelectDropdown({
         } rounded-[4px] border inline-flex items-center justify-between gap-2 cursor-pointer transition ${
           open
             ? "bg-white dark:bg-[#141724] border-[#c81e32] shadow-[0_0_0_3px_rgba(200,30,50,0.1)]"
-            : "bg-[#f4f6f9] dark:bg-white/[0.05] border-transparent hover:border-[var(--border-strong)]"
+            : outlined
+              ? "bg-white dark:bg-[#141724] border-[var(--border-strong)] hover:border-[#c81e32]/70"
+              : "bg-[#f4f6f9] dark:bg-white/[0.05] border-transparent hover:border-[var(--border-strong)]"
         } text-[var(--text-primary)]`}
       >
         <span className="truncate font-medium">{value || options[0]}</span>
@@ -1628,57 +1758,7 @@ export function ModernSelectDropdown({
         </svg>
       </button>
 
-      <AnimatePresence>
-        {open && (
-          <m.div
-            role="listbox"
-            initial={{ opacity: 0, y: 6, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 4, scale: 0.98 }}
-            transition={{ duration: 0.15, ease: RV_EASE }}
-            className="absolute left-0 right-0 top-[calc(100%+6px)] z-50 rounded-[8px] bg-white dark:bg-[#141724] border border-[var(--border-strong)] shadow-[0_16px_36px_rgba(15,23,42,0.14)] dark:shadow-[0_16px_36px_rgba(0,0,0,0.55)] p-1.5 max-h-[240px] overflow-y-auto"
-          >
-            {options.map((opt) => {
-              const active = opt === value;
-              return (
-                <button
-                  key={opt}
-                  type="button"
-                  role="option"
-                  aria-selected={active}
-                  onClick={() => {
-                    onChange(opt);
-                    setOpen(false);
-                  }}
-                  className={`w-full px-2.5 py-2 rounded-[4px] flex items-center justify-between gap-2 text-left text-[12.5px] transition cursor-pointer border-0 ${
-                    active
-                      ? "bg-[#c81e32]/10 text-[#c81e32] font-medium"
-                      : "bg-transparent text-[var(--text-primary)] hover:bg-[#f1f5f9] dark:hover:bg-white/[0.06]"
-                  }`}
-                >
-                  <span className="truncate">{opt}</span>
-                  {active && (
-                    <svg
-                      width="13"
-                      height="13"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                      className="shrink-0 text-[#c81e32]"
-                    >
-                      <polyline points="20 6 9 17 4 12" />
-                    </svg>
-                  )}
-                </button>
-              );
-            })}
-          </m.div>
-        )}
-      </AnimatePresence>
+      {typeof document !== "undefined" ? createPortal(menuContent, document.body) : menuContent}
     </div>
   );
 }
