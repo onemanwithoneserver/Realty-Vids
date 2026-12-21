@@ -39,6 +39,7 @@ import {
   resolveProjectFromVideo,
 } from "../lib/project-catalog";
 import { getSelectedProjectId, setSelectedProjectId } from "../lib/project-config-store";
+import { countUnreadNotifications, useInboxNotificationsStore } from "../lib/notifications-store";
 
 import type { SettingsSectionId } from "../features/18-settings/data";
 import VideoFeedHome from "../features/01-feed";
@@ -78,6 +79,10 @@ function ShellLayout({
   const { isMobile, isPreviewFrame, locationLabel, radiusKm, onShareFeedback, onChangeTheme } =
     useViewport();
   const reduceMotion = useReducedMotion();
+  const [notifications] = useInboxNotificationsStore();
+  const [mutedNotificationSources, setMutedNotificationSources] = useState<Set<string>>(
+    () => new Set(),
+  );
 
   const routePath =
     location.pathname.replace(/^\/(?:light|dark)\/(?:desktop|mobile)(?=\/|$)/, "") || "/feed";
@@ -124,6 +129,12 @@ function ShellLayout({
     : isInsightDetailRoute
       ? "insight-detail"
       : (PATH_VIEWS[routePath] ?? null);
+
+  useEffect(() => {
+    if (view !== "notifications") {
+      setMutedNotificationSources((sources) => (sources.size ? new Set() : sources));
+    }
+  }, [view]);
 
   useEffect(() => {
     if (!isProjectSubRoute) return;
@@ -263,6 +274,10 @@ function ShellLayout({
   const navProps = {
     active,
     currentView: view,
+    unreadCount: countUnreadNotifications(
+      notifications,
+      view === "notifications" ? mutedNotificationSources : undefined,
+    ),
     savedCount: saved.size,
     headerVisible,
     sidebarPinned,
@@ -312,6 +327,8 @@ function ShellLayout({
         )}
         {view === "notifications" && (
           <NotificationsPage
+            mutedSources={mutedNotificationSources}
+            setMutedSources={setMutedNotificationSources}
             onBack={() => setView(null)}
             onProject={() => setView("project")}
             onProperty={() => openProjectType("flats")}
@@ -495,11 +512,13 @@ function ShellLayout({
       </AnimatePresence>
 
       {isPreviewFrame ? (
-        <div className="rv-device-stage">
-          <AppTopChrome {...navProps} />
-          {mainRoutes}
+        <>
+          <div className="rv-device-stage">
+            <AppTopChrome {...navProps} />
+            {mainRoutes}
+          </div>
           <AppBottomChrome {...navProps} />
-        </div>
+        </>
       ) : isMobile ? (
         <div className="min-h-screen flex flex-col">
           <AppTopChrome {...navProps} />

@@ -621,23 +621,19 @@ function Tab3DIconBody({
       return (
         <>
           <defs>
-            <linearGradient id={`${uid}-spc-card`} x1="0" y1="0" x2="1" y2="1">
+            <linearGradient id={`${uid}-spc-building`} x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stopColor="#6366f1" />
               <stop offset="100%" stopColor="#3730a3" />
             </linearGradient>
-            <linearGradient id={`${uid}-spc-gear`} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#fb7185" />
-              <stop offset="100%" stopColor="#c81e32" />
-            </linearGradient>
           </defs>
-          <rect x="3" y="3.8" width="15.6" height="16.4" rx="3.4" fill="#1e1b4b" />
-          <rect x="3" y="3" width="15.6" height="16.4" rx="3.4" fill={`url(#${uid}-spc-card)`} stroke="#ffffff" strokeOpacity="0.45" strokeWidth="0.7" />
-          <rect x="5.6" y="6" width="10.4" height="3.2" rx="1" fill="#ffffff" fillOpacity="0.9" />
-          <rect x="5.6" y="10.8" width="6.2" height="1.8" rx="0.9" fill="#bae6fd" />
-          <rect x="5.6" y="14" width="4.8" height="1.8" rx="0.9" fill="#fde047" />
-          <circle cx="16.8" cy="16.6" r="4.6" fill="#881337" />
-          <circle cx="16.8" cy="16.2" r="4.4" fill={`url(#${uid}-spc-gear)`} stroke="#ffffff" strokeWidth="0.8" />
-          <circle cx="16.8" cy="16.2" r="1.7" fill="#ffffff" />
+          <path d="M3.5 20.5V6L10.5 2.8L17.5 6V20.5Z" fill="#1e1b4b" transform="translate(0 0.7)" />
+          <path d="M3.5 20.5V6L10.5 2.8L17.5 6V20.5Z" fill={`url(#${uid}-spc-building)`} stroke="#ffffff" strokeOpacity="0.55" strokeWidth="0.7" strokeLinejoin="round" />
+          <path d="M7 8H8.5M12.5 8H14M7 11.5H8.5M12.5 11.5H14M7 15H8.5" stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M9.2 20.5V17H11.8V20.5" fill="#c7d2fe" />
+          <circle cx="17.4" cy="17.1" r="4.7" fill="#1e1b4b" />
+          <circle cx="17.4" cy="16.7" r="4.5" fill="#e0e7ff" stroke="#ffffff" strokeWidth="0.7" />
+          <path d="M17.4 13.8V19.6M14.5 16.7H20.3M15.35 14.65L19.45 18.75M19.45 14.65L15.35 18.75" stroke="#4338ca" strokeWidth="1.2" strokeLinecap="round" />
+          <circle cx="17.4" cy="16.7" r="1.5" fill="#4338ca" stroke="#e0e7ff" strokeWidth="0.7" />
         </>
       );
 
@@ -645,27 +641,16 @@ function Tab3DIconBody({
       return (
         <>
           <defs>
-            <linearGradient id={`${uid}-si-sheet`} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#1e293b" />
-              <stop offset="100%" stopColor="#0f172a" />
-            </linearGradient>
-            <linearGradient id={`${uid}-si-play`} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#fb7185" />
-              <stop offset="100%" stopColor="#c81e32" />
-            </linearGradient>
-            <linearGradient id={`${uid}-si-accent`} x1="0" y1="0" x2="1" y2="1">
+            <linearGradient id={`${uid}-si-page`} x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stopColor="#38bdf8" />
-              <stop offset="100%" stopColor="#0284c7" />
+              <stop offset="100%" stopColor="#0369a1" />
             </linearGradient>
           </defs>
-          <rect x="2.8" y="3.8" width="15.8" height="16.6" rx="3.4" fill="#020617" fillOpacity="0.45" />
-          <rect x="2.8" y="3" width="15.8" height="16.6" rx="3.4" fill={`url(#${uid}-si-sheet)`} stroke="#ffffff" strokeOpacity="0.45" strokeWidth="0.7" />
-          <rect x="5.4" y="5.8" width="10.6" height="3.2" rx="1" fill="#ffffff" />
-          <rect x="5.4" y="10.7" width="6.4" height="1.9" rx="0.95" fill={`url(#${uid}-si-accent)`} />
-          <rect x="5.4" y="14" width="5.2" height="1.9" rx="0.95" fill="#fde047" />
-          <circle cx="16.8" cy="16.6" r="4.6" fill="#881337" />
-          <circle cx="16.8" cy="16.2" r="4.4" fill={`url(#${uid}-si-play)`} stroke="#ffffff" strokeWidth="0.8" />
-          <path d="M15.6 14.3L19 16.2L15.6 18.1V14.3Z" fill="#ffffff" />
+          <rect x="3.5" y="3.6" width="17" height="17.5" rx="2.5" fill="#075985" />
+          <rect x="3.5" y="2.8" width="17" height="17.5" rx="2.5" fill={`url(#${uid}-si-page)`} stroke="#ffffff" strokeOpacity="0.55" strokeWidth="0.7" />
+          <rect x="6" y="5.5" width="12" height="4.5" rx="1" fill="#e0f2fe" />
+          <path d="M6.5 17V14.5M9.5 17V12.5M12.5 17V14M15.5 17V11.5" stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M6 19H18" stroke="#bae6fd" strokeWidth="1" strokeLinecap="round" />
         </>
       );
 

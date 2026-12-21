@@ -129,6 +129,17 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                       </button>
                     );
                   })}
+                  <div className="h-px bg-[var(--border-subtle)] mx-1.5 my-1" />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTypeOpen(false);
+                      state.setCustomiseOpen(true);
+                    }}
+                    className="w-full h-9 px-2.5 rounded-[4px] text-left text-[13px] font-medium text-[var(--text-primary)] border-0 transition hover:bg-[var(--bg-glass-tile)] rv-pressable"
+                  >
+                    Notification settings
+                  </button>
                 </m.div>
               )}
             </AnimatePresence>
@@ -239,19 +250,6 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                   "Custom Filters")
                 : "Custom Filters"}
             </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => state.setCustomiseOpen(true)}
-            className={`h-9 px-3.5 rounded-[4px] flex items-center gap-2 text-[12.5px] font-medium border transition rv-pressable cursor-pointer ${
-              state.customiseOpen
-                ? "rv-accent-fill text-white border-transparent shadow-[0_4px_12px_rgba(200,30,50,0.22)]"
-                : "bg-white dark:bg-[#141724] border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[var(--text-primary)] shadow-[0_2px_8px_rgba(15,23,42,0.04)]"
-            }`}
-          >
-            <Icon name="settings" size={14} />
-            <span>Settings</span>
           </button>
 
           {state.hasActiveFilters && (
@@ -613,7 +611,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
       </AnimatePresence>
 
       <div className="space-y-5">
-        <div className="sticky top-0 z-10 px-4 py-3 flex flex-wrap items-center justify-between gap-3 rounded-[8px] bg-white/95 dark:bg-[#141724]/95 backdrop-blur-md border border-[var(--border-subtle)] shadow-[0_4px_18px_rgba(15,23,42,0.05)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.3)]">
+        <div className="sticky top-0 z-10 px-4 py-3 flex flex-wrap items-center justify-between gap-3 backdrop-blur-md ">
           <div className="flex items-center gap-3">
             <label className="inline-flex items-center gap-2 text-[13px] font-medium text-[var(--text-primary)] cursor-pointer">
               <input

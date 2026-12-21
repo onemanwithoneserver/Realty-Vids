@@ -31,6 +31,7 @@ export function MobileNotifications(props: NotificationsPageProps) {
       if (state.previewItem) state.closePreview();
       else if (moreMenuId) setMoreMenuId(null);
       else if (filterDropdownOpen) setFilterDropdownOpen(false);
+      else if (state.customiseOpen) state.setCustomiseOpen(false);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -202,18 +203,6 @@ export function MobileNotifications(props: NotificationsPageProps) {
             </span>
           )}
         </div>
-        <button
-          type="button"
-          onClick={() => state.setCustomiseOpen((v) => !v)}
-          className={`w-9 h-9 rounded-full grid place-items-center border-0 shrink-0 rv-pressable transition ${
-            state.customiseOpen
-              ? "rv-accent-fill text-white shadow-[0_3px_10px_rgba(200,30,50,0.22)]"
-              : "bg-[#f4f6f9] dark:bg-white/[0.08] text-[var(--text-primary)]"
-          }`}
-          aria-label="Settings"
-        >
-          <Icon name="settings" size={17} />
-        </button>
       </div>
 
       <AnimatePresence initial={false}>
@@ -399,13 +388,13 @@ export function MobileNotifications(props: NotificationsPageProps) {
         </div>
 
         <div className="flex items-center gap-2 mb-3.5">
-          <div className="flex-1 h-10 px-3.5 rounded-full rv-glass-pill flex items-center gap-2">
+          <div className="flex-1 min-w-0 h-10 px-3.5 rounded-full rv-glass-pill flex items-center gap-2">
             <Icon name="search" size={16} className="text-[var(--text-tertiary)] shrink-0" />
             <input
               value={state.search}
               onChange={(e) => state.setSearch(e.target.value)}
               placeholder="Filter inbox…"
-              className="flex-1 bg-transparent border-0 focus:outline-none text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)]"
+              className="flex-1 min-w-0 bg-transparent border-0 focus:outline-none text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)]"
             />
             {state.search && (
               <button
@@ -454,6 +443,30 @@ export function MobileNotifications(props: NotificationsPageProps) {
                     transition={{ duration: 0.15, ease: RV_EASE }}
                     className="absolute right-0 top-full mt-1.5 z-30 w-60 ios-card p-1.5 shadow-xl border border-[var(--border-subtle)] space-y-1 max-h-[65vh] overflow-y-auto no-scrollbar"
                   >
+                    {state.counts.unread > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          state.markAllRead();
+                          setFilterDropdownOpen(false);
+                        }}
+                        className="w-full h-9 px-2.5 rounded-[4px] flex items-center gap-2.5 text-[12.5px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-glass-tile)] transition"
+                      >
+                        <Icon name="check" size={14} />
+                        <span>Read All</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        state.setCustomiseOpen((open) => !open);
+                        setFilterDropdownOpen(false);
+                      }}
+                      className="w-full h-9 px-2.5 rounded-[4px] flex items-center gap-2.5 text-[12.5px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-glass-tile)] transition"
+                    >
+                      {state.customiseOpen ? "Close notification settings" : "Notification settings"}
+                    </button>
+                    <div className="h-px bg-[var(--border-subtle)] mx-1.5" />
                     <button
                       type="button"
                       onClick={() => state.setOnlyUnread((v) => !v)}
@@ -552,22 +565,13 @@ export function MobileNotifications(props: NotificationsPageProps) {
             </AnimatePresence>
           </div>
 
-          {state.counts.unread > 0 && (
-            <button
-              type="button"
-              onClick={state.markAllRead}
-              className="h-10 px-3 rounded-full rv-glass-pill text-[12px] font-bold text-[var(--text-primary)] shrink-0 rv-pressable"
-            >
-              Read All
-            </button>
-          )}
         </div>
 
-        {state.hasActiveFilters && (
+        {state.hasActiveFilters && state.visibleItems.length > 0 && (
           <button
             type="button"
             onClick={state.resetAllFilters}
-            className="mb-3 w-full h-8 rounded-full text-[12px] font-medium text-[var(--accent)] border border-[var(--accent-border)] bg-[var(--accent-soft)] rv-pressable"
+            className="mb-3 h-8 px-3 inline-flex items-center rounded-full text-[12px] font-medium text-[var(--accent)] border border-[var(--accent-border)] bg-[var(--accent-soft)] rv-pressable"
           >
             Clear all filters
           </button>

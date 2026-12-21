@@ -1,7 +1,8 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type Dispatch, type SetStateAction } from "react";
 import type { IconName } from "../../components/common/data";
 import {
   INITIAL_NOTIFICATIONS,
+  countUnreadNotifications,
   useInboxNotificationsStore,
   type NotificationItem,
   type NotificationReason,
@@ -196,6 +197,8 @@ export function getNotificationPreviewContent(
 }
 
 export interface NotificationsPageProps {
+  mutedSources: Set<string>;
+  setMutedSources: Dispatch<SetStateAction<Set<string>>>;
   onBack: () => void;
   onProject: () => void;
   onProperty: () => void;
@@ -222,7 +225,7 @@ export function useNotificationsInbox(actions: NotificationsPageProps) {
   const [newFilterReason, setNewFilterReason] = useState<NotificationReason | "all">("all");
   const [channels, setChannels] = useState<Set<string>>(() => new Set(["inbox", "whatsapp"]));
   const [digest, setDigest] = useState<string>("Daily");
-  const [mutedSources, setMutedSources] = useState<Set<string>>(() => new Set());
+  const { mutedSources, setMutedSources } = actions;
   const [previewId, setPreviewId] = useState<string | null>(null);
 
   const previewItem = useMemo(
@@ -245,7 +248,7 @@ export function useNotificationsInbox(actions: NotificationsPageProps) {
   const counts = useMemo(
     () => ({
       inbox: items.filter((i) => !i.done && !mutedSources.has(i.source)).length,
-      unread: items.filter((i) => !i.done && i.unread && !mutedSources.has(i.source)).length,
+      unread: countUnreadNotifications(items, mutedSources),
       saved: items.filter((i) => i.saved).length,
       done: items.filter((i) => i.done).length,
     }),
@@ -409,14 +412,14 @@ export function useNotificationsInbox(actions: NotificationsPageProps) {
   };
 
   const toggleMuteSource = (source: string) => {
+    const muting = !mutedSources.has(source);
     setMutedSources((prev) => {
       const next = new Set(prev);
-      const muting = !next.has(source);
       muting ? next.add(source) : next.delete(source);
-      if (muting && sourceFilter === source) setSourceFilter("All");
-      onShareFeedback(`${source} ${muting ? "muted" : "unmuted"}.`);
       return next;
     });
+    if (muting && sourceFilter === source) setSourceFilter("All");
+    onShareFeedback(`${source} ${muting ? "muted" : "unmuted"}.`);
   };
 
   const clearMutedSources = () => {

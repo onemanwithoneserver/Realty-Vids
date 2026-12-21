@@ -15,14 +15,12 @@ export function MobileTopBar({
   active,
   headerVisible,
   currentView,
-  onSelectSection,
   onOpenLocation,
   onOpenLists,
 }: NavigationProps) {
   const { locationLabel } = useViewport();
   const { activeJob } = useUploadStore();
   const showLocation = active === "feed" && !currentView;
-  const isExploreActive = !currentView && active === "search";
 
   return (
     <header
@@ -56,21 +54,6 @@ export function MobileTopBar({
 
         <button
           type="button"
-          onClick={() => onSelectSection("search")}
-          aria-label="Explore"
-          title="Explore"
-          aria-current={isExploreActive ? "page" : undefined}
-          className={`w-9 h-9 rounded-full grid place-items-center transition rv-pressable shrink-0 ${
-            isExploreActive
-              ? "rv-accent-fill text-white border-0 shadow-[var(--accent-glow)]"
-              : "rv-glass-pill border-[var(--border-strong)] text-[var(--text-primary)]"
-          }`}
-        >
-          <NavIcon name="search" active={isExploreActive} size={17} />
-        </button>
-
-        <button
-          type="button"
           onClick={onOpenLists}
           aria-label="Upload Video"
           title="Upload Video"
@@ -99,13 +82,13 @@ export function MobileTopBar({
 export function MobileTabBar({
   active,
   currentView,
+  unreadCount,
   onSelectSection,
   onNotify,
   onOpenProfile,
 }: NavigationProps) {
   const { isPreviewFrame } = useViewport();
   const [feedItem, ...clusterItems] = PRIMARY_NAV;
-  const bottomClusterItems = clusterItems.filter((item) => item.id !== "search");
   const isFeedActive = !currentView && active === feedItem.id;
   const isNotificationsActive = currentView === "notifications";
   const isProfileActive = currentView === "profile";
@@ -114,7 +97,7 @@ export function MobileTabBar({
     <nav
       aria-label="Primary"
       className={`${
-        isPreviewFrame ? "sticky bottom-3 w-full" : "fixed bottom-3 inset-x-0"
+        isPreviewFrame ? "fixed bottom-3 inset-x-0 mx-auto w-full max-w-[430px]" : "fixed bottom-3 inset-x-0"
       } z-50 px-1.5 pb-[env(safe-area-inset-bottom)] flex items-center gap-1 pointer-events-none`}
     >
       <m.button
@@ -134,7 +117,7 @@ export function MobileTabBar({
       </m.button>
 
       <div className="pointer-events-auto flex-1 h-[48px] p-[3px] rounded-full rv-liquid-dock grid grid-flow-col auto-cols-fr items-center gap-0">
-        {bottomClusterItems.map((item) => {
+        {clusterItems.map((item) => {
           const isActive = !currentView && active === item.id;
           return (
             <button
@@ -170,7 +153,7 @@ export function MobileTabBar({
         <button
           type="button"
           onClick={onNotify}
-          aria-label="Alerts"
+          aria-label={`Alerts (${unreadCount} unread)`}
           title="Alerts"
           aria-current={isNotificationsActive ? "page" : undefined}
           className={`group/nav relative isolate h-full rounded-full flex flex-col items-center justify-center gap-0.5 border-0 bg-transparent transition rv-pressable ${
@@ -188,8 +171,10 @@ export function MobileTabBar({
           )}
           <span className="relative z-10 inline-flex items-center justify-center">
             <NavIcon name="notifications" active={isNotificationsActive} size={18} />
-            {!isNotificationsActive && (
-              <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
+            {unreadCount > 0 && (
+              <span aria-hidden="true" className="absolute -top-1 -right-2 min-w-[16px] h-4 px-0.5 rounded-full bg-[#b91c1c] text-white text-[9px] leading-none font-bold grid place-items-center ring-1 ring-white tabular">
+                {unreadCount > 99 ? "99+" : unreadCount}
+              </span>
             )}
           </span>
           <span className="relative z-10 text-[8.5px] leading-none tracking-[-0.02em] truncate max-w-full px-0.5">

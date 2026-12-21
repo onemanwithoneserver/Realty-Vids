@@ -9,6 +9,7 @@ import { NavIcon, PRIMARY_NAV, USER_PROFILE, type NavigationProps } from "./data
 export function DesktopSidebar({
   active,
   currentView,
+  unreadCount,
   headerVisible,
   sidebarPinned = false,
   onToggleSidebarPin,
@@ -114,7 +115,7 @@ export function DesktopSidebar({
             type="button"
             onClick={onNotify}
             title={!expanded ? "Alerts" : undefined}
-            aria-label="Alerts (4 unread)"
+            aria-label={`Alerts (${unreadCount} unread)`}
             aria-current={currentView === "notifications" ? "page" : undefined}
             className={`${rowBaseClass} ${
               currentView === "notifications" ? rowActiveClass : rowIdleClass
@@ -123,9 +124,11 @@ export function DesktopSidebar({
             {currentView === "notifications" && activePill}
             <span className="relative z-10 inline-flex items-center justify-center shrink-0 transition-transform duration-150 group-hover/nav:scale-105">
               <NavIcon name="notifications" active={currentView === "notifications"} size={24} />
-              <span className="absolute -top-1 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#ff3040] text-white text-[10px] font-bold grid place-items-center ring-2 ring-[var(--bg-page)] tabular">
-                4
-              </span>
+              {unreadCount > 0 && (
+                <span aria-hidden="true" className="absolute -top-1 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#b91c1c] text-white text-[10px] font-bold grid place-items-center ring-2 ring-[var(--bg-page)] tabular">
+                  {unreadCount > 99 ? "99+" : unreadCount}
+                </span>
+              )}
             </span>
             {expanded && (
               <span className="relative z-10 flex-1 text-left text-[15px] tracking-[-0.01em] whitespace-nowrap truncate">

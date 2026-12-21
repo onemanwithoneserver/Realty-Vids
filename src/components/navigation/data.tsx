@@ -45,13 +45,6 @@ export const PRIMARY_NAV: readonly NavItem[] = [
     shortLabel: "Insights",
     subtitle: "Knowledge bank",
   },
-  {
-    id: "search",
-    icon: "search",
-    label: "Explore",
-    shortLabel: "Explore",
-    subtitle: "Visual search",
-  },
 ] as const;
 
 export const USER_PROFILE = {
@@ -63,6 +56,7 @@ export const USER_PROFILE = {
 export interface NavigationProps {
   active: Section;
   currentView: View;
+  unreadCount: number;
   savedCount: number;
   headerVisible: boolean;
   sidebarPinned?: boolean;

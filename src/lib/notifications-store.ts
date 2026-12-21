@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { IMAGES } from "./assets";
 
 export type NotificationReason = "project" | "property" | "opportunity" | "insight";
@@ -253,6 +253,13 @@ export function loadInboxNotifications(): NotificationItem[] {
   return readStorage<NotificationItem>(INBOX_STORAGE_KEY, INITIAL_NOTIFICATIONS);
 }
 
+export function countUnreadNotifications(
+  items: readonly NotificationItem[],
+  mutedSources?: ReadonlySet<string>,
+): number {
+  return items.filter((item) => !item.done && item.unread && !mutedSources?.has(item.source)).length;
+}
+
 export function saveInboxNotifications(items: readonly NotificationItem[]) {
   writeStorage(INBOX_STORAGE_KEY, items);
 }
@@ -325,9 +332,14 @@ export function useInboxNotificationsStore(): [
   (updater: (prev: NotificationItem[]) => NotificationItem[]) => void,
 ] {
   const [items, setItemsState] = useState<NotificationItem[]>(() => loadInboxNotifications());
+  const itemsRef = useRef(items);
 
   useEffect(() => {
-    const sync = () => setItemsState(loadInboxNotifications());
+    const sync = () => {
+      const next = loadInboxNotifications();
+      itemsRef.current = next;
+      setItemsState(next);
+    };
     window.addEventListener(STORE_EVENT, sync);
     window.addEventListener("storage", sync);
     return () => {
@@ -337,11 +349,10 @@ export function useInboxNotificationsStore(): [
   }, []);
 
   const setItems = (updater: (prev: NotificationItem[]) => NotificationItem[]) => {
-    setItemsState((prev) => {
-      const next = updater(prev);
-      saveInboxNotifications(next);
-      return next;
-    });
+    const next = updater(itemsRef.current);
+    itemsRef.current = next;
+    setItemsState(next);
+    saveInboxNotifications(next);
   };
 
   return [items, setItems];
