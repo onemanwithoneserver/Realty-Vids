@@ -11,6 +11,7 @@ export type NavIconId =
   | "insights"
   | "lists"
   | "notifications"
+  | "user"
   | "collapse";
 
 export interface NavItem {
@@ -134,6 +135,13 @@ function NormalOutlineBody({ name }: { name: NavIconId }) {
         <g fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.7">
           <path d="M18.7491 9.70957V9.00496C18.7491 5.13623 15.7274 2 12 2C8.27256 2 5.25087 5.13623 5.25087 9.00496V9.70957C5.25087 10.5552 5.00972 11.3818 4.5578 12.0854L3.45036 13.8095C2.43882 15.3843 3.21105 17.5249 4.97036 18.0229C9.57274 19.3257 14.4273 19.3257 19.0296 18.0229C20.789 17.5249 21.5612 15.3843 20.5496 13.8095L19.4422 12.0854C18.9903 11.3818 18.7491 10.5552 18.7491 9.70957Z" />
           <path d="M7.5 19C8.15503 20.7478 9.92246 22 12 22C14.0775 22 15.845 20.7478 16.5 19" />
+        </g>
+      );
+    case "user":
+      return (
+        <g fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7">
+          <circle cx="12" cy="8" r="3.5" />
+          <path d="M4.8 20C5.35 16.05 8.15 13.5 12 13.5C15.85 13.5 18.65 16.05 19.2 20" />
         </g>
       );
     case "collapse":
@@ -602,6 +610,25 @@ function ThreeDIconBody({
               fill="none"
             />
           </m.g>
+        </>
+      );
+    case "user":
+      return (
+        <>
+          <defs>
+            <linearGradient id={`${uid}-user`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#ffffff" />
+              <stop offset="100%" stopColor="#fee2e2" />
+            </linearGradient>
+          </defs>
+          <circle cx="12" cy="8" r="4" fill={`url(#${uid}-user)`} stroke="#9f1239" strokeWidth="0.7" />
+          <path
+            d="M4.5 20C5.2 16.1 8.1 13.5 12 13.5C15.9 13.5 18.8 16.1 19.5 20Z"
+            fill={`url(#${uid}-user)`}
+            stroke="#9f1239"
+            strokeWidth="0.7"
+            strokeLinejoin="round"
+          />
         </>
       );
     case "collapse":

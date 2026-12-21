@@ -15,14 +15,14 @@ export function MobileTopBar({
   active,
   headerVisible,
   currentView,
+  onSelectSection,
   onOpenLocation,
   onOpenLists,
-  onOpenProfile,
 }: NavigationProps) {
   const { locationLabel } = useViewport();
   const { activeJob } = useUploadStore();
   const showLocation = active === "feed" && !currentView;
-  const isProfileActive = currentView === "profile";
+  const isExploreActive = !currentView && active === "search";
 
   return (
     <header
@@ -56,6 +56,21 @@ export function MobileTopBar({
 
         <button
           type="button"
+          onClick={() => onSelectSection("search")}
+          aria-label="Explore"
+          title="Explore"
+          aria-current={isExploreActive ? "page" : undefined}
+          className={`w-9 h-9 rounded-full grid place-items-center transition rv-pressable shrink-0 ${
+            isExploreActive
+              ? "rv-accent-fill text-white border-0 shadow-[var(--accent-glow)]"
+              : "rv-glass-pill border-[var(--border-strong)] text-[var(--text-primary)]"
+          }`}
+        >
+          <NavIcon name="search" active={isExploreActive} size={17} />
+        </button>
+
+        <button
+          type="button"
           onClick={onOpenLists}
           aria-label="Upload Video"
           title="Upload Video"
@@ -76,27 +91,6 @@ export function MobileTopBar({
           <NavIcon name="lists" active size={17} />
           <span className="tabular">{activeJob ? `${activeJob.progress}%` : "Upload"}</span>
         </button>
-
-        <button
-          type="button"
-          onClick={onOpenProfile}
-          aria-label={`Profile (${USER_PROFILE.name})`}
-          title={USER_PROFILE.name}
-          aria-current={isProfileActive ? "page" : undefined}
-          className={`relative w-9 h-9 rounded-full grid place-items-center transition rv-pressable shrink-0 ${
-            isProfileActive
-              ? "rv-accent-fill text-white ring-2 ring-[var(--accent)] ring-offset-2 ring-offset-[var(--bg-page)] shadow-[var(--accent-glow)]"
-              : "rv-glass-pill border-[var(--border-strong)] p-0.5"
-          }`}
-        >
-          <span
-            className={`w-full h-full rounded-full text-[11px] font-bold grid place-items-center ${
-              isProfileActive ? "text-white" : "rv-accent-fill text-white"
-            }`}
-          >
-            {USER_PROFILE.initials}
-          </span>
-        </button>
       </div>
     </header>
   );
@@ -107,18 +101,21 @@ export function MobileTabBar({
   currentView,
   onSelectSection,
   onNotify,
+  onOpenProfile,
 }: NavigationProps) {
   const { isPreviewFrame } = useViewport();
   const [feedItem, ...clusterItems] = PRIMARY_NAV;
+  const bottomClusterItems = clusterItems.filter((item) => item.id !== "search");
   const isFeedActive = !currentView && active === feedItem.id;
   const isNotificationsActive = currentView === "notifications";
+  const isProfileActive = currentView === "profile";
 
   return (
     <nav
       aria-label="Primary"
       className={`${
         isPreviewFrame ? "sticky bottom-3 w-full" : "fixed bottom-3 inset-x-0"
-      } z-50 px-2.5 pb-[env(safe-area-inset-bottom)] flex items-center gap-1.5 pointer-events-none`}
+      } z-50 px-1.5 pb-[env(safe-area-inset-bottom)] flex items-center gap-1 pointer-events-none`}
     >
       <m.button
         type="button"
@@ -127,7 +124,7 @@ export function MobileTabBar({
         aria-label={feedItem.label}
         title={feedItem.label}
         aria-current={isFeedActive ? "page" : undefined}
-        className={`group/nav pointer-events-auto w-[46px] h-[46px] rounded-full shrink-0 grid place-items-center transition-all duration-500 ${
+        className={`group/nav pointer-events-auto w-[44px] h-[46px] rounded-full shrink-0 grid place-items-center transition-all duration-500 ${
           isFeedActive
             ? "rv-accent-fill border border-white/35 scale-[1.03]"
             : "rv-liquid-dock text-[var(--text-primary)] hover:scale-[1.03]"
@@ -136,8 +133,8 @@ export function MobileTabBar({
         <NavIcon name={feedItem.icon} active={isFeedActive} size={22} />
       </m.button>
 
-      <div className="pointer-events-auto flex-1 h-[48px] p-1 rounded-full rv-liquid-dock grid grid-flow-col auto-cols-fr items-center gap-0.5">
-        {clusterItems.map((item) => {
+      <div className="pointer-events-auto flex-1 h-[48px] p-[3px] rounded-full rv-liquid-dock grid grid-flow-col auto-cols-fr items-center gap-0">
+        {bottomClusterItems.map((item) => {
           const isActive = !currentView && active === item.id;
           return (
             <button
@@ -197,6 +194,33 @@ export function MobileTabBar({
           </span>
           <span className="relative z-10 text-[8.5px] leading-none tracking-[-0.02em] truncate max-w-full px-0.5">
             Alerts
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onOpenProfile}
+          aria-label={`Profile (${USER_PROFILE.name})`}
+          title={USER_PROFILE.name}
+          aria-current={isProfileActive ? "page" : undefined}
+          className={`group/nav relative isolate h-full rounded-full flex flex-col items-center justify-center gap-0.5 border-0 bg-transparent transition rv-pressable ${
+            isProfileActive
+              ? "text-white font-bold"
+              : "text-[var(--text-secondary)] font-medium hover:text-[var(--text-primary)]"
+          }`}
+        >
+          {isProfileActive && (
+            <m.span
+              layoutId="ios-floating-tab-pill"
+              transition={FOOTER_SLIDER_TRANSITION}
+              className="absolute inset-0 z-0 pointer-events-none rounded-full rv-accent-fill"
+            />
+          )}
+          <span className="relative z-10 inline-flex items-center justify-center">
+            <NavIcon name="user" active={isProfileActive} size={18} />
+          </span>
+          <span className="relative z-10 text-[8.5px] leading-none tracking-[-0.02em] truncate max-w-full px-0.5">
+            Profile
           </span>
         </button>
       </div>

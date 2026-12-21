@@ -184,9 +184,9 @@ export function DesktopProfile({
                 <span
                   aria-label="Verified profile"
                   title="Verified profile"
-                  className="pointer-events-none absolute bottom-1 right-1 w-8 h-8 rounded-full bg-white dark:bg-[#1a1f30] border border-[var(--border-subtle)] text-[#0d7a3e] dark:text-[#34d399] shadow-[0_4px_12px_rgba(13,122,62,0.22)] grid place-items-center"
+                  className="pointer-events-none absolute bottom-1 right-1 w-8 h-8 rounded-full text-[#0d7a3e] dark:text-[#34d399]  grid place-items-center"
                 >
-                  <Icon name="verified" size={18} />
+                  <Icon name="verified" size={24} />
                 </span>
               </div>
 

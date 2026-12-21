@@ -8,7 +8,6 @@ const FEATURE_ROUTES = [
   { folder: "02-across-the-india", label: "Across the India", path: "/across-the-india" },
   { folder: "03-discover", label: "Discover", path: "/discover" },
   { folder: "04-opportunities", label: "Opportunities", path: "/opportunities" },
-  { folder: "05-search", label: "Explore", path: "/search" },
   { folder: "06-insights", label: "Insights", path: "/insights" },
   { folder: "06-insights/detail", label: "Insights · Read", path: "/insights/read" },
   { folder: "07-notifications", label: "Notifications", path: "/notifications" },

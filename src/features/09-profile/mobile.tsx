@@ -163,9 +163,9 @@ export function MobileProfile({
               </button>
               <span
                 aria-label="Verified profile"
-                className="pointer-events-none absolute bottom-0 right-0 w-6 h-6 rounded-full bg-white dark:bg-[#1a1f30] border border-[var(--border-subtle)] text-[#0d7a3e] dark:text-[#34d399] grid place-items-center shadow-xs"
+                className="pointer-events-none absolute bottom-0 right-0 w-6 h-6 rounded-full text-[#0d7a3e] dark:text-[#34d399] grid place-items-center "
               >
-                <Icon name="verified" size={14} />
+                <Icon name="verified" size={16} />
               </span>
             </div>
 
