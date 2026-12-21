@@ -88,10 +88,8 @@ export function MobileInsights({
   const infiniteFeed = useInfiniteFeedItems(feedSource, activeCategory, 4, 4);
 
   return (
-    <section className="rv-page-mobile !pt-2 space-y-3">
-      <h1 className="text-[21px] font-bold tracking-[-0.02em] text-[var(--text-primary)] leading-tight">
-        Insights
-      </h1>
+    <section className="rv-page-mobile space-y-3.5">
+      <h1 className="ios-large-title text-[24px] leading-tight">Insights</h1>
 
       {leadArticle && (
         <div className="space-y-3">

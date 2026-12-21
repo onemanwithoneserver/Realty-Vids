@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import {
   DesktopCardGridSkeleton,
+  GlassReveal,
   Icon,
   Modern3DTabIcon,
   RV_EASE,
@@ -100,13 +101,11 @@ export function DesktopInsights({
   const infiniteFeed = useInfiniteFeedItems(feedSource, filterKey, 6, 6);
 
   return (
-    <section className="rv-page !pt-2 space-y-4">
-      <h1 className="text-[22px] xl:text-[24px] font-bold tracking-[-0.02em] text-[var(--text-primary)] leading-tight">
-        Insights
-      </h1>
+    <section className="rv-page space-y-6">
+      <h1 className="ios-large-title text-[30px] xl:text-[34px] leading-tight pb-1">Insights</h1>
 
       {leadArticle && (
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+        <GlassReveal className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
           <m.article
             key={`lead-${leadArticle.id}`}
             initial={reduceMotion ? false : { opacity: 0, y: 8 }}
@@ -343,7 +342,7 @@ export function DesktopInsights({
               })}
             </div>
           </aside>
-        </div>
+        </GlassReveal>
       )}
 
       <div className="flex items-center justify-between gap-2.5 flex-wrap">
@@ -406,7 +405,7 @@ export function DesktopInsights({
             transition={{ duration: 0.16 }}
             className="space-y-4"
           >
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
+            <GlassReveal className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch rv-stagger">
               {infiniteFeed.entries.map(({ renderKey, item: article }) => {
                 const isSaved = saved.has(article.id);
                 const catMeta = getCategoryMeta(article.category);
@@ -520,7 +519,7 @@ export function DesktopInsights({
                   </m.article>
                 );
               })}
-            </div>
+            </GlassReveal>
 
             {infiniteFeed.loadingMore && <DesktopCardGridSkeleton count={3} />}
             <div ref={infiniteFeed.sentinelRef} className="h-6 w-full" aria-hidden="true" />

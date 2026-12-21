@@ -10,6 +10,7 @@ import { SettingsPropertyPreferences } from "./05-property-preferences";
 import { SettingsReraVerification } from "./06-rera-verification";
 import { SettingsProjectConfiguration } from "./07-project-configuration";
 import { SettingsInsightsManagement } from "./08-insights-management";
+import { SettingsOpportunitiesManagement } from "./09-opportunities-management";
 import {
   ALL_SETTINGS_ITEMS,
   getSetting3DIcon,
@@ -97,6 +98,17 @@ function MobileSettingsDetail({
           onBrowseModeChange={onBrowseModeChange}
         />
       );
+    case "opportunities-management":
+      return (
+        <SettingsOpportunitiesManagement
+          onFeedback={onFeedback}
+          saved={saved}
+          onToggleSave={onToggleSave}
+          backHandlerRef={backHandlerRef}
+          headerAddRef={headerAddRef}
+          onBrowseModeChange={onBrowseModeChange}
+        />
+      );
   }
 }
 
@@ -154,7 +166,8 @@ export function MobileSettings({
 
         {(state.mobileDetail === "project-configuration" ||
           state.mobileDetail === "notifications" ||
-          state.mobileDetail === "insights-management") &&
+          state.mobileDetail === "insights-management" ||
+          state.mobileDetail === "opportunities-management") &&
           showProjectAdd && (
           <button
             type="button"

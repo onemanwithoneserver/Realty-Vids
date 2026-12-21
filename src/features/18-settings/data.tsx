@@ -11,14 +11,24 @@ export type SettingsSectionId =
   | "property-preferences"
   | "rera-verification"
   | "project-configuration"
-  | "insights-management";
+  | "insights-management"
+  | "opportunities-management";
 
 export interface SettingsMenuItem {
   id: SettingsSectionId;
   label: string;
   subtitle: string;
   keywords: string;
-  icon: "user" | "bell" | "lock" | "mail" | "sliders" | "verified" | "layers" | "insights";
+  icon:
+    | "user"
+    | "bell"
+    | "lock"
+    | "mail"
+    | "sliders"
+    | "verified"
+    | "layers"
+    | "insights"
+    | "opportunities";
 }
 
 export interface SettingsMenuGroup {
@@ -108,6 +118,14 @@ export const SETTINGS_GROUPS: readonly SettingsMenuGroup[] = [
           "insights management news articles education learning video publish draft editorial",
         icon: "insights",
       },
+      {
+        id: "opportunities-management",
+        label: "Opportunities Management",
+        subtitle: "Upload & manage real estate deal opportunities",
+        keywords:
+          "opportunities deals real estate hot deals early launches investment rental video upload",
+        icon: "opportunities",
+      },
     ],
   },
 ] as const;
@@ -130,6 +148,8 @@ export function getSetting3DIcon(icon: SettingsMenuItem["icon"]): Tab3DIconId {
       return "settingsProjectConfig";
     case "insights":
       return "settingsInsights";
+    case "opportunities":
+      return "settingsOpportunities";
   }
 }
 

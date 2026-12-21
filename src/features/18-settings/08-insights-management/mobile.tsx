@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { AnimatePresence, m } from "framer-motion";
 import {
   CloudUploadGlyph,
+  GlassReveal,
   Icon,
   Modern3DTabIcon,
   RV_EASE,
@@ -12,6 +13,7 @@ import type {
   InsightContentType,
 } from "../../../lib/insights-store";
 import { useHorizontalTabOverflow } from "../../12-project-detail/data";
+import { InsightMediaFrame } from "../../06-insights/data";
 import { ModernSelectDropdown } from "../07-project-configuration/data";
 import {
   EDITOR_TABS,
@@ -22,50 +24,6 @@ import {
   useInsightsManagementState,
   type SettingsInsightsManagementProps,
 } from "./data";
-
-function MobileGridIcon({ size = 14 }: { size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <rect x="3" y="3" width="7" height="7" rx="1" />
-      <rect x="14" y="3" width="7" height="7" rx="1" />
-      <rect x="3" y="14" width="7" height="7" rx="1" />
-      <rect x="14" y="14" width="7" height="7" rx="1" />
-    </svg>
-  );
-}
-
-function MobileListIcon({ size = 14 }: { size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <line x1="8" y1="6" x2="21" y2="6" />
-      <line x1="8" y1="12" x2="21" y2="12" />
-      <line x1="8" y1="18" x2="21" y2="18" />
-      <circle cx="4" cy="6" r="1" fill="currentColor" />
-      <circle cx="4" cy="12" r="1" fill="currentColor" />
-      <circle cx="4" cy="18" r="1" fill="currentColor" />
-    </svg>
-  );
-}
 
 export function MobileSettingsInsightsManagement(props: SettingsInsightsManagementProps) {
   const s = useInsightsManagementState(props);
@@ -421,7 +379,13 @@ export function MobileSettingsInsightsManagement(props: SettingsInsightsManageme
                           </span>
                           {s.draft.videoSrc ? (
                             <>
-                              <div className="aspect-video rounded-[8px] overflow-hidden bg-black border border-[var(--border-subtle)]">
+                              <div
+                                className={`rounded-[8px] overflow-hidden bg-black border border-[var(--border-subtle)] ${
+                                  s.draft.videoFormat === "portrait"
+                                    ? "aspect-[9/16] max-h-[320px] mx-auto"
+                                    : "aspect-video"
+                                }`}
+                              >
                                 <video
                                   ref={s.videoPreviewRef}
                                   src={s.draft.videoSrc}
@@ -429,10 +393,14 @@ export function MobileSettingsInsightsManagement(props: SettingsInsightsManageme
                                   controls
                                   playsInline
                                   onLoadedMetadata={(e) =>
-                                    s.handleVideoLoadedMetadata(e.currentTarget.duration)
+                                    s.handleVideoLoadedMetadata(
+                                      e.currentTarget.duration,
+                                      e.currentTarget.videoWidth,
+                                      e.currentTarget.videoHeight,
+                                    )
                                   }
                                   onLoadedData={s.handleVideoFirstFrame}
-                                  className="w-full h-full object-cover"
+                                  className="w-full h-full object-contain"
                                 />
                               </div>
                               <div className="grid grid-cols-2 gap-2">
@@ -684,33 +652,6 @@ export function MobileSettingsInsightsManagement(props: SettingsInsightsManageme
               onChange={s.setCategoryFilter}
               compact
             />
-
-            <div className="inline-flex items-center p-0.5 rounded-[4px] bg-white dark:bg-[#141724] border border-[var(--border-strong)] shrink-0">
-              <button
-                type="button"
-                onClick={() => s.setLayoutMode("grid")}
-                aria-label="Grid view"
-                className={`h-7.5 w-7.5 rounded-[4px] inline-flex items-center justify-center ${
-                  s.layoutMode === "grid"
-                    ? "bg-[#c81e32] text-white"
-                    : "text-[var(--text-secondary)]"
-                }`}
-              >
-                <MobileGridIcon size={13} />
-              </button>
-              <button
-                type="button"
-                onClick={() => s.setLayoutMode("list")}
-                aria-label="List view"
-                className={`h-7.5 w-7.5 rounded-[4px] inline-flex items-center justify-center ${
-                  s.layoutMode === "list"
-                    ? "bg-[#c81e32] text-white"
-                    : "text-[var(--text-secondary)]"
-                }`}
-              >
-                <MobileListIcon size={13} />
-              </button>
-            </div>
           </div>
 
           {s.filteredArticles.length === 0 ? (
@@ -730,38 +671,38 @@ export function MobileSettingsInsightsManagement(props: SettingsInsightsManageme
               </button>
             </div>
           ) : (
-            <div className={s.layoutMode === "grid" ? "grid grid-cols-1 gap-3" : "space-y-2.5"}>
+            <GlassReveal className="grid grid-cols-1 gap-3.5 rv-stagger">
               {s.filteredArticles.map((article) => {
                 const catMeta =
                   s.categoriesMeta.find((c) => c.id === article.category) ??
                   s.categoriesMeta[0];
-                const isList = s.layoutMode === "list";
+                const isShort = article.videoFormat === "portrait";
 
                 return (
                   <article
                     key={article.id}
-                    className={`rounded-[8px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] overflow-hidden shadow-[0_3px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_14px_rgba(0,0,0,0.28)] ${
-                      isList ? "flex items-stretch" : ""
-                    }`}
+                    className="rounded-[8px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] overflow-hidden shadow-[0_3px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_14px_rgba(0,0,0,0.28)]"
                   >
-                    <div
-                      className={`relative bg-black/5 shrink-0 ${
-                        isList ? "w-[112px]" : "aspect-[16/9]"
-                      }`}
+                    <InsightMediaFrame
+                      src={article.videoPoster || article.coverImage}
+                      alt={article.title}
+                      isShort={isShort}
+                      className="shrink-0 aspect-[16/9]"
                     >
-                      <img
-                        src={article.coverImage}
-                        alt={article.title}
-                        loading="lazy"
-                        className="w-full h-full object-cover"
-                      />
                       <span
                         style={{ backgroundColor: catMeta.accentColor }}
-                        className="absolute top-0 left-0 h-5.5 px-2.5 rounded-br-[4px] text-[9.5px] font-bold tracking-[0.02em] text-white inline-flex items-center shadow-[0_2px_6px_rgba(15,23,42,0.18)]"
+                        className="absolute z-[2] top-0 left-0 h-5.5 px-2.5 rounded-br-[4px] text-[9.5px] font-bold tracking-[0.02em] text-white inline-flex items-center gap-1 shadow-[0_2px_6px_rgba(15,23,42,0.18)]"
                       >
-                        {catMeta.label}
+                        <span>{catMeta.label}</span>
+                        {isShort && <span>· Short</span>}
                       </span>
-                    </div>
+                      {article.videoSrc && (
+                        <span className="absolute z-[2] bottom-1.5 left-1.5 h-6 pl-1.5 pr-2 rounded-full bg-black/75 backdrop-blur-md border border-white/25 text-white text-[9.5px] font-bold inline-flex items-center gap-1 tabular">
+                          <Icon name="playTriangle" size={8} />
+                          <span>{article.videoDuration || "Video"}</span>
+                        </span>
+                      )}
+                    </InsightMediaFrame>
 
                     <div className="p-3.5 flex-1 min-w-0 flex flex-col justify-between gap-2.5">
                       <div className="space-y-1">
@@ -829,7 +770,7 @@ export function MobileSettingsInsightsManagement(props: SettingsInsightsManageme
                   </article>
                 );
               })}
-            </div>
+            </GlassReveal>
           )}
         </div>
       )}

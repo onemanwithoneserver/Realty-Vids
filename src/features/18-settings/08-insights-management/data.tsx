@@ -537,13 +537,19 @@ export function useInsightsManagementState({
     onFeedback("Video uploaded — thumbnail image generated.");
   };
 
-  const handleVideoLoadedMetadata = (durationSec: number) => {
+  const handleVideoLoadedMetadata = (durationSec: number, width = 0, height = 0) => {
     if (!Number.isFinite(durationSec) || durationSec <= 0) return;
     const mins = Math.floor(durationSec / 60);
     const secs = Math.floor(durationSec % 60);
     const label = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    const format: "landscape" | "portrait" | undefined =
+      width > 0 && height > 0 ? (height > width ? "portrait" : "landscape") : undefined;
     setVideoDurationHint(label);
-    setDraft((prev) => ({ ...prev, videoDuration: label }));
+    setDraft((prev) => ({
+      ...prev,
+      videoDuration: label,
+      videoFormat: format ?? prev.videoFormat,
+    }));
   };
 
   const handleVideoFirstFrame = () => {

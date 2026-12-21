@@ -15,6 +15,7 @@ import { SettingsPropertyPreferences } from "./05-property-preferences";
 import { SettingsReraVerification } from "./06-rera-verification";
 import { SettingsProjectConfiguration } from "./07-project-configuration";
 import { SettingsInsightsManagement } from "./08-insights-management";
+import { SettingsOpportunitiesManagement } from "./09-opportunities-management";
 import {
   getSetting3DIcon,
   useSettingsState,
@@ -78,6 +79,14 @@ function ActiveSettingsPanel({
         <SettingsInsightsManagement
           onFeedback={onFeedback}
           onPreviewInsight={onOpenInsight}
+          saved={saved}
+          onToggleSave={onToggleSave}
+        />
+      );
+    case "opportunities-management":
+      return (
+        <SettingsOpportunitiesManagement
+          onFeedback={onFeedback}
           saved={saved}
           onToggleSave={onToggleSave}
         />

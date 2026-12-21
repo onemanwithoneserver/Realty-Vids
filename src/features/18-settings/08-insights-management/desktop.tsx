@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { AnimatePresence, m } from "framer-motion";
 import {
   CloudUploadGlyph,
+  GlassReveal,
   Icon,
   Modern3DTabIcon,
   RV_EASE,
@@ -12,6 +13,7 @@ import type {
   InsightContentType,
 } from "../../../lib/insights-store";
 import { useHorizontalTabOverflow } from "../../12-project-detail/data";
+import { InsightMediaFrame } from "../../06-insights/data";
 import { ModernSelectDropdown } from "../07-project-configuration/data";
 import {
   EDITOR_TABS,
@@ -22,50 +24,6 @@ import {
   useInsightsManagementState,
   type SettingsInsightsManagementProps,
 } from "./data";
-
-function GridIcon({ size = 14 }: { size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <rect x="3" y="3" width="7" height="7" rx="1" />
-      <rect x="14" y="3" width="7" height="7" rx="1" />
-      <rect x="3" y="14" width="7" height="7" rx="1" />
-      <rect x="14" y="14" width="7" height="7" rx="1" />
-    </svg>
-  );
-}
-
-function ListIcon({ size = 14 }: { size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <line x1="8" y1="6" x2="21" y2="6" />
-      <line x1="8" y1="12" x2="21" y2="12" />
-      <line x1="8" y1="18" x2="21" y2="18" />
-      <circle cx="4" cy="6" r="1" fill="currentColor" />
-      <circle cx="4" cy="12" r="1" fill="currentColor" />
-      <circle cx="4" cy="18" r="1" fill="currentColor" />
-    </svg>
-  );
-}
 
 export function DesktopSettingsInsightsManagement(props: SettingsInsightsManagementProps) {
   const s = useInsightsManagementState(props);
@@ -520,7 +478,13 @@ export function DesktopSettingsInsightsManagement(props: SettingsInsightsManagem
                           </span>
                           {s.draft.videoSrc ? (
                             <>
-                              <div className="aspect-video rounded-[8px] overflow-hidden bg-black border border-[var(--border-subtle)]">
+                              <div
+                                className={`rounded-[8px] overflow-hidden bg-black border border-[var(--border-subtle)] ${
+                                  s.draft.videoFormat === "portrait"
+                                    ? "aspect-[9/16] max-h-[380px] mx-auto"
+                                    : "aspect-video"
+                                }`}
+                              >
                                 <video
                                   ref={s.videoPreviewRef}
                                   src={s.draft.videoSrc}
@@ -528,10 +492,14 @@ export function DesktopSettingsInsightsManagement(props: SettingsInsightsManagem
                                   controls
                                   playsInline
                                   onLoadedMetadata={(e) =>
-                                    s.handleVideoLoadedMetadata(e.currentTarget.duration)
+                                    s.handleVideoLoadedMetadata(
+                                      e.currentTarget.duration,
+                                      e.currentTarget.videoWidth,
+                                      e.currentTarget.videoHeight,
+                                    )
                                   }
                                   onLoadedData={s.handleVideoFirstFrame}
-                                  className="w-full h-full object-cover"
+                                  className="w-full h-full object-contain"
                                 />
                               </div>
                               <div className="flex items-center gap-2">
@@ -785,33 +753,6 @@ export function DesktopSettingsInsightsManagement(props: SettingsInsightsManagem
               value={s.categoryFilter}
               onChange={s.setCategoryFilter}
             />
-
-            <div className="inline-flex items-center p-0.5 rounded-[4px] bg-white dark:bg-[#141724] border border-[var(--border-strong)] shrink-0">
-              <button
-                type="button"
-                onClick={() => s.setLayoutMode("grid")}
-                aria-label="Grid view"
-                className={`h-8 w-8 rounded-[4px] inline-flex items-center justify-center cursor-pointer transition ${
-                  s.layoutMode === "grid"
-                    ? "bg-[#c81e32] text-white"
-                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                }`}
-              >
-                <GridIcon size={14} />
-              </button>
-              <button
-                type="button"
-                onClick={() => s.setLayoutMode("list")}
-                aria-label="List view"
-                className={`h-8 w-8 rounded-[4px] inline-flex items-center justify-center cursor-pointer transition ${
-                  s.layoutMode === "list"
-                    ? "bg-[#c81e32] text-white"
-                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                }`}
-              >
-                <ListIcon size={14} />
-              </button>
-            </div>
           </div>
 
           {s.filteredArticles.length === 0 ? (
@@ -843,18 +784,12 @@ export function DesktopSettingsInsightsManagement(props: SettingsInsightsManagem
               </div>
             </div>
           ) : (
-            <div
-              className={
-                s.layoutMode === "grid"
-                  ? "grid grid-cols-1 md:grid-cols-2 gap-4"
-                  : "space-y-3"
-              }
-            >
+            <GlassReveal className="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch rv-stagger">
               {s.filteredArticles.map((article) => {
                 const catMeta =
                   s.categoriesMeta.find((c) => c.id === article.category) ??
                   s.categoriesMeta[0];
-                const isList = s.layoutMode === "list";
+                const isShort = article.videoFormat === "portrait";
 
                 return (
                   <m.article
@@ -862,31 +797,32 @@ export function DesktopSettingsInsightsManagement(props: SettingsInsightsManagem
                     layout
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
+                    whileHover={{ y: -2 }}
                     transition={{ duration: 0.2, ease: RV_EASE }}
-                    className={`group rounded-[8px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] shadow-[0_2px_12px_rgba(15,23,42,0.05)] hover:shadow-[0_14px_32px_rgba(15,23,42,0.1)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.28)] transition-all duration-250 overflow-hidden ${
-                      isList ? "flex flex-col sm:flex-row" : "flex flex-col"
-                    }`}
+                    className="group h-full flex flex-col justify-between rounded-[8px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] shadow-[0_2px_12px_rgba(15,23,42,0.05)] hover:shadow-[0_14px_32px_rgba(15,23,42,0.1)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.28)] transition-all duration-250 overflow-hidden"
                   >
-                    <div
-                      className={`relative overflow-hidden bg-black/5 shrink-0 ${
-                        isList
-                          ? "sm:w-[232px] aspect-[16/10] sm:aspect-auto"
-                          : "aspect-[16/9]"
-                      }`}
+                    <InsightMediaFrame
+                      src={article.videoPoster || article.coverImage}
+                      alt={article.title}
+                      isShort={isShort}
+                      className="shrink-0 aspect-[16/9]"
                     >
-                      <img
-                        src={article.coverImage}
-                        alt={article.title}
-                        loading="lazy"
-                        className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500 ease-out"
-                      />
                       <span
                         style={{ backgroundColor: catMeta.accentColor }}
-                        className="absolute top-0 left-0 h-6.5 px-3 rounded-br-[4px] text-[10.5px] font-bold tracking-[0.02em] text-white inline-flex items-center shadow-[0_2px_8px_rgba(15,23,42,0.2)]"
+                        className="absolute z-[2] top-0 left-0 h-6 px-2.5 rounded-br-[4px] text-[10px] font-bold tracking-[0.02em] text-white inline-flex items-center gap-1 shadow-[0_2px_8px_rgba(15,23,42,0.2)]"
                       >
-                        {catMeta.label}
+                        <span>{catMeta.label}</span>
+                        {isShort && <span>· Short</span>}
                       </span>
-                    </div>
+                      {article.videoSrc && (
+                        <span className="absolute z-[2] bottom-2 left-2 h-6 pl-1.5 pr-2 rounded-full bg-black/75 backdrop-blur-md border border-white/25 text-white text-[10px] font-bold inline-flex items-center gap-1 tabular">
+                          <span className="w-3.5 h-3.5 rounded-full bg-[#c81e32] grid place-items-center">
+                            <Icon name="playTriangle" size={8} />
+                          </span>
+                          <span>{article.videoDuration || "Video"}</span>
+                        </span>
+                      )}
+                    </InsightMediaFrame>
 
                     <div className="p-4 flex-1 min-w-0 flex flex-col justify-between gap-3.5">
                       <div className="space-y-1.5">
@@ -961,7 +897,7 @@ export function DesktopSettingsInsightsManagement(props: SettingsInsightsManagem
                   </m.article>
                 );
               })}
-            </div>
+            </GlassReveal>
           )}
         </div>
       )}

@@ -33,7 +33,8 @@ export type Tab3DIconId =
   | "settingsPreferences"
   | "settingsVerification"
   | "settingsProjectConfig"
-  | "settingsInsights";
+  | "settingsInsights"
+  | "settingsOpportunities";
 
 const RIM_STROKE = "rgba(15,23,42,0.34)";
 
@@ -665,6 +666,29 @@ function Tab3DIconBody({
           <circle cx="16.8" cy="16.6" r="4.6" fill="#881337" />
           <circle cx="16.8" cy="16.2" r="4.4" fill={`url(#${uid}-si-play)`} stroke="#ffffff" strokeWidth="0.8" />
           <path d="M15.6 14.3L19 16.2L15.6 18.1V14.3Z" fill="#ffffff" />
+        </>
+      );
+
+    case "settingsOpportunities":
+      return (
+        <>
+          <defs>
+            <linearGradient id={`${uid}-sop-card`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#10b981" />
+              <stop offset="100%" stopColor="#047857" />
+            </linearGradient>
+            <linearGradient id={`${uid}-sop-play`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#fb7185" />
+              <stop offset="100%" stopColor="#c81e32" />
+            </linearGradient>
+          </defs>
+          <rect x="2.8" y="3.8" width="16.2" height="16.6" rx="3.4" fill="#064e3b" />
+          <rect x="2.8" y="3" width="16.2" height="16.6" rx="3.4" fill={`url(#${uid}-sop-card)`} stroke="#ffffff" strokeOpacity="0.45" strokeWidth="0.7" />
+          <path d="M6 14.2L9.4 10.6L12 12.6L16 7.8" stroke="#fde047" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          <path d="M13.3 7.8H16V10.5" stroke="#fde047" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          <circle cx="17" cy="16.6" r="4.6" fill="#881337" />
+          <circle cx="17" cy="16.2" r="4.4" fill={`url(#${uid}-sop-play)`} stroke="#ffffff" strokeWidth="0.8" />
+          <path d="M15.8 14.3L19.2 16.2L15.8 18.1V14.3Z" fill="#ffffff" />
         </>
       );
   }
