@@ -280,22 +280,24 @@ export function DesktopInsights({
                     whileHover={reduceMotion ? undefined : { x: 2 }}
                     transition={{ duration: 0.16, ease: RV_EASE }}
                     onClick={() => onOpenInsight(item.slug, true)}
-                    className="group flex-1 min-h-[84px] rounded-[8px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] shadow-[0_2px_8px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_20px_rgba(15,23,42,0.08)] p-2.5 flex items-center gap-3 cursor-pointer transition"
+                    className="group relative flex-1 min-h-[84px] rounded-[8px] overflow-hidden bg-white dark:bg-[#141724] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] shadow-[0_2px_8px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_20px_rgba(15,23,42,0.08)] py-2.5 pr-2.5 pl-[116px] flex items-center cursor-pointer transition"
                   >
-                    <InsightMediaFrame
-                      src={item.videoPoster || item.coverImage}
-                      alt={item.title}
-                      isShort={itemShort}
-                      compact
-                      className="w-[104px] h-[64px] rounded-[4px] shrink-0 border border-[var(--border-subtle)]"
-                    >
-                      {item.videoSrc && (
-                        <span className="absolute z-[2] bottom-1 left-1 px-1.5 py-0.5 rounded-[2px] bg-black/80 text-white text-[9px] font-bold inline-flex items-center gap-0.5 tabular">
-                          <Icon name="playTriangle" size={7} />
-                          {item.videoDuration || "Play"}
-                        </span>
-                      )}
-                    </InsightMediaFrame>
+                    <div className="absolute inset-y-0 left-0 w-[104px]">
+                      <InsightMediaFrame
+                        src={item.videoPoster || item.coverImage}
+                        alt={item.title}
+                        isShort={itemShort}
+                        compact
+                        className="w-full h-full"
+                      >
+                        {item.videoSrc && (
+                          <span className="absolute z-[2] bottom-1 left-1 px-1.5 py-0.5 rounded-[2px] bg-black/80 text-white text-[9px] font-bold inline-flex items-center gap-0.5 tabular">
+                            <Icon name="playTriangle" size={7} />
+                            {item.videoDuration || "Play"}
+                          </span>
+                        )}
+                      </InsightMediaFrame>
+                    </div>
 
                     <div className="min-w-0 flex-1 space-y-0.5">
                       <div className="flex items-center justify-between gap-2">

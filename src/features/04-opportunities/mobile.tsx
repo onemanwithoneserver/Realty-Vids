@@ -4,7 +4,6 @@ import {
   Icon,
   MobileCardGridSkeleton,
   Modern3DTabIcon,
-  PlayButton,
   RV_EASE,
   RV_SPRING,
   RV_VIEWPORT,
@@ -22,15 +21,14 @@ import {
   OPPORTUNITY_CATEGORY_FILTERS,
   OPPORTUNITY_MODES,
   OpportunityMediaStage,
-  type OpportunitiesProps,
+  type OpportunityGridProps,
   type OpportunityMode,
 } from "./data";
 
-export function MobileOpportunities({ saved, toggle }: OpportunitiesProps) {
+export function MobileOpportunities({ saved, toggle, onPlayDeal }: OpportunityGridProps) {
   const allDeals = useOpportunitiesStore();
   const [mode, setMode] = useState<OpportunityMode>("all");
   const [activeCategory, setActiveCategory] = useState<"All" | OpportunityCategoryId>("All");
-  const [playingKey, setPlayingKey] = useState<string | null>(null);
 
   const filterKey = `${mode}-${activeCategory}`;
   const isFiltering = useBriefSkeleton(filterKey);
@@ -70,7 +68,6 @@ export function MobileOpportunities({ saved, toggle }: OpportunitiesProps) {
                 aria-pressed={active}
                 onClick={() => {
                   setMode(item.id);
-                  setPlayingKey(null);
                 }}
                 className={`relative isolate h-8 px-2.5 rounded-full text-[11px] font-medium transition rv-pressable ${
                   active ? "text-white font-bold" : "text-[var(--text-secondary)]"
@@ -99,7 +96,6 @@ export function MobileOpportunities({ saved, toggle }: OpportunitiesProps) {
               type="button"
               onClick={() => {
                 setActiveCategory(cat.id);
-                setPlayingKey(null);
               }}
               className={`h-9 px-3 rounded-[4px] inline-flex items-center gap-1.5 text-[12px] whitespace-nowrap shrink-0 border transition rv-pressable ${
                 active
@@ -136,7 +132,6 @@ export function MobileOpportunities({ saved, toggle }: OpportunitiesProps) {
           >
             {infiniteDeals.map(({ item: deal, renderKey }, idx) => {
               const isSaved = saved.has(deal.id);
-              const isPlaying = playingKey === renderKey;
               const isShort = deal.videoFormat === "portrait";
               const catMeta = getOpportunityCategoryMeta(deal.category);
 
@@ -155,14 +150,11 @@ export function MobileOpportunities({ saved, toggle }: OpportunitiesProps) {
                 >
                   <OpportunityMediaStage
                     src={deal.image}
-                    alt={deal.title}
-                    videoSrc={deal.videoSrc}
                     isShort={isShort}
-                    isPlaying={isPlaying}
                   >
                     <button
                       type="button"
-                      onClick={() => setPlayingKey(renderKey)}
+                      onClick={() => onPlayDeal(filteredDeals, deal.id)}
                       aria-label={`Play video for ${deal.title}`}
                       className="relative z-[1] w-full h-full block p-0 border-0 text-left"
                     >
@@ -185,10 +177,6 @@ export function MobileOpportunities({ saved, toggle }: OpportunitiesProps) {
                           <div className="absolute inset-0 bg-black/25" />
                         </>
                       )}
-
-                      <span className="absolute inset-0 grid place-items-center pointer-events-none">
-                        <PlayButton small />
-                      </span>
 
                       <span
                         style={{ backgroundColor: catMeta.accentColor }}
@@ -255,13 +243,13 @@ export function MobileOpportunities({ saved, toggle }: OpportunitiesProps) {
 
                       <button
                         type="button"
-                        onClick={() =>
-                          setPlayingKey((curr) => (curr === renderKey ? null : renderKey))
-                        }
+                        onClick={() => onPlayDeal(filteredDeals, deal.id)}
                         className="btn-ios-primary !w-auto !min-h-[30px] h-[30px] px-3 rounded-[4px] text-[11.5px] font-bold inline-flex items-center gap-1.5 shrink-0"
                       >
-                        <Icon name="playTriangle" size={9} />
-                        <span>{isPlaying ? "Stop" : "Play Video"}</span>
+                        <span className="w-[18px] h-[18px] rounded-full bg-white/20 grid place-items-center shrink-0">
+                          <Icon name="playTriangle" size={9} />
+                        </span>
+                        <span>Play Video</span>
                       </button>
                     </div>
                   </div>

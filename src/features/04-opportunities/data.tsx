@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { SelectedVideo, VideoFormat, VideoKind } from "../../lib/types";
 import type { Tab3DIconId } from "../../components/common";
+import type { LinkedInVideoPost } from "../01-feed/data";
 import {
   OPPORTUNITY_CATEGORIES_META,
   type OpportunityCategoryId,
@@ -54,17 +55,11 @@ export function interleaveOpportunityFormats<T extends OpportunityDeal>(items: r
 
 export function OpportunityMediaStage({
   src,
-  alt,
-  videoSrc,
   isShort = false,
-  isPlaying = false,
   children,
 }: {
   src: string;
-  alt: string;
-  videoSrc: string;
   isShort?: boolean;
-  isPlaying?: boolean;
   children?: ReactNode;
 }) {
   return (
@@ -81,33 +76,37 @@ export function OpportunityMediaStage({
         </>
       )}
 
-      {isPlaying ? (
-        isShort ? (
-          <div className="relative z-[1] w-full h-full flex items-center justify-center py-1.5">
-            <video
-              src={videoSrc}
-              poster={src}
-              autoPlay
-              controls
-              playsInline
-              className="h-full aspect-[9/16] rounded-[4px] bg-black object-contain ring-1 ring-white/25"
-            />
-          </div>
-        ) : (
-          <video
-            src={videoSrc}
-            poster={src}
-            autoPlay
-            controls
-            playsInline
-            className="relative z-[1] w-full h-full object-cover"
-          />
-        )
-      ) : (
-        children
-      )}
+      {children}
     </div>
   );
+}
+
+export function opportunityToVideoPost(deal: OpportunityDeal): LinkedInVideoPost {
+  return {
+    id: deal.id,
+    creator: deal.developerOrDesk,
+    creatorInitials: deal.developerOrDesk
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((word) => word[0])
+      .join("")
+      .toUpperCase(),
+    avatarTone: getOpportunityCategoryMeta(deal.category).accentColor,
+    actionLabel: "",
+    postedAgo: "",
+    verified: false,
+    topic: deal.category,
+    title: deal.title,
+    poster: deal.image,
+    videoSrc: deal.videoSrc,
+    duration: deal.duration,
+    format: deal.videoFormat ?? "landscape",
+    kind: "property",
+    contextTitle: deal.location,
+    contextMeta: deal.offerValue,
+    views: "",
+    likesCount: "",
+  };
 }
 
 export interface OpportunitiesProps {
@@ -117,4 +116,8 @@ export interface OpportunitiesProps {
   onOpportunity: (propertyType?: string) => void;
   onEnquire: () => void;
   previewPaused: boolean;
+}
+
+export interface OpportunityGridProps extends OpportunitiesProps {
+  onPlayDeal: (deals: readonly OpportunityDeal[], selectedId: string) => void;
 }

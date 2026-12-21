@@ -697,7 +697,7 @@ export function FeedReelsSlider({
   onToggleLike: (id: string) => void;
   saved: Set<string>;
   toggle: (id: string) => void;
-  onProject: () => void;
+  onProject?: () => void;
   onOpenThirdParty?: () => void;
   onOpenOwnProfile?: () => void;
   onClose: () => void;
@@ -800,6 +800,19 @@ export function FeedReelsSlider({
   const isLiked = likedIds.has(post.id);
   const isSaved = saved.has(post.id);
   const isShort = post.format === "portrait";
+  const onOpenCreator = post.isUserUpload
+    ? (onOpenOwnProfile ?? onProject)
+    : (onOpenThirdParty ?? onProject);
+  const CreatorTag = onOpenCreator ? "button" : "div";
+  const creatorAction = onOpenCreator
+    ? {
+        type: "button" as const,
+        onClick: () => {
+          onClose();
+          onOpenCreator();
+        },
+      }
+    : {};
 
   const actionItems = (
     <>
@@ -817,7 +830,7 @@ export function FeedReelsSlider({
           <Icon name={isLiked ? "heartFilled" : "heart"} size={20} />
         </button>
         <span className="text-[11px] font-bold text-white/90 tabular">
-          {isLiked ? "Liked" : post.likesCount}
+          {isLiked ? "Liked" : post.likesCount || "Like"}
         </span>
       </div>
 
@@ -849,7 +862,7 @@ export function FeedReelsSlider({
         <span className="text-[11px] font-bold text-white/90">Share</span>
       </div>
 
-      <div className="flex flex-col items-center gap-1">
+      {onProject && <div className="flex flex-col items-center gap-1">
         <button
           type="button"
           onClick={() => {
@@ -862,7 +875,7 @@ export function FeedReelsSlider({
           <Icon name="arrow" size={19} />
         </button>
         <span className="text-[11px] font-bold text-white/90">Details</span>
-      </div>
+      </div>}
 
       <div ref={menuRef} className="relative flex flex-col items-center gap-1">
         <button
@@ -955,7 +968,7 @@ export function FeedReelsSlider({
                 <>
                   <div className="my-1 border-t border-white/10" />
 
-                  <button
+                  {onProject && <button
                     type="button"
                     onClick={() => {
                       setMenuOpen(false);
@@ -966,7 +979,7 @@ export function FeedReelsSlider({
                   >
                     <Icon name="arrow" size={14} className="text-white/80 shrink-0" />
                     <span>{ctaLabel}</span>
-                  </button>
+                  </button>}
                   <button
                     type="button"
                     onClick={() => {
@@ -1118,17 +1131,9 @@ export function FeedReelsSlider({
                 clearView ? "pointer-events-none" : "pointer-events-auto"
               }`}
             >
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  if (post.isUserUpload) {
-                    (onOpenOwnProfile ?? onProject)();
-                  } else {
-                    (onOpenThirdParty ?? onProject)();
-                  }
-                }}
-                className="inline-flex items-center gap-2 bg-transparent border-0 p-0 text-left cursor-pointer max-w-full"
+              <CreatorTag
+                {...creatorAction}
+                className={`inline-flex items-center gap-2 bg-transparent border-0 p-0 text-left max-w-full ${onOpenCreator ? "cursor-pointer" : "cursor-default"}`}
               >
                 <CreatorAvatar post={post} size="sm" onDark />
                 <span className="flex items-center gap-1.5 min-w-0">
@@ -1138,15 +1143,15 @@ export function FeedReelsSlider({
                   {post.verified && (
                     <Icon name="verified" size={13} className="text-[#34d399] shrink-0" />
                   )}
-                  <span className="text-[11px] text-white/65 shrink-0">· {post.postedAgo}</span>
+                  {post.postedAgo && <span className="text-[11px] text-white/65 shrink-0">· {post.postedAgo}</span>}
                 </span>
-              </button>
+              </CreatorTag>
 
               <p className="text-[14px] font-bold text-white leading-snug line-clamp-2">
                 {post.title}
               </p>
 
-              <button
+              {onProject ? <button
                 type="button"
                 onClick={() => {
                   onClose();
@@ -1156,7 +1161,9 @@ export function FeedReelsSlider({
               >
                 <span className="truncate">{post.contextTitle}</span>
                 <Icon name="arrow" size={12} className="shrink-0" />
-              </button>
+              </button> : (
+                <span className="text-[11px] font-medium text-white/95">{post.contextTitle} · {post.contextMeta}</span>
+              )}
             </div>
 
             <aside
@@ -1254,17 +1261,9 @@ export function FeedReelsSlider({
       >
         <div className="hidden md:flex justify-end pb-3 min-w-0">
           <div className="w-[230px] lg:w-[270px] flex flex-col text-left gap-2.5">
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                if (post.isUserUpload) {
-                  (onOpenOwnProfile ?? onProject)();
-                } else {
-                  (onOpenThirdParty ?? onProject)();
-                }
-              }}
-              className="inline-flex items-center gap-2.5 bg-transparent border-0 p-0 text-left cursor-pointer group/creator"
+            <CreatorTag
+              {...creatorAction}
+              className={`inline-flex items-center gap-2.5 bg-transparent border-0 p-0 text-left group/creator ${onOpenCreator ? "cursor-pointer" : "cursor-default"}`}
             >
               <CreatorAvatar post={post} size="md" onDark />
               <div className="min-w-0">
@@ -1277,10 +1276,10 @@ export function FeedReelsSlider({
                   )}
                 </div>
                 <span className="block text-[11px] text-white/60">
-                  {post.topic} · {post.postedAgo}
+                  {post.topic}{post.postedAgo && ` · ${post.postedAgo}`}
                 </span>
               </div>
-            </button>
+            </CreatorTag>
 
             <p className="text-[14px] font-medium text-white/95 leading-snug">{post.title}</p>
 
@@ -1288,7 +1287,7 @@ export function FeedReelsSlider({
               {post.contextTitle} · {post.contextMeta}
             </p>
 
-            <button
+            {onProject && <button
               type="button"
               onClick={() => {
                 onClose();
@@ -1298,7 +1297,7 @@ export function FeedReelsSlider({
             >
               <span>{ctaLabel}</span>
               <Icon name="arrow" size={14} />
-            </button>
+            </button>}
           </div>
         </div>
 

@@ -229,22 +229,24 @@ export function MobileInsights({
                     <article
                       key={item.id}
                       onClick={() => onOpenInsight(item.slug, true)}
-                      className="rounded-[8px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] p-2.5 flex items-center gap-2.5 shadow-[0_2px_8px_rgba(15,23,42,0.04)]"
+                      className="relative rounded-[8px] overflow-hidden bg-white dark:bg-[#141724] border border-[var(--border-subtle)] py-2.5 pr-2.5 pl-[110px] flex items-center shadow-[0_2px_8px_rgba(15,23,42,0.04)]"
                     >
-                      <InsightMediaFrame
-                        src={item.videoPoster || item.coverImage}
-                        alt={item.title}
-                        isShort={itemShort}
-                        compact
-                        className="w-[100px] h-[64px] rounded-[4px] shrink-0 border border-[var(--border-subtle)]"
-                      >
-                        {item.videoSrc && (
-                          <span className="absolute z-[2] bottom-1 left-1 px-1.5 py-0.5 rounded-[2px] bg-black/80 text-white text-[8.5px] font-bold inline-flex items-center gap-0.5 tabular">
-                            <Icon name="playTriangle" size={7} />
-                            {item.videoDuration || "Play"}
-                          </span>
-                        )}
-                      </InsightMediaFrame>
+                      <div className="absolute inset-y-0 left-0 w-[100px]">
+                        <InsightMediaFrame
+                          src={item.videoPoster || item.coverImage}
+                          alt={item.title}
+                          isShort={itemShort}
+                          compact
+                          className="w-full h-full"
+                        >
+                          {item.videoSrc && (
+                            <span className="absolute z-[2] bottom-1 left-1 px-1.5 py-0.5 rounded-[2px] bg-black/80 text-white text-[8.5px] font-bold inline-flex items-center gap-0.5 tabular">
+                              <Icon name="playTriangle" size={7} />
+                              {item.videoDuration || "Play"}
+                            </span>
+                          )}
+                        </InsightMediaFrame>
+                      </div>
 
                       <div className="min-w-0 flex-1 space-y-0.5">
                         <div className="flex items-center gap-1.5 min-w-0">
