@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, m } from "framer-motion";
 import {
   CloudUploadGlyph,
@@ -8,9 +8,13 @@ import {
   RV_EASE,
   RV_SPRING,
 } from "../../../components/common";
-import type { OpportunityCategoryId } from "../../../lib/opportunities-store";
+import type { OpportunityCategoryId, OpportunityDeal } from "../../../lib/opportunities-store";
 import { useHorizontalTabOverflow } from "../../12-project-detail/data";
 import { InsightMediaFrame } from "../../06-insights/data";
+import {
+  getOpportunityBulletPoints,
+  OpportunityDetailDialog,
+} from "../../04-opportunities/data";
 import { ModernSelectDropdown } from "../07-project-configuration/data";
 import {
   OPP_EDITOR_TABS,
@@ -27,6 +31,7 @@ export function MobileSettingsOpportunitiesManagement(
   props: SettingsOpportunitiesManagementProps,
 ) {
   const s = useOpportunitiesManagementState(props);
+  const [previewDeal, setPreviewDeal] = useState<OpportunityDeal | null>(null);
   const topAnchorRef = useRef<HTMLDivElement | null>(null);
   const videoInputRef = useRef<HTMLInputElement>(null);
   const thumbInputRef = useRef<HTMLInputElement>(null);
@@ -279,15 +284,41 @@ export function MobileSettingsOpportunitiesManagement(
                       ariaLabel="Property segment"
                     />
                   </div>
-                  <div>
-                    <label className={OPP_LABEL_CLASS}>Advisory Note</label>
-                    <textarea
-                      value={s.draft.recommendationInsight}
-                      onChange={(e) => s.updateField("recommendationInsight", e.target.value)}
-                      rows={3}
-                      placeholder="Summarize registered comp gap or yield edge..."
-                      className="w-full p-3 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent focus:border-[#c81e32] text-[13px] font-medium text-[var(--text-primary)] resize-none focus:outline-none"
-                    />
+                  <div className="pt-2 border-t border-[var(--border-subtle)] space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className={OPP_LABEL_CLASS}>Verification Advisory Points</span>
+                      <button
+                        type="button"
+                        onClick={s.addAdvisoryPoint}
+                        className="h-7 px-2.5 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] text-[11px] font-bold text-[var(--accent)] inline-flex items-center gap-1"
+                      >
+                        <Icon name="plus" size={11} />
+                        <span>Add Point</span>
+                      </button>
+                    </div>
+                    <div className="space-y-2">
+                      {s.advisoryPoints.map((point, idx) => (
+                        <div key={idx} className="flex items-center gap-1.5">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#c81e32] shrink-0" />
+                          <input
+                            value={point}
+                            onChange={(e) => s.updateAdvisoryPoint(idx, e.target.value)}
+                            placeholder={`Advisory point #${idx + 1}...`}
+                            className={OPP_INPUT_CLASS}
+                          />
+                          {s.advisoryPoints.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() => s.removeAdvisoryPoint(idx)}
+                              aria-label="Remove advisory point"
+                              className="w-9 h-9 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] text-[var(--text-tertiary)] grid place-items-center shrink-0"
+                            >
+                              <Icon name="close" size={12} />
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </m.div>
               ) : s.editorTab === "metrics" ? (
@@ -353,6 +384,15 @@ export function MobileSettingsOpportunitiesManagement(
                       className={OPP_INPUT_CLASS}
                     />
                   </div>
+                  <div>
+                    <label className={OPP_LABEL_CLASS}>Verification Desk</label>
+                    <input
+                      value={s.draft.developerOrDesk}
+                      onChange={(e) => s.updateField("developerOrDesk", e.target.value)}
+                      placeholder="Realty Vids Verification Desk"
+                      className={OPP_INPUT_CLASS}
+                    />
+                  </div>
                   <button
                     type="button"
                     onClick={() => s.updateField("highYield", !s.draft.highYield)}
@@ -365,6 +405,42 @@ export function MobileSettingsOpportunitiesManagement(
                     <span>High Yield Pick</span>
                     <span>{s.draft.highYield ? "Active" : "Standard"}</span>
                   </button>
+
+                  <div className="pt-2 border-t border-[var(--border-subtle)] space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className={OPP_LABEL_CLASS}>Deal Highlights</span>
+                      <button
+                        type="button"
+                        onClick={s.addHighlight}
+                        className="h-7 px-2.5 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] text-[11px] font-bold text-[var(--accent)] inline-flex items-center gap-1"
+                      >
+                        <Icon name="plus" size={11} />
+                        <span>Add</span>
+                      </button>
+                    </div>
+                    <div className="space-y-2">
+                      {s.draft.highlights.map((item, idx) => (
+                        <div key={idx} className="flex items-center gap-1.5">
+                          <input
+                            value={item}
+                            onChange={(e) => s.updateHighlight(idx, e.target.value)}
+                            placeholder={`Highlight #${idx + 1}...`}
+                            className={OPP_INPUT_CLASS}
+                          />
+                          {s.draft.highlights.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() => s.removeHighlight(idx)}
+                              aria-label="Remove highlight"
+                              className="w-9 h-9 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] text-[var(--text-tertiary)] grid place-items-center shrink-0"
+                            >
+                              <Icon name="close" size={12} />
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 </m.div>
               ) : (
                 <m.div
@@ -637,25 +713,53 @@ export function MobileSettingsOpportunitiesManagement(
                     </InsightMediaFrame>
 
                     <div className="p-3.5 flex-1 min-w-0 flex flex-col justify-between gap-2.5">
-                      <div className="space-y-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)] truncate">
-                            {deal.location}
-                          </span>
-                          <span className="text-[10.5px] font-bold text-[#0d7a3e] dark:text-[#34d399] tabular shrink-0">
-                            {deal.roiPotential}
-                          </span>
+                      <div className="space-y-2">
+                        <div className="space-y-1">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)] truncate">
+                              {deal.location}
+                            </span>
+                            <span className="text-[10.5px] font-bold text-[#0d7a3e] dark:text-[#34d399] tabular shrink-0">
+                              {deal.roiPotential}
+                            </span>
+                          </div>
+                          <strong className="block text-[14px] font-bold tracking-[-0.01em] text-[var(--text-primary)] leading-snug line-clamp-2">
+                            {deal.title}
+                          </strong>
+                          <div className="flex items-baseline gap-2 flex-wrap">
+                            <span className="text-[15px] font-bold text-[#c81e32] tabular">
+                              {deal.offerValue}
+                            </span>
+                            <span className="text-[11px] text-[var(--text-tertiary)] line-through tabular">
+                              {deal.benchmarkValue}
+                            </span>
+                            <span className="px-2 py-0.5 rounded-[4px] bg-[#0d7a3e]/10 text-[#0d7a3e] dark:text-[#34d399] text-[10px] font-bold">
+                              {deal.savingsOrEdge}
+                            </span>
+                          </div>
                         </div>
-                        <strong className="block text-[14px] font-bold tracking-[-0.01em] text-[var(--text-primary)] leading-snug line-clamp-2">
-                          {deal.title}
-                        </strong>
-                        <div className="flex items-baseline gap-2">
-                          <span className="text-[15px] font-bold text-[#c81e32] tabular">
-                            {deal.offerValue}
-                          </span>
-                          <span className="text-[11px] text-[var(--text-tertiary)] line-through tabular">
-                            {deal.benchmarkValue}
-                          </span>
+
+                        <div className="space-y-1.5">
+                          <ul className="space-y-1">
+                            {getOpportunityBulletPoints(deal, 3).map((point) => (
+                              <li
+                                key={point}
+                                className="flex items-start gap-2 text-[11.5px] text-[var(--text-secondary)] leading-snug"
+                              >
+                                <span className="w-1.5 h-1.5 rounded-full bg-[#c81e32] shrink-0 mt-[5px]" />
+                                <span className="truncate">{point}</span>
+                              </li>
+                            ))}
+                          </ul>
+
+                          <button
+                            type="button"
+                            onClick={() => setPreviewDeal(deal)}
+                            className="inline-flex items-center gap-0.5 text-[11.5px] font-bold text-[#c81e32] bg-transparent border-0 p-0 cursor-pointer"
+                          >
+                            <span>More</span>
+                            <Icon name="expand" size={14} />
+                          </button>
                         </div>
                       </div>
 
@@ -719,6 +823,23 @@ export function MobileSettingsOpportunitiesManagement(
           )}
         </div>
       )}
+
+      <OpportunityDetailDialog
+        deal={previewDeal}
+        isSaved={previewDeal ? Boolean(props.saved?.has(previewDeal.id)) : false}
+        onToggleSave={() => {
+          if (previewDeal) props.onToggleSave?.(previewDeal.id);
+        }}
+        onClose={() => setPreviewDeal(null)}
+        primaryLabel="Edit Opportunity"
+        onPlay={() => {
+          if (!previewDeal) return;
+          const target = previewDeal;
+          setPreviewDeal(null);
+          s.startEdit(target);
+          scrollToTop();
+        }}
+      />
     </div>
   );
 }

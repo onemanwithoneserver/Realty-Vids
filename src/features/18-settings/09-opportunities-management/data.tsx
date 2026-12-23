@@ -226,6 +226,7 @@ export function useOpportunitiesManagementState({
   const [categoryFilter, setCategoryFilter] = useState<"all" | OpportunityCategoryId>("all");
   const [pendingCategoryId, setPendingCategoryId] = useState<OpportunityCategoryId | null>(null);
   const [draft, setDraft] = useState<OpportunityDeal>(() => createEmptyOpportunityDraft());
+  const [advisoryPoints, setAdvisoryPoints] = useState<string[]>([""]);
   const [isNew, setIsNew] = useState(true);
   const [sectionLoading, setSectionLoading] = useState(false);
 
@@ -262,9 +263,19 @@ export function useOpportunitiesManagementState({
     setViewMode("pick-category");
   };
 
+  const toAdvisoryPoints = (raw: string): string[] => {
+    const parsed = raw
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean);
+    return parsed.length > 0 ? parsed : [""];
+  };
+
   const confirmSelectedCategory = () => {
     if (!pendingCategoryId) return;
-    setDraft(createEmptyOpportunityDraft(pendingCategoryId));
+    const empty = createEmptyOpportunityDraft(pendingCategoryId);
+    setDraft(empty);
+    setAdvisoryPoints(toAdvisoryPoints(empty.recommendationInsight));
     setIsNew(true);
     setEditorTab("details");
     setViewMode("editor");
@@ -273,6 +284,7 @@ export function useOpportunitiesManagementState({
 
   const startEdit = (deal: OpportunityDeal) => {
     setDraft({ ...deal, highlights: [...deal.highlights] });
+    setAdvisoryPoints(toAdvisoryPoints(deal.recommendationInsight));
     setIsNew(false);
     setEditorTab("details");
     setViewMode("editor");
@@ -474,6 +486,28 @@ export function useOpportunitiesManagementState({
     }
   };
 
+  const syncAdvisoryPoints = (nextPoints: string[]) => {
+    setAdvisoryPoints(nextPoints);
+    const serialized = nextPoints
+      .map((p) => p.trim())
+      .filter(Boolean)
+      .join("\n");
+    setDraft((prev) => ({ ...prev, recommendationInsight: serialized }));
+  };
+
+  const updateAdvisoryPoint = (index: number, value: string) => {
+    syncAdvisoryPoints(advisoryPoints.map((pt, idx) => (idx === index ? value : pt)));
+  };
+
+  const addAdvisoryPoint = () => {
+    syncAdvisoryPoints([...advisoryPoints, ""]);
+  };
+
+  const removeAdvisoryPoint = (index: number) => {
+    const next = advisoryPoints.filter((_, idx) => idx !== index);
+    syncAdvisoryPoints(next.length > 0 ? next : [""]);
+  };
+
   const updateHighlight = (index: number, value: string) => {
     setDraft((prev) => ({
       ...prev,
@@ -546,6 +580,7 @@ export function useOpportunitiesManagementState({
     pendingCategoryId,
     setPendingCategoryId,
     draft,
+    advisoryPoints,
     isNew,
     sectionLoading,
     activeTabIndex,
@@ -559,6 +594,9 @@ export function useOpportunitiesManagementState({
     handleVideoFile,
     handleVideoLoadedMetadata,
     handleVideoFirstFrame,
+    updateAdvisoryPoint,
+    addAdvisoryPoint,
+    removeAdvisoryPoint,
     updateHighlight,
     addHighlight,
     removeHighlight,

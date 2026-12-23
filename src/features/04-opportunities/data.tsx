@@ -115,9 +115,14 @@ export function getOpportunityBulletPoints(
   deal: OpportunityDeal,
   limit?: number,
 ): string[] {
+  const advisoryLines = deal.recommendationInsight
+    .split(/\r?\n/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+
   const candidates = [
     ...deal.highlights,
-    deal.recommendationInsight,
+    ...advisoryLines,
     `${deal.growthIndicator} · ${deal.demandSignal}`,
     deal.reraId,
   ]
@@ -134,7 +139,13 @@ export function getOpportunityBulletPoints(
 }
 
 export function getOpportunityDialogBullets(deal: OpportunityDeal): string[] {
-  const candidates = [...deal.highlights, deal.reraId]
+  const extraAdvisory = deal.recommendationInsight
+    .split(/\r?\n/)
+    .map((item) => item.trim())
+    .filter(Boolean)
+    .slice(1);
+
+  const candidates = [...deal.highlights, ...extraAdvisory, deal.reraId]
     .map((item) => item.trim())
     .filter(Boolean);
 
@@ -153,12 +164,14 @@ export function OpportunityDetailDialog({
   onToggleSave,
   onClose,
   onPlay,
+  primaryLabel = "Play Video",
 }: {
   deal: OpportunityDeal | null;
   isSaved: boolean;
   onToggleSave: () => void;
   onClose: () => void;
   onPlay: () => void;
+  primaryLabel?: string;
 }) {
   const reduceMotion = useReducedMotion();
 
@@ -238,7 +251,10 @@ export function OpportunityDetailDialog({
                 </div>
 
                 <p className="text-[13px] text-[var(--text-secondary)] leading-[1.55] pt-0.5">
-                  {deal.recommendationInsight}
+                  {deal.recommendationInsight
+                    .split(/\r?\n/)
+                    .map((line) => line.trim())
+                    .filter(Boolean)[0] ?? deal.recommendationInsight}
                 </p>
               </div>
 
@@ -325,7 +341,7 @@ export function OpportunityDetailDialog({
                   <span className="w-[18px] h-[18px] rounded-full bg-white/20 grid place-items-center shrink-0">
                     <Icon name="playTriangle" size={10} />
                   </span>
-                  <span>Play Video</span>
+                  <span>{primaryLabel}</span>
                 </button>
               </div>
             </div>

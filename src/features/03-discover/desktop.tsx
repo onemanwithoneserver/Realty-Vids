@@ -16,8 +16,9 @@ import {
   DISCOVER_MARKETS,
   DISCOVER_SPOTLIGHT,
   DISCOVER_SUB_FILTERS,
+  getDiscoverBulletPoints,
+  type DiscoverGridProps,
   type DiscoverPropertyVideo,
-  type DiscoverProps,
   type MarketSegment,
   type PropertyCategory,
 } from "./data";
@@ -29,7 +30,8 @@ export function DesktopDiscover({
   onProject,
   onProperty,
   onEnquire,
-}: DiscoverProps) {
+  onMoreItem,
+}: DiscoverGridProps) {
   const reduceMotion = useReducedMotion();
   const [market, setMarket] = useState<MarketSegment>("primary");
   const [category, setCategory] = useState<PropertyCategory>("All Properties");
@@ -417,9 +419,35 @@ export function DesktopDiscover({
                     </strong>
                   </div>
 
-                  <p className="text-[12.5px] text-[var(--text-secondary)] truncate">
-                    {item.config} · {item.developerOrSource}
-                  </p>
+                  <div className="space-y-1.5 pt-0.5">
+                    <ul className="space-y-1.5">
+                      {getDiscoverBulletPoints(item, 3).map((point) => (
+                        <li
+                          key={point}
+                          className="flex items-start gap-2 text-[12px] text-[var(--text-secondary)] leading-snug"
+                        >
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#c81e32] shrink-0 mt-[5px]" />
+                          <span className="truncate">{point}</span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onMoreItem(item);
+                      }}
+                      className="group/more inline-flex items-center gap-0.5 text-[12px] font-bold text-[#c81e32] hover:text-[#ad1729] bg-transparent border-0 p-0 cursor-pointer transition"
+                    >
+                      <span>More</span>
+                      <Icon
+                        name="expand"
+                        size={15}
+                        className="transition-transform duration-200 group-hover/more:translate-y-0.5"
+                      />
+                    </button>
+                  </div>
                 </div>
               </div>
 

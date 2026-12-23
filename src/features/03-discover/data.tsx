@@ -1,6 +1,9 @@
+import { useEffect } from "react";
+import { createPortal } from "react-dom";
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { IMAGES, VIDEOS } from "../../lib/assets";
 import type { SelectedVideo, VideoFormat, VideoKind } from "../../lib/types";
-import type { Tab3DIconId } from "../../components/common";
+import { Icon, RV_EASE, type Tab3DIconId } from "../../components/common";
 
 export const page = { path: "/discover", label: "Discover" } as const;
 
@@ -391,6 +394,214 @@ export const DISCOVER_ITEMS: readonly DiscoverPropertyVideo[] = [
   },
 ] as const;
 
+export function getDiscoverBulletPoints(
+  item: DiscoverPropertyVideo,
+  limit?: number,
+): string[] {
+  const candidates = [
+    item.config,
+    item.possessionOrAge,
+    `${item.developerOrSource} · ${item.verifiedLabel}`,
+    `${item.stage} · ${item.category}`,
+  ]
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+
+  const unique: string[] = [];
+  for (const point of candidates) {
+    if (!unique.some((existing) => existing.toLowerCase() === point.toLowerCase())) {
+      unique.push(point);
+    }
+  }
+  return typeof limit === "number" ? unique.slice(0, limit) : unique;
+}
+
+export function getDiscoverSummaryParagraph(item: DiscoverPropertyVideo): string {
+  return `${item.developerOrSource} offers ${item.config} in ${item.location} (${item.possessionOrAge}), backed by ${item.verifiedLabel} verification with ${item.trendDelta} market performance.`;
+}
+
+export function DiscoverDetailDialog({
+  item,
+  isSaved,
+  onToggleSave,
+  onClose,
+  onViewDetails,
+}: {
+  item: DiscoverPropertyVideo | null;
+  isSaved: boolean;
+  onToggleSave: () => void;
+  onClose: () => void;
+  onViewDetails: (item: DiscoverPropertyVideo) => void;
+}) {
+  const reduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (!item) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [item, onClose]);
+
+  if (typeof document === "undefined") return null;
+
+  return createPortal(
+    <AnimatePresence>
+      {item && (
+        <m.div
+          key="discover-detail-dialog-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={item.title}
+          initial={reduceMotion ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18 }}
+          onClick={onClose}
+          className="fixed inset-0 z-[150] bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-5"
+        >
+          <m.div
+            initial={reduceMotion ? false : { opacity: 0, scale: 0.92, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={reduceMotion ? undefined : { opacity: 0, scale: 0.94, y: 6 }}
+            transition={{ duration: 0.22, ease: RV_EASE }}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-[460px] max-h-[88vh] flex flex-col bg-white dark:bg-[#141724] rounded-[8px] border border-[var(--border-subtle)] shadow-[0_28px_70px_rgba(15,23,42,0.42)] overflow-hidden"
+          >
+            <div className="px-4 sm:px-5 py-3 bg-[#f8fafc] dark:bg-white/[0.03] border-b border-[var(--border-subtle)] flex items-center justify-between gap-2.5 shrink-0">
+              <div className="min-w-0 flex items-center gap-2 flex-wrap">
+                <span className="px-2 py-0.5 rounded-[4px] bg-[#c81e32] text-[10px] font-bold tracking-wide text-white shrink-0">
+                  {item.badge}
+                </span>
+                <span className="text-[11.5px] font-medium text-[var(--text-tertiary)] truncate">
+                  {item.location}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close property dialog"
+                className="w-8 h-8 rounded-full bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[#c81e32] hover:border-[#c81e32]/40 grid place-items-center cursor-pointer shrink-0 transition rv-pressable"
+              >
+                <Icon name="close" size={14} />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-4 sm:p-5 flex flex-col gap-4">
+              <div className="space-y-2">
+                <h2 className="text-[18px] font-bold tracking-[-0.02em] text-[var(--text-primary)] leading-snug">
+                  {item.title}
+                </h2>
+
+                <div className="flex items-baseline gap-2.5 flex-wrap">
+                  <strong className="text-[20px] font-bold text-[#c81e32] tabular">
+                    {item.price}
+                  </strong>
+                  <span className="px-2 py-0.5 rounded-[4px] bg-[#0d7a3e]/10 text-[#0d7a3e] dark:text-[#34d399] text-[10.5px] font-bold">
+                    {item.verifiedLabel}
+                  </span>
+                </div>
+
+                <p className="text-[13px] text-[var(--text-secondary)] leading-[1.55] pt-0.5">
+                  {getDiscoverSummaryParagraph(item)}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                {[
+                  {
+                    label: "Trend",
+                    value: item.trendDelta,
+                    tone: "text-[#0d7a3e] dark:text-[#34d399]",
+                  },
+                  {
+                    label: "Stage",
+                    value: item.stage,
+                    tone: "text-[var(--text-primary)]",
+                  },
+                  {
+                    label: "Category",
+                    value: item.category,
+                    tone: "text-[var(--text-primary)]",
+                  },
+                  {
+                    label: "Duration",
+                    value: item.duration,
+                    tone: "text-[var(--text-primary)]",
+                  },
+                ].map((metric) => (
+                  <div
+                    key={metric.label}
+                    className="min-w-0 rounded-[4px] border border-[var(--border-subtle)] bg-white dark:bg-white/[0.02] overflow-hidden"
+                  >
+                    <span className="block px-2.5 py-1 bg-[#f8fafc] dark:bg-white/[0.04] border-b border-[var(--border-subtle)] text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+                      {metric.label}
+                    </span>
+                    <strong
+                      className={`block px-2.5 py-1.5 text-[12px] font-bold leading-snug tabular ${metric.tone}`}
+                    >
+                      {metric.value}
+                    </strong>
+                  </div>
+                ))}
+              </div>
+
+              <div className="space-y-2">
+                <span className="block text-[10.5px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+                  Key Highlights
+                </span>
+                <ul className="space-y-2">
+                  {getDiscoverBulletPoints(item).map((point) => (
+                    <li
+                      key={point}
+                      className="flex items-start gap-2.5 text-[13px] text-[var(--text-secondary)] leading-relaxed"
+                    >
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#c81e32] shrink-0 mt-[8px]" />
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <div className="px-4 sm:px-5 py-3 bg-[#f8fafc] dark:bg-white/[0.02] border-t border-[var(--border-subtle)] flex items-center justify-between gap-3 shrink-0">
+              <span className="text-[11px] font-medium text-[var(--text-tertiary)] truncate">
+                {item.developerOrSource}
+              </span>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={onToggleSave}
+                  className={`h-8 px-3 rounded-[4px] border text-[12px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition rv-pressable ${
+                    isSaved
+                      ? "bg-[#c81e32]/10 border-[#c81e32]/35 text-[#c81e32]"
+                      : "bg-white dark:bg-white/[0.06] border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[var(--text-primary)]"
+                  }`}
+                >
+                  <Icon name={isSaved ? "bookmarkFilled" : "bookmark"} size={13} />
+                  <span>{isSaved ? "Saved" : "Save"}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onViewDetails(item)}
+                  className="btn-ios-primary !w-auto !min-h-[32px] h-8 px-3.5 rounded-[4px] text-[12px] font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+                >
+                  <span>View Details</span>
+                  <Icon name="arrow" size={14} />
+                </button>
+              </div>
+            </div>
+          </m.div>
+        </m.div>
+      )}
+    </AnimatePresence>,
+    document.body,
+  );
+}
+
 export interface DiscoverProps {
   saved: Set<string>;
   toggle: (id: string) => void;
@@ -399,4 +610,8 @@ export interface DiscoverProps {
   onProperty: () => void;
   onEnquire: () => void;
   previewPaused: boolean;
+}
+
+export interface DiscoverGridProps extends DiscoverProps {
+  onMoreItem: (item: DiscoverPropertyVideo) => void;
 }
