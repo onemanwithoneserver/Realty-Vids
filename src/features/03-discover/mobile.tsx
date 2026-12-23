@@ -15,9 +15,8 @@ import {
   DISCOVER_MARKETS,
   DISCOVER_SPOTLIGHT,
   DISCOVER_SUB_FILTERS,
-  getDiscoverBulletPoints,
-  type DiscoverGridProps,
   type DiscoverPropertyVideo,
+  type DiscoverProps,
   type MarketSegment,
   type PropertyCategory,
 } from "./data";
@@ -29,8 +28,7 @@ export function MobileDiscover({
   onProject,
   onProperty,
   onEnquire,
-  onMoreItem,
-}: DiscoverGridProps) {
+}: DiscoverProps) {
   const [market, setMarket] = useState<MarketSegment>("primary");
   const [category, setCategory] = useState<PropertyCategory>("All Properties");
   const [subFilter, setSubFilter] = useState("All");
@@ -236,16 +234,26 @@ export function MobileDiscover({
               <span className="text-[12px] font-bold text-[#c81e32] tabular">
                 {spotlight.price}
               </span>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onEnquire();
-                }}
-                className="h-7 px-2.5 rounded-[4px] bg-[#0d7a3e]/10 border border-[#0d7a3e]/35 text-[#0d7a3e] text-[10.5px] font-bold"
-              >
-                {spotlight.cta}
-              </button>
+              <div className="relative group/enquire shrink-0">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onEnquire();
+                  }}
+                  title={spotlight.cta}
+                  aria-label={spotlight.cta}
+                  className="w-7 h-7 rounded-[4px] bg-[#0d7a3e] text-white shadow-[0_3px_10px_rgba(13,122,62,0.22)] grid place-items-center rv-pressable"
+                >
+                  <Icon name="mail" size={13} />
+                </button>
+                <span
+                  role="tooltip"
+                  className="pointer-events-none absolute bottom-full right-0 mb-1.5 px-2 py-0.5 rounded-[4px] bg-[#111116] dark:bg-white text-white dark:text-[#111116] text-[10px] font-bold whitespace-nowrap opacity-0 group-hover/enquire:opacity-100 group-focus-within/enquire:opacity-100 transition shadow-sm z-30"
+                >
+                  {spotlight.cta}
+                </span>
+              </div>
             </div>
           </div>
         </div>
@@ -380,50 +388,38 @@ export function MobileDiscover({
                     {item.price}
                   </strong>
                 </div>
-                <div className="space-y-1.5 pt-0.5">
-                  <ul className="space-y-1.5">
-                    {getDiscoverBulletPoints(item, 3).map((point) => (
-                      <li
-                        key={point}
-                        className="flex items-start gap-2 text-[12px] text-[var(--text-secondary)] leading-snug"
-                      >
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#c81e32] shrink-0 mt-[5px]" />
-                        <span className="truncate">{point}</span>
-                      </li>
-                    ))}
-                  </ul>
+                <p className="text-[12px] text-[var(--text-secondary)] truncate">
+                  {item.config} · {item.developerOrSource}
+                </p>
 
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onMoreItem(item);
-                    }}
-                    className="inline-flex items-center gap-0.5 text-[12px] font-bold text-[#c81e32] hover:text-[#ad1729] bg-transparent border-0 p-0 cursor-pointer transition"
-                  >
-                    <span>More</span>
-                    <Icon name="expand" size={15} />
-                  </button>
-                </div>
-
-                <div className="flex items-center gap-2 pt-2.5 mt-2 border-t border-[var(--border-subtle)]">
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onEnquire();
-                    }}
-                    className="flex-1 h-8 rounded-[4px] bg-[var(--emerald-soft)] border border-[var(--emerald)]/35 text-[var(--emerald)] text-[12px] font-bold"
-                  >
-                    Enquire
-                  </button>
+                <div className="flex items-center justify-between gap-2 pt-2.5 mt-2 border-t border-[var(--border-subtle)]">
+                  <div className="relative group/enquire shrink-0">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onEnquire();
+                      }}
+                      title="Enquire"
+                      aria-label="Enquire"
+                      className="w-8 h-8 rounded-[4px] bg-[#0d7a3e] text-white shadow-[0_3px_10px_rgba(13,122,62,0.22)] grid place-items-center rv-pressable"
+                    >
+                      <Icon name="mail" size={14} />
+                    </button>
+                    <span
+                      role="tooltip"
+                      className="pointer-events-none absolute bottom-full left-0 mb-1.5 px-2 py-0.5 rounded-[4px] bg-[#111116] dark:bg-white text-white dark:text-[#111116] text-[10px] font-bold whitespace-nowrap opacity-0 group-hover/enquire:opacity-100 group-focus-within/enquire:opacity-100 transition shadow-sm z-30"
+                    >
+                      Enquire
+                    </span>
+                  </div>
                   <button
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       detailFn();
                     }}
-                    className="flex-1 btn-ios-primary !min-h-[32px] h-8 rounded-[4px] text-[12px] font-bold inline-flex items-center justify-center gap-1"
+                    className="!w-auto btn-ios-primary !min-h-[32px] h-8 px-3.5 rounded-[4px] text-[12px] font-bold inline-flex items-center justify-center gap-1 shrink-0"
                   >
                     <span>View Details</span>
                     <Icon name="arrow" size={14} />

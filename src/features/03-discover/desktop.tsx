@@ -16,9 +16,8 @@ import {
   DISCOVER_MARKETS,
   DISCOVER_SPOTLIGHT,
   DISCOVER_SUB_FILTERS,
-  getDiscoverBulletPoints,
-  type DiscoverGridProps,
   type DiscoverPropertyVideo,
+  type DiscoverProps,
   type MarketSegment,
   type PropertyCategory,
 } from "./data";
@@ -30,8 +29,7 @@ export function DesktopDiscover({
   onProject,
   onProperty,
   onEnquire,
-  onMoreItem,
-}: DiscoverGridProps) {
+}: DiscoverProps) {
   const reduceMotion = useReducedMotion();
   const [market, setMarket] = useState<MarketSegment>("primary");
   const [category, setCategory] = useState<PropertyCategory>("All Properties");
@@ -262,16 +260,26 @@ export function DesktopDiscover({
                 <span className="text-[13.5px] font-bold text-[#c81e32] tabular">
                   {spotlight.price}
                 </span>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onEnquire();
-                  }}
-                  className="h-8 px-3 rounded-[4px] bg-[#0d7a3e]/10 border border-[#0d7a3e]/35 text-[#0d7a3e] hover:bg-[#0d7a3e] hover:text-white text-[11.5px] font-bold transition rv-pressable cursor-pointer"
-                >
-                  {spotlight.cta}
-                </button>
+                <div className="relative group/enquire shrink-0">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onEnquire();
+                    }}
+                    title={spotlight.cta}
+                    aria-label={spotlight.cta}
+                    className="w-8 h-8 rounded-[4px] bg-[#0d7a3e] hover:bg-[#096131] text-white shadow-[0_4px_12px_rgba(13,122,62,0.22)] hover:shadow-[0_6px_16px_rgba(13,122,62,0.28)] grid place-items-center transition rv-pressable cursor-pointer"
+                  >
+                    <Icon name="mail" size={14} />
+                  </button>
+                  <span
+                    role="tooltip"
+                    className="pointer-events-none absolute bottom-full right-0 mb-1.5 px-2 py-0.5 rounded-[4px] bg-[#111116] dark:bg-white text-white dark:text-[#111116] text-[10.5px] font-bold whitespace-nowrap opacity-0 group-hover/enquire:opacity-100 group-focus-within/enquire:opacity-100 transition shadow-sm z-30"
+                  >
+                    {spotlight.cta}
+                  </span>
+                </div>
               </div>
             </div>
           </div>
@@ -419,56 +427,40 @@ export function DesktopDiscover({
                     </strong>
                   </div>
 
-                  <div className="space-y-1.5 pt-0.5">
-                    <ul className="space-y-1.5">
-                      {getDiscoverBulletPoints(item, 3).map((point) => (
-                        <li
-                          key={point}
-                          className="flex items-start gap-2 text-[12px] text-[var(--text-secondary)] leading-snug"
-                        >
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#c81e32] shrink-0 mt-[5px]" />
-                          <span className="truncate">{point}</span>
-                        </li>
-                      ))}
-                    </ul>
-
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onMoreItem(item);
-                      }}
-                      className="group/more inline-flex items-center gap-0.5 text-[12px] font-bold text-[#c81e32] hover:text-[#ad1729] bg-transparent border-0 p-0 cursor-pointer transition"
-                    >
-                      <span>More</span>
-                      <Icon
-                        name="expand"
-                        size={15}
-                        className="transition-transform duration-200 group-hover/more:translate-y-0.5"
-                      />
-                    </button>
-                  </div>
+                  <p className="text-[12.5px] text-[var(--text-secondary)] truncate">
+                    {item.config} · {item.developerOrSource}
+                  </p>
                 </div>
               </div>
 
-              <div className="px-4 pb-3.5 pt-2.5 border-t border-[var(--border-subtle)] flex items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onEnquire();
-                  }}
-                  className="flex-1 h-9 px-3.5 rounded-[4px] bg-[var(--emerald-soft)] border border-[var(--emerald)]/35 text-[var(--emerald)] hover:bg-[var(--emerald)] hover:text-white text-[12.5px] font-bold transition rv-pressable cursor-pointer"
-                >
-                  Enquire
-                </button>
+              <div className="px-4 pb-3.5 pt-2.5 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2.5">
+                <div className="relative group/enquire shrink-0">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onEnquire();
+                    }}
+                    title="Enquire"
+                    aria-label="Enquire"
+                    className="w-9 h-9 rounded-[4px] bg-[#0d7a3e] hover:bg-[#096131] text-white shadow-[0_4px_12px_rgba(13,122,62,0.22)] hover:shadow-[0_6px_18px_rgba(13,122,62,0.3)] grid place-items-center transition rv-pressable cursor-pointer"
+                  >
+                    <Icon name="mail" size={15} />
+                  </button>
+                  <span
+                    role="tooltip"
+                    className="pointer-events-none absolute bottom-full left-0 mb-1.5 px-2 py-0.5 rounded-[4px] bg-[#111116] dark:bg-white text-white dark:text-[#111116] text-[10.5px] font-bold whitespace-nowrap opacity-0 group-hover/enquire:opacity-100 group-focus-within/enquire:opacity-100 transition shadow-sm z-30"
+                  >
+                    Enquire
+                  </span>
+                </div>
                 <button
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
                     detailFn();
                   }}
-                  className="flex-1 btn-ios-primary !min-h-[36px] h-9 px-3.5 rounded-[4px] text-[12.5px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="!w-auto btn-ios-primary !min-h-[36px] h-9 px-4 rounded-[4px] text-[12.5px] font-bold inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
                 >
                   <span>View Details</span>
                   <Icon name="arrow" size={15} />

@@ -35,6 +35,7 @@ import {
 import { isSection, pageRoutes, PATH_VIEWS, VIEW_PATHS } from "./routes";
 import {
   getProjectById,
+  getRandomProject,
   resolveProjectFromRoute,
   resolveProjectFromVideo,
 } from "../lib/project-catalog";
@@ -211,6 +212,12 @@ function ShellLayout({
     [active, navigate, theme, viewMode],
   );
 
+  const openRandomProject = useCallback(() => {
+    const picked = getRandomProject(getSelectedProjectId());
+    setSelectedProjectId(picked.id);
+    navigate(`/${theme}/${viewMode}/project/${picked.propertyType}`, { state: { active } });
+  }, [active, navigate, theme, viewMode]);
+
   const openVideo = useCallback(
     (kind: VideoKind, _format: VideoFormat = "landscape", selected?: SelectedVideo) => {
       const matched = resolveProjectFromVideo(kind, selected);
@@ -304,7 +311,7 @@ function ShellLayout({
             saved={saved}
             onBack={() => setView(null)}
             onCreate={() => setSheet("list")}
-            onProject={() => setView("project")}
+            onProject={openRandomProject}
             onVideo={() => openVideo("project")}
             onPublished={() => setView("profile")}
             onConfigureProject={() => openSettings("project-configuration", "lists")}
@@ -321,7 +328,7 @@ function ShellLayout({
             onOpenConnections={() => setView("connections")}
             onOpenSettings={() => setView("settings")}
             onPlayVideo={() => openVideo("project")}
-            onOpenProject={() => setView("project")}
+            onOpenProject={openRandomProject}
             onEnquire={() => openSettings("notifications", "profile")}
           />
         )}
@@ -330,9 +337,9 @@ function ShellLayout({
             mutedSources={mutedNotificationSources}
             setMutedSources={setMutedNotificationSources}
             onBack={() => setView(null)}
-            onProject={() => setView("project")}
-            onProperty={() => openProjectType("flats")}
-            onOpportunity={() => openProjectType("flats")}
+            onProject={openRandomProject}
+            onProperty={openRandomProject}
+            onOpportunity={openRandomProject}
             onExpert={() => openThirdParty("notifications")}
             onVideo={() => openVideo("project")}
           />
@@ -342,7 +349,7 @@ function ShellLayout({
             saved={saved}
             toggle={toggle}
             onBack={() => setView(null)}
-            onProperty={() => openProjectType("flats")}
+            onProperty={openRandomProject}
             onVideo={() => openVideo("property")}
             onFilters={() => setSheet("filters")}
           />
@@ -423,7 +430,7 @@ function ShellLayout({
             saved={saved}
             toggle={toggle}
             onVideo={openVideo}
-            onProject={() => setView("project")}
+            onProject={openRandomProject}
             onLocation={() => setSheet("location")}
             onCreateFeed={() => setSheet("feed")}
             onOpenThirdParty={() => openThirdParty(null)}
@@ -436,8 +443,8 @@ function ShellLayout({
             saved={saved}
             toggle={toggle}
             onVideo={openVideo}
-            onProject={() => setView("project")}
-            onProperty={() => openProjectType("flats")}
+            onProject={openRandomProject}
+            onProperty={openRandomProject}
             onLocation={() => setSheet("location")}
             onEnquire={() => openSettings("notifications", null)}
             previewPaused={false}
@@ -448,8 +455,8 @@ function ShellLayout({
             saved={saved}
             toggle={toggle}
             onVideo={openVideo}
-            onProject={() => setView("project")}
-            onProperty={() => openProjectType("flats")}
+            onProject={openRandomProject}
+            onProperty={openRandomProject}
             onEnquire={() => openSettings("notifications", null)}
             previewPaused={false}
           />
@@ -459,7 +466,9 @@ function ShellLayout({
             saved={saved}
             toggle={toggle}
             onVideo={openVideo}
-            onOpportunity={(propertyType) => openProjectType(propertyType || "flats")}
+            onOpportunity={(propertyType) =>
+              propertyType ? openProjectType(propertyType) : openRandomProject()
+            }
             onEnquire={() => openSettings("notifications", null)}
             previewPaused={false}
           />
@@ -469,8 +478,8 @@ function ShellLayout({
             saved={saved}
             toggle={toggle}
             onVideo={openVideo}
-            onProject={() => setView("project")}
-            onProperty={() => openProjectType("flats")}
+            onProject={openRandomProject}
+            onProperty={openRandomProject}
             onLocation={() => setSheet("location")}
             onExpert={() => openThirdParty(null)}
           />

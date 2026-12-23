@@ -2676,6 +2676,14 @@ export function getProjectById(projectId: string): RealEstateProject {
   return all.find((p) => p.id === projectId) ?? all[0] ?? REAL_ESTATE_PROJECTS[0];
 }
 
+export function getRandomProject(excludeId?: string): RealEstateProject {
+  const all = getAllProjects();
+  const pool = excludeId ? all.filter((p) => p.id !== excludeId) : all;
+  const candidates = pool.length > 0 ? pool : all;
+  const index = Math.floor(Math.random() * candidates.length);
+  return candidates[index] ?? all[0] ?? REAL_ESTATE_PROJECTS[0];
+}
+
 export function resolveProjectFromRoute(
   propertyType?: string,
   slug?: string,

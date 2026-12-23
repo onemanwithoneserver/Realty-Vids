@@ -643,10 +643,6 @@ export function getTabCompletion(draft: RealEstateProject, tabId: string): boole
       return Boolean(
         draft.location.trim() || draft.city.trim() || draft.locationInfo.address.trim(),
       );
-    case "financials":
-      return Boolean(
-        draft.investmentInsights.estIrr.trim() || draft.investmentInsights.verdict.trim(),
-      );
     default:
       return false;
   }
@@ -2320,6 +2316,70 @@ export function ProjectSectionFields({
               />
             </label>
           </div>
+
+          <div className="pt-3 border-t border-[var(--border-subtle)] space-y-2.5">
+            <strong className="block text-[12.5px] font-bold text-[var(--text-primary)]">
+              Assigned Project Advisor
+            </strong>
+            <div className={g2}>
+              <div>
+                <label className={labelCls}>Advisor Name</label>
+                <input
+                  value={draft.agent.name}
+                  onChange={(e) =>
+                    s.updateDraft((p) => ({
+                      ...p,
+                      agent: { ...p.agent, name: e.target.value },
+                    }))
+                  }
+                  placeholder="Mira Shah"
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Advisory Desk / Agency</label>
+                <input
+                  value={draft.agent.agency}
+                  onChange={(e) =>
+                    s.updateDraft((p) => ({
+                      ...p,
+                      agent: { ...p.agent, agency: e.target.value },
+                    }))
+                  }
+                  placeholder="South Mumbai Private Desk"
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Advisor RERA ID</label>
+                <input
+                  value={draft.agent.reraId}
+                  onChange={(e) =>
+                    s.updateDraft((p) => ({
+                      ...p,
+                      agent: { ...p.agent, reraId: e.target.value },
+                    }))
+                  }
+                  placeholder="A51900028910"
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Direct Contact</label>
+                <input
+                  value={draft.agent.phone}
+                  onChange={(e) =>
+                    s.updateDraft((p) => ({
+                      ...p,
+                      agent: { ...p.agent, phone: e.target.value },
+                    }))
+                  }
+                  placeholder="+91 98204 51200"
+                  className={inputCls}
+                />
+              </div>
+            </div>
+          </div>
         </div>
       )}
 
@@ -3289,170 +3349,6 @@ export function ProjectSectionFields({
                   </div>
                 ),
               )}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {activeTabId === "financials" && (
-        <div className={compact ? "space-y-4" : "space-y-5"}>
-          <div className={subCardCls}>
-            <h4 className="text-[13.5px] font-medium text-[var(--text-primary)]">
-              Investment &amp; Yield Insights
-            </h4>
-            <div className={g2}>
-              <div>
-                <label className={labelCls}>Investment Score (0 - 100)</label>
-                <input
-                  type="number"
-                  min={0}
-                  max={100}
-                  value={draft.investmentInsights.score}
-                  onChange={(e) =>
-                    s.updateDraft((p) => ({
-                      ...p,
-                      investmentInsights: {
-                        ...p.investmentInsights,
-                        score: Math.min(100, Math.max(0, Number(e.target.value) || 0)),
-                      },
-                    }))
-                  }
-                  className={inputCls}
-                />
-              </div>
-              <div>
-                <label className={labelCls}>Estimated Annual IRR</label>
-                <input
-                  value={draft.investmentInsights.estIrr}
-                  onChange={(e) =>
-                    s.updateDraft((p) => ({
-                      ...p,
-                      investmentInsights: {
-                        ...p.investmentInsights,
-                        estIrr: e.target.value,
-                      },
-                    }))
-                  }
-                  placeholder="e.g. 14.2% p.a."
-                  className={inputCls}
-                />
-              </div>
-              <div>
-                <label className={labelCls}>Rental / Lease Yield</label>
-                <input
-                  value={draft.investmentInsights.rentalYield}
-                  onChange={(e) =>
-                    s.updateDraft((p) => ({
-                      ...p,
-                      investmentInsights: {
-                        ...p.investmentInsights,
-                        rentalYield: e.target.value,
-                      },
-                    }))
-                  }
-                  placeholder="e.g. 4.8% - 8.5%"
-                  className={inputCls}
-                />
-              </div>
-              <div>
-                <label className={labelCls}>Micro-Market Benchmark</label>
-                <input
-                  value={draft.investmentInsights.benchmarkRate}
-                  onChange={(e) =>
-                    s.updateDraft((p) => ({
-                      ...p,
-                      investmentInsights: {
-                        ...p.investmentInsights,
-                        benchmarkRate: e.target.value,
-                      },
-                    }))
-                  }
-                  placeholder="e.g. ₹32,000 / sq ft avg"
-                  className={inputCls}
-                />
-              </div>
-              <div className={s2}>
-                <label className={labelCls}>Analyst Verdict</label>
-                <textarea
-                  rows={3}
-                  value={draft.investmentInsights.verdict}
-                  onChange={(e) =>
-                    s.updateDraft((p) => ({
-                      ...p,
-                      investmentInsights: {
-                        ...p.investmentInsights,
-                        verdict: e.target.value,
-                      },
-                    }))
-                  }
-                  placeholder="Key valuation thesis & capital growth driver..."
-                  className="w-full p-3 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.05] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none resize-y transition"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className={subCardCls}>
-            <strong className="block text-[12.5px] font-bold text-[var(--text-primary)]">
-              Assigned Project Advisor
-            </strong>
-            <div className={g2}>
-              <div>
-                <label className={labelCls}>Advisor Name</label>
-                <input
-                  value={draft.agent.name}
-                  onChange={(e) =>
-                    s.updateDraft((p) => ({
-                      ...p,
-                      agent: { ...p.agent, name: e.target.value },
-                    }))
-                  }
-                  placeholder="Mira Shah"
-                  className={inputCls}
-                />
-              </div>
-              <div>
-                <label className={labelCls}>Advisory Desk / Agency</label>
-                <input
-                  value={draft.agent.agency}
-                  onChange={(e) =>
-                    s.updateDraft((p) => ({
-                      ...p,
-                      agent: { ...p.agent, agency: e.target.value },
-                    }))
-                  }
-                  placeholder="South Mumbai Private Desk"
-                  className={inputCls}
-                />
-              </div>
-              <div>
-                <label className={labelCls}>Advisor RERA ID</label>
-                <input
-                  value={draft.agent.reraId}
-                  onChange={(e) =>
-                    s.updateDraft((p) => ({
-                      ...p,
-                      agent: { ...p.agent, reraId: e.target.value },
-                    }))
-                  }
-                  placeholder="A51900028910"
-                  className={inputCls}
-                />
-              </div>
-              <div>
-                <label className={labelCls}>Direct Contact</label>
-                <input
-                  value={draft.agent.phone}
-                  onChange={(e) =>
-                    s.updateDraft((p) => ({
-                      ...p,
-                      agent: { ...p.agent, phone: e.target.value },
-                    }))
-                  }
-                  placeholder="+91 98204 51200"
-                  className={inputCls}
-                />
-              </div>
             </div>
           </div>
         </div>

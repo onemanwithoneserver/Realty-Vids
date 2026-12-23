@@ -272,8 +272,6 @@ export function getTab3DIcon(tabId: string, propertyType?: string): Tab3DIconId 
       return "learn";
     case "location":
       return "localityInsights";
-    case "financials":
-      return "marketUpdates";
     default:
       return "specialOffers";
   }
@@ -311,8 +309,6 @@ export function getSection3DIcon(sectionId: string, propertyType?: string): Tab3
       return "localityInsights";
     case "connectivity":
       return "earlyLaunches";
-    case "investment-insights":
-      return "marketUpdates";
     case "related-projects":
       return "investmentPicks";
     default:
@@ -396,11 +392,6 @@ export function getSectionVisualTheme(sectionId: string): SectionVisualTheme {
       return {
         glyph: "builder",
         tileClass: "bg-[#f5f3ff] dark:bg-[#7c3aed]/18 text-[#6d28d9] dark:text-[#a78bfa]",
-      };
-    case "investment-insights":
-      return {
-        glyph: "insights",
-        tileClass: "bg-[#ecfdf5] dark:bg-[#10b981]/18 text-[#0d7a3e] dark:text-[#34d399]",
       };
     case "related-projects":
       return {

@@ -418,23 +418,12 @@ export const DEFAULT_SECTIONS: ProjectSectionConfig[] = [
     roles: ["buyer", "investor", "agent", "admin"],
   },
   {
-    id: "investment-insights",
-    label: "Investment Insights",
-    subtitle: "Appreciation trend, rental yield, comp gap & underwriting score",
-    tabId: "financials",
-    visible: true,
-    order: 15,
-    layout: "cards",
-    propertyTypes: ["all"],
-    roles: ["investor", "agent", "admin", "buyer"],
-  },
-  {
     id: "related-projects",
     label: "Related Projects",
     subtitle: "Comparable verified developments in matching corridors",
-    tabId: "financials",
+    tabId: "location",
     visible: true,
-    order: 16,
+    order: 15,
     layout: "cards",
     propertyTypes: ["all"],
     roles: ["buyer", "investor", "agent", "admin"],
@@ -489,7 +478,7 @@ export const DEFAULT_CUSTOM_FIELDS: ProjectCustomField[] = [
     key: "channelPartnerSlab",
     label: "Channel Partner Slab",
     type: "badge",
-    sectionId: "investment-insights",
+    sectionId: "pricing",
     visible: true,
     showInSummary: false,
     required: false,
@@ -508,7 +497,6 @@ export const DEFAULT_TABS: ProjectTabConfig[] = [
   { id: "amenities", label: "Amenities", visible: true, order: 4 },
   { id: "approvals", label: "Approvals & Docs", visible: true, order: 5 },
   { id: "location", label: "Location", visible: true, order: 6 },
-  { id: "financials", label: "Insights", visible: true, order: 7 },
 ];
 
 export const DEFAULT_TABS_BY_PROPERTY_TYPE: Record<string, ProjectTabConfig[]> = {
@@ -520,7 +508,6 @@ export const DEFAULT_TABS_BY_PROPERTY_TYPE: Record<string, ProjectTabConfig[]> =
     { id: "amenities", label: "Amenities", visible: true, order: 4 },
     { id: "approvals", label: "Approvals & Docs", visible: true, order: 5 },
     { id: "location", label: "Location", visible: true, order: 6 },
-    { id: "financials", label: "Insights", visible: true, order: 7 },
   ],
   villas: [
     { id: "overview", label: "Overview", visible: true, order: 0 },
@@ -530,7 +517,6 @@ export const DEFAULT_TABS_BY_PROPERTY_TYPE: Record<string, ProjectTabConfig[]> =
     { id: "amenities", label: "Club & Amenities", visible: true, order: 4 },
     { id: "approvals", label: "Approvals & Docs", visible: true, order: 5 },
     { id: "location", label: "Location", visible: true, order: 6 },
-    { id: "financials", label: "Insights", visible: true, order: 7 },
   ],
   plots: [
     { id: "overview", label: "Overview", visible: true, order: 0 },
@@ -540,7 +526,6 @@ export const DEFAULT_TABS_BY_PROPERTY_TYPE: Record<string, ProjectTabConfig[]> =
     { id: "amenities", label: "Amenities & Infra", visible: true, order: 4 },
     { id: "approvals", label: "HMDA & Docs", visible: true, order: 5 },
     { id: "location", label: "Location", visible: true, order: 6 },
-    { id: "financials", label: "Insights", visible: true, order: 7 },
   ],
   "farm-lands": [
     { id: "overview", label: "Overview", visible: true, order: 0 },
@@ -550,7 +535,6 @@ export const DEFAULT_TABS_BY_PROPERTY_TYPE: Record<string, ProjectTabConfig[]> =
     { id: "amenities", label: "Estate Amenities", visible: true, order: 4 },
     { id: "approvals", label: "7/12 & Docs", visible: true, order: 5 },
     { id: "location", label: "Location", visible: true, order: 6 },
-    { id: "financials", label: "Insights", visible: true, order: 7 },
   ],
   commercial: [
     { id: "overview", label: "Overview", visible: true, order: 0 },
@@ -559,8 +543,7 @@ export const DEFAULT_TABS_BY_PROPERTY_TYPE: Record<string, ProjectTabConfig[]> =
     { id: "specs", label: "Commercial Specs", visible: true, order: 3 },
     { id: "approvals", label: "Approvals & Docs", visible: true, order: 4 },
     { id: "location", label: "Location", visible: true, order: 5 },
-    { id: "financials", label: "Yield & Insights", visible: true, order: 6 },
-    { id: "amenities", label: "Amenities", visible: false, order: 7 },
+    { id: "amenities", label: "Amenities", visible: false, order: 6 },
   ],
   "independent-houses": [
     { id: "overview", label: "Overview", visible: true, order: 0 },
@@ -570,7 +553,6 @@ export const DEFAULT_TABS_BY_PROPERTY_TYPE: Record<string, ProjectTabConfig[]> =
     { id: "amenities", label: "Private Features", visible: true, order: 4 },
     { id: "approvals", label: "GHMC & Docs", visible: true, order: 5 },
     { id: "location", label: "Location", visible: true, order: 6 },
-    { id: "financials", label: "Insights", visible: true, order: 7 },
   ],
   "office-spaces": [
     { id: "overview", label: "Overview", visible: true, order: 0 },
@@ -580,7 +562,6 @@ export const DEFAULT_TABS_BY_PROPERTY_TYPE: Record<string, ProjectTabConfig[]> =
     { id: "amenities", label: "Business Amenities", visible: true, order: 4 },
     { id: "approvals", label: "OC & Docs", visible: true, order: 5 },
     { id: "location", label: "Location", visible: true, order: 6 },
-    { id: "financials", label: "Lease Yield", visible: true, order: 7 },
   ],
   "retail-shops": [
     { id: "overview", label: "Overview", visible: true, order: 0 },
@@ -589,8 +570,7 @@ export const DEFAULT_TABS_BY_PROPERTY_TYPE: Record<string, ProjectTabConfig[]> =
     { id: "specs", label: "Retail Specs", visible: true, order: 3 },
     { id: "approvals", label: "OC & Docs", visible: true, order: 4 },
     { id: "location", label: "High-Street Location", visible: true, order: 5 },
-    { id: "financials", label: "Yield & Insights", visible: true, order: 6 },
-    { id: "amenities", label: "Amenities", visible: false, order: 7 },
+    { id: "amenities", label: "Amenities", visible: false, order: 6 },
   ],
   warehouses: [
     { id: "overview", label: "Overview", visible: true, order: 0 },
@@ -599,8 +579,7 @@ export const DEFAULT_TABS_BY_PROPERTY_TYPE: Record<string, ProjectTabConfig[]> =
     { id: "specs", label: "Logistics & Yard Specs", visible: true, order: 3 },
     { id: "approvals", label: "Industrial NOCs", visible: true, order: 4 },
     { id: "location", label: "Freight Location", visible: true, order: 5 },
-    { id: "financials", label: "Yield & Insights", visible: true, order: 6 },
-    { id: "amenities", label: "Amenities", visible: false, order: 7 },
+    { id: "amenities", label: "Amenities", visible: false, order: 6 },
   ],
 };
 
@@ -610,7 +589,7 @@ export const DEFAULT_TEMPLATES: PropertyTemplateConfig[] = [
   {
     id: "tpl-highrise-flats",
     name: "Luxury High-Rise Flats",
-    description: "Tailored for multi-tower apartments with flat specs, RERA, floor plans & insights.",
+    description: "Tailored for multi-tower apartments with flat specs, RERA & floor plans.",
     propertyTypeId: "flats",
     heroLayout: "split-video",
     cardLayout: "horizontal",
@@ -627,7 +606,6 @@ export const DEFAULT_TEMPLATES: PropertyTemplateConfig[] = [
       "location",
       "connectivity",
       "builder-architect",
-      "investment-insights",
       "related-projects",
     ],
     summaryMetrics: ["price", "area", "config", "possession"],
@@ -653,7 +631,6 @@ export const DEFAULT_TEMPLATES: PropertyTemplateConfig[] = [
       "location",
       "connectivity",
       "builder-architect",
-      "investment-insights",
       "related-projects",
     ],
     summaryMetrics: ["price", "area", "plotArea", "status"],
@@ -678,7 +655,6 @@ export const DEFAULT_TEMPLATES: PropertyTemplateConfig[] = [
       "location",
       "connectivity",
       "builder-architect",
-      "investment-insights",
       "related-projects",
     ],
     summaryMetrics: ["price", "area", "approvals", "status"],
@@ -704,7 +680,6 @@ export const DEFAULT_TEMPLATES: PropertyTemplateConfig[] = [
       "location",
       "connectivity",
       "builder-architect",
-      "investment-insights",
       "related-projects",
     ],
     summaryMetrics: ["price", "area", "yield", "status"],
@@ -712,7 +687,7 @@ export const DEFAULT_TEMPLATES: PropertyTemplateConfig[] = [
 ];
 
 export const DEFAULT_PROJECT_CONFIG: ProjectModuleConfig = {
-  version: 7,
+  version: 8,
   propertyTypes: DEFAULT_PROPERTY_TYPES,
   sections: DEFAULT_SECTIONS,
   customFields: DEFAULT_CUSTOM_FIELDS,
@@ -767,7 +742,7 @@ export const DEFAULT_PROJECT_CONFIG: ProjectModuleConfig = {
   seo: {
     titleTemplate: "{title} by {builder} in {location} | {propertyType} · Realty Vids",
     descriptionTemplate:
-      "Explore verified walkthrough videos, {approvals} approvals, floor plans, pricing ({price}) and investment insights for {title} in {location}.",
+      "Explore verified walkthrough videos, {approvals} approvals, floor plans and pricing ({price}) for {title} in {location}.",
     slugPattern: "/projects/{city}/{propertyType}/{slug}",
     enableSchemaMarkup: true,
     enableOpenGraph: true,
@@ -816,7 +791,12 @@ export function loadProjectConfig(): ProjectModuleConfig {
     const tabOrderById = new Map(DEFAULT_TABS.map((t) => [t.id, t.order]));
     const rawSections =
       Array.isArray(parsed.sections) && parsed.sections.length > 0
-        ? parsed.sections.filter((s) => s.id !== "enquiry" && s.id !== "emi-calculator")
+        ? parsed.sections.filter(
+            (s) =>
+              s.id !== "enquiry" &&
+              s.id !== "emi-calculator" &&
+              s.id !== "investment-insights",
+          )
         : DEFAULT_SECTIONS;
     const migratedSections = needsTabOrderMigration
       ? rawSections
@@ -841,7 +821,7 @@ export function loadProjectConfig(): ProjectModuleConfig {
       : rawSections;
     const rawTabs =
       Array.isArray(parsed.tabs) && parsed.tabs.length > 0
-        ? parsed.tabs.filter((t) => t.id !== "all")
+        ? parsed.tabs.filter((t) => t.id !== "all" && t.id !== "financials")
         : DEFAULT_TABS;
     const migratedTabs = needsTabOrderMigration ? DEFAULT_TABS : rawTabs;
     const mergedTabsByPropertyType: Record<string, ProjectTabConfig[]> = {
@@ -851,7 +831,7 @@ export function loadProjectConfig(): ProjectModuleConfig {
       Object.entries(parsed.tabsByPropertyType).forEach(([typeId, list]) => {
         if (Array.isArray(list) && list.length > 0) {
           mergedTabsByPropertyType[typeId] = list
-            .filter((t) => t.id !== "all")
+            .filter((t) => t.id !== "all" && t.id !== "financials")
             .map((t, idx) => ({ ...t, order: typeof t.order === "number" ? t.order : idx }));
         }
       });
