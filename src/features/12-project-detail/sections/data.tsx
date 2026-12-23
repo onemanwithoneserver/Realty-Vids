@@ -1,9 +1,69 @@
-import { useState } from "react";
+import { useState, type ComponentType } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, m } from "framer-motion";
+import AccessTimeRoundedIcon from "@mui/icons-material/AccessTimeRounded";
+import AccountBalanceRoundedIcon from "@mui/icons-material/AccountBalanceRounded";
+import ApartmentRoundedIcon from "@mui/icons-material/ApartmentRounded";
+import ArchitectureRoundedIcon from "@mui/icons-material/ArchitectureRounded";
+import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
+import BarChartRoundedIcon from "@mui/icons-material/BarChartRounded";
+import BedroomParentRoundedIcon from "@mui/icons-material/BedroomParentRounded";
+import BusinessCenterRoundedIcon from "@mui/icons-material/BusinessCenterRounded";
+import CategoryRoundedIcon from "@mui/icons-material/CategoryRounded";
+import CorporateFareRoundedIcon from "@mui/icons-material/CorporateFareRounded";
+import CurrencyRupeeRoundedIcon from "@mui/icons-material/CurrencyRupeeRounded";
+import DashboardRoundedIcon from "@mui/icons-material/DashboardRounded";
+import DescriptionRoundedIcon from "@mui/icons-material/DescriptionRounded";
+import DirectionsCarRoundedIcon from "@mui/icons-material/DirectionsCarRounded";
+import DirectionsTransitRoundedIcon from "@mui/icons-material/DirectionsTransitRounded";
+import DownloadRoundedIcon from "@mui/icons-material/DownloadRounded";
+import ElectricBoltRoundedIcon from "@mui/icons-material/ElectricBoltRounded";
+import ElevatorRoundedIcon from "@mui/icons-material/ElevatorRounded";
+import ExploreRoundedIcon from "@mui/icons-material/ExploreRounded";
+import FactCheckRoundedIcon from "@mui/icons-material/FactCheckRounded";
+import FitnessCenterRoundedIcon from "@mui/icons-material/FitnessCenterRounded";
+import FolderSharedRoundedIcon from "@mui/icons-material/FolderSharedRounded";
+import ForestRoundedIcon from "@mui/icons-material/ForestRounded";
+import GavelRoundedIcon from "@mui/icons-material/GavelRounded";
+import GridViewRoundedIcon from "@mui/icons-material/GridViewRounded";
+import HomeRoundedIcon from "@mui/icons-material/HomeRounded";
+import KingBedRoundedIcon from "@mui/icons-material/KingBedRounded";
+import LabelImportantRoundedIcon from "@mui/icons-material/LabelImportantRounded";
+import LayersRoundedIcon from "@mui/icons-material/LayersRounded";
+import LocalHospitalRoundedIcon from "@mui/icons-material/LocalHospitalRounded";
+import LocalMallRoundedIcon from "@mui/icons-material/LocalMallRounded";
+import LocalParkingRoundedIcon from "@mui/icons-material/LocalParkingRounded";
+import LocalShippingRoundedIcon from "@mui/icons-material/LocalShippingRounded";
+import LocationOnRoundedIcon from "@mui/icons-material/LocationOnRounded";
+import MapRoundedIcon from "@mui/icons-material/MapRounded";
+import MyLocationRoundedIcon from "@mui/icons-material/MyLocationRounded";
+import ParkRoundedIcon from "@mui/icons-material/ParkRounded";
+import PhotoLibraryRoundedIcon from "@mui/icons-material/PhotoLibraryRounded";
+import PictureAsPdfRoundedIcon from "@mui/icons-material/PictureAsPdfRounded";
+import PoolRoundedIcon from "@mui/icons-material/PoolRounded";
+import RequestQuoteRoundedIcon from "@mui/icons-material/RequestQuoteRounded";
+import RoofingRoundedIcon from "@mui/icons-material/RoofingRounded";
+import SchoolRoundedIcon from "@mui/icons-material/SchoolRounded";
+import SecurityRoundedIcon from "@mui/icons-material/SecurityRounded";
+import SpaRoundedIcon from "@mui/icons-material/SpaRounded";
+import SpeedRoundedIcon from "@mui/icons-material/SpeedRounded";
+import SquareFootRoundedIcon from "@mui/icons-material/SquareFootRounded";
+import StorefrontRoundedIcon from "@mui/icons-material/StorefrontRounded";
+import StraightenRoundedIcon from "@mui/icons-material/StraightenRounded";
+import TerrainRoundedIcon from "@mui/icons-material/TerrainRounded";
+import TipsAndUpdatesRoundedIcon from "@mui/icons-material/TipsAndUpdatesRounded";
+import TrendingUpRoundedIcon from "@mui/icons-material/TrendingUpRounded";
+import TuneRoundedIcon from "@mui/icons-material/TuneRounded";
+import VerifiedUserRoundedIcon from "@mui/icons-material/VerifiedUserRounded";
+import VideocamRoundedIcon from "@mui/icons-material/VideocamRounded";
+import ViewQuiltRoundedIcon from "@mui/icons-material/ViewQuiltRounded";
+import VillaRoundedIcon from "@mui/icons-material/VillaRounded";
+import WaterDropRoundedIcon from "@mui/icons-material/WaterDropRounded";
+import WeekendRoundedIcon from "@mui/icons-material/WeekendRounded";
+import WorkspacePremiumRoundedIcon from "@mui/icons-material/WorkspacePremiumRounded";
+import type { SvgIconProps } from "@mui/material/SvgIcon";
 import {
   Icon,
-  Modern3DTabIcon,
   PlayButton,
   RV_EASE,
   RV_SPRING,
@@ -64,7 +124,109 @@ export type SectionGlyphName =
   | "home"
   | "transit"
   | "school"
-  | "health";
+  | "health"
+  | "gps"
+  | "barChart"
+  | "tips"
+  | "architecture"
+  | "elevator"
+  | "parking"
+  | "water"
+  | "kingBed"
+  | "bedroom"
+  | "weekend"
+  | "roofing"
+  | "store"
+  | "shipping"
+  | "terrain"
+  | "speed"
+  | "tune"
+  | "label"
+  | "category"
+  | "pool"
+  | "fitness"
+  | "spa"
+  | "park"
+  | "gavel"
+  | "accountBalance"
+  | "factCheck"
+  | "verifiedUser"
+  | "quote"
+  | "pdf"
+  | "folder"
+  | "quilt"
+  | "map"
+  | "mall"
+  | "sqft";
+
+const MUI_GLYPH_MAP: Record<SectionGlyphName, ComponentType<SvgIconProps>> = {
+  overview: GridViewRoundedIcon,
+  pricing: CurrencyRupeeRoundedIcon,
+  specs: DashboardRoundedIcon,
+  villa: VillaRoundedIcon,
+  land: ForestRoundedIcon,
+  commercial: BusinessCenterRoundedIcon,
+  amenities: WeekendRoundedIcon,
+  shield: SecurityRoundedIcon,
+  plans: ViewQuiltRoundedIcon,
+  gallery: PhotoLibraryRoundedIcon,
+  video: VideocamRoundedIcon,
+  document: DescriptionRoundedIcon,
+  location: LocationOnRoundedIcon,
+  connectivity: DirectionsTransitRoundedIcon,
+  builder: ApartmentRoundedIcon,
+  insights: TrendingUpRoundedIcon,
+  related: ExploreRoundedIcon,
+  custom: CategoryRoundedIcon,
+  ruler: StraightenRoundedIcon,
+  layers: LayersRoundedIcon,
+  spark: AutoAwesomeRoundedIcon,
+  car: DirectionsCarRoundedIcon,
+  zap: ElectricBoltRoundedIcon,
+  leaf: ParkRoundedIcon,
+  clock: AccessTimeRoundedIcon,
+  download: DownloadRoundedIcon,
+  trend: TrendingUpRoundedIcon,
+  compass: ExploreRoundedIcon,
+  award: WorkspacePremiumRoundedIcon,
+  home: HomeRoundedIcon,
+  transit: DirectionsTransitRoundedIcon,
+  school: SchoolRoundedIcon,
+  health: LocalHospitalRoundedIcon,
+  gps: MyLocationRoundedIcon,
+  barChart: BarChartRoundedIcon,
+  tips: TipsAndUpdatesRoundedIcon,
+  architecture: ArchitectureRoundedIcon,
+  elevator: ElevatorRoundedIcon,
+  parking: LocalParkingRoundedIcon,
+  water: WaterDropRoundedIcon,
+  kingBed: KingBedRoundedIcon,
+  bedroom: BedroomParentRoundedIcon,
+  weekend: WeekendRoundedIcon,
+  roofing: RoofingRoundedIcon,
+  store: StorefrontRoundedIcon,
+  shipping: LocalShippingRoundedIcon,
+  terrain: TerrainRoundedIcon,
+  speed: SpeedRoundedIcon,
+  tune: TuneRoundedIcon,
+  label: LabelImportantRoundedIcon,
+  category: CategoryRoundedIcon,
+  pool: PoolRoundedIcon,
+  fitness: FitnessCenterRoundedIcon,
+  spa: SpaRoundedIcon,
+  park: ParkRoundedIcon,
+  gavel: GavelRoundedIcon,
+  accountBalance: AccountBalanceRoundedIcon,
+  factCheck: FactCheckRoundedIcon,
+  verifiedUser: VerifiedUserRoundedIcon,
+  quote: RequestQuoteRoundedIcon,
+  pdf: PictureAsPdfRoundedIcon,
+  folder: FolderSharedRoundedIcon,
+  quilt: ViewQuiltRoundedIcon,
+  map: MapRoundedIcon,
+  mall: LocalMallRoundedIcon,
+  sqft: SquareFootRoundedIcon,
+};
 
 export function SectionGlyph({
   name,
@@ -75,215 +237,8 @@ export function SectionGlyph({
   size?: number;
   className?: string;
 }) {
-  const common = {
-    width: size,
-    height: size,
-    viewBox: "0 0 24 24",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: 2,
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const,
-    className,
-    "aria-hidden": true as const,
-  };
-
-  switch (name) {
-    case "overview":
-      return (
-        <svg {...common}>
-          <rect x="3" y="3" width="8" height="8" rx="1.5" />
-          <rect x="13" y="3" width="8" height="5" rx="1.5" />
-          <rect x="13" y="10" width="8" height="11" rx="1.5" />
-          <rect x="3" y="13" width="8" height="8" rx="1.5" />
-        </svg>
-      );
-    case "pricing":
-      return (
-        <svg {...common}>
-          <path d="M6 4h12" />
-          <path d="M6 9h12" />
-          <path d="M6 14h5a4 4 0 0 0 0-10" />
-          <path d="M6 14l9 7" />
-        </svg>
-      );
-    case "specs":
-    case "layers":
-      return (
-        <svg {...common}>
-          <polygon points="12 2 2 7 12 12 22 7 12 2" />
-          <polyline points="2 12 12 17 22 12" />
-          <polyline points="2 17 12 22 22 17" />
-        </svg>
-      );
-    case "villa":
-    case "home":
-      return (
-        <svg {...common}>
-          <path d="M3 10.5L12 3l9 7.5" />
-          <path d="M5 9.5V20h14V9.5" />
-          <path d="M9.5 20v-6h5v6" />
-        </svg>
-      );
-    case "land":
-    case "leaf":
-      return (
-        <svg {...common}>
-          <path d="M11 20A7 7 0 0 1 4 13C4 7 10 3 20 4c1 10-3 16-9 16Z" />
-          <path d="M9 15l6-6" />
-        </svg>
-      );
-    case "commercial":
-    case "builder":
-      return (
-        <svg {...common}>
-          <path d="M3 21h18" />
-          <path d="M5 21V7l8-4v18" />
-          <path d="M19 21V11l-6-4" />
-          <path d="M9 9v.01M9 13v.01M9 17v.01" />
-        </svg>
-      );
-    case "amenities":
-    case "spark":
-      return (
-        <svg {...common}>
-          <path d="M12 3l2.2 5.3L19.5 10l-5.3 2.2L12 17.5l-2.2-5.3L4.5 10l5.3-1.7L12 3Z" />
-          <path d="M19 16l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2Z" />
-        </svg>
-      );
-    case "shield":
-      return (
-        <svg {...common}>
-          <path d="M12 3l7 3v6c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6l7-3Z" />
-          <path d="M9 12l2 2 4-4" />
-        </svg>
-      );
-    case "plans":
-    case "ruler":
-      return (
-        <svg {...common}>
-          <rect x="3" y="4" width="18" height="16" rx="2" />
-          <path d="M3 10h10v10" />
-          <path d="M13 10h8" />
-          <path d="M9 4v6" />
-        </svg>
-      );
-    case "gallery":
-      return (
-        <svg {...common}>
-          <rect x="3" y="4" width="18" height="16" rx="2" />
-          <circle cx="8.5" cy="9.5" r="1.5" />
-          <path d="M21 15l-5-5L5 20" />
-        </svg>
-      );
-    case "video":
-      return (
-        <svg {...common}>
-          <rect x="2" y="5" width="15" height="14" rx="2" />
-          <polygon points="17 10 22 7 22 17 17 14 17 10" />
-        </svg>
-      );
-    case "document":
-      return (
-        <svg {...common}>
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
-          <polyline points="14 2 14 8 20 8" />
-          <line x1="8" y1="13" x2="16" y2="13" />
-          <line x1="8" y1="17" x2="13" y2="17" />
-        </svg>
-      );
-    case "location":
-      return (
-        <svg {...common}>
-          <path d="M12 21s-6-5.4-6-10a6 6 0 1 1 12 0c0 4.6-6 10-6 10Z" />
-          <circle cx="12" cy="11" r="2.2" />
-        </svg>
-      );
-    case "connectivity":
-    case "transit":
-      return (
-        <svg {...common}>
-          <circle cx="6" cy="18" r="2.5" />
-          <circle cx="18" cy="6" r="2.5" />
-          <path d="M8.5 18H13a3 3 0 0 0 3-3V8.5" />
-          <path d="M6 15.5V9a3 3 0 0 1 3-3h6.5" />
-        </svg>
-      );
-    case "insights":
-    case "trend":
-      return (
-        <svg {...common}>
-          <polyline points="3 17 9 11 13 15 21 7" />
-          <polyline points="15 7 21 7 21 13" />
-        </svg>
-      );
-    case "related":
-    case "compass":
-      return (
-        <svg {...common}>
-          <circle cx="12" cy="12" r="9" />
-          <polygon points="16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9 16.2 7.8" />
-        </svg>
-      );
-    case "car":
-      return (
-        <svg {...common}>
-          <path d="M5 11l2-5h10l2 5" />
-          <rect x="3" y="11" width="18" height="6" rx="2" />
-          <circle cx="7.5" cy="17.5" r="1.5" />
-          <circle cx="16.5" cy="17.5" r="1.5" />
-        </svg>
-      );
-    case "zap":
-      return (
-        <svg {...common}>
-          <polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2" />
-        </svg>
-      );
-    case "clock":
-      return (
-        <svg {...common}>
-          <circle cx="12" cy="12" r="9" />
-          <polyline points="12 7 12 12 15.5 14" />
-        </svg>
-      );
-    case "download":
-      return (
-        <svg {...common}>
-          <path d="M12 3v12" />
-          <polyline points="7 10 12 15 17 10" />
-          <path d="M4 20h16" />
-        </svg>
-      );
-    case "award":
-      return (
-        <svg {...common}>
-          <circle cx="12" cy="8.5" r="5" />
-          <path d="M8.5 13l-1.5 8 5-2.8L17 21l-1.5-8" />
-        </svg>
-      );
-    case "school":
-      return (
-        <svg {...common}>
-          <polygon points="12 3 2 8 12 13 22 8 12 3" />
-          <path d="M6 10.5V16c0 1.8 2.7 3 6 3s6-1.2 6-3v-5.5" />
-        </svg>
-      );
-    case "health":
-      return (
-        <svg {...common}>
-          <rect x="4" y="4" width="16" height="16" rx="3" />
-          <path d="M12 8v8M8 12h8" />
-        </svg>
-      );
-    default:
-      return (
-        <svg {...common}>
-          <rect x="4" y="4" width="16" height="16" rx="3" />
-          <path d="M9 12h6M12 9v6" />
-        </svg>
-      );
-  }
+  const GlyphIcon = MUI_GLYPH_MAP[name] ?? DashboardRoundedIcon;
+  return <GlyphIcon sx={{ fontSize: size }} className={className} aria-hidden="true" />;
 }
 
 export interface SectionVisualTheme {
@@ -460,94 +415,304 @@ export function getSectionVisualTheme(sectionId: string): SectionVisualTheme {
   }
 }
 
-export function getSpecGlyph(label: string): SectionGlyphName {
+const SPEC_GLYPH_FALLBACKS: readonly SectionGlyphName[] = [
+  "sqft",
+  "ruler",
+  "layers",
+  "elevator",
+  "parking",
+  "zap",
+  "leaf",
+  "water",
+  "shield",
+  "architecture",
+  "compass",
+  "kingBed",
+  "store",
+  "shipping",
+  "terrain",
+  "speed",
+  "tune",
+  "spark",
+];
+
+function inferSpecGlyph(label: string): SectionGlyphName {
   const l = label.toLowerCase();
-  if (l.includes("park") || l.includes("truck") || l.includes("dock")) return "car";
+  if (l.includes("dock") || l.includes("truck") || l.includes("bay")) return "shipping";
+  if (l.includes("park")) return "parking";
+  if (l.includes("water") || l.includes("irrigat") || l.includes("pool") || l.includes("rain")) return "water";
   if (l.includes("power") || l.includes("solar") || l.includes("smart") || l.includes("hvac") || l.includes("backup")) return "zap";
-  if (l.includes("soil") || l.includes("garden") || l.includes("lawn") || l.includes("water") || l.includes("plant")) return "leaf";
+  if (l.includes("soil") || l.includes("garden") || l.includes("lawn") || l.includes("plant") || l.includes("setback") || l.includes("courtyard")) return "leaf";
   if (l.includes("fire") || l.includes("security") || l.includes("perimeter") || l.includes("approval") || l.includes("title") || l.includes("zoning")) return "shield";
   if (l.includes("yield") || l.includes("lease") || l.includes("tenant") || l.includes("rent")) return "trend";
-  if (l.includes("height") || l.includes("carpet") || l.includes("dimension") || l.includes("area") || l.includes("plot") || l.includes("frontage") || l.includes("road")) return "ruler";
-  if (l.includes("elevator") || l.includes("lift") || l.includes("level") || l.includes("floor") || l.includes("grade")) return "layers";
-  return "spark";
+  if (l.includes("carpet") || l.includes("footprint") || l.includes("acre") || l.includes("parcel") || l.includes("plate")) return "sqft";
+  if (l.includes("height") || l.includes("dimension") || l.includes("area") || l.includes("plot") || l.includes("frontage") || l.includes("road")) return "ruler";
+  if (l.includes("elevator") || l.includes("lift")) return "elevator";
+  if (l.includes("vastu") || l.includes("facing") || l.includes("orientation")) return "compass";
+  if (l.includes("floor") && l.includes("finish")) return "architecture";
+  if (l.includes("elevation") || l.includes("level") || l.includes("grade")) return "layers";
+  return "tune";
 }
 
-export function getAmenityZoneVisual(category: string): {
+export function getSpecGlyph(label: string): SectionGlyphName {
+  return inferSpecGlyph(label);
+}
+
+export function getUniqueSpecGlyphs(rows: readonly { label: string }[]): SectionGlyphName[] {
+  const used = new Set<SectionGlyphName>();
+  return rows.map((row) => {
+    const preferred = inferSpecGlyph(row.label);
+    if (!used.has(preferred)) {
+      used.add(preferred);
+      return preferred;
+    }
+    const nextFree = SPEC_GLYPH_FALLBACKS.find((g) => !used.has(g)) ?? preferred;
+    used.add(nextFree);
+    return nextFree;
+  });
+}
+
+const PRICING_TIER_GLYPHS: readonly SectionGlyphName[] = [
+  "kingBed",
+  "bedroom",
+  "weekend",
+  "villa",
+  "commercial",
+  "store",
+  "builder",
+  "home",
+];
+
+export function getPricingTierGlyph(unitType: string, idx: number, used: Set<SectionGlyphName>): SectionGlyphName {
+  const u = unitType.toLowerCase();
+  const preferred: SectionGlyphName = u.includes("villa")
+    ? "villa"
+    : u.includes("penthouse") || u.includes("4 bhk") || u.includes("sky")
+      ? "weekend"
+      : u.includes("office") || u.includes("suite")
+        ? "commercial"
+        : u.includes("retail") || u.includes("shop")
+          ? "store"
+          : u.includes("plot") || u.includes("acre") || u.includes("parcel")
+            ? "terrain"
+            : u.includes("3 bhk")
+              ? "kingBed"
+              : PRICING_TIER_GLYPHS[idx % PRICING_TIER_GLYPHS.length];
+  if (!used.has(preferred)) {
+    used.add(preferred);
+    return preferred;
+  }
+  const nextFree = PRICING_TIER_GLYPHS.find((g) => !used.has(g)) ?? preferred;
+  used.add(nextFree);
+  return nextFree;
+}
+
+const FLOOR_PLAN_GLYPHS: readonly SectionGlyphName[] = [
+  "quilt",
+  "specs",
+  "architecture",
+  "map",
+  "roofing",
+];
+
+export function getFloorPlanGlyph(idx: number): SectionGlyphName {
+  return FLOOR_PLAN_GLYPHS[idx % FLOOR_PLAN_GLYPHS.length];
+}
+
+const AMENITY_ZONE_FALLBACKS: readonly SectionGlyphName[] = [
+  "pool",
+  "fitness",
+  "shield",
+  "park",
+  "commercial",
+  "spa",
+  "weekend",
+  "zap",
+];
+
+export function getAmenityZoneVisual(
+  category: string,
+  used?: Set<SectionGlyphName>,
+): {
   glyph: SectionGlyphName;
   badgeClass: string;
   accentText: string;
 } {
-  const whiteTile =
-    "bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)]";
+  const whiteTile = "bg-[#f1f5f9] dark:bg-white/[0.06]";
   const c = category.toLowerCase();
+  let preferred: SectionGlyphName = "pool";
+  let badgeColor = "text-[#6d28d9] dark:text-[#a78bfa]";
+  let accentText = "text-[#6d28d9] dark:text-[#a78bfa]";
+
   if (c.includes("fitness") || c.includes("sport") || c.includes("wellness")) {
-    return {
-      glyph: "zap",
-      badgeClass: `${whiteTile} text-[#c81e32] dark:text-[#ff7a85]`,
-      accentText: "text-[#c81e32] dark:text-[#ff7a85]",
-    };
+    preferred = c.includes("wellness") ? "spa" : "fitness";
+    badgeColor = "text-[#c81e32] dark:text-[#ff7a85]";
+    accentText = "text-[#c81e32] dark:text-[#ff7a85]";
+  } else if (c.includes("security") || c.includes("family") || c.includes("infrastructure")) {
+    preferred = "shield";
+    badgeColor = "text-[#0d7a3e] dark:text-[#34d399]";
+    accentText = "text-[#0d7a3e] dark:text-[#34d399]";
+  } else if (c.includes("park") || c.includes("agronomy") || c.includes("outdoor") || c.includes("estate")) {
+    preferred = "park";
+    badgeColor = "text-[#15803d] dark:text-[#4ade80]";
+    accentText = "text-[#15803d] dark:text-[#4ade80]";
+  } else if (c.includes("business") || c.includes("retail") || c.includes("logistics") || c.includes("fleet")) {
+    preferred = "commercial";
+    badgeColor = "text-[#1d4ed8] dark:text-[#60a5fa]";
+    accentText = "text-[#1d4ed8] dark:text-[#60a5fa]";
   }
-  if (c.includes("security") || c.includes("family") || c.includes("infrastructure")) {
-    return {
-      glyph: "shield",
-      badgeClass: `${whiteTile} text-[#0d7a3e] dark:text-[#34d399]`,
-      accentText: "text-[#0d7a3e] dark:text-[#34d399]",
-    };
+
+  let glyph: SectionGlyphName = preferred;
+  if (used) {
+    if (used.has(preferred)) {
+      glyph = AMENITY_ZONE_FALLBACKS.find((g) => !used.has(g)) ?? preferred;
+    }
+    used.add(glyph);
   }
-  if (c.includes("park") || c.includes("agronomy") || c.includes("outdoor") || c.includes("estate")) {
-    return {
-      glyph: "leaf",
-      badgeClass: `${whiteTile} text-[#15803d] dark:text-[#4ade80]`,
-      accentText: "text-[#15803d] dark:text-[#4ade80]",
-    };
-  }
-  if (c.includes("business") || c.includes("retail") || c.includes("logistics") || c.includes("fleet")) {
-    return {
-      glyph: "commercial",
-      badgeClass: `${whiteTile} text-[#1d4ed8] dark:text-[#60a5fa]`,
-      accentText: "text-[#1d4ed8] dark:text-[#60a5fa]",
-    };
-  }
+
   return {
-    glyph: "amenities",
-    badgeClass: `${whiteTile} text-[#6d28d9] dark:text-[#a78bfa]`,
-    accentText: "text-[#6d28d9] dark:text-[#a78bfa]",
+    glyph,
+    badgeClass: `${whiteTile} ${badgeColor}`,
+    accentText,
   };
 }
 
-export function getConnectivityVisual(category: string): {
+const APPROVAL_GLYPHS: readonly SectionGlyphName[] = [
+  "verifiedUser",
+  "gavel",
+  "accountBalance",
+  "factCheck",
+  "award",
+  "shield",
+];
+
+export function getApprovalGlyph(
+  authority: string,
+  idx: number,
+  used: Set<SectionGlyphName>,
+): SectionGlyphName {
+  const a = authority.toLowerCase();
+  const preferred: SectionGlyphName = a.includes("rera")
+    ? "verifiedUser"
+    : a.includes("bank") || a.includes("escrow") || a.includes("finance")
+      ? "accountBalance"
+      : a.includes("legal") || a.includes("title") || a.includes("law")
+        ? "gavel"
+        : a.includes("oc") || a.includes("cc") || a.includes("fire") || a.includes("commencement")
+          ? "factCheck"
+          : APPROVAL_GLYPHS[idx % APPROVAL_GLYPHS.length];
+  if (!used.has(preferred)) {
+    used.add(preferred);
+    return preferred;
+  }
+  const nextFree = APPROVAL_GLYPHS.find((g) => !used.has(g)) ?? preferred;
+  used.add(nextFree);
+  return nextFree;
+}
+
+const DOCUMENT_GLYPHS: readonly SectionGlyphName[] = [
+  "document",
+  "quote",
+  "gavel",
+  "architecture",
+  "pdf",
+  "folder",
+];
+
+export function getDocumentGlyph(
+  category: string,
+  idx: number,
+  used: Set<SectionGlyphName>,
+): SectionGlyphName {
+  const c = category.toLowerCase();
+  const preferred: SectionGlyphName = c.includes("pric")
+    ? "quote"
+    : c.includes("rera") || c.includes("legal")
+      ? "gavel"
+      : c.includes("plan") || c.includes("layout")
+        ? "architecture"
+        : c.includes("brochure")
+          ? "pdf"
+          : DOCUMENT_GLYPHS[idx % DOCUMENT_GLYPHS.length];
+  if (!used.has(preferred)) {
+    used.add(preferred);
+    return preferred;
+  }
+  const nextFree = DOCUMENT_GLYPHS.find((g) => !used.has(g)) ?? preferred;
+  used.add(nextFree);
+  return nextFree;
+}
+
+const CONNECTIVITY_FALLBACKS: readonly SectionGlyphName[] = [
+  "transit",
+  "commercial",
+  "school",
+  "health",
+  "mall",
+  "car",
+  "speed",
+  "compass",
+];
+
+export function getConnectivityVisual(
+  category: string,
+  used?: Set<SectionGlyphName>,
+): {
   glyph: SectionGlyphName;
   badgeClass: string;
 } {
-  const whiteTile =
-    "bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)]";
+  const whiteTile = "bg-[#f1f5f9] dark:bg-white/[0.06]";
+  let preferred: SectionGlyphName = "mall";
+  let color = "text-[#c81e32] dark:text-[#ff7a85]";
+
   switch (category) {
     case "Transit":
-      return {
-        glyph: "transit",
-        badgeClass: `${whiteTile} text-[#1d4ed8] dark:text-[#60a5fa]`,
-      };
+      preferred = "transit";
+      color = "text-[#1d4ed8] dark:text-[#60a5fa]";
+      break;
     case "Work Hubs":
-      return {
-        glyph: "commercial",
-        badgeClass: `${whiteTile} text-[#6d28d9] dark:text-[#a78bfa]`,
-      };
+      preferred = "commercial";
+      color = "text-[#6d28d9] dark:text-[#a78bfa]";
+      break;
     case "Schools":
-      return {
-        glyph: "school",
-        badgeClass: `${whiteTile} text-[#b45309] dark:text-[#fbbf24]`,
-      };
+      preferred = "school";
+      color = "text-[#b45309] dark:text-[#fbbf24]";
+      break;
     case "Healthcare":
-      return {
-        glyph: "health",
-        badgeClass: `${whiteTile} text-[#0d7a3e] dark:text-[#34d399]`,
-      };
+      preferred = "health";
+      color = "text-[#0d7a3e] dark:text-[#34d399]";
+      break;
     default:
-      return {
-        glyph: "spark",
-        badgeClass: `${whiteTile} text-[#c81e32] dark:text-[#ff7a85]`,
-      };
+      preferred = "mall";
+      color = "text-[#c81e32] dark:text-[#ff7a85]";
+      break;
   }
+
+  let glyph: SectionGlyphName = preferred;
+  if (used) {
+    if (used.has(preferred)) {
+      glyph = CONNECTIVITY_FALLBACKS.find((g) => !used.has(g)) ?? preferred;
+    }
+    used.add(glyph);
+  }
+
+  return {
+    glyph,
+    badgeClass: `${whiteTile} ${color}`,
+  };
+}
+
+const CUSTOM_FIELD_GLYPHS: readonly SectionGlyphName[] = [
+  "tune",
+  "label",
+  "category",
+  "factCheck",
+  "verifiedUser",
+  "spark",
+];
+
+export function getCustomFieldGlyph(idx: number): SectionGlyphName {
+  return CUSTOM_FIELD_GLYPHS[idx % CUSTOM_FIELD_GLYPHS.length];
 }
 
 export function getPricingColumnHeaders(propertyType: string): [string, string, string, string, string] {
@@ -607,15 +772,15 @@ export function CustomFieldsStrip({
   if (fields.length === 0) return null;
   return (
     <div className="pt-3.5 border-t border-[var(--border-subtle)] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-      {fields.map((field) => {
+      {fields.map((field, idx) => {
         const value = project.customFieldValues[field.key] || field.defaultValue || "—";
         return (
           <div
             key={field.id}
-            className="p-3 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] flex items-start gap-2.5"
+            className="p-3 rounded-[4px] hover:bg-[#f8fafc] dark:hover:bg-white/[0.04] flex items-start gap-2.5"
           >
-            <span className="w-7 h-7 rounded-[4px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] text-[#c81e32] dark:text-[#ff7a85] grid place-items-center shrink-0 mt-0.5">
-              <SectionGlyph name="spark" size={13} />
+            <span className="w-7 h-7 rounded-[4px] bg-[#f1f5f9] dark:bg-white/[0.06] text-[#c81e32] dark:text-[#ff7a85] grid place-items-center shrink-0 mt-0.5">
+              <SectionGlyph name={getCustomFieldGlyph(idx)} size={14} />
             </span>
             <div className="min-w-0">
               <span className="block text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
@@ -648,7 +813,7 @@ export function WalkthroughVideoCard({
     <m.div
       whileHover={playing ? undefined : { y: -3 }}
       transition={{ duration: 0.22, ease: RV_EASE }}
-      className="rounded-[8px] overflow-hidden border border-[var(--border-subtle)] hover:border-[#c81e32]/40 bg-[#f8fafc] dark:bg-white/[0.04] shadow-[var(--shadow-xs)] transition-colors"
+      className="rounded-[8px] overflow-hidden transition-colors"
     >
       <div className="relative aspect-[16/9] bg-slate-950 overflow-hidden">
         {playing ? (
@@ -687,7 +852,7 @@ export function WalkthroughVideoCard({
           </button>
         )}
       </div>
-      <div className="p-3.5 space-y-1.5">
+      <div className="px-0.5 pt-2.5 pb-0.5 space-y-1">
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#c81e32] dark:text-[#ff7a85] truncate">
             <SectionGlyph name="video" size={11} className="shrink-0" />
@@ -849,7 +1014,7 @@ export function AgentContactCard({
     <div className="space-y-3">
       <div
         className={`bg-white dark:bg-[var(--bg-elevated)] rounded-[8px] shadow-[var(--shadow-sm)] ${
-          compact ? "p-4 space-y-3.5" : "p-5 space-y-4"
+ compact ? "p-4 space-y-3.5" : "p-5 space-y-4"
         }`}
       >
         <div className="flex items-start gap-3">
@@ -921,7 +1086,7 @@ export function AgentContactCard({
             onClick={() => setScheduleOpen((v) => !v)}
             aria-expanded={scheduleOpen}
             className={`flex-1 h-10 px-4 rounded-full text-[12px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition ${
-              scheduleOpen
+ scheduleOpen
                 ? "bg-[#fff1f2] dark:bg-[#c81e32]/18 border border-[#c81e32]/40 text-[#c81e32] dark:text-[#ff7a85]"
                 : "bg-[#c81e32] hover:bg-[#ad1729] text-white shadow-[0_6px_18px_rgba(200,30,50,0.24)]"
             }`}
@@ -974,7 +1139,7 @@ export function AgentContactCard({
           >
             <div
               className={`bg-white dark:bg-[var(--bg-elevated)] rounded-[8px] border border-[#e2e8f0] dark:border-white/10 shadow-[0_14px_34px_rgba(15,23,42,0.08)] ${
-                compact ? "p-4 space-y-3.5" : "p-5 space-y-4"
+ compact ? "p-4 space-y-3.5" : "p-5 space-y-4"
               }`}
             >
               <div className="flex items-start justify-between gap-2">
@@ -1015,7 +1180,7 @@ export function AgentContactCard({
                         setBookedSlot(null);
                       }}
                       className={`relative isolate h-8 rounded-full text-[11px] font-bold cursor-pointer transition bg-transparent border-0 ${
-                        active
+ active
                           ? "text-white"
                           : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                       }`}
@@ -1076,7 +1241,7 @@ export function AgentContactCard({
                       onClick={() => handleSelectDay(dayOffset)}
                       aria-pressed={active}
                       className={`relative p-2.5 rounded-[8px] text-left cursor-pointer border transition ${
-                        active
+ active
                           ? "bg-[#fff1f2] dark:bg-[#c81e32]/18 border-[#c81e32] text-[#9f1239] dark:text-[#fda4af] shadow-[0_6px_16px_rgba(200,30,50,0.12)]"
                           : "bg-[#f8fafc] dark:bg-white/[0.04] border-[#e2e8f0] dark:border-white/10 hover:border-[#cbd5e1] text-[var(--text-primary)]"
                       }`}
@@ -1096,7 +1261,7 @@ export function AgentContactCard({
                       </span>
                       <span
                         className={`block text-[10px] mt-0.5 font-medium ${
-                          active
+ active
                             ? "text-[#c81e32] dark:text-[#fda4af]"
                             : "text-[#0d7a3e] dark:text-[#34d399]"
                         }`}
@@ -1139,7 +1304,7 @@ export function AgentContactCard({
                             setBookedSlot(null);
                           }}
                           className={`h-9 px-2 rounded-[4px] text-[11.5px] font-bold border transition tabular ${
-                            !slot.available
+ !slot.available
                               ? "bg-[#f8fafc] dark:bg-white/[0.02] border-transparent text-[var(--text-tertiary)]/50 line-through cursor-not-allowed"
                               : selected
                                 ? "bg-[#c81e32] border-transparent text-white shadow-[0_6px_14px_rgba(200,30,50,0.24)] cursor-pointer"
@@ -1290,7 +1455,7 @@ export function DocumentPreviewModal({
                   {project.pricingTiers.map((tier) => (
                     <div
                       key={tier.unitType}
-                      className="p-3 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2 text-[12.5px]"
+                      className="p-3 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.04] flex flex-wrap items-center justify-between gap-2 text-[12.5px]"
                     >
                       <div>
                         <strong className="font-bold text-[var(--text-primary)] block">
@@ -1323,7 +1488,7 @@ export function DocumentPreviewModal({
                   {project.legalApprovals.map((app) => (
                     <div
                       key={app.authority + app.code}
-                      className="p-3 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] space-y-1"
+                      className="p-3 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.04] space-y-1"
                     >
                       <strong className="block text-[12.5px] font-bold text-[var(--text-primary)]">
                         {app.authority}

@@ -285,11 +285,11 @@ export function DesktopProjectDetail({
       <div
         className={
           config.detailDisplay.showStickyEnquiry
-            ? "!mt-0 grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_340px] gap-6 items-start"
-            : "!mt-0 grid grid-cols-1 gap-6 items-start"
+            ? "!mt-0 grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_340px] gap-4 items-start"
+            : "!mt-0 grid grid-cols-1 gap-4 items-start"
         }
       >
-        <div className="min-w-0 space-y-5">
+        <div className="min-w-0 space-y-3.5">
           <div className="rv-project-sticky-tabs w-fit max-w-full">
             <div className="rv-liquid-dock rounded-t-none rounded-b-[8px] !border-t-0 px-2 pt-1 pb-1.5 inline-flex items-center gap-1 max-w-full">
               {tabOverflow.canScrollLeft && (
@@ -377,7 +377,7 @@ export function DesktopProjectDetail({
         </div>
 
         {config.detailDisplay.showStickyEnquiry && (
-          <aside className="xl:mt-3 xl:sticky xl:top-[calc(var(--preview-bar-h)+10px)] space-y-4">
+          <aside className="xl:mt-3 xl:sticky xl:top-[calc(var(--preview-bar-h)+10px)] space-y-3">
             <AgentContactCard
               project={project}
               config={config}

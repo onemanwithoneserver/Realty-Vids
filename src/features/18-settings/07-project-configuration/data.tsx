@@ -2662,86 +2662,82 @@ export function ProjectSectionFields({
         <div className={compact ? "space-y-4" : "space-y-5"}>
           <div className={subCardCls}>
             <SectionRowHeader
-              title="Floor Plans / Master Layouts"
-              onAdd={s.addFloorPlan}
+              title="Video Gallery"
+              onAdd={s.addVideoItem}
             />
-            <div className="divide-y divide-[var(--border-subtle)]">
-              {draft.floorPlans.map((plan, idx) => (
-                <div key={plan.id} className="py-3 first:pt-1 last:pb-0 space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10.5px] font-medium uppercase tracking-[0.05em] text-[var(--text-tertiary)]">
-                      Plan {idx + 1}
-                    </span>
-                    <RemoveIconButton
-                      onClick={() => s.removeFloorPlan(idx)}
-                      ariaLabel="Remove floor plan"
-                      compact={compact}
-                    />
-                  </div>
-                  <div className={g3}>
-                    <input
-                      value={plan.label}
-                      onChange={(e) => s.updateFloorPlan(idx, "label", e.target.value)}
-                      placeholder="Plan Label"
-                      className={inputCls}
-                    />
-                    <input
-                      value={plan.carpetArea}
-                      onChange={(e) =>
-                        s.updateFloorPlan(idx, "carpetArea", e.target.value)
-                      }
-                      placeholder="Carpet / Plot Area"
-                      className={inputCls}
-                    />
-                    <input
-                      value={plan.builtUpArea}
-                      onChange={(e) =>
-                        s.updateFloorPlan(idx, "builtUpArea", e.target.value)
-                      }
-                      placeholder="Built-Up / Total Area"
-                      className={inputCls}
-                    />
-                    <input
-                      value={plan.facing}
-                      onChange={(e) => s.updateFloorPlan(idx, "facing", e.target.value)}
-                      placeholder="Facing"
-                      className={inputCls}
-                    />
-                    <input
-                      value={plan.price}
-                      onChange={(e) => s.updateFloorPlan(idx, "price", e.target.value)}
-                      placeholder="Plan Price"
-                      className={inputCls}
-                    />
-                    <label
-                      className={`${compact ? "h-9" : "h-10"} px-3 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] hover:border-[#c81e32] border border-transparent text-[12px] font-medium text-[var(--text-primary)] inline-flex items-center justify-center gap-1.5 cursor-pointer transition`}
-                    >
-                      <CloudUploadIcon size={15} />
-                      <span>Plan Image</span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          s.handleImageFileUpload(file, (url) =>
-                            s.updateFloorPlan(idx, "image", url),
-                          );
-                          e.target.value = "";
-                        }}
+            <div className={compact ? "divide-y divide-[var(--border-subtle)]" : "space-y-2.5"}>
+              {draft.videos.map((vid, idx) =>
+                compact ? (
+                  <div key={vid.id} className="py-3 first:pt-1 last:pb-0 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10.5px] font-medium uppercase tracking-[0.05em] text-[var(--text-tertiary)]">
+                        Video {idx + 1}
+                      </span>
+                      <RemoveIconButton
+                        onClick={() => s.removeVideoItem(idx)}
+                        ariaLabel="Remove video"
+                        compact
                       />
-                    </label>
-                  </div>
-                  {plan.image && (
-                    <UploadedImagePreview
-                      src={plan.image}
-                      alt={plan.label || "Floor plan preview"}
-                      onRemove={() => s.updateFloorPlan(idx, "image", "")}
-                      className={compact ? "w-full h-36" : "w-56 h-28"}
+                    </div>
+                    <input
+                      value={vid.title}
+                      onChange={(e) => s.updateVideoItem(idx, "title", e.target.value)}
+                      placeholder="Video title"
+                      className={inputCls}
                     />
-                  )}
-                </div>
-              ))}
+                    <input
+                      value={vid.category}
+                      onChange={(e) =>
+                        s.updateVideoItem(idx, "category", e.target.value)
+                      }
+                      placeholder="Category"
+                      className={inputCls}
+                    />
+                    <input
+                      value={vid.duration}
+                      onChange={(e) =>
+                        s.updateVideoItem(idx, "duration", e.target.value)
+                      }
+                      placeholder="02:45"
+                      className={inputCls}
+                    />
+                  </div>
+                ) : (
+                  <div
+                    key={vid.id}
+                    className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center"
+                  >
+                    <input
+                      value={vid.title}
+                      onChange={(e) => s.updateVideoItem(idx, "title", e.target.value)}
+                      placeholder="Video title"
+                      className={`md:col-span-5 ${inputCls}`}
+                    />
+                    <input
+                      value={vid.category}
+                      onChange={(e) =>
+                        s.updateVideoItem(idx, "category", e.target.value)
+                      }
+                      placeholder="Category"
+                      className={`md:col-span-3 ${inputCls}`}
+                    />
+                    <input
+                      value={vid.duration}
+                      onChange={(e) =>
+                        s.updateVideoItem(idx, "duration", e.target.value)
+                      }
+                      placeholder="02:45"
+                      className={`md:col-span-3 ${inputCls}`}
+                    />
+                    <div className="md:col-span-1 flex justify-end">
+                      <RemoveIconButton
+                        onClick={() => s.removeVideoItem(idx)}
+                        ariaLabel="Remove video"
+                      />
+                    </div>
+                  </div>
+                ),
+              )}
             </div>
           </div>
 
@@ -2826,82 +2822,86 @@ export function ProjectSectionFields({
 
           <div className={subCardCls}>
             <SectionRowHeader
-              title="Walkthrough Videos"
-              onAdd={s.addVideoItem}
+              title="Floor Plans / Master Layouts"
+              onAdd={s.addFloorPlan}
             />
-            <div className={compact ? "divide-y divide-[var(--border-subtle)]" : "space-y-2.5"}>
-              {draft.videos.map((vid, idx) =>
-                compact ? (
-                  <div key={vid.id} className="py-3 first:pt-1 last:pb-0 space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[10.5px] font-medium uppercase tracking-[0.05em] text-[var(--text-tertiary)]">
-                        Video {idx + 1}
-                      </span>
-                      <RemoveIconButton
-                        onClick={() => s.removeVideoItem(idx)}
-                        ariaLabel="Remove video"
-                        compact
-                      />
-                    </div>
-                    <input
-                      value={vid.title}
-                      onChange={(e) => s.updateVideoItem(idx, "title", e.target.value)}
-                      placeholder="Video title"
-                      className={inputCls}
-                    />
-                    <input
-                      value={vid.category}
-                      onChange={(e) =>
-                        s.updateVideoItem(idx, "category", e.target.value)
-                      }
-                      placeholder="Category"
-                      className={inputCls}
-                    />
-                    <input
-                      value={vid.duration}
-                      onChange={(e) =>
-                        s.updateVideoItem(idx, "duration", e.target.value)
-                      }
-                      placeholder="02:45"
-                      className={inputCls}
+            <div className="divide-y divide-[var(--border-subtle)]">
+              {draft.floorPlans.map((plan, idx) => (
+                <div key={plan.id} className="py-3 first:pt-1 last:pb-0 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10.5px] font-medium uppercase tracking-[0.05em] text-[var(--text-tertiary)]">
+                      Plan {idx + 1}
+                    </span>
+                    <RemoveIconButton
+                      onClick={() => s.removeFloorPlan(idx)}
+                      ariaLabel="Remove floor plan"
+                      compact={compact}
                     />
                   </div>
-                ) : (
-                  <div
-                    key={vid.id}
-                    className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center"
-                  >
+                  <div className={g3}>
                     <input
-                      value={vid.title}
-                      onChange={(e) => s.updateVideoItem(idx, "title", e.target.value)}
-                      placeholder="Video title"
-                      className={`md:col-span-5 ${inputCls}`}
+                      value={plan.label}
+                      onChange={(e) => s.updateFloorPlan(idx, "label", e.target.value)}
+                      placeholder="Plan Label"
+                      className={inputCls}
                     />
                     <input
-                      value={vid.category}
+                      value={plan.carpetArea}
                       onChange={(e) =>
-                        s.updateVideoItem(idx, "category", e.target.value)
+                        s.updateFloorPlan(idx, "carpetArea", e.target.value)
                       }
-                      placeholder="Category"
-                      className={`md:col-span-3 ${inputCls}`}
+                      placeholder="Carpet / Plot Area"
+                      className={inputCls}
                     />
                     <input
-                      value={vid.duration}
+                      value={plan.builtUpArea}
                       onChange={(e) =>
-                        s.updateVideoItem(idx, "duration", e.target.value)
+                        s.updateFloorPlan(idx, "builtUpArea", e.target.value)
                       }
-                      placeholder="02:45"
-                      className={`md:col-span-3 ${inputCls}`}
+                      placeholder="Built-Up / Total Area"
+                      className={inputCls}
                     />
-                    <div className="md:col-span-1 flex justify-end">
-                      <RemoveIconButton
-                        onClick={() => s.removeVideoItem(idx)}
-                        ariaLabel="Remove video"
+                    <input
+                      value={plan.facing}
+                      onChange={(e) => s.updateFloorPlan(idx, "facing", e.target.value)}
+                      placeholder="Facing"
+                      className={inputCls}
+                    />
+                    <input
+                      value={plan.price}
+                      onChange={(e) => s.updateFloorPlan(idx, "price", e.target.value)}
+                      placeholder="Plan Price"
+                      className={inputCls}
+                    />
+                    <label
+                      className={`${compact ? "h-9" : "h-10"} px-3 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] hover:border-[#c81e32] border border-transparent text-[12px] font-medium text-[var(--text-primary)] inline-flex items-center justify-center gap-1.5 cursor-pointer transition`}
+                    >
+                      <CloudUploadIcon size={15} />
+                      <span>Plan Image</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          s.handleImageFileUpload(file, (url) =>
+                            s.updateFloorPlan(idx, "image", url),
+                          );
+                          e.target.value = "";
+                        }}
                       />
-                    </div>
+                    </label>
                   </div>
-                ),
-              )}
+                  {plan.image && (
+                    <UploadedImagePreview
+                      src={plan.image}
+                      alt={plan.label || "Floor plan preview"}
+                      onRemove={() => s.updateFloorPlan(idx, "image", "")}
+                      className={compact ? "w-full h-36" : "w-56 h-28"}
+                    />
+                  )}
+                </div>
+              ))}
             </div>
           </div>
         </div>

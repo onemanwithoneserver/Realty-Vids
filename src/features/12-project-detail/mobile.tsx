@@ -333,7 +333,7 @@ export function MobileProjectDetail({
         compact
       />
 
-      <div className="space-y-4">
+      <div className="space-y-3">
         {ctrl.visibleSections.map((section) => (
           <MobileProjectSectionRenderer
             key={section.id}

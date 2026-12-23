@@ -4,14 +4,20 @@ import type { ProjectSectionConfig } from "../../../lib/project-config-store";
 import {
   CustomFieldsStrip,
   getAmenityZoneVisual,
+  getApprovalGlyph,
   getConnectivityVisual,
+  getCustomFieldGlyph,
+  getDocumentGlyph,
+  getFloorPlanGlyph,
   getInitials,
   getOverviewPointers,
   getPricingColumnHeaders,
+  getPricingTierGlyph,
   getSection3DIcon,
-  getSpecGlyph,
+  getUniqueSpecGlyphs,
   parseMilestonePct,
   SectionGlyph,
+  type SectionGlyphName,
   WalkthroughVideoCard,
   type ProjectSectionRendererProps,
 } from "./data";
@@ -36,24 +42,24 @@ function DesktopSectionShell({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.06 }}
       transition={{ duration: 0.36, ease: RV_EASE }}
-      className="bg-white dark:bg-[var(--bg-elevated)] rounded-[8px] border border-[var(--border-subtle)] shadow-[var(--shadow-sm)] p-5 lg:p-6 space-y-5"
+      className="bg-white dark:bg-[var(--bg-elevated)] rounded-[8px] border border-[var(--border-subtle)] shadow-[var(--shadow-sm)] p-4 lg:p-5 space-y-3.5"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <span className="w-10 h-10 rounded-[4px] bg-white dark:bg-white/[0.08] grid place-items-center shrink-0">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 pb-2 border-b border-[var(--border-subtle)]">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span className="w-8.5 h-8.5 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.06] grid place-items-center shrink-0">
             <Modern3DTabIcon
               name={getSection3DIcon(section.id, propertyType)}
               active
-              size={22}
+              size={21}
             />
           </span>
-          <h2 className="text-[18px] font-bold tracking-[-0.02em] text-[var(--text-primary)] truncate">
+          <h2 className="text-[16.5px] font-bold tracking-[-0.02em] text-[var(--text-primary)] truncate">
             {section.label}
           </h2>
         </div>
         <div className="flex items-center gap-2 shrink-0">
           {badge && (
-            <span className="px-3 py-1 rounded-full bg-[#f8fafc] dark:bg-white/[0.06] border border-[var(--border-subtle)] text-[10.5px] font-bold uppercase tracking-wider text-[var(--text-secondary)] shrink-0">
+            <span className="px-2.5 py-0.5 rounded-full bg-[#f1f5f9] dark:bg-white/[0.06] text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] shrink-0">
               {badge}
             </span>
           )}
@@ -76,13 +82,14 @@ function DesktopSpecGrid({
 }) {
   if (rows.length === 0) {
     return (
-      <div className="p-4 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] text-[12.5px] text-[var(--text-secondary)]">
+      <div className="p-4 rounded-[4px] hover:bg-[#f8fafc] dark:hover:bg-white/[0.04] text-[12.5px] text-[var(--text-secondary)]">
         {emptyLabel}
       </div>
     );
   }
+  const glyphs = getUniqueSpecGlyphs(rows);
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
       {rows.map((row, idx) => (
         <m.div
           key={row.label}
@@ -91,12 +98,12 @@ function DesktopSpecGrid({
           viewport={{ once: true, amount: 0.15 }}
           transition={{ duration: 0.24, delay: Math.min(idx * 0.035, 0.24), ease: RV_EASE }}
           whileHover={{ y: -2 }}
-          className="group p-3.5 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.035] border border-[var(--border-subtle)] hover:border-[#c81e32]/35 hover:bg-white dark:hover:bg-white/[0.06] hover:shadow-[var(--shadow-sm)] flex items-start gap-3 transition-all"
+          className="group p-3 rounded-[4px] hover:bg-[#f8fafc] dark:hover:bg-white/[0.04] flex items-start gap-2.5 transition-all"
         >
           <span
-            className={`w-9 h-9 rounded-[4px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] grid place-items-center shrink-0 transition-transform duration-200 group-hover:scale-105 ${accentTileClass}`}
+            className={`w-9 h-9 rounded-[4px] bg-[#f1f5f9] dark:bg-white/[0.06] grid place-items-center shrink-0 transition-transform duration-200 group-hover:scale-105 ${accentTileClass}`}
           >
-            <SectionGlyph name={getSpecGlyph(row.label)} size={16} />
+            <SectionGlyph name={glyphs[idx]} size={17} />
           </span>
           <div className="min-w-0 flex-1">
             <span className="block text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
@@ -130,10 +137,10 @@ export function DesktopProjectSectionRenderer({
             {project.overview.summary}
           </div>
 
-          <div className="space-y-3.5">
+          <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="inline-flex items-center gap-2">
-                <span className="w-6 h-6 rounded-[4px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] text-[#c81e32] dark:text-[#ff7a85] grid place-items-center">
+                <span className="w-6 h-6 rounded-[4px] bg-[#f1f5f9] dark:bg-white/[0.06] text-[#c81e32] dark:text-[#ff7a85] grid place-items-center">
                   <SectionGlyph name="spark" size={13} />
                 </span>
                 <span className="text-[11.5px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
@@ -161,7 +168,7 @@ export function DesktopProjectSectionRenderer({
                       aria-selected={active}
                       onClick={() => ctrl.setOverviewAudience(tab.id)}
                       className={`relative isolate h-8 px-3.5 rounded-full text-[11.5px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition bg-transparent border-0 ${
-                        active
+ active
                           ? "text-white"
                           : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                       }`}
@@ -171,7 +178,7 @@ export function DesktopProjectSectionRenderer({
                           layoutId={`desktop-overview-audience-${project.id}`}
                           transition={RV_SPRING}
                           className={`absolute inset-0 z-0 rounded-full shadow-xs ${
-                            tab.id === "investor" ? "bg-[#1e3a8a]" : "bg-[#c81e32]"
+ tab.id === "investor" ? "bg-[#1e3a8a]" : "bg-[#c81e32]"
                           }`}
                         />
                       )}
@@ -190,7 +197,7 @@ export function DesktopProjectSectionRenderer({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.22, ease: RV_EASE }}
-                className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+                className="grid grid-cols-1 sm:grid-cols-2 gap-2.5"
               >
                 {activePointers.map((item, idx) => (
                   <m.div
@@ -199,11 +206,11 @@ export function DesktopProjectSectionRenderer({
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.22, delay: idx * 0.045, ease: RV_EASE }}
                     whileHover={{ y: -2 }}
-                    className="p-3.5 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.035] border border-[var(--border-subtle)] hover:border-[#c81e32]/30 hover:bg-white dark:hover:bg-white/[0.06] hover:shadow-[var(--shadow-sm)] flex items-start gap-3 transition-all"
+                    className="p-3.5 rounded-[4px] hover:bg-[#f8fafc] dark:hover:bg-white/[0.04] flex items-start gap-3 transition-all"
                   >
                     <span
-                      className={`w-6 h-6 rounded-full bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] grid place-items-center shrink-0 mt-0.5 ${
-                        ctrl.overviewAudience === "investor"
+                      className={`w-6 h-6 rounded-full bg-[#f1f5f9] dark:bg-white/[0.06] grid place-items-center shrink-0 mt-0.5 ${
+ ctrl.overviewAudience === "investor"
                           ? "text-[#1d4ed8] dark:text-[#60a5fa]"
                           : "text-[#0d7a3e] dark:text-[#34d399]"
                       }`}
@@ -224,10 +231,11 @@ export function DesktopProjectSectionRenderer({
 
     case "pricing": {
       const priceHeaders = getPricingColumnHeaders(project.propertyType);
+      const usedTierGlyphs = new Set<SectionGlyphName>();
       return (
-        <DesktopSectionShell section={section} badge={project.pricePerSqFt}>
-          <div className="rounded-[8px] border border-[var(--border-subtle)] overflow-hidden">
-            <div className="grid grid-cols-12 gap-3 px-4 py-2.5 bg-[#f8fafc] dark:bg-white/[0.04] border-b border-[var(--border-subtle)] text-[10.5px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+        <DesktopSectionShell section={section} propertyType={project.propertyType} badge={project.pricePerSqFt}>
+          <div className="overflow-hidden">
+            <div className="grid grid-cols-12 gap-3 px-4 py-2 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.04] text-[10.5px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
               <span className="col-span-3">{priceHeaders[0]}</span>
               <span className="col-span-2">{priceHeaders[1]}</span>
               <span className="col-span-2">{priceHeaders[2]}</span>
@@ -243,11 +251,14 @@ export function DesktopProjectSectionRenderer({
                   viewport={{ once: true, amount: 0.2 }}
                   transition={{ duration: 0.24, delay: idx * 0.05, ease: RV_EASE }}
                   whileHover={{ x: 2 }}
-                  className="grid grid-cols-12 gap-3 items-center px-4 py-3.5 hover:bg-[#f8fafc] dark:hover:bg-white/[0.03] transition-colors text-[13px]"
+                  className="grid grid-cols-12 gap-3 items-center px-4 py-3 hover:bg-[#f8fafc] dark:hover:bg-white/[0.03] transition-colors text-[13px]"
                 >
                   <div className="col-span-3 flex items-center gap-2.5 min-w-0">
-                    <span className="w-7 h-7 rounded-[4px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] text-[#c81e32] dark:text-[#ff7a85] grid place-items-center shrink-0">
-                      <SectionGlyph name="home" size={14} />
+                    <span className="w-7 h-7 rounded-[4px] bg-[#f1f5f9] dark:bg-white/[0.06] text-[#c81e32] dark:text-[#ff7a85] grid place-items-center shrink-0">
+                      <SectionGlyph
+                        name={getPricingTierGlyph(tier.unitType, idx, usedTierGlyphs)}
+                        size={15}
+                      />
                     </span>
                     <strong className="font-bold text-[var(--text-primary)] truncate">
                       {tier.unitType}
@@ -280,7 +291,7 @@ export function DesktopProjectSectionRenderer({
 
           <div className="pt-1 space-y-3">
             <div className="flex items-center gap-2">
-              <span className="w-6 h-6 rounded-[4px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] text-[#0d7a3e] dark:text-[#34d399] grid place-items-center">
+              <span className="w-6 h-6 rounded-[4px] bg-[#f1f5f9] dark:bg-white/[0.06] text-[#0d7a3e] dark:text-[#34d399] grid place-items-center">
                 <SectionGlyph name="clock" size={13} />
               </span>
               <h3 className="text-[11.5px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
@@ -298,10 +309,10 @@ export function DesktopProjectSectionRenderer({
                     viewport={{ once: true, amount: 0.2 }}
                     transition={{ duration: 0.25, delay: idx * 0.06, ease: RV_EASE }}
                     whileHover={{ y: -3 }}
-                    className="p-3.5 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.035] border border-[var(--border-subtle)] hover:border-[#c81e32]/40 hover:bg-white dark:hover:bg-white/[0.06] space-y-2 transition-all"
+                    className="p-3.5 rounded-[4px] hover:bg-[#f8fafc] dark:hover:bg-white/[0.04] space-y-2 transition-all"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="px-2 py-0.5 rounded-full bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] text-[10px] font-bold text-[var(--text-tertiary)]">
+                      <span className="px-2 py-0.5 rounded-full bg-[#f1f5f9] dark:bg-white/[0.08] text-[10px] font-bold text-[var(--text-tertiary)]">
                         Step 0{idx + 1}
                       </span>
                       <strong className="text-[18px] font-bold text-[#c81e32] dark:text-[#ff7a85] tabular">
@@ -394,12 +405,13 @@ export function DesktopProjectSectionRenderer({
         </DesktopSectionShell>
       );
 
-    case "amenities":
+    case "amenities": {
+      const usedAmenityGlyphs = new Set<SectionGlyphName>();
       return (
-        <DesktopSectionShell section={section} badge={`${project.amenities.length} Zones`}>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <DesktopSectionShell section={section} propertyType={project.propertyType} badge={`${project.amenities.length} Zones`}>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             {project.amenities.map((group, idx) => {
-              const vis = getAmenityZoneVisual(group.category);
+              const vis = getAmenityZoneVisual(group.category, usedAmenityGlyphs);
               return (
                 <m.div
                   key={group.category}
@@ -408,7 +420,7 @@ export function DesktopProjectSectionRenderer({
                   viewport={{ once: true, amount: 0.15 }}
                   transition={{ duration: 0.28, delay: idx * 0.06, ease: RV_EASE }}
                   whileHover={{ y: -3 }}
-                  className="p-4 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.035] border border-[var(--border-subtle)] hover:border-[#c81e32]/35 hover:bg-white dark:hover:bg-white/[0.06] hover:shadow-[var(--shadow-sm)] space-y-3 transition-all"
+                  className="p-3.5 rounded-[4px] hover:bg-[#f8fafc] dark:hover:bg-white/[0.04] space-y-2.5 transition-all"
                 >
                   <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[var(--border-subtle)]">
                     <div className="flex items-center gap-2.5 min-w-0">
@@ -421,7 +433,7 @@ export function DesktopProjectSectionRenderer({
                         {group.category}
                       </h3>
                     </div>
-                    <span className="px-2 py-0.5 rounded-full bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] text-[10px] font-bold text-[var(--text-tertiary)] shrink-0">
+                    <span className="px-2 py-0.5 rounded-full bg-[#f1f5f9] dark:bg-white/[0.08] text-[10px] font-bold text-[var(--text-tertiary)] shrink-0">
                       {group.items.length}
                     </span>
                   </div>
@@ -431,7 +443,7 @@ export function DesktopProjectSectionRenderer({
                         key={item}
                         className="flex items-start gap-2 text-[12.5px] font-medium text-[var(--text-primary)]"
                       >
-                        <span className="w-4.5 h-4.5 rounded-full bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] text-[#0d7a3e] dark:text-[#34d399] grid place-items-center shrink-0 mt-0.5">
+                        <span className="w-4.5 h-4.5 rounded-full text-[#0d7a3e] dark:text-[#34d399] grid place-items-center shrink-0 mt-0.5">
                           <Icon name="check" size={10} />
                         </span>
                         <span className="leading-snug">{item}</span>
@@ -445,10 +457,12 @@ export function DesktopProjectSectionRenderer({
           <CustomFieldsStrip fields={customFields} project={project} />
         </DesktopSectionShell>
       );
+    }
 
-    case "legal-approvals":
+    case "legal-approvals": {
+      const usedApprovalGlyphs = new Set<SectionGlyphName>();
       return (
-        <DesktopSectionShell section={section} badge="Verified Compliance">
+        <DesktopSectionShell section={section} propertyType={project.propertyType} badge="Verified Compliance">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             {project.legalApprovals.map((app, idx) => (
               <m.div
@@ -458,12 +472,15 @@ export function DesktopProjectSectionRenderer({
                 viewport={{ once: true, amount: 0.15 }}
                 transition={{ duration: 0.25, delay: idx * 0.05, ease: RV_EASE }}
                 whileHover={{ y: -2 }}
-                className="p-4 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.035] border border-[var(--border-subtle)] hover:border-[#10b981]/45 hover:bg-white dark:hover:bg-white/[0.06] hover:shadow-[var(--shadow-sm)] space-y-2.5 transition-all"
+                className="p-3.5 rounded-[4px] hover:bg-[#f8fafc] dark:hover:bg-white/[0.04] space-y-2 transition-all"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="w-8 h-8 rounded-[4px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] text-[#0d7a3e] dark:text-[#34d399] grid place-items-center shrink-0">
-                      <SectionGlyph name="shield" size={15} />
+                    <span className="w-8 h-8 rounded-[4px] bg-[#f1f5f9] dark:bg-white/[0.06] text-[#0d7a3e] dark:text-[#34d399] grid place-items-center shrink-0">
+                      <SectionGlyph
+                        name={getApprovalGlyph(app.authority, idx, usedApprovalGlyphs)}
+                        size={16}
+                      />
                     </span>
                     <strong className="text-[13.5px] font-bold text-[var(--text-primary)] truncate">
                       {app.authority}
@@ -474,7 +491,7 @@ export function DesktopProjectSectionRenderer({
                     <span>{app.status}</span>
                   </span>
                 </div>
-                <div className="px-2.5 py-1.5 rounded-[4px] bg-white dark:bg-white/[0.05] border border-[var(--border-subtle)] text-[11.5px] font-bold text-[#c81e32] dark:text-[#ff7a85] tabular">
+                <div className="py-0.5 text-[11.5px] font-bold text-[#c81e32] dark:text-[#ff7a85] tabular">
                   ID: {app.code} · {app.validUntil}
                 </div>
                 <p className="text-[12px] text-[var(--text-secondary)] leading-relaxed">{app.note}</p>
@@ -484,14 +501,15 @@ export function DesktopProjectSectionRenderer({
           <CustomFieldsStrip fields={customFields} project={project} />
         </DesktopSectionShell>
       );
+    }
 
     case "floor-plans": {
       const selectedPlan =
         project.floorPlans.find((fp) => fp.id === ctrl.activeFloorPlanId) ?? project.floorPlans[0];
       return (
-        <DesktopSectionShell section={section} badge={`${project.floorPlans.length} Plans`}>
+        <DesktopSectionShell section={section} propertyType={project.propertyType} badge={`${project.floorPlans.length} Plans`}>
           <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-full bg-[#f1f5f9] dark:bg-white/[0.06] border border-[var(--border-subtle)]">
-            {project.floorPlans.map((fp) => {
+            {project.floorPlans.map((fp, fpIdx) => {
               const active = selectedPlan?.id === fp.id;
               return (
                 <button
@@ -511,7 +529,7 @@ export function DesktopProjectSectionRenderer({
                       className="absolute inset-0 z-0 rounded-full bg-[#c81e32] shadow-xs"
                     />
                   )}
-                  <SectionGlyph name="plans" size={13} className="relative z-10" />
+                  <SectionGlyph name={getFloorPlanGlyph(fpIdx)} size={14} className="relative z-10" />
                   <span className="relative z-10">{fp.label}</span>
                 </button>
               );
@@ -526,7 +544,7 @@ export function DesktopProjectSectionRenderer({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.24, ease: RV_EASE }}
-                className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start"
+                className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start"
               >
                 <div className="lg:col-span-6 group relative rounded-[8px] overflow-hidden border border-[var(--border-subtle)] bg-slate-950 aspect-[16/10] shadow-[var(--shadow-sm)]">
                   <img
@@ -572,8 +590,8 @@ export function DesktopProjectSectionRenderer({
                   </div>
 
                   <div className="grid grid-cols-2 gap-2.5">
-                    <div className="p-3 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] flex items-center gap-2.5">
-                      <span className="w-8 h-8 rounded-[4px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] text-[#1d4ed8] dark:text-[#60a5fa] grid place-items-center shrink-0">
+                    <div className="p-3 rounded-[4px] hover:bg-[#f8fafc] dark:hover:bg-white/[0.04] flex items-center gap-2.5">
+                      <span className="w-8 h-8 rounded-[4px] bg-[#f1f5f9] dark:bg-white/[0.06] text-[#1d4ed8] dark:text-[#60a5fa] grid place-items-center shrink-0">
                         <SectionGlyph name="ruler" size={14} />
                       </span>
                       <div className="min-w-0">
@@ -585,8 +603,8 @@ export function DesktopProjectSectionRenderer({
                         </strong>
                       </div>
                     </div>
-                    <div className="p-3 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] flex items-center gap-2.5">
-                      <span className="w-8 h-8 rounded-[4px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] text-[#6d28d9] dark:text-[#a78bfa] grid place-items-center shrink-0">
+                    <div className="p-3 rounded-[4px] hover:bg-[#f8fafc] dark:hover:bg-white/[0.04] flex items-center gap-2.5">
+                      <span className="w-8 h-8 rounded-[4px] bg-[#f1f5f9] dark:bg-white/[0.06] text-[#6d28d9] dark:text-[#a78bfa] grid place-items-center shrink-0">
                         <SectionGlyph name="layers" size={14} />
                       </span>
                       <div className="min-w-0">
@@ -604,7 +622,7 @@ export function DesktopProjectSectionRenderer({
                     {selectedPlan.dimensions.map((d) => (
                       <div
                         key={d.room}
-                        className="px-3 py-2 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.03] hover:bg-[#f1f5f9] dark:hover:bg-white/[0.06] flex items-center justify-between text-[12.5px] transition-colors"
+                        className="px-2 py-1.5 rounded-[4px] hover:bg-[#f8fafc] dark:hover:bg-white/[0.05] flex items-center justify-between text-[12.5px] transition-colors"
                       >
                         <span className="inline-flex items-center gap-2 text-[var(--text-secondary)] font-medium">
                           <span className="w-1.5 h-1.5 rounded-full bg-[#c81e32]" />
@@ -641,7 +659,7 @@ export function DesktopProjectSectionRenderer({
                   type="button"
                   onClick={() => ctrl.setGalleryCategory(cat)}
                   className={`relative isolate h-7 px-3.5 rounded-full text-[11.5px] font-bold cursor-pointer transition bg-transparent border-0 ${
-                    active
+ active
                       ? "text-white"
                       : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   }`}
@@ -659,7 +677,7 @@ export function DesktopProjectSectionRenderer({
             })}
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
             {filtered.map((item, idx) => (
               <m.button
                 key={item.id}
@@ -701,7 +719,7 @@ export function DesktopProjectSectionRenderer({
     case "videos":
       return (
         <DesktopSectionShell section={section} badge={`${project.videos.length} Films`}>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             {project.videos.map((vid) => (
               <WalkthroughVideoCard key={vid.id} videoId={vid.id} vid={vid} ctrl={ctrl} />
             ))}
@@ -710,9 +728,10 @@ export function DesktopProjectSectionRenderer({
         </DesktopSectionShell>
       );
 
-    case "documents":
+    case "documents": {
+      const usedDocGlyphs = new Set<SectionGlyphName>();
       return (
-        <DesktopSectionShell section={section} badge="Audited Vault">
+        <DesktopSectionShell section={section} propertyType={project.propertyType} badge="Audited Vault">
           <div className="space-y-2.5">
             {project.documents.map((doc, idx) => (
               <m.div
@@ -722,11 +741,14 @@ export function DesktopProjectSectionRenderer({
                 viewport={{ once: true, amount: 0.15 }}
                 transition={{ duration: 0.22, delay: idx * 0.04, ease: RV_EASE }}
                 whileHover={{ y: -1.5 }}
-                className="p-3.5 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.035] border border-[var(--border-subtle)] hover:border-[#c81e32]/35 hover:bg-white dark:hover:bg-white/[0.06] hover:shadow-[var(--shadow-sm)] flex flex-wrap items-center justify-between gap-3 transition-all"
+                className="p-3.5 rounded-[4px] hover:bg-[#f8fafc] dark:hover:bg-white/[0.04] flex flex-wrap items-center justify-between gap-3 transition-all"
               >
                 <div className="flex items-center gap-3 min-w-0 flex-1">
-                  <span className="w-10 h-10 rounded-[4px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] text-[#c81e32] dark:text-[#ff7a85] grid place-items-center shrink-0">
-                    <SectionGlyph name="document" size={17} />
+                  <span className="w-10 h-10 rounded-[4px] bg-[#f1f5f9] dark:bg-white/[0.06] text-[#c81e32] dark:text-[#ff7a85] grid place-items-center shrink-0">
+                    <SectionGlyph
+                      name={getDocumentGlyph(doc.category, idx, usedDocGlyphs)}
+                      size={18}
+                    />
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
@@ -765,14 +787,15 @@ export function DesktopProjectSectionRenderer({
           <CustomFieldsStrip fields={customFields} project={project} />
         </DesktopSectionShell>
       );
+    }
 
     case "location":
       return (
-        <DesktopSectionShell section={section} badge={project.locationInfo.corridorTag}>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <DesktopSectionShell section={section} propertyType={project.propertyType} badge={project.locationInfo.corridorTag}>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
             <div className="lg:col-span-6 flex flex-col justify-between gap-3">
-              <div className="p-4 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.035] border border-[var(--border-subtle)] flex items-start gap-3">
-                <span className="w-9 h-9 rounded-[4px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] text-[#c81e32] dark:text-[#ff7a85] grid place-items-center shrink-0">
+              <div className="p-3.5 rounded-[4px] hover:bg-[#f8fafc] dark:hover:bg-white/[0.04] flex items-start gap-3">
+                <span className="w-9 h-9 rounded-[4px] bg-[#f1f5f9] dark:bg-white/[0.06] text-[#c81e32] dark:text-[#ff7a85] grid place-items-center shrink-0">
                   <SectionGlyph name="location" size={16} />
                 </span>
                 <div className="min-w-0">
@@ -785,7 +808,7 @@ export function DesktopProjectSectionRenderer({
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <div className="p-3.5 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.035] border border-[var(--border-subtle)] space-y-1">
+                <div className="p-3.5 rounded-[4px] hover:bg-[#f8fafc] dark:hover:bg-white/[0.04] space-y-1">
                   <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase text-[var(--text-tertiary)]">
                     <SectionGlyph name="compass" size={12} />
                     <span>Micro-Market</span>
@@ -794,9 +817,9 @@ export function DesktopProjectSectionRenderer({
                     {project.locationInfo.microMarket}
                   </strong>
                 </div>
-                <div className="p-3.5 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.035] border border-[var(--border-subtle)] space-y-1">
+                <div className="p-3.5 rounded-[4px] hover:bg-[#f8fafc] dark:hover:bg-white/[0.04] space-y-1">
                   <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase text-[var(--text-tertiary)]">
-                    <SectionGlyph name="location" size={12} />
+                    <SectionGlyph name="gps" size={13} />
                     <span>PIN · GPS</span>
                   </span>
                   <strong className="block text-[12px] font-bold text-[var(--text-primary)] tabular">
@@ -828,12 +851,13 @@ export function DesktopProjectSectionRenderer({
         </DesktopSectionShell>
       );
 
-    case "connectivity":
+    case "connectivity": {
+      const usedConnGlyphs = new Set<SectionGlyphName>();
       return (
-        <DesktopSectionShell section={section} badge="Drive & Walk Radius">
+        <DesktopSectionShell section={section} propertyType={project.propertyType} badge="Drive & Walk Radius">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {project.connectivity.map((item, idx) => {
-              const vis = getConnectivityVisual(item.category);
+              const vis = getConnectivityVisual(item.category, usedConnGlyphs);
               return (
                 <m.div
                   key={item.name}
@@ -842,7 +866,7 @@ export function DesktopProjectSectionRenderer({
                   viewport={{ once: true, amount: 0.15 }}
                   transition={{ duration: 0.24, delay: idx * 0.04, ease: RV_EASE }}
                   whileHover={{ y: -2 }}
-                  className="p-3.5 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.035] border border-[var(--border-subtle)] hover:border-[#2563eb]/35 hover:bg-white dark:hover:bg-white/[0.06] hover:shadow-[var(--shadow-sm)] flex items-start gap-3 transition-all"
+                  className="p-3.5 rounded-[4px] hover:bg-[#f8fafc] dark:hover:bg-white/[0.04] flex items-start gap-3 transition-all"
                 >
                   <span
                     className={`w-9 h-9 rounded-[4px] grid place-items-center shrink-0 ${vis.badgeClass}`}
@@ -854,7 +878,7 @@ export function DesktopProjectSectionRenderer({
                       <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)] truncate">
                         {item.category}
                       </span>
-                      <span className="px-2 py-0.5 rounded-full bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] text-[10.5px] font-bold text-[#c81e32] dark:text-[#ff7a85] shrink-0 tabular">
+                      <span className="px-2 py-0.5 rounded-full bg-[#f1f5f9] dark:bg-white/[0.08] text-[10.5px] font-bold text-[#c81e32] dark:text-[#ff7a85] shrink-0 tabular">
                         {item.duration}
                       </span>
                     </div>
@@ -872,15 +896,16 @@ export function DesktopProjectSectionRenderer({
           <CustomFieldsStrip fields={customFields} project={project} />
         </DesktopSectionShell>
       );
+    }
 
     case "builder-architect":
       return (
-        <DesktopSectionShell section={section} badge="Credentials">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <DesktopSectionShell section={section} propertyType={project.propertyType} badge="Credentials">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <m.div
               whileHover={{ y: -2 }}
               transition={{ duration: 0.2, ease: RV_EASE }}
-              className="p-4 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.035] border border-[var(--border-subtle)] hover:border-[#c81e32]/35 space-y-3 transition-colors"
+              className="p-3.5 rounded-[4px] hover:bg-[#f8fafc] dark:hover:bg-white/[0.04] space-y-2.5 transition-colors"
             >
               <div className="flex items-center gap-3">
                 <div className="w-11 h-11 rounded-[8px] bg-[#c81e32] text-white font-bold text-[14px] grid place-items-center shrink-0">
@@ -900,7 +925,7 @@ export function DesktopProjectSectionRenderer({
                 {project.builderProfile.bio}
               </p>
               <div className="grid grid-cols-2 gap-2.5 pt-1 text-[11.5px]">
-                <div className="p-2.5 rounded-[4px] bg-white dark:bg-white/[0.04] border border-[var(--border-subtle)]">
+                <div className="py-1">
                   <span className="text-[10px] font-bold uppercase text-[var(--text-tertiary)] block">
                     Delivered
                   </span>
@@ -908,7 +933,7 @@ export function DesktopProjectSectionRenderer({
                     {project.builderProfile.deliveredArea}
                   </strong>
                 </div>
-                <div className="p-2.5 rounded-[4px] bg-white dark:bg-white/[0.04] border border-[var(--border-subtle)]">
+                <div className="py-1">
                   <span className="text-[10px] font-bold uppercase text-[var(--text-tertiary)] block">
                     Track Record
                   </span>
@@ -922,7 +947,7 @@ export function DesktopProjectSectionRenderer({
             <m.div
               whileHover={{ y: -2 }}
               transition={{ duration: 0.2, ease: RV_EASE }}
-              className="p-4 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.035] border border-[var(--border-subtle)] hover:border-[#6d28d9]/35 space-y-3 transition-colors"
+              className="p-3.5 rounded-[4px] hover:bg-[#f8fafc] dark:hover:bg-white/[0.04] space-y-2.5 transition-colors"
             >
               <div className="flex items-center gap-3">
                 <div className="w-11 h-11 rounded-[8px] bg-[#1e3a8a] text-white font-bold text-[14px] grid place-items-center shrink-0">
@@ -930,7 +955,7 @@ export function DesktopProjectSectionRenderer({
                 </div>
                 <div className="min-w-0">
                   <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#1d4ed8] dark:text-[#60a5fa]">
-                    <SectionGlyph name="award" size={11} />
+                    <SectionGlyph name="architecture" size={12} />
                     <span>Lead Architect &amp; Studio</span>
                   </span>
                   <h3 className="text-[15.5px] font-bold text-[var(--text-primary)] truncate">
@@ -942,7 +967,7 @@ export function DesktopProjectSectionRenderer({
                 {project.architectProfile.bio}
               </p>
               <div className="grid grid-cols-2 gap-2.5 pt-1 text-[11.5px]">
-                <div className="p-2.5 rounded-[4px] bg-white dark:bg-white/[0.04] border border-[var(--border-subtle)]">
+                <div className="py-1">
                   <span className="text-[10px] font-bold uppercase text-[var(--text-tertiary)] block">
                     Studio · HQ
                   </span>
@@ -950,7 +975,7 @@ export function DesktopProjectSectionRenderer({
                     {project.architectProfile.studio} ({project.architectProfile.headquarters})
                   </strong>
                 </div>
-                <div className="p-2.5 rounded-[4px] bg-white dark:bg-white/[0.04] border border-[var(--border-subtle)]">
+                <div className="py-1">
                   <span className="text-[10px] font-bold uppercase text-[var(--text-tertiary)] block">
                     Signature Style
                   </span>
@@ -973,25 +998,25 @@ export function DesktopProjectSectionRenderer({
           label: "Estimated IRR",
           value: ins.estIrr,
           glyph: "trend" as const,
-          tile: "bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] text-[#0d7a3e] dark:text-[#34d399]",
+          tile: "bg-[#f1f5f9] dark:bg-white/[0.06] text-[#0d7a3e] dark:text-[#34d399]",
         },
         {
           label: "Yield Profile",
           value: ins.rentalYield,
           glyph: "pricing" as const,
-          tile: "bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] text-[#c81e32] dark:text-[#ff7a85]",
+          tile: "bg-[#f1f5f9] dark:bg-white/[0.06] text-[#c81e32] dark:text-[#ff7a85]",
         },
         {
           label: "Comp Advantage",
           value: ins.compGap,
           glyph: "award" as const,
-          tile: "bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] text-[#1d4ed8] dark:text-[#60a5fa]",
+          tile: "bg-[#f1f5f9] dark:bg-white/[0.06] text-[#1d4ed8] dark:text-[#60a5fa]",
         },
         {
           label: "Area Benchmark",
           value: ins.benchmarkRate,
           glyph: "compass" as const,
-          tile: "bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] text-[#6d28d9] dark:text-[#a78bfa]",
+          tile: "bg-[#f1f5f9] dark:bg-white/[0.06] text-[#6d28d9] dark:text-[#a78bfa]",
         },
       ];
       return (
@@ -1005,7 +1030,7 @@ export function DesktopProjectSectionRenderer({
                 viewport={{ once: true, amount: 0.15 }}
                 transition={{ duration: 0.24, delay: idx * 0.05, ease: RV_EASE }}
                 whileHover={{ y: -2 }}
-                className="p-3.5 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.035] border border-[var(--border-subtle)] hover:bg-white dark:hover:bg-white/[0.06] hover:shadow-[var(--shadow-sm)] space-y-2 transition-all"
+                className="p-3.5 rounded-[4px] hover:bg-[#f8fafc] dark:hover:bg-white/[0.04] space-y-2 transition-all"
               >
                 <span className={`w-8 h-8 rounded-[4px] grid place-items-center ${kpi.tile}`}>
                   <SectionGlyph name={kpi.glyph} size={15} />
@@ -1022,13 +1047,13 @@ export function DesktopProjectSectionRenderer({
             ))}
           </div>
 
-          <div className="p-4 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.035] border border-[var(--border-subtle)] space-y-4">
+          <div className="p-3.5 rounded-[4px] hover:bg-[#f8fafc] dark:hover:bg-white/[0.04] space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
               <strong className="font-bold text-[var(--text-primary)] inline-flex items-center gap-2">
-                <SectionGlyph name="trend" size={14} className="text-[#c81e32]" />
+                <SectionGlyph name="barChart" size={15} className="text-[#c81e32]" />
                 <span>5-Year Micro-Market Price Trajectory</span>
               </strong>
-              <span className="px-2.5 py-0.5 rounded-full bg-white dark:bg-white/[0.07] border border-[var(--border-subtle)] text-[10.5px] font-bold text-[var(--text-tertiary)]">
+              <span className="px-2.5 py-0.5 rounded-full bg-[#f1f5f9] dark:bg-white/[0.08] text-[10.5px] font-bold text-[var(--text-tertiary)]">
                 Audited Sub-Registrar Median
               </span>
             </div>
@@ -1040,7 +1065,7 @@ export function DesktopProjectSectionRenderer({
                   <div key={pt.year} className="flex flex-col items-center gap-1.5 h-full justify-end">
                     <span
                       className={`text-[10.5px] font-bold tabular ${
-                        isLatest ? "text-[#c81e32] dark:text-[#ff7a85]" : "text-[var(--text-secondary)]"
+ isLatest ? "text-[#c81e32] dark:text-[#ff7a85]" : "text-[var(--text-secondary)]"
                       }`}
                     >
                       ₹{pt.rate.toLocaleString("en-IN")}
@@ -1053,7 +1078,7 @@ export function DesktopProjectSectionRenderer({
                       whileHover={{ scaleX: 1.08 }}
                       style={{ height: `${heightPct}%`, originY: 1 }}
                       className={`w-full max-w-[48px] rounded-t-[4px] transition-colors ${
-                        isLatest
+ isLatest
                           ? "bg-[#c81e32] shadow-[0_6px_16px_rgba(200,30,50,0.28)]"
                           : "bg-[#1e3a8a]/75 dark:bg-[#60a5fa]/70"
                       }`}
@@ -1065,8 +1090,8 @@ export function DesktopProjectSectionRenderer({
                 );
               })}
             </div>
-            <div className="p-3 rounded-[8px] bg-white dark:bg-white/[0.04] border border-[var(--border-subtle)] text-[12.5px] text-[var(--text-secondary)] leading-relaxed flex items-start gap-2.5">
-              <SectionGlyph name="spark" size={14} className="text-[#c81e32] shrink-0 mt-0.5" />
+            <div className="pt-3 border-t border-[var(--border-subtle)] text-[12.5px] text-[var(--text-secondary)] leading-relaxed flex items-start gap-2.5">
+              <SectionGlyph name="tips" size={15} className="text-[#c81e32] shrink-0 mt-0.5" />
               <span>{ins.verdict}</span>
             </div>
           </div>
@@ -1100,7 +1125,7 @@ export function DesktopProjectSectionRenderer({
             </button>
           }
         >
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {ctrl.relatedProjects.map((rel, idx) => (
               <m.button
                 key={rel.id}
@@ -1111,7 +1136,7 @@ export function DesktopProjectSectionRenderer({
                 transition={{ duration: 0.26, delay: idx * 0.06, ease: RV_EASE }}
                 whileHover={{ y: -4 }}
                 onClick={() => ctrl.selectProject(rel.id)}
-                className="group text-left rounded-[8px] overflow-hidden border border-[var(--border-subtle)] hover:border-[#c81e32]/50 bg-[#f8fafc] dark:bg-white/[0.035] hover:bg-white dark:hover:bg-white/[0.06] hover:shadow-[var(--shadow-md)] p-0 cursor-pointer transition-all"
+                className="group text-left rounded-[8px] overflow-hidden hover:bg-[#f8fafc] dark:hover:bg-white/[0.04] p-0 cursor-pointer transition-all"
               >
                 <div className="relative aspect-[16/10] bg-slate-950 overflow-hidden">
                   <img
@@ -1152,13 +1177,13 @@ export function DesktopProjectSectionRenderer({
         <DesktopSectionShell section={section} propertyType={project.propertyType} badge="Custom Section">
           {customFields.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {customFields.map((field) => (
+              {customFields.map((field, idx) => (
                 <div
                   key={field.id}
-                  className="p-3.5 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] flex items-start gap-2.5"
+                  className="p-3.5 rounded-[4px] hover:bg-[#f8fafc] dark:hover:bg-white/[0.04] flex items-start gap-2.5"
                 >
-                  <span className="w-8 h-8 rounded-[4px] bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] text-[#c81e32] dark:text-[#ff7a85] grid place-items-center shrink-0">
-                    <SectionGlyph name="spark" size={14} />
+                  <span className="w-8 h-8 rounded-[4px] bg-[#f1f5f9] dark:bg-white/[0.06] text-[#c81e32] dark:text-[#ff7a85] grid place-items-center shrink-0">
+                    <SectionGlyph name={getCustomFieldGlyph(idx)} size={15} />
                   </span>
                   <div className="min-w-0">
                     <span className="block text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
