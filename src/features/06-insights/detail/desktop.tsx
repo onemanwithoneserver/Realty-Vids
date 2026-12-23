@@ -83,6 +83,9 @@ export function DesktopInsightDetail({
   const catMeta = getCategoryMeta(article.category);
   const isSaved = saved.has(article.id);
   const isShortVideo = article.videoFormat === "portrait";
+  const visibleTabs = isShortVideo
+    ? READ_TABS.filter((tab) => tab.id !== "takeaways")
+    : READ_TABS;
   const previewThumbs = [
     article.coverImage,
     ...state.visualImages.map((g) => g.url).filter((img) => img !== article.coverImage),
@@ -96,7 +99,7 @@ export function DesktopInsightDetail({
   };
 
   const showBriefing = activeTab === "overview";
-  const showTakeaways = activeTab === "overview" || activeTab === "takeaways";
+  const showTakeaways = !isShortVideo && (activeTab === "overview" || activeTab === "takeaways");
   const showImages = activeTab === "overview" || activeTab === "images";
   const showRelated = activeTab === "overview" || activeTab === "related-videos";
 
@@ -168,9 +171,9 @@ export function DesktopInsightDetail({
                   </span>
                 </div>
 
-                <div className="flex-1 min-w-0 p-4 flex flex-col justify-between gap-3">
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2">
+                <div className="flex-1 min-w-0 sm:h-[520px] lg:h-[560px] p-4 flex flex-col justify-between gap-3">
+                  <div className="flex-1 min-h-0 flex flex-col gap-2.5 overflow-y-auto no-scrollbar">
+                    <div className="flex items-center justify-between gap-2 shrink-0">
                       <div className="flex items-center gap-2 min-w-0">
                         <span
                           style={{ backgroundColor: catMeta.accentColor }}
@@ -209,13 +212,34 @@ export function DesktopInsightDetail({
                       </div>
                     </div>
 
-                    <h1 className="text-[19px] xl:text-[21px] font-bold tracking-[-0.02em] text-[var(--text-primary)] leading-[1.22]">
+                    <h1 className="text-[19px] xl:text-[21px] font-bold tracking-[-0.02em] text-[var(--text-primary)] leading-[1.22] shrink-0">
                       {article.title}
                     </h1>
 
-                    <p className="text-[13px] text-[var(--text-secondary)] leading-relaxed">
+                    <p className="text-[13px] text-[var(--text-secondary)] leading-relaxed shrink-0">
                       {truncateWords(article.summary || article.subtitle, 40)}
                     </p>
+
+                    {article.keyTakeaways.filter(Boolean).length > 0 && (
+                      <div className="pt-2.5 border-t border-[var(--border-subtle)] space-y-2">
+                        <h2 className="text-[13px] font-bold tracking-[-0.01em] text-[var(--text-primary)]">
+                          Key Takeaways
+                        </h2>
+                        <ul className="space-y-2">
+                          {article.keyTakeaways.filter(Boolean).map((point, idx) => (
+                            <li
+                              key={idx}
+                              className="flex items-start gap-2.5 text-[12.5px] text-[var(--text-primary)] leading-relaxed"
+                            >
+                              <span className="w-5 h-5 rounded-full bg-[#c81e32] text-white text-[10px] font-bold grid place-items-center shrink-0 mt-0.5 tabular">
+                                {idx + 1}
+                              </span>
+                              <span>{point}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
                   </div>
 
                   <div className="space-y-2.5">
@@ -482,7 +506,7 @@ export function DesktopInsightDetail({
                 role="tablist"
                 aria-label="Insight sections"
               >
-                {READ_TABS.map((tab) => {
+                {visibleTabs.map((tab) => {
                   const active = activeTab === tab.id;
                   return (
                     <button

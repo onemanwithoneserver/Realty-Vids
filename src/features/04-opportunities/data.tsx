@@ -1,6 +1,8 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import type { SelectedVideo, VideoFormat, VideoKind } from "../../lib/types";
-import type { Tab3DIconId } from "../../components/common";
+import { Icon, RV_EASE, type Tab3DIconId } from "../../components/common";
 import type { LinkedInVideoPost } from "../01-feed/data";
 import {
   OPPORTUNITY_CATEGORIES_META,
@@ -109,6 +111,232 @@ export function opportunityToVideoPost(deal: OpportunityDeal): LinkedInVideoPost
   };
 }
 
+export function getOpportunityBulletPoints(
+  deal: OpportunityDeal,
+  limit?: number,
+): string[] {
+  const candidates = [
+    ...deal.highlights,
+    deal.recommendationInsight,
+    `${deal.growthIndicator} · ${deal.demandSignal}`,
+    deal.reraId,
+  ]
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+  const unique: string[] = [];
+  for (const point of candidates) {
+    if (!unique.some((existing) => existing.toLowerCase() === point.toLowerCase())) {
+      unique.push(point);
+    }
+  }
+  return typeof limit === "number" ? unique.slice(0, limit) : unique;
+}
+
+export function getOpportunityDialogBullets(deal: OpportunityDeal): string[] {
+  const candidates = [...deal.highlights, deal.reraId]
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+  const unique: string[] = [];
+  for (const point of candidates) {
+    if (!unique.some((existing) => existing.toLowerCase() === point.toLowerCase())) {
+      unique.push(point);
+    }
+  }
+  return unique;
+}
+
+export function OpportunityDetailDialog({
+  deal,
+  isSaved,
+  onToggleSave,
+  onClose,
+  onPlay,
+}: {
+  deal: OpportunityDeal | null;
+  isSaved: boolean;
+  onToggleSave: () => void;
+  onClose: () => void;
+  onPlay: () => void;
+}) {
+  const reduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (!deal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [deal, onClose]);
+
+  if (typeof document === "undefined") return null;
+
+  return createPortal(
+    <AnimatePresence>
+      {deal && (
+        <m.div
+          key="opp-detail-dialog-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={deal.title}
+          initial={reduceMotion ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18 }}
+          onClick={onClose}
+          className="fixed inset-0 z-[150] bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-5"
+        >
+          <m.div
+            initial={reduceMotion ? false : { opacity: 0, scale: 0.92, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={reduceMotion ? undefined : { opacity: 0, scale: 0.94, y: 6 }}
+            transition={{ duration: 0.22, ease: RV_EASE }}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-[460px] max-h-[88vh] flex flex-col bg-white dark:bg-[#141724] rounded-[8px] border border-[var(--border-subtle)] shadow-[0_28px_70px_rgba(15,23,42,0.42)] overflow-hidden"
+          >
+            <div className="px-4 sm:px-5 py-3 bg-[#f8fafc] dark:bg-white/[0.03] border-b border-[var(--border-subtle)] flex items-center justify-between gap-2.5 shrink-0">
+              <div className="min-w-0 flex items-center gap-2 flex-wrap">
+                <span
+                  style={{ backgroundColor: getOpportunityCategoryMeta(deal.category).accentColor }}
+                  className="px-2 py-0.5 rounded-[4px] text-[10px] font-bold tracking-wide text-white shrink-0"
+                >
+                  {deal.category}
+                </span>
+                <span className="text-[11.5px] font-medium text-[var(--text-tertiary)] truncate">
+                  {deal.location}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close opportunity dialog"
+                className="w-8 h-8 rounded-full bg-white dark:bg-white/[0.08] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[#c81e32] hover:border-[#c81e32]/40 grid place-items-center cursor-pointer shrink-0 transition rv-pressable"
+              >
+                <Icon name="close" size={14} />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-4 sm:p-5 flex flex-col gap-4">
+              <div className="space-y-2">
+                <h2 className="text-[18px] font-bold tracking-[-0.02em] text-[var(--text-primary)] leading-snug">
+                  {deal.title}
+                </h2>
+
+                <div className="flex items-baseline gap-2.5 flex-wrap">
+                  <strong className="text-[20px] font-bold text-[#c81e32] tabular">
+                    {deal.offerValue}
+                  </strong>
+                  <span className="text-[12.5px] text-[var(--text-tertiary)] line-through tabular">
+                    {deal.benchmarkValue}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-[4px] bg-[#0d7a3e]/10 text-[#0d7a3e] dark:text-[#34d399] text-[10.5px] font-bold">
+                    {deal.savingsOrEdge}
+                  </span>
+                </div>
+
+                <p className="text-[13px] text-[var(--text-secondary)] leading-[1.55] pt-0.5">
+                  {deal.recommendationInsight}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                {[
+                  {
+                    label: "ROI",
+                    value: deal.roiPotential,
+                    tone: "text-[#0d7a3e] dark:text-[#34d399]",
+                  },
+                  {
+                    label: "Growth",
+                    value: deal.growthIndicator,
+                    tone: "text-[var(--text-primary)]",
+                  },
+                  {
+                    label: "Demand",
+                    value: deal.demandSignal,
+                    tone: "text-[var(--text-primary)]",
+                  },
+                  {
+                    label: "Duration",
+                    value: deal.duration,
+                    tone: "text-[var(--text-primary)]",
+                  },
+                ].map((metric) => (
+                  <div
+                    key={metric.label}
+                    className="min-w-0 rounded-[4px] border border-[var(--border-subtle)] bg-white dark:bg-white/[0.02] overflow-hidden"
+                  >
+                    <span className="block px-2.5 py-1 bg-[#f8fafc] dark:bg-white/[0.04] border-b border-[var(--border-subtle)] text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+                      {metric.label}
+                    </span>
+                    <strong
+                      className={`block px-2.5 py-1.5 text-[12px] font-bold leading-snug tabular ${metric.tone}`}
+                    >
+                      {metric.value}
+                    </strong>
+                  </div>
+                ))}
+              </div>
+
+              <div className="space-y-2">
+                <span className="block text-[10.5px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+                  Key Highlights
+                </span>
+                <ul className="space-y-2">
+                  {getOpportunityDialogBullets(deal).map((point) => (
+                    <li
+                      key={point}
+                      className="flex items-start gap-2.5 text-[13px] text-[var(--text-secondary)] leading-relaxed"
+                    >
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#c81e32] shrink-0 mt-[8px]" />
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <div className="px-4 sm:px-5 py-3 bg-[#f8fafc] dark:bg-white/[0.02] border-t border-[var(--border-subtle)] flex items-center justify-between gap-3 shrink-0">
+              <span className="text-[11px] font-medium text-[var(--text-tertiary)] truncate">
+                {deal.developerOrDesk}
+              </span>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={onToggleSave}
+                  className={`h-8 px-3 rounded-[4px] border text-[12px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition rv-pressable ${
+                    isSaved
+                      ? "bg-[#c81e32]/10 border-[#c81e32]/35 text-[#c81e32]"
+                      : "bg-white dark:bg-white/[0.06] border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[var(--text-primary)]"
+                  }`}
+                >
+                  <Icon name={isSaved ? "bookmarkFilled" : "bookmark"} size={13} />
+                  <span>{isSaved ? "Saved" : "Save"}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={onPlay}
+                  className="btn-ios-primary !w-auto !min-h-[32px] h-8 px-3.5 rounded-[4px] text-[12px] font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+                >
+                  <span className="w-[18px] h-[18px] rounded-full bg-white/20 grid place-items-center shrink-0">
+                    <Icon name="playTriangle" size={10} />
+                  </span>
+                  <span>Play Video</span>
+                </button>
+              </div>
+            </div>
+          </m.div>
+        </m.div>
+      )}
+    </AnimatePresence>,
+    document.body,
+  );
+}
+
 export interface OpportunitiesProps {
   saved: Set<string>;
   toggle: (id: string) => void;
@@ -120,4 +348,5 @@ export interface OpportunitiesProps {
 
 export interface OpportunityGridProps extends OpportunitiesProps {
   onPlayDeal: (deals: readonly OpportunityDeal[], selectedId: string) => void;
+  onMoreDeal: (deals: readonly OpportunityDeal[], deal: OpportunityDeal) => void;
 }

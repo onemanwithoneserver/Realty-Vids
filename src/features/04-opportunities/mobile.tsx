@@ -16,6 +16,7 @@ import {
   type OpportunityCategoryId,
 } from "../../lib/opportunities-store";
 import {
+  getOpportunityBulletPoints,
   getOpportunityCategoryMeta,
   interleaveOpportunityFormats,
   OPPORTUNITY_CATEGORY_FILTERS,
@@ -25,7 +26,12 @@ import {
   type OpportunityMode,
 } from "./data";
 
-export function MobileOpportunities({ saved, toggle, onPlayDeal }: OpportunityGridProps) {
+export function MobileOpportunities({
+  saved,
+  toggle,
+  onPlayDeal,
+  onMoreDeal,
+}: OpportunityGridProps) {
   const allDeals = useOpportunitiesStore();
   const [mode, setMode] = useState<OpportunityMode>("all");
   const [activeCategory, setActiveCategory] = useState<"All" | OpportunityCategoryId>("All");
@@ -232,12 +238,31 @@ export function MobileOpportunities({ saved, toggle, onPlayDeal }: OpportunityGr
                       </span>
                     </div>
 
-                    <p className="text-[12px] text-[var(--text-secondary)] leading-relaxed line-clamp-2">
-                      {deal.recommendationInsight}
-                    </p>
+                    <div className="space-y-1.5">
+                      <ul className="space-y-1.5">
+                        {getOpportunityBulletPoints(deal, 3).map((point) => (
+                          <li
+                            key={point}
+                            className="flex items-start gap-2 text-[12px] text-[var(--text-secondary)] leading-snug"
+                          >
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#c81e32] shrink-0 mt-[5px]" />
+                            <span className="truncate">{point}</span>
+                          </li>
+                        ))}
+                      </ul>
 
-                    <div className="pt-2.5 border-t border-[var(--border-subtle)] flex items-center justify-between gap-3">
-                      <span className="text-[10.5px] font-medium text-[var(--text-tertiary)] truncate">
+                      <button
+                        type="button"
+                        onClick={() => onMoreDeal(filteredDeals, deal)}
+                        className="inline-flex items-center gap-0.5 text-[12px] font-bold text-[#c81e32] hover:text-[#ad1729] bg-transparent border-0 p-0 cursor-pointer transition"
+                      >
+                        <span>More</span>
+                        <Icon name="expand" size={15} />
+                      </button>
+                    </div>
+
+                    <div className="pt-2.5 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
+                      <span className="text-[10.5px] font-medium text-[var(--text-tertiary)] truncate min-w-0">
                         {deal.developerOrDesk}
                       </span>
 

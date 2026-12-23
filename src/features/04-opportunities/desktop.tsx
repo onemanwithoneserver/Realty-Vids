@@ -16,6 +16,7 @@ import {
   type OpportunityCategoryId,
 } from "../../lib/opportunities-store";
 import {
+  getOpportunityBulletPoints,
   getOpportunityCategoryMeta,
   interleaveOpportunityFormats,
   OPPORTUNITY_CATEGORY_FILTERS,
@@ -25,7 +26,12 @@ import {
   type OpportunityMode,
 } from "./data";
 
-export function DesktopOpportunities({ saved, toggle, onPlayDeal }: OpportunityGridProps) {
+export function DesktopOpportunities({
+  saved,
+  toggle,
+  onPlayDeal,
+  onMoreDeal,
+}: OpportunityGridProps) {
   const reduceMotion = useReducedMotion();
   const allDeals = useOpportunitiesStore();
   const [mode, setMode] = useState<OpportunityMode>("all");
@@ -241,12 +247,35 @@ export function DesktopOpportunities({ saved, toggle, onPlayDeal }: OpportunityG
                         </span>
                       </div>
 
-                      <p className="text-[12px] text-[var(--text-secondary)] leading-relaxed line-clamp-2">
-                        {deal.recommendationInsight}
-                      </p>
+                      <div className="space-y-1.5">
+                        <ul className="space-y-1.5">
+                          {getOpportunityBulletPoints(deal, 3).map((point) => (
+                            <li
+                              key={point}
+                              className="flex items-start gap-2 text-[12px] text-[var(--text-secondary)] leading-snug"
+                            >
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#c81e32] shrink-0 mt-[5px]" />
+                              <span className="truncate">{point}</span>
+                            </li>
+                          ))}
+                        </ul>
 
-                      <div className="mt-auto pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between gap-3">
-                        <span className="text-[11px] font-medium text-[var(--text-tertiary)] truncate">
+                        <button
+                          type="button"
+                          onClick={() => onMoreDeal(filteredDeals, deal)}
+                          className="group/more inline-flex items-center gap-0.5 text-[12px] font-bold text-[#c81e32] hover:text-[#ad1729] bg-transparent border-0 p-0 cursor-pointer transition"
+                        >
+                          <span>More</span>
+                          <Icon
+                            name="expand"
+                            size={15}
+                            className="transition-transform duration-200 group-hover/more:translate-y-0.5"
+                          />
+                        </button>
+                      </div>
+
+                      <div className="mt-auto pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2.5">
+                        <span className="text-[11px] font-medium text-[var(--text-tertiary)] truncate min-w-0">
                           {deal.developerOrDesk}
                         </span>
 
@@ -255,7 +284,7 @@ export function DesktopOpportunities({ saved, toggle, onPlayDeal }: OpportunityG
                           onClick={() => onPlayDeal(filteredDeals, deal.id)}
                           className="btn-ios-primary !w-auto !min-h-[32px] h-8 px-3.5 rounded-[4px] text-[12px] font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
                         >
-                          <span className="w-5 h-5 rounded-full bg-white/20 grid place-items-center shrink-0">
+                          <span className="w-[18px] h-[18px] rounded-full bg-white/20 grid place-items-center shrink-0">
                             <Icon name="playTriangle" size={10} />
                           </span>
                           <span>Play Video</span>
