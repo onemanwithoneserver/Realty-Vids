@@ -308,7 +308,7 @@ export function AnimatedPollCard({
           const isLeader = hasVoted && maxVotes > 0 && opt.votes === maxVotes;
 
           return (
-            <m.button
+              <m.button
               key={opt.id}
               type="button"
               initial={reduceMotion ? false : { opacity: 0, y: 6 }}
@@ -322,10 +322,10 @@ export function AnimatedPollCard({
               }}
               className={`group relative w-full overflow-hidden rounded-[4px] border text-left transition-colors cursor-pointer ${
                 selected
-                  ? "border-[#c81e32] bg-[#fff1f2]/50 dark:bg-[#c81e32]/12 shadow-[0_2px_10px_rgba(200,30,50,0.12)]"
+                  ? "border-[#c81e32]/75 bg-[#c81e32]/[0.05] dark:bg-[#c81e32]/12 shadow-[0_4px_14px_rgba(200,30,50,0.1)]"
                   : isLeader
-                    ? "border-[#0d7a3e]/40 bg-[#ecfdf5]/35 dark:bg-[#0d7a3e]/10"
-                    : "border-[var(--border-subtle)] bg-transparent hover:border-[var(--border-strong)] hover:bg-[#f8fafc] dark:hover:bg-white/[0.03]"
+                    ? "border-[#0d7a3e]/45 bg-[#0d7a3e]/[0.04] dark:bg-[#0d7a3e]/10"
+                    : "border-[var(--border-subtle)] bg-transparent hover:border-[var(--border-strong)] hover:bg-[#f8fafc]/80 dark:hover:bg-white/[0.03]"
               }`}
             >
               {hasVoted && (

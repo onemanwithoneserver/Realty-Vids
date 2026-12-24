@@ -37,7 +37,8 @@ export type Tab3DIconId =
   | "settingsOpportunities"
   | "settingsSaved"
   | "settingsHistory"
-  | "settingsComments";
+  | "settingsComments"
+  | "settingsAuthentication";
 
 const RIM_STROKE = "rgba(15,23,42,0.34)";
 
@@ -722,6 +723,23 @@ function Tab3DIconBody({
           <path d="M4.2 5.2H19.8C20.9 5.2 21.8 6.1 21.8 7.2V16.6C21.8 17.7 20.9 18.6 19.8 18.6H9.6L5.4 21.6V18.6H4.2C3.1 18.6 2.2 17.7 2.2 16.6V7.2C2.2 6.1 3.1 5.2 4.2 5.2Z" fill="#1e1b4b" transform="translate(0 0.7)" />
           <path d="M4.2 4.4H19.8C20.9 4.4 21.8 5.3 21.8 6.4V15.8C21.8 16.9 20.9 17.8 19.8 17.8H9.6L5.4 20.8V17.8H4.2C3.1 17.8 2.2 16.9 2.2 15.8V6.4C2.2 5.3 3.1 4.4 4.2 4.4Z" fill={`url(#${uid}-scm-bg)`} stroke="#ffffff" strokeOpacity="0.5" strokeWidth="0.7" />
           <path d="M7.2 9.4H16.8M7.2 13H13.4" stroke="#ffffff" strokeWidth="1.9" strokeLinecap="round" />
+        </>
+      );
+
+    case "settingsAuthentication":
+      return (
+        <>
+          <defs>
+            <linearGradient id={`${uid}-sau-sh`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#10b981" />
+              <stop offset="100%" stopColor="#047857" />
+            </linearGradient>
+          </defs>
+          <path d="M12 3.1L19.2 6.2V11.6C19.2 16.2 16.1 19.7 12 21.2C7.9 19.7 4.8 16.2 4.8 11.6V6.2L12 3.1Z" fill="#064e3b" transform="translate(0 0.6)" />
+          <path d="M12 2.5L19.2 5.6V11C19.2 15.6 16.1 19.1 12 20.6C7.9 19.1 4.8 15.6 4.8 11V5.6L12 2.5Z" fill={`url(#${uid}-sau-sh)`} stroke="#ffffff" strokeOpacity="0.55" strokeWidth="0.7" strokeLinejoin="round" />
+          <rect x="8.8" y="10.4" width="6.4" height="5.2" rx="1.3" fill="#ffffff" />
+          <path d="M10.1 10.4V9C10.1 7.9 10.95 7.1 12 7.1C13.05 7.1 13.9 7.9 13.9 9V10.4" stroke="#ffffff" strokeWidth="1.5" strokeLinecap="round" fill="none" />
+          <rect x="11.35" y="12.1" width="1.3" height="2" rx="0.5" fill="#047857" />
         </>
       );
   }

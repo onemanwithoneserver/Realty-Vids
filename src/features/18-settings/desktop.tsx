@@ -17,6 +17,7 @@ import { SettingsProjectConfiguration } from "./07-project-configuration";
 import { SettingsInsightsManagement } from "./08-insights-management";
 import { SettingsOpportunitiesManagement } from "./09-opportunities-management";
 import { SettingsActivity } from "./10-activity";
+import { SettingsAuthentication } from "./11-authentication";
 import type { SelectedVideo, VideoFormat, VideoKind } from "../../lib/types";
 import {
   getSetting3DIcon,
@@ -57,6 +58,8 @@ function ActiveSettingsPanel({
   switch (section) {
     case "edit-profile":
       return <SettingsEditProfile onFeedback={onFeedback} />;
+    case "authentication":
+      return <SettingsAuthentication onFeedback={onFeedback} />;
     case "saved":
     case "history":
     case "comments":

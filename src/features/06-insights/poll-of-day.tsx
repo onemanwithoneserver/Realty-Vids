@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import PauseRoundedIcon from "@mui/icons-material/PauseRounded";
 import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
-import { Icon, RV_EASE } from "../../components/common";
+import { Icon, Modern3DTabIcon, RV_EASE } from "../../components/common";
 import {
   getPollOfDayItems,
   useInsightsEngagementStore,
@@ -64,13 +64,23 @@ export function PollOfTheDayCarousel({
       aria-label="Poll of the Day"
       onMouseEnter={() => setHoverPaused(true)}
       onMouseLeave={() => setHoverPaused(false)}
-      className="h-full flex flex-col justify-between rounded-[8px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] shadow-[0_2px_14px_rgba(15,23,42,0.05)] dark:shadow-[0_6px_20px_rgba(0,0,0,0.3)] overflow-hidden"
+      className="h-full flex flex-col justify-between rounded-[8px] bg-white/95 dark:bg-[#161a29]/95 backdrop-blur-md border border-[var(--border-subtle)] shadow-[0_14px_38px_rgba(15,23,42,0.06)] dark:shadow-[0_18px_44px_rgba(0,0,0,0.4)] overflow-hidden"
     >
       <header
         className={`${
-          compact ? "px-3.5 py-2.5" : "px-4.5 py-3"
-        } border-b border-[var(--border-subtle)] flex items-center gap-2 shrink-0`}
+          compact ? "px-4 py-3" : "px-5 py-3.5"
+        } border-b border-[var(--border-subtle)] flex items-center justify-between gap-2 shrink-0`}
       >
+        <div className="flex items-center gap-2 min-w-0">
+          <Modern3DTabIcon name="settingsInsights" size={20} active />
+          <h2
+            className={`${
+              compact ? "text-[13px]" : "text-[14px]"
+            } font-bold tracking-[-0.01em] text-[var(--text-primary)] truncate`}
+          >
+            Poll of the Day
+          </h2>
+        </div>
         <span className="relative flex h-2 w-2 shrink-0">
           {isPlaying && (
             <m.span
@@ -79,15 +89,12 @@ export function PollOfTheDayCarousel({
               className="absolute inline-flex h-full w-full rounded-full bg-[#c81e32]"
             />
           )}
-          <span className="relative inline-flex h-2 w-2 rounded-full bg-[#c81e32]" />
+          <span
+            className={`relative inline-flex h-2 w-2 rounded-full transition-colors ${
+              paused ? "bg-[var(--text-tertiary)]" : "bg-[#c81e32]"
+            }`}
+          />
         </span>
-        <h2
-          className={`${
-            compact ? "text-[11.5px]" : "text-[12px]"
-          } font-bold uppercase tracking-[0.09em] text-[var(--text-primary)] truncate`}
-        >
-          Poll of the Day
-        </h2>
       </header>
 
       <div className="flex-1 flex flex-col overflow-hidden">
@@ -98,7 +105,7 @@ export function PollOfTheDayCarousel({
             animate={{ opacity: 1, x: 0 }}
             exit={reduceMotion ? undefined : { opacity: 0, x: direction * -20 }}
             transition={{ duration: 0.24, ease: RV_EASE }}
-            className={`${compact ? "p-3.5 gap-3.5" : "p-4.5 gap-4"} flex-1 flex flex-col justify-between`}
+            className={`${compact ? "p-4 gap-3.5" : "p-5 gap-4"} flex-1 flex flex-col justify-between`}
           >
             <div className="flex items-center gap-3">
               {activePoll.subjectImage && (
@@ -107,8 +114,8 @@ export function PollOfTheDayCarousel({
                   alt={activePoll.subjectName || "Poll subject"}
                   className={
                     isPerson
-                      ? "w-10.5 h-10.5 rounded-full object-cover ring-1 ring-[var(--border-subtle)] shrink-0"
-                      : "w-14 h-10.5 rounded-[4px] object-cover ring-1 ring-[var(--border-subtle)] shrink-0"
+                      ? "w-10 h-10 rounded-full object-cover ring-1 ring-[var(--border-subtle)] shrink-0"
+                      : "w-14 h-10 rounded-[4px] object-cover ring-1 ring-[var(--border-subtle)] shrink-0"
                   }
                 />
               )}
@@ -130,7 +137,7 @@ export function PollOfTheDayCarousel({
                   )}
                 </div>
                 {activePoll.subjectSubtitle && (
-                  <span className="block text-[11.5px] text-[var(--text-tertiary)] truncate">
+                  <span className="block text-[11.5px] text-[var(--text-secondary)] truncate">
                     {activePoll.subjectSubtitle}
                   </span>
                 )}
@@ -156,8 +163,8 @@ export function PollOfTheDayCarousel({
 
       <footer
         className={`${
-          compact ? "px-3.5 py-2.5" : "px-4.5 py-2.5"
-        } border-t border-[var(--border-subtle)] bg-[#f8fafc] dark:bg-white/[0.02] flex items-center justify-between gap-3 shrink-0`}
+          compact ? "px-4 py-2.5" : "px-5 py-3"
+        } border-t border-[var(--border-subtle)] flex items-center justify-between gap-3 shrink-0`}
       >
         <div role="tablist" aria-label="Poll of the day slides" className="flex items-center gap-1.5">
           {dailyPolls.map((poll, idx) => {
@@ -205,7 +212,7 @@ export function PollOfTheDayCarousel({
             className={`w-7 h-7 rounded-full border grid place-items-center cursor-pointer transition rv-pressable ${
               paused
                 ? "bg-[#c81e32] border-[#c81e32] text-white"
-                : "bg-white dark:bg-white/[0.06] border-[var(--border-subtle)] hover:border-[#c81e32] text-[var(--text-primary)]"
+                : "bg-transparent border-[var(--border-subtle)] hover:border-[#c81e32] text-[var(--text-primary)]"
             }`}
           >
             {paused ? (
@@ -220,7 +227,7 @@ export function PollOfTheDayCarousel({
             onClick={stepPrev}
             aria-label="Previous poll"
             title="Previous poll"
-            className="w-7 h-7 rounded-full bg-white dark:bg-white/[0.06] border border-[var(--border-subtle)] hover:border-[#c81e32] text-[var(--text-primary)] grid place-items-center cursor-pointer transition rv-pressable"
+            className="w-7 h-7 rounded-full bg-transparent border border-[var(--border-subtle)] hover:border-[#c81e32] text-[var(--text-primary)] grid place-items-center cursor-pointer transition rv-pressable"
           >
             <Icon name="back" size={11} />
           </button>
@@ -230,7 +237,7 @@ export function PollOfTheDayCarousel({
             onClick={stepNext}
             aria-label="Next poll"
             title="Next poll"
-            className="w-7 h-7 rounded-full bg-white dark:bg-white/[0.06] border border-[var(--border-subtle)] hover:border-[#c81e32] text-[var(--text-primary)] grid place-items-center cursor-pointer transition rv-pressable"
+            className="w-7 h-7 rounded-full bg-transparent border border-[var(--border-subtle)] hover:border-[#c81e32] text-[var(--text-primary)] grid place-items-center cursor-pointer transition rv-pressable"
           >
             <Icon name="chevron" size={11} />
           </button>

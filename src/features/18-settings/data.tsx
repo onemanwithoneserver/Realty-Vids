@@ -7,6 +7,7 @@ export const page = { path: "/settings", label: "Settings" } as const;
 
 export type SettingsSectionId =
   | "edit-profile"
+  | "authentication"
   | "saved"
   | "history"
   | "comments"
@@ -26,6 +27,7 @@ export interface SettingsMenuItem {
   keywords: string;
   icon:
     | "user"
+    | "authentication"
     | "saved"
     | "history"
     | "comments"
@@ -54,6 +56,13 @@ export const SETTINGS_GROUPS: readonly SettingsMenuGroup[] = [
         subtitle: "Name, handle, locality & bio",
         keywords: "profile name handle bio locality photo edit profile",
         icon: "user",
+      },
+      {
+        id: "authentication",
+        label: "Authentication",
+        subtitle: "2FA, passkeys, mobile & recovery codes",
+        keywords: "authentication 2fa two factor passkey security key authenticator sms mobile recovery",
+        icon: "authentication",
       },
       {
         id: "notifications",
@@ -158,6 +167,8 @@ export function getSetting3DIcon(icon: SettingsMenuItem["icon"]): Tab3DIconId {
   switch (icon) {
     case "user":
       return "settingsProfile";
+    case "authentication":
+      return "settingsAuthentication";
     case "saved":
       return "settingsSaved";
     case "history":

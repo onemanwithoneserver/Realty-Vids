@@ -1,6 +1,7 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import AppleIcon from "@mui/icons-material/Apple";
+import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
 import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import PersonOutlineRoundedIcon from "@mui/icons-material/PersonOutlineRounded";
@@ -12,6 +13,7 @@ import { AnimatedAuthField } from "./auth-field";
 import { AuthFooter, AuthPageBackdrop, AuthThemeToggle } from "./auth-footer";
 import { validateLoginForm, type LoginPageProps } from "./data";
 import { GoogleMarkSvg, LoginAnimatedIllustration } from "./illustrations";
+import { LoginTwoFactorPanel } from "./two-factor-panel";
 
 export default function LoginMobile({
   theme,
@@ -24,21 +26,42 @@ export default function LoginMobile({
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [mode, setMode] = useState<"login" | "reset">("login");
+  const [mode, setMode] = useState<"login" | "2fa" | "reset">("login");
   const [resetSent, setResetSent] = useState(false);
+  const [twoFactorVerified, setTwoFactorVerified] = useState(false);
   const [error, setError] = useState<{ field: "identifier" | "password"; message: string } | null>(
     null,
   );
+  const loginTimerRef = useRef<number | undefined>(undefined);
 
-  const handleSubmit = (event: FormEvent) => {
+  const canProceedTo2FA = Boolean(identifier.trim()) && password.length > 0;
+
+  useEffect(() => {
+    return () => {
+      if (loginTimerRef.current) window.clearTimeout(loginTimerRef.current);
+    };
+  }, []);
+
+  const handleCredentialsSubmit = (event: FormEvent) => {
     event.preventDefault();
+    if (!canProceedTo2FA) return;
     const issue = validateLoginForm(identifier, password);
     if (issue) {
       setError(issue);
       return;
     }
     setError(null);
-    onLoginSuccess(identifier.trim());
+    setTwoFactorVerified(false);
+    setMode("2fa");
+  };
+
+  const handleTwoFactorVerified = () => {
+    if (twoFactorVerified) return;
+    setTwoFactorVerified(true);
+    if (loginTimerRef.current) window.clearTimeout(loginTimerRef.current);
+    loginTimerRef.current = window.setTimeout(() => {
+      onLoginSuccess(identifier.trim());
+    }, 520);
   };
 
   const handleReset = (event: FormEvent) => {
@@ -51,6 +74,20 @@ export default function LoginMobile({
     setResetSent(true);
     onForgotPassword(identifier.trim());
   };
+
+  const headingTitle =
+    mode === "login"
+      ? "Welcome back"
+      : mode === "2fa"
+        ? "Two-factor verification"
+        : "Reset password";
+
+  const headingSubtitle =
+    mode === "login"
+      ? "Sign in to watch verified property stories."
+      : mode === "2fa"
+        ? "Complete verification below to finish signing in."
+        : "Enter your email or mobile to restore access.";
 
   return (
     <section className="relative min-h-screen w-full px-5 py-7 flex flex-col justify-between bg-transparent overflow-hidden">
@@ -66,12 +103,10 @@ export default function LoginMobile({
           </div>
           <LoginAnimatedIllustration compact />
           <h1 className="text-[22px] font-bold text-[var(--text-primary)] tracking-[-0.02em] mt-2">
-            {mode === "login" ? "Welcome back" : "Reset password"}
+            {headingTitle}
           </h1>
           <p className="text-[12.5px] text-[var(--text-secondary)] mt-0.5">
-            {mode === "login"
-              ? "Sign in to watch verified property stories."
-              : "Enter your email or mobile to restore access."}
+            {headingSubtitle}
           </p>
         </div>
 
@@ -83,7 +118,7 @@ export default function LoginMobile({
               animate={{ opacity: 1, y: 0 }}
               exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
               transition={{ duration: 0.18, ease: RV_EASE }}
-              onSubmit={handleSubmit}
+              onSubmit={handleCredentialsSubmit}
               className="space-y-3"
               noValidate
             >
@@ -146,7 +181,8 @@ export default function LoginMobile({
               <div className="flex justify-center pt-1">
                 <button
                   type="submit"
-                  className="h-10.5 min-w-[176px] px-8 rounded-[8px] bg-[#c81e32] text-white text-[13.5px] font-bold shadow-[0_8px_20px_rgba(200,30,50,0.24)] border-0"
+                  disabled={!canProceedTo2FA}
+                  className="h-10.5 min-w-[176px] px-8 rounded-[8px] bg-[#c81e32] disabled:bg-black/15 dark:disabled:bg-white/15 disabled:text-[var(--text-tertiary)] disabled:cursor-not-allowed disabled:shadow-none text-white text-[13.5px] font-bold shadow-[0_8px_20px_rgba(200,30,50,0.24)] border-0 transition"
                 >
                   Log in
                 </button>
@@ -179,6 +215,35 @@ export default function LoginMobile({
                 </button>
               </div>
             </m.form>
+          ) : mode === "2fa" ? (
+            <m.div
+              key="m-login-2fa-screen"
+              initial={reduceMotion ? false : { opacity: 0, x: 14 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={reduceMotion ? undefined : { opacity: 0, x: 14 }}
+              transition={{ duration: 0.2, ease: RV_EASE }}
+              className="space-y-3"
+            >
+              <div className="flex items-center">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (loginTimerRef.current) window.clearTimeout(loginTimerRef.current);
+                    setTwoFactorVerified(false);
+                    setMode("login");
+                  }}
+                  className="h-8 px-2.5 -ml-2 rounded-[4px] bg-transparent text-[12.5px] font-bold text-[var(--text-secondary)] inline-flex items-center gap-1 border-0"
+                >
+                  <ArrowBackRoundedIcon sx={{ fontSize: 16 }} />
+                  <span>Back</span>
+                </button>
+              </div>
+
+              <LoginTwoFactorPanel
+                verified={twoFactorVerified}
+                onVerified={handleTwoFactorVerified}
+              />
+            </m.div>
           ) : (
             <m.form
               key="m-reset"
