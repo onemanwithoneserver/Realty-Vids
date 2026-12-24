@@ -267,10 +267,16 @@ export function AudioMessagePlayer({
 export function AnimatedPollCard({
   poll,
   compact = false,
+  hideVoteCount = false,
+  hideMeta = false,
+  showLeadingBadge = !compact,
   onVoted,
 }: {
   poll: InsightPoll;
   compact?: boolean;
+  hideVoteCount?: boolean;
+  hideMeta?: boolean;
+  showLeadingBadge?: boolean;
   onVoted?: () => void;
 }) {
   const reduceMotion = useReducedMotion();
@@ -283,14 +289,16 @@ export function AnimatedPollCard({
       <div className="flex items-start justify-between gap-2.5">
         <strong
           className={`font-bold text-[var(--text-primary)] leading-snug ${
-            compact ? "text-[13px]" : "text-[14.5px]"
+            compact ? "text-[13.5px]" : "text-[14.5px]"
           }`}
         >
           {poll.question}
         </strong>
-        <span className="px-2 py-0.5 rounded-full bg-[#c81e32]/10 text-[#c81e32] text-[10px] font-bold tabular shrink-0">
-          {totalVotes} votes
-        </span>
+        {!hideVoteCount && (
+          <span className="px-2 py-0.5 rounded-full bg-[#c81e32]/10 text-[#c81e32] text-[10px] font-bold tabular shrink-0">
+            {totalVotes} votes
+          </span>
+        )}
       </div>
 
       <div className="space-y-2">
@@ -370,7 +378,7 @@ export function AnimatedPollCard({
                     transition={{ duration: 0.2, ease: RV_EASE }}
                     className="flex items-center gap-1.5 shrink-0"
                   >
-                    {isLeader && !compact && (
+                    {isLeader && showLeadingBadge && (
                       <span className="px-1.5 py-0.5 rounded-[2px] bg-[#0d7a3e]/12 text-[#0d7a3e] dark:text-[#34d399] text-[9.5px] font-bold uppercase">
                         Leading
                       </span>
@@ -394,10 +402,12 @@ export function AnimatedPollCard({
         })}
       </div>
 
-      <div className="flex items-center justify-between gap-2 text-[10.5px] text-[var(--text-tertiary)]">
-        <span>By {poll.createdBy} · {poll.createdAt}</span>
-        <span>{hasVoted ? "Tap any option to switch vote" : "Tap an option to vote"}</span>
-      </div>
+      {!hideMeta && (
+        <div className="flex items-center justify-between gap-2 text-[10.5px] text-[var(--text-tertiary)]">
+          <span>By {poll.createdBy} · {poll.createdAt}</span>
+          <span>{hasVoted ? "Tap any option to switch vote" : "Tap an option to vote"}</span>
+        </div>
+      )}
     </div>
   );
 }
