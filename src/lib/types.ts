@@ -21,6 +21,8 @@ export type View =
   | "related-videos"
   | "insight-detail"
   | "routes"
+  | "login"
+  | "create-account"
   | null;
 
 export type Sheet = "location" | "filters" | "feed" | "list" | "enquiry" | "search" | null;

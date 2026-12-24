@@ -67,6 +67,8 @@ const FEATURE_ROUTE_GROUPS: readonly FeatureRouteGroup[] = [
       { folder: "16-third-party-profile", label: "3rd Party Profile", path: "/third-party-profile" },
       { folder: "17-connections", label: "My Network", path: "/connections" },
       { folder: "18-settings", label: "Settings", path: "/settings" },
+      { folder: "20-login", label: "Login", path: "/login" },
+      { folder: "21-create-account", label: "Create Account", path: "/create-account" },
       { folder: "routes.tsx", label: "Routes", path: "/routes" },
     ],
   },

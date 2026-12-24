@@ -14,10 +14,14 @@ import { page as thirdPartyProfile } from "../features/16-third-party-profile/da
 import { page as connections } from "../features/17-connections/data";
 import { page as settings } from "../features/18-settings/data";
 import { page as relatedVideos } from "../features/19-related-videos/data";
+import { page as login } from "../features/20-login/data";
+import { page as createAccount } from "../features/21-create-account/data";
 import { page as routes } from "../features/routes";
 import type { Section, View } from "../lib/types";
 
 export const pageRoutes = [
+  login,
+  createAccount,
   feed,
   acrossTheIndia,
   discover,
@@ -48,6 +52,8 @@ export const VIEW_PATHS: Record<Exclude<View, null>, string> = {
   settings: "/settings",
   "related-videos": "/related-videos",
   "insight-detail": "/insights/read",
+  login: "/login",
+  "create-account": "/create-account",
   routes: "/routes",
 };
 

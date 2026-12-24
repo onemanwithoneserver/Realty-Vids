@@ -65,6 +65,8 @@ const SettingsPage = lazy(() => import("../features/18-settings"));
 const RelatedVideosPage = lazy(() => import("../features/19-related-videos"));
 const InsightDetailPage = lazy(() => import("../features/06-insights/detail"));
 const RoutesPage = lazy(() => import("../features/routes"));
+const LoginPage = lazy(() => import("../features/20-login"));
+const CreateAccountPage = lazy(() => import("../features/21-create-account"));
 
 function ShellLayout({
   theme,
@@ -371,7 +373,10 @@ function ShellLayout({
     onSelectSection: openSection,
     onOpenLists: () => setView("lists"),
     onOpenProfile: () => setView("profile"),
-    onLogout: () => onShareFeedback("Signed out of Arjun Kapoor."),
+    onLogout: () => {
+      onShareFeedback("Signed out of Arjun Kapoor.");
+      navigate(`/${theme}/${viewMode}/login`);
+    },
     onOpenLocation: () => setSheet("location"),
     onNotify: () => setView("notifications"),
   };
@@ -521,6 +526,29 @@ function ShellLayout({
           />
         )}
         {view === "routes" && <RoutesPage onBack={() => setView(null)} />}
+        {view === "login" && (
+          <LoginPage
+            theme={theme}
+            onLoginSuccess={(identifier) => {
+              onShareFeedback(`Welcome back, ${identifier.split("@")[0] || "member"}.`);
+              openSection("feed");
+            }}
+            onGoToCreateAccount={() => setView("create-account")}
+            onForgotPassword={(identifier) =>
+              onShareFeedback(`Reset link sent to ${identifier}.`)
+            }
+          />
+        )}
+        {view === "create-account" && (
+          <CreateAccountPage
+            theme={theme}
+            onAccountCreated={(fullName) => {
+              onShareFeedback(`Account created for ${fullName}.`);
+              openSection("feed");
+            }}
+            onGoToLogin={() => setView("login")}
+          />
+        )}
         {!view && active === "feed" && (
           <VideoFeedHome
             saved={saved}
@@ -618,13 +646,19 @@ function ShellLayout({
       </AnimatePresence>
 
       {isPreviewFrame ? (
-        <>
-          <div className="rv-device-stage">
-            <AppTopChrome {...navProps} />
-            {mainRoutes}
-          </div>
-          <AppBottomChrome {...navProps} />
-        </>
+        view === "login" || view === "create-account" ? (
+          <div className="rv-device-stage">{mainRoutes}</div>
+        ) : (
+          <>
+            <div className="rv-device-stage">
+              <AppTopChrome {...navProps} />
+              {mainRoutes}
+            </div>
+            <AppBottomChrome {...navProps} />
+          </>
+        )
+      ) : view === "login" || view === "create-account" ? (
+        <div className="min-h-screen flex flex-col">{mainRoutes}</div>
       ) : isMobile ? (
         <div className="min-h-screen flex flex-col">
           <AppTopChrome {...navProps} />
