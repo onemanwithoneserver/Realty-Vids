@@ -34,7 +34,10 @@ export type Tab3DIconId =
   | "settingsVerification"
   | "settingsProjectConfig"
   | "settingsInsights"
-  | "settingsOpportunities";
+  | "settingsOpportunities"
+  | "settingsSaved"
+  | "settingsHistory"
+  | "settingsComments";
 
 const RIM_STROKE = "rgba(15,23,42,0.34)";
 
@@ -674,6 +677,51 @@ function Tab3DIconBody({
           <circle cx="17" cy="16.6" r="4.6" fill="#881337" />
           <circle cx="17" cy="16.2" r="4.4" fill={`url(#${uid}-sop-play)`} stroke="#ffffff" strokeWidth="0.8" />
           <path d="M15.8 14.3L19.2 16.2L15.8 18.1V14.3Z" fill="#ffffff" />
+        </>
+      );
+
+    case "settingsSaved":
+      return (
+        <>
+          <defs>
+            <linearGradient id={`${uid}-ssv-bg`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#fb7185" />
+              <stop offset="100%" stopColor="#c81e32" />
+            </linearGradient>
+          </defs>
+          <path d="M5.5 3.6H18.5C19.6 3.6 20.5 4.5 20.5 5.6V21.2L12 16.7L3.5 21.2V5.6C3.5 4.5 4.4 3.6 5.5 3.6Z" fill="#881337" transform="translate(0 0.7)" />
+          <path d="M5.5 3H18.5C19.6 3 20.5 3.9 20.5 5V20.6L12 16.1L3.5 20.6V5C3.5 3.9 4.4 3 5.5 3Z" fill={`url(#${uid}-ssv-bg)`} stroke="#ffffff" strokeOpacity="0.5" strokeWidth="0.7" />
+          <path d="M10.2 7.8L15 10.6L10.2 13.4V7.8Z" fill="#ffffff" />
+        </>
+      );
+
+    case "settingsHistory":
+      return (
+        <>
+          <defs>
+            <linearGradient id={`${uid}-shs-bg`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#f59e0b" />
+              <stop offset="100%" stopColor="#b45309" />
+            </linearGradient>
+          </defs>
+          <circle cx="12" cy="12.5" r="8.6" fill="#78350f" />
+          <circle cx="12" cy="11.7" r="8.6" fill={`url(#${uid}-shs-bg)`} stroke="#ffffff" strokeOpacity="0.5" strokeWidth="0.7" />
+          <path d="M12 7.4V12L15.2 13.8" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        </>
+      );
+
+    case "settingsComments":
+      return (
+        <>
+          <defs>
+            <linearGradient id={`${uid}-scm-bg`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#6366f1" />
+              <stop offset="100%" stopColor="#3730a3" />
+            </linearGradient>
+          </defs>
+          <path d="M4.2 5.2H19.8C20.9 5.2 21.8 6.1 21.8 7.2V16.6C21.8 17.7 20.9 18.6 19.8 18.6H9.6L5.4 21.6V18.6H4.2C3.1 18.6 2.2 17.7 2.2 16.6V7.2C2.2 6.1 3.1 5.2 4.2 5.2Z" fill="#1e1b4b" transform="translate(0 0.7)" />
+          <path d="M4.2 4.4H19.8C20.9 4.4 21.8 5.3 21.8 6.4V15.8C21.8 16.9 20.9 17.8 19.8 17.8H9.6L5.4 20.8V17.8H4.2C3.1 17.8 2.2 16.9 2.2 15.8V6.4C2.2 5.3 3.1 4.4 4.2 4.4Z" fill={`url(#${uid}-scm-bg)`} stroke="#ffffff" strokeOpacity="0.5" strokeWidth="0.7" />
+          <path d="M7.2 9.4H16.8M7.2 13H13.4" stroke="#ffffff" strokeWidth="1.9" strokeLinecap="round" />
         </>
       );
   }

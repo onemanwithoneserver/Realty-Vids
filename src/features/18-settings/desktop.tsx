@@ -16,6 +16,8 @@ import { SettingsReraVerification } from "./06-rera-verification";
 import { SettingsProjectConfiguration } from "./07-project-configuration";
 import { SettingsInsightsManagement } from "./08-insights-management";
 import { SettingsOpportunitiesManagement } from "./09-opportunities-management";
+import { SettingsActivity } from "./10-activity";
+import type { SelectedVideo, VideoFormat, VideoKind } from "../../lib/types";
 import {
   getSetting3DIcon,
   useSettingsState,
@@ -32,6 +34,9 @@ function ActiveSettingsPanel({
   onOpenListing,
   onOpenProject,
   onOpenInsight,
+  onOpenVideo,
+  onOpenReelDeck,
+  onOpenCommentSection,
   saved,
   onToggleSave,
 }: {
@@ -42,13 +47,31 @@ function ActiveSettingsPanel({
   onFeedback: (msg: string) => void;
   onOpenListing?: () => void;
   onOpenProject?: () => void;
-  onOpenInsight?: (slug: string) => void;
+  onOpenInsight?: SettingsPageProps["onOpenInsight"];
+  onOpenVideo?: SettingsPageProps["onOpenVideo"];
+  onOpenReelDeck?: SettingsPageProps["onOpenReelDeck"];
+  onOpenCommentSection?: SettingsPageProps["onOpenCommentSection"];
   saved?: Set<string>;
   onToggleSave?: (id: string) => void;
 }) {
   switch (section) {
     case "edit-profile":
       return <SettingsEditProfile onFeedback={onFeedback} />;
+    case "saved":
+    case "history":
+    case "comments":
+      return (
+        <SettingsActivity
+          sectionMode={section}
+          saved={saved}
+          onToggleSave={onToggleSave}
+          onOpenVideo={onOpenVideo}
+          onOpenInsight={onOpenInsight}
+          onOpenReelDeck={onOpenReelDeck}
+          onOpenCommentSection={onOpenCommentSection}
+          onFeedback={onFeedback}
+        />
+      );
     case "notifications":
       return <SettingsNotifications onFeedback={onFeedback} />;
     case "privacy-blocked":
@@ -101,6 +124,9 @@ export function DesktopSettings({
   onOpenListing,
   onOpenProject,
   onOpenInsight,
+  onOpenVideo,
+  onOpenReelDeck,
+  onOpenCommentSection,
   saved,
   onToggleSave,
 }: SettingsPageProps) {
@@ -215,6 +241,9 @@ export function DesktopSettings({
                   onOpenListing={onOpenListing}
                   onOpenProject={onOpenProject}
                   onOpenInsight={onOpenInsight}
+                  onOpenVideo={onOpenVideo}
+                  onOpenReelDeck={onOpenReelDeck}
+                  onOpenCommentSection={onOpenCommentSection}
                   saved={saved}
                   onToggleSave={onToggleSave}
                 />

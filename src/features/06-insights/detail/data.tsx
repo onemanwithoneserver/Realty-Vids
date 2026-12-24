@@ -14,6 +14,8 @@ export const page = { path: "/insights/read", label: "Insights Read" } as const;
 export interface InsightDetailProps {
   slug?: string;
   initialMediaMode?: "photo" | "video";
+  initialTab?: "overview" | "takeaways" | "images" | "related-videos" | "engage";
+  scrollToComments?: boolean;
   saved: Set<string>;
   toggle: (id: string) => void;
   onBack: () => void;

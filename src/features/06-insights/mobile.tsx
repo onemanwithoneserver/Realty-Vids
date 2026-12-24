@@ -1,7 +1,5 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, m } from "framer-motion";
-import ChatBubbleOutlineRoundedIcon from "@mui/icons-material/ChatBubbleOutlineRounded";
-import PollRoundedIcon from "@mui/icons-material/PollRounded";
 import {
   Icon,
   MobileCardGridSkeleton,
@@ -25,10 +23,7 @@ import {
   truncateWords,
   type InsightsProps,
 } from "./data";
-import {
-  InsightEngagementDialog,
-  type EngagementPanelTab,
-} from "./engagement";
+import { PollOfTheDayCarousel } from "./poll-of-day";
 
 const CATEGORY_TABS: readonly {
   id: "all" | InsightCategoryId;
@@ -52,8 +47,6 @@ export function MobileInsights({
   const { onShareFeedback } = useViewport();
   const allInsights = useInsightsStore();
   const [activeCategory, setActiveCategory] = useState<"all" | InsightCategoryId>("all");
-  const [shortNewsSort, setShortNewsSort] = useState<"latest" | "popular">("latest");
-  const [communityModalTab, setCommunityModalTab] = useState<EngagementPanelTab | null>(null);
 
   const publishedInsights = useMemo(
     () => allInsights.filter((item) => item.status === "published"),
@@ -75,50 +68,19 @@ export function MobileInsights({
     return publishedInsights.find((a) => a.featured) ?? publishedInsights[0] ?? null;
   }, [publishedInsights]);
 
-  const shortNewsList = useMemo(() => {
-    const base = leadArticle
-      ? publishedInsights.filter((a) => a.id !== leadArticle.id)
-      : [...publishedInsights];
-    const sorted = [...base];
-    if (shortNewsSort === "popular") {
-      sorted.sort((a, b) => b.viewsCount - a.viewsCount);
-    }
-    return interleaveShortAndLongInsights(sorted).slice(0, 3);
-  }, [leadArticle, publishedInsights, shortNewsSort]);
-
   const feedSource = useMemo(() => {
-    const usedIds = new Set<string>();
-    if (leadArticle) usedIds.add(leadArticle.id);
-    for (const item of shortNewsList) usedIds.add(item.id);
-    const rest = filteredInsights.filter((a) => !usedIds.has(a.id));
+    const rest = leadArticle
+      ? filteredInsights.filter((a) => a.id !== leadArticle.id)
+      : filteredInsights;
     return interleaveShortAndLongInsights(rest.length > 0 ? rest : filteredInsights);
-  }, [filteredInsights, leadArticle, shortNewsList]);
+  }, [filteredInsights, leadArticle]);
 
   const infiniteFeed = useInfiniteFeedItems(feedSource, activeCategory, 4, 4);
 
   return (
     <section className="rv-page-mobile space-y-3.5">
-      <div className="flex items-center justify-between gap-2">
+      <div>
         <h1 className="ios-large-title text-[24px] leading-tight">Insights</h1>
-
-        <div className="flex items-center gap-1.5 shrink-0">
-          <button
-            type="button"
-            onClick={() => setCommunityModalTab("polls")}
-            className="h-8 px-2.5 rounded-[4px] rv-glass-tile border border-[var(--border-subtle)] text-[11px] font-bold text-[var(--text-primary)] inline-flex items-center gap-1 rv-pressable"
-          >
-            <PollRoundedIcon sx={{ fontSize: 14 }} className="text-[#c81e32]" />
-            <span>Polls</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setCommunityModalTab("comments")}
-            className="h-8 px-2.5 rounded-[4px] rv-glass-tile border border-[var(--border-subtle)] text-[11px] font-bold text-[var(--text-primary)] inline-flex items-center gap-1 rv-pressable"
-          >
-            <ChatBubbleOutlineRoundedIcon sx={{ fontSize: 14 }} className="text-[#c81e32]" />
-            <span>Comments</span>
-          </button>
-        </div>
       </div>
 
       {leadArticle && (
@@ -219,92 +181,10 @@ export function MobileInsights({
             </div>
           </article>
 
-          {shortNewsList.length > 0 && (
-            <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="text-[12px] font-bold uppercase tracking-[0.08em] text-[var(--text-primary)]">
-                  Short Sorted News
-                </h2>
-                <div className="inline-flex items-center p-0.5 rounded-[4px] bg-white dark:bg-[#141724] border border-[var(--border-strong)]">
-                  {(
-                    [
-                      { id: "latest", label: "Latest" },
-                      { id: "popular", label: "Most Read" },
-                    ] as const
-                  ).map((opt) => {
-                    const active = shortNewsSort === opt.id;
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => setShortNewsSort(opt.id)}
-                        className={`h-6 px-2 rounded-[2px] text-[10px] font-bold transition border-0 ${
-                          active
-                            ? "bg-[#c81e32] text-white"
-                            : "bg-transparent text-[var(--text-secondary)]"
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                {shortNewsList.map((item) => {
-                  const catMeta = getCategoryMeta(item.category);
-                  const itemShort = item.videoFormat === "portrait";
-                  return (
-                    <article
-                      key={item.id}
-                      onClick={() => onOpenInsight(item.slug, true)}
-                      className="relative rounded-[8px] overflow-hidden bg-white dark:bg-[#141724] border border-[var(--border-subtle)] py-2.5 pr-2.5 pl-[110px] flex items-center shadow-[0_2px_8px_rgba(15,23,42,0.04)]"
-                    >
-                      <div className="absolute inset-y-0 left-0 w-[100px]">
-                        <InsightMediaFrame
-                          src={item.videoPoster || item.coverImage}
-                          alt={item.title}
-                          isShort={itemShort}
-                          compact
-                          className="w-full h-full"
-                        >
-                          {item.videoSrc && (
-                            <span className="absolute z-[2] bottom-1 left-1 px-1.5 py-0.5 rounded-[2px] bg-black/80 text-white text-[8.5px] font-bold inline-flex items-center gap-0.5 tabular">
-                              <Icon name="playTriangle" size={7} />
-                              {item.videoDuration || "Play"}
-                            </span>
-                          )}
-                        </InsightMediaFrame>
-                      </div>
-
-                      <div className="min-w-0 flex-1 space-y-0.5">
-                        <div className="flex items-center gap-1.5 min-w-0">
-                          <span
-                            style={{ color: catMeta.accentColor }}
-                            className="text-[9.5px] font-bold uppercase tracking-wider truncate"
-                          >
-                            {catMeta.label} · {item.publishedAt}
-                          </span>
-                          {itemShort && (
-                            <span className="px-1 py-0.5 rounded-[2px] bg-[#c81e32]/12 text-[#c81e32] text-[8px] font-bold uppercase leading-none shrink-0">
-                              Short
-                            </span>
-                          )}
-                        </div>
-                        <h3 className="text-[12.5px] font-bold text-[var(--text-primary)] line-clamp-2 leading-snug">
-                          {item.title}
-                        </h3>
-                        <p className="text-[11px] text-[var(--text-secondary)] truncate leading-snug">
-                          {truncateWords(item.summary, 8)}
-                        </p>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            </div>
-          )}
+          <PollOfTheDayCarousel
+            compact
+            onVoted={() => onShareFeedback("Poll vote saved.")}
+          />
         </div>
       )}
 
@@ -462,18 +342,6 @@ export function MobileInsights({
           </m.div>
         )}
       </AnimatePresence>
-
-      <InsightEngagementDialog
-        open={communityModalTab !== null}
-        initialTab={communityModalTab ?? "polls"}
-        articleId={leadArticle?.id ?? "global"}
-        articleTitle={leadArticle?.title ?? "Realty Vids Insights Desk"}
-        authorName={leadArticle?.authorName ?? "Rhea Mehta"}
-        authorRole={leadArticle?.authorRole ?? "Chief Editorial Analyst"}
-        authorAvatar={leadArticle?.authorAvatar ?? ""}
-        onClose={() => setCommunityModalTab(null)}
-        onFeedbackToast={onShareFeedback}
-      />
     </section>
   );
 }

@@ -1,10 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Tab3DIconId } from "../../components/common";
+import type { SelectedVideo, VideoFormat, VideoKind } from "../../lib/types";
+import type { LinkedInVideoPost } from "../01-feed/data";
 
 export const page = { path: "/settings", label: "Settings" } as const;
 
 export type SettingsSectionId =
   | "edit-profile"
+  | "saved"
+  | "history"
+  | "comments"
   | "notifications"
   | "privacy-blocked"
   | "messages-enquiries"
@@ -21,6 +26,9 @@ export interface SettingsMenuItem {
   keywords: string;
   icon:
     | "user"
+    | "saved"
+    | "history"
+    | "comments"
     | "bell"
     | "lock"
     | "mail"
@@ -38,62 +46,78 @@ export interface SettingsMenuGroup {
 
 export const SETTINGS_GROUPS: readonly SettingsMenuGroup[] = [
   {
-    title: "How you use Realty Vids",
+    title: "Account",
     items: [
       {
         id: "edit-profile",
-        label: "Edit Profile",
+        label: "Profile & Bio",
         subtitle: "Name, handle, locality & bio",
-        keywords: "profile name handle bio locality photo",
+        keywords: "profile name handle bio locality photo edit profile",
         icon: "user",
       },
       {
         id: "notifications",
         label: "Notifications",
-        subtitle: "RERA filings, price gaps & walkthrough drops",
-        keywords: "notifications alerts rera oc price drop quiet hours",
+        subtitle: "Alerts, filings & walkthrough drops",
+        keywords: "notifications alerts rera oc price drop quiet hours handle",
         icon: "bell",
       },
-    ],
-  },
-  {
-    title: "Who can see your activity",
-    items: [
       {
         id: "privacy-blocked",
-        label: "Profile Privacy & Blocked",
-        subtitle: "Account visibility, shortlists & blocked brokers",
+        label: "Privacy & Blocked",
+        subtitle: "Account visibility, shortlists & blocked users",
         keywords: "privacy private public blocked unblock shortlists locality",
         icon: "lock",
       },
-    ],
-  },
-  {
-    title: "How others interact with you",
-    items: [
       {
         id: "messages-enquiries",
         label: "Messages & Enquiries",
-        subtitle: "Advisor proposals, comments, sharing & site visits",
+        subtitle: "Advisor proposals, replies & site visits",
         keywords: "messages enquiries advisor comments sharing site visits",
         icon: "mail",
       },
     ],
   },
   {
-    title: "What you see",
+    title: "Your Activity",
+    items: [
+      {
+        id: "saved",
+        label: "Saved",
+        subtitle: "Bookmarked videos & shorts",
+        keywords: "saved bookmarks videos shorts discover insights opportunities",
+        icon: "saved",
+      },
+      {
+        id: "history",
+        label: "Watch History",
+        subtitle: "Previously viewed videos & shorts",
+        keywords: "history watch viewed recently discover insights opportunities",
+        icon: "history",
+      },
+      {
+        id: "comments",
+        label: "Comments",
+        subtitle: "Your comments on videos & shorts",
+        keywords: "comments replies voice discover insights opportunities",
+        icon: "comments",
+      },
+    ],
+  },
+  {
+    title: "Display & Preferences",
     items: [
       {
         id: "property-preferences",
-        label: "Property & Media Preferences",
-        subtitle: "Segments, search radius, 4K playback & language",
-        keywords: "property segments primary resale villas playback 4k language captions",
+        label: "Theme & Feed Preferences",
+        subtitle: "Appearance, location, segments & playback",
+        keywords: "theme light dark property segments primary resale villas playback 4k language captions location",
         icon: "sliders",
       },
     ],
   },
   {
-    title: "For professionals",
+    title: "Content Studio",
     items: [
       {
         id: "rera-verification",
@@ -104,7 +128,7 @@ export const SETTINGS_GROUPS: readonly SettingsMenuGroup[] = [
       },
       {
         id: "project-configuration",
-        label: "Project Configuration",
+        label: "Projects Manager",
         subtitle: "Add, edit & organize real estate projects",
         keywords:
           "project configuration flats villas plots commercial warehouse add edit",
@@ -112,16 +136,16 @@ export const SETTINGS_GROUPS: readonly SettingsMenuGroup[] = [
       },
       {
         id: "insights-management",
-        label: "Insights Management",
-        subtitle: "Publish & manage news, guides & learning videos",
+        label: "Insights Manager",
+        subtitle: "Publish news, learning videos & admin polls",
         keywords:
-          "insights management news articles education learning video publish draft editorial",
+          "insights management news articles education learning video publish draft editorial polls",
         icon: "insights",
       },
       {
         id: "opportunities-management",
-        label: "Opportunities Management",
-        subtitle: "Upload & manage real estate deal opportunities",
+        label: "Opportunities Manager",
+        subtitle: "Upload & manage real estate deals",
         keywords:
           "opportunities deals real estate hot deals early launches investment rental video upload",
         icon: "opportunities",
@@ -134,6 +158,12 @@ export function getSetting3DIcon(icon: SettingsMenuItem["icon"]): Tab3DIconId {
   switch (icon) {
     case "user":
       return "settingsProfile";
+    case "saved":
+      return "settingsSaved";
+    case "history":
+      return "settingsHistory";
+    case "comments":
+      return "settingsComments";
     case "bell":
       return "settingsNotifications";
     case "lock":
@@ -163,7 +193,16 @@ export interface SettingsPageProps {
   initialSection?: SettingsSectionId;
   onOpenListing?: () => void;
   onOpenProject?: () => void;
-  onOpenInsight?: (slug: string) => void;
+  onOpenInsight?: (
+    slug: string,
+    options?: {
+      initialTab?: "overview" | "takeaways" | "images" | "related-videos" | "engage";
+      scrollToComments?: boolean;
+    },
+  ) => void;
+  onOpenVideo?: (kind: VideoKind, format: VideoFormat, selected?: SelectedVideo) => void;
+  onOpenReelDeck?: (posts: readonly LinkedInVideoPost[], initialIndex: number) => void;
+  onOpenCommentSection?: (target: { sourceSection: string; insightSlug?: string }) => void;
   saved?: Set<string>;
   onToggleSave?: (id: string) => void;
 }

@@ -1,7 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
-import ChatBubbleOutlineRoundedIcon from "@mui/icons-material/ChatBubbleOutlineRounded";
-import PollRoundedIcon from "@mui/icons-material/PollRounded";
 import {
   DesktopCardGridSkeleton,
   GlassReveal,
@@ -29,10 +27,7 @@ import {
   type InsightFormatFilter,
   type InsightsProps,
 } from "./data";
-import {
-  InsightEngagementDialog,
-  type EngagementPanelTab,
-} from "./engagement";
+import { PollOfTheDayCarousel } from "./poll-of-day";
 
 const CATEGORY_TABS: readonly {
   id: "all" | InsightCategoryId;
@@ -58,9 +53,7 @@ export function DesktopInsights({
   const allInsights = useInsightsStore();
   const [activeCategory, setActiveCategory] = useState<"all" | InsightCategoryId>("all");
   const [contentFormat, setContentFormat] = useState<InsightFormatFilter>("All Formats");
-  const [shortNewsSort, setShortNewsSort] = useState<"latest" | "popular">("latest");
   const [leadPlayingVideo, setLeadPlayingVideo] = useState(false);
-  const [communityModalTab, setCommunityModalTab] = useState<EngagementPanelTab | null>(null);
 
   const publishedInsights = useMemo(
     () => allInsights.filter((item) => item.status === "published"),
@@ -88,50 +81,19 @@ export function DesktopInsights({
     setLeadPlayingVideo(false);
   }, [leadArticle?.id]);
 
-  const shortNewsList = useMemo(() => {
-    const base = leadArticle
-      ? publishedInsights.filter((a) => a.id !== leadArticle.id)
-      : [...publishedInsights];
-    const sorted = [...base];
-    if (shortNewsSort === "popular") {
-      sorted.sort((a, b) => b.viewsCount - a.viewsCount);
-    }
-    return interleaveShortAndLongInsights(sorted).slice(0, 4);
-  }, [leadArticle, publishedInsights, shortNewsSort]);
-
   const feedSource = useMemo(() => {
-    const usedIds = new Set<string>();
-    if (leadArticle) usedIds.add(leadArticle.id);
-    for (const item of shortNewsList) usedIds.add(item.id);
-    const rest = filteredInsights.filter((a) => !usedIds.has(a.id));
+    const rest = leadArticle
+      ? filteredInsights.filter((a) => a.id !== leadArticle.id)
+      : filteredInsights;
     return interleaveShortAndLongInsights(rest.length > 0 ? rest : filteredInsights);
-  }, [filteredInsights, leadArticle, shortNewsList]);
+  }, [filteredInsights, leadArticle]);
 
   const infiniteFeed = useInfiniteFeedItems(feedSource, filterKey, 6, 6);
 
   return (
     <section className="rv-page space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-3 pb-1">
+      <header className="pb-1">
         <h1 className="ios-large-title text-[30px] xl:text-[34px] leading-tight">Insights</h1>
-
-        <div className="flex items-center gap-2 flex-wrap">
-          <button
-            type="button"
-            onClick={() => setCommunityModalTab("polls")}
-            className="h-9 px-3 rounded-[4px] rv-glass-tile border border-[var(--border-subtle)] hover:border-[#c81e32]/50 text-[12px] font-bold text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer transition rv-pressable"
-          >
-            <PollRoundedIcon sx={{ fontSize: 16 }} className="text-[#c81e32]" />
-            <span>Live Polls</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setCommunityModalTab("comments")}
-            className="h-9 px-3 rounded-[4px] rv-glass-tile border border-[var(--border-subtle)] hover:border-[#c81e32]/50 text-[12px] font-bold text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer transition rv-pressable"
-          >
-            <ChatBubbleOutlineRoundedIcon sx={{ fontSize: 16 }} className="text-[#c81e32]" />
-            <span>Comments</span>
-          </button>
-        </div>
       </header>
 
       {leadArticle && (
@@ -267,112 +229,8 @@ export function DesktopInsights({
             </div>
           </m.article>
 
-          <aside className="xl:col-span-5 h-full flex flex-col gap-2.5">
-            <div className="flex items-center justify-between gap-2 shrink-0">
-              <h2 className="text-[12.5px] font-bold uppercase tracking-[0.08em] text-[var(--text-primary)]">
-                Short Sorted News
-              </h2>
-
-              <div className="inline-flex items-center p-0.5 rounded-[4px] bg-white dark:bg-[#141724] border border-[var(--border-strong)]">
-                {(
-                  [
-                    { id: "latest", label: "Latest" },
-                    { id: "popular", label: "Most Read" },
-                  ] as const
-                ).map((opt) => {
-                  const active = shortNewsSort === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => setShortNewsSort(opt.id)}
-                      className={`h-6.5 px-2.5 rounded-[2px] text-[10.5px] font-bold cursor-pointer transition border-0 ${
-                        active
-                          ? "bg-[#c81e32] text-white"
-                          : "bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="flex-1 flex flex-col justify-between gap-2.5">
-              {shortNewsList.map((item) => {
-                const catMeta = getCategoryMeta(item.category);
-                const isSaved = saved.has(item.id);
-                const itemShort = item.videoFormat === "portrait";
-                return (
-                  <m.article
-                    key={item.id}
-                    whileHover={reduceMotion ? undefined : { x: 2 }}
-                    transition={{ duration: 0.16, ease: RV_EASE }}
-                    onClick={() => onOpenInsight(item.slug, true)}
-                    className="group relative flex-1 min-h-[84px] rounded-[8px] overflow-hidden bg-white dark:bg-[#141724] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] shadow-[0_2px_8px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_20px_rgba(15,23,42,0.08)] py-2.5 pr-2.5 pl-[116px] flex items-center cursor-pointer transition"
-                  >
-                    <div className="absolute inset-y-0 left-0 w-[104px]">
-                      <InsightMediaFrame
-                        src={item.videoPoster || item.coverImage}
-                        alt={item.title}
-                        isShort={itemShort}
-                        compact
-                        className="w-full h-full"
-                      >
-                        {item.videoSrc && (
-                          <span className="absolute z-[2] bottom-1 left-1 px-1.5 py-0.5 rounded-[2px] bg-black/80 text-white text-[9px] font-bold inline-flex items-center gap-0.5 tabular">
-                            <Icon name="playTriangle" size={7} />
-                            {item.videoDuration || "Play"}
-                          </span>
-                        )}
-                      </InsightMediaFrame>
-                    </div>
-
-                    <div className="min-w-0 flex-1 space-y-0.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-1.5 min-w-0">
-                          <span
-                            style={{ color: catMeta.accentColor }}
-                            className="text-[9.5px] font-bold uppercase tracking-[0.06em] truncate"
-                          >
-                            {catMeta.label} · {item.publishedAt}
-                          </span>
-                          {itemShort && (
-                            <span className="px-1.5 py-0.5 rounded-[2px] bg-[#c81e32]/12 text-[#c81e32] text-[8.5px] font-bold uppercase leading-none shrink-0">
-                              Short
-                            </span>
-                          )}
-                        </div>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            toggle(item.id);
-                          }}
-                          aria-label={isSaved ? "Remove bookmark" : "Bookmark"}
-                          className={`w-6 h-6 rounded-full grid place-items-center shrink-0 cursor-pointer transition ${
-                            isSaved
-                              ? "text-[#1d4ed8] dark:text-[#60a5fa]"
-                              : "text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
-                          }`}
-                        >
-                          <Icon name={isSaved ? "bookmarkFilled" : "bookmark"} size={12} />
-                        </button>
-                      </div>
-
-                      <h3 className="text-[13px] font-bold text-[var(--text-primary)] group-hover:text-[#c81e32] line-clamp-2 leading-snug transition-colors">
-                        {item.title}
-                      </h3>
-
-                      <p className="text-[11px] text-[var(--text-secondary)] truncate leading-snug">
-                        {truncateWords(item.summary, 9)}
-                      </p>
-                    </div>
-                  </m.article>
-                );
-              })}
-            </div>
+          <aside className="xl:col-span-5 h-full">
+            <PollOfTheDayCarousel onVoted={() => onShareFeedback("Poll vote saved.")} />
           </aside>
         </GlassReveal>
       )}
@@ -558,18 +416,6 @@ export function DesktopInsights({
           </m.div>
         )}
       </AnimatePresence>
-
-      <InsightEngagementDialog
-        open={communityModalTab !== null}
-        initialTab={communityModalTab ?? "polls"}
-        articleId={leadArticle?.id ?? "global"}
-        articleTitle={leadArticle?.title ?? "Realty Vids Insights Desk"}
-        authorName={leadArticle?.authorName ?? "Rhea Mehta"}
-        authorRole={leadArticle?.authorRole ?? "Chief Editorial Analyst"}
-        authorAvatar={leadArticle?.authorAvatar ?? ""}
-        onClose={() => setCommunityModalTab(null)}
-        onFeedbackToast={onShareFeedback}
-      />
     </section>
   );
 }

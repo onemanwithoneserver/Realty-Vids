@@ -41,9 +41,13 @@ import {
 } from "../lib/project-catalog";
 import { getSelectedProjectId, setSelectedProjectId } from "../lib/project-config-store";
 import { countUnreadNotifications, useInboxNotificationsStore } from "../lib/notifications-store";
+import { recordWatchHistory } from "../lib/activity-store";
+import { IMAGES, VIDEOS } from "../lib/assets";
 
 import type { SettingsSectionId } from "../features/18-settings/data";
 import VideoFeedHome from "../features/01-feed";
+import { FeedReelsSlider } from "../features/01-feed/desktop";
+import type { LinkedInVideoPost } from "../features/01-feed/data";
 import AcrossTheIndiaHome from "../features/02-across-the-india";
 import DiscoverHome from "../features/03-discover";
 import VideoOpportunitiesHome from "../features/04-opportunities";
@@ -102,6 +106,14 @@ function ShellLayout({
     } | null
   )?.settingsSection;
   const insightTag = (location.state as { insightTag?: string } | null)?.insightTag;
+  const insightInitialTab = (
+    location.state as {
+      insightInitialTab?: "overview" | "takeaways" | "images" | "related-videos" | "engage";
+    } | null
+  )?.insightInitialTab;
+  const insightScrollToComments = Boolean(
+    (location.state as { insightScrollToComments?: boolean } | null)?.insightScrollToComments,
+  );
   const insightOpenVideo = Boolean(
     (location.state as { insightOpenVideo?: boolean } | null)?.insightOpenVideo,
   );
@@ -145,9 +157,40 @@ function ShellLayout({
     }
   }, [isProjectSubRoute, routeProjectSlug, routePropertyType]);
 
-  const [saved, setSaved] = useState<Set<string>>(() => new Set(["short02"]));
+  const [saved, setSaved] = useState<Set<string>>(
+    () =>
+      new Set([
+        "short02",
+        "short-reel-01",
+        "short-reel-02",
+        "short-reel-03",
+        "short-reel-04",
+        "disc-p1",
+        "disc-p2",
+        "ins-06",
+        "ins-07",
+        "deal-04",
+        "deal-05",
+      ]),
+  );
   const [sheet, setSheet] = useState<Sheet>(null);
   const [sidebarPinned, setSidebarPinned] = useState(false);
+  const [likedReelIds, setLikedReelIds] = useState<Set<string>>(
+    () => new Set(["short-reel-01", "disc-p1"]),
+  );
+  const [reelDeck, setReelDeck] = useState<{
+    posts: readonly LinkedInVideoPost[];
+    initialIndex: number;
+  } | null>(null);
+
+  const toggleLikedReel = useCallback((id: string) => {
+    setLikedReelIds((curr) => {
+      const next = new Set(curr);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }, []);
 
   const setView = useCallback(
     (destination: View) => {
@@ -191,9 +234,23 @@ function ShellLayout({
   );
 
   const openInsight = useCallback(
-    (slug: string, origin?: View, openVideo?: boolean) => {
+    (
+      slug: string,
+      origin?: View,
+      openVideoFlag?: boolean,
+      options?: {
+        initialTab?: "overview" | "takeaways" | "images" | "related-videos" | "engage";
+        scrollToComments?: boolean;
+      },
+    ) => {
       navigate(`/${theme}/${viewMode}/insights/read/${encodeURIComponent(slug)}`, {
-        state: { active: "insights", fromView: origin, insightOpenVideo: Boolean(openVideo) },
+        state: {
+          active: "insights",
+          fromView: origin,
+          insightOpenVideo: Boolean(openVideoFlag),
+          insightInitialTab: options?.initialTab,
+          insightScrollToComments: Boolean(options?.scrollToComments),
+        },
       });
     },
     [navigate, theme, viewMode],
@@ -219,9 +276,31 @@ function ShellLayout({
   }, [active, navigate, theme, viewMode]);
 
   const openVideo = useCallback(
-    (kind: VideoKind, _format: VideoFormat = "landscape", selected?: SelectedVideo) => {
+    (kind: VideoKind, format: VideoFormat = "landscape", selected?: SelectedVideo) => {
       const matched = resolveProjectFromVideo(kind, selected);
       setSelectedProjectId(matched.id);
+      const resolvedPoster = selected?.poster || matched.gallery?.[0]?.image || IMAGES.tower;
+      const resolvedVideoSrc =
+        selected?.videoSrc ||
+        (format === "portrait" ? VIDEOS.feedBanner : VIDEOS.discoverPrimary);
+      const resolvedTitle = selected?.title || matched.title;
+      const resolvedCreator = selected?.creator || matched.builderName;
+      const resolvedDuration = format === "portrait" ? "0:50" : "05:30";
+
+      recordWatchHistory({
+        targetId: selected?.title ? `${matched.id}-${selected.title}` : matched.id,
+        title: resolvedTitle,
+        creator: resolvedCreator,
+        locationOrMeta: selected?.creatorMeta || matched.location,
+        poster: resolvedPoster,
+        videoSrc: resolvedVideoSrc,
+        duration: resolvedDuration,
+        format: format === "portrait" ? "portrait" : "landscape",
+        sourceSection:
+          kind === "opportunity" ? "Opportunities" : kind === "education" ? "Insights" : "Discover",
+        progressPct: 35,
+      });
+
       navigate(`/${theme}/${viewMode}/project/${matched.propertyType}`, {
         state: { active },
       });
@@ -389,7 +468,21 @@ function ShellLayout({
             onEditLocation={() => setSheet("location")}
             initialSection={settingsSection}
             onOpenProject={() => setView("project")}
-            onOpenInsight={(slug) => openInsight(slug, "settings", true)}
+            onOpenInsight={(slug, options) => openInsight(slug, "settings", true, options)}
+            onOpenVideo={openVideo}
+            onOpenReelDeck={(posts, initialIndex) => setReelDeck({ posts, initialIndex })}
+            onOpenCommentSection={(target) => {
+              if (target.sourceSection === "Insights") {
+                openInsight(target.insightSlug || "", "settings", false, {
+                  initialTab: "engage",
+                  scrollToComments: true,
+                });
+              } else if (target.sourceSection === "Opportunities") {
+                openSection("opportunities");
+              } else {
+                openSection("discover");
+              }
+            }}
             saved={saved}
             onToggleSave={toggle}
           />
@@ -398,6 +491,8 @@ function ShellLayout({
           <InsightDetailPage
             slug={routeInsightSlug}
             initialMediaMode="video"
+            initialTab={insightInitialTab}
+            scrollToComments={insightScrollToComments}
             saved={saved}
             toggle={toggle}
             onBack={() =>
@@ -544,6 +639,26 @@ function ShellLayout({
             {mainRoutes}
           </div>
         </div>
+      )}
+
+      {reelDeck && (
+        <FeedReelsSlider
+          posts={reelDeck.posts}
+          initialIndex={reelDeck.initialIndex}
+          likedIds={likedReelIds}
+          onToggleLike={toggleLikedReel}
+          saved={saved}
+          toggle={toggle}
+          onProject={() => {
+            setReelDeck(null);
+            openRandomProject();
+          }}
+          onOpenThirdParty={() => {
+            setReelDeck(null);
+            openThirdParty("settings");
+          }}
+          onClose={() => setReelDeck(null)}
+        />
       )}
 
       <AnimatePresence>

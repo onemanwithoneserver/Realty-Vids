@@ -1,5 +1,6 @@
 import { useIsMobile } from "../../../lib/viewport";
 import {
+  AnimatedPollCard,
   AudioMessagePlayer,
   type EngagementPanelTab,
   type InsightEngagementDialogProps,
@@ -17,7 +18,7 @@ import {
   MobileSidebarPulse,
 } from "./mobile";
 
-export { AudioMessagePlayer };
+export { AnimatedPollCard, AudioMessagePlayer };
 export type {
   EngagementPanelTab,
   InsightEngagementDialogProps,

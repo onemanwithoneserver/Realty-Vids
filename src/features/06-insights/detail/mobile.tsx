@@ -41,6 +41,8 @@ const READ_TABS: readonly {
 export function MobileInsightDetail({
   slug,
   initialMediaMode = "video",
+  initialTab,
+  scrollToComments = false,
   saved,
   toggle,
   onBack,
@@ -51,7 +53,7 @@ export function MobileInsightDetail({
   const state = useInsightDetailState(slug, initialMediaMode);
   const article = state.article;
 
-  const [activeTab, setActiveTab] = useState<InsightReadTabId>("overview");
+  const [activeTab, setActiveTab] = useState<InsightReadTabId>(initialTab ?? "overview");
   const [engagementTab, setEngagementTab] = useState<EngagementPanelTab>("comments");
   const [briefingNavOpen, setBriefingNavOpen] = useState(false);
   const [activeSectionId, setActiveSectionId] = useState<string | null>(null);
@@ -62,10 +64,18 @@ export function MobileInsightDetail({
 
   useEffect(() => {
     setHeroImage(article?.coverImage ?? "");
-    setActiveTab("overview");
+    setActiveTab(initialTab ?? "overview");
+    setEngagementTab("comments");
     setBriefingNavOpen(false);
     setActiveSectionId(null);
-  }, [article?.id, article?.coverImage]);
+    if (scrollToComments || initialTab === "engage") {
+      window.setTimeout(() => {
+        document
+          .getElementById("mobile-insight-engagement-hub")
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 120);
+    }
+  }, [article?.id, article?.coverImage, initialTab, scrollToComments]);
 
   useEffect(() => {
     const activeEl = tabRefs.current[activeTab];

@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { AVATARS } from "./assets";
+import { AVATARS, IMAGES } from "./assets";
 
 export type InsightMessageKind = "opinion" | "question" | "tip" | "voice";
-export type InsightPollSource = "admin" | "user";
+export type InsightPollSource = "admin" | "user" | "daily";
+export type PollSubjectKind = "person" | "build";
 
 export interface InsightPollOption {
   id: string;
@@ -14,6 +15,10 @@ export interface InsightPoll {
   id: string;
   articleId: string;
   source?: InsightPollSource;
+  subjectType?: PollSubjectKind;
+  subjectName?: string;
+  subjectSubtitle?: string;
+  subjectImage?: string;
   question: string;
   options: InsightPollOption[];
   votedOptionId: string | null;
@@ -201,6 +206,82 @@ const INITIAL_ENGAGEMENT_STATE: InsightEngagementState = {
       createdBy: "Tax & Policy Desk",
       createdAt: "Live Poll",
     },
+    {
+      id: "poll-day-1",
+      articleId: "poll-of-day",
+      source: "daily",
+      subjectType: "build",
+      subjectName: "Mivan Aluminium vs. Conventional RCC",
+      subjectSubtitle: "Structural Build · High-Rise Tower",
+      subjectImage: IMAGES.tower,
+      question: "Which structural build system do you trust most for 40+ floor towers?",
+      options: [
+        { id: "pod-1-a", label: "Mivan Monolithic Formwork", votes: 84 },
+        { id: "pod-1-b", label: "Hybrid Shear Wall + RCC", votes: 52 },
+        { id: "pod-1-c", label: "Conventional Brick & RCC", votes: 31 },
+        { id: "pod-1-d", label: "Precast Concrete Modules", votes: 19 },
+      ],
+      votedOptionId: null,
+      createdBy: "Poll of the Day",
+      createdAt: "Today",
+    },
+    {
+      id: "poll-day-2",
+      articleId: "poll-of-day",
+      source: "daily",
+      subjectType: "person",
+      subjectName: "Rhea Mehta",
+      subjectSubtitle: "Chief Editorial Analyst · Legal & Escrow",
+      subjectImage: AVATARS.rheaMehta,
+      question: "Before booking pre-launch, whose sign-off matters most to you?",
+      options: [
+        { id: "pod-2-a", label: "Independent RERA Counsel", votes: 73 },
+        { id: "pod-2-b", label: "Bank APF Underwriting", votes: 61 },
+        { id: "pod-2-c", label: "Structural Audit Engineer", votes: 44 },
+        { id: "pod-2-d", label: "Existing Buyer Community", votes: 28 },
+      ],
+      votedOptionId: null,
+      createdBy: "Poll of the Day",
+      createdAt: "Today",
+    },
+    {
+      id: "poll-day-3",
+      articleId: "poll-of-day",
+      source: "daily",
+      subjectType: "build",
+      subjectName: "The Reserve · Coastal Courtyard Build",
+      subjectSubtitle: "Villa Materiality · Low-Density Build",
+      subjectImage: IMAGES.pool,
+      question: "Which build upgrade justifies a 10%+ premium in coastal villas?",
+      options: [
+        { id: "pod-3-a", label: "Marine-Grade Facade & Drainage", votes: 69 },
+        { id: "pod-3-b", label: "Cross-Ventilated Courtyard", votes: 58 },
+        { id: "pod-3-c", label: "Solar + Rainwater Recycling", votes: 42 },
+        { id: "pod-3-d", label: "Turnkey Estate Governance", votes: 35 },
+      ],
+      votedOptionId: null,
+      createdBy: "Poll of the Day",
+      createdAt: "Today",
+    },
+    {
+      id: "poll-day-4",
+      articleId: "poll-of-day",
+      source: "daily",
+      subjectType: "person",
+      subjectName: "Vikram Sethi",
+      subjectSubtitle: "Principal Architect & Design Critic",
+      subjectImage: AVATARS.vikramSethi,
+      question: "Which architect-led build metric improves daily home livability most?",
+      options: [
+        { id: "pod-4-a", label: "72%+ RERA Carpet Efficiency", votes: 91 },
+        { id: "pod-4-b", label: "Dual-Aspect Natural Light", votes: 67 },
+        { id: "pod-4-c", label: "11.5ft+ Clear Slab Height", votes: 48 },
+        { id: "pod-4-d", label: "Acoustic Window Glazing", votes: 33 },
+      ],
+      votedOptionId: null,
+      createdBy: "Poll of the Day",
+      createdAt: "Today",
+    },
   ],
   messages: [
     {
@@ -342,10 +423,14 @@ function loadInitialEngagement(): InsightEngagementState {
         : INITIAL_ENGAGEMENT_STATE.polls;
     const normalizedPolls: InsightPoll[] = rawPolls.map((p) => ({
       ...p,
-      source: p.source ?? (p.id === "poll-global-1" ? "admin" : "user"),
+      source: p.source ?? (p.id === "poll-global-1" ? "admin" : p.articleId === "poll-of-day" ? "daily" : "user"),
     }));
+    const existingIds = new Set(normalizedPolls.map((p) => p.id));
+    const missingDaily = INITIAL_ENGAGEMENT_STATE.polls.filter(
+      (seed) => seed.articleId === "poll-of-day" && !existingIds.has(seed.id),
+    );
     return {
-      polls: normalizedPolls,
+      polls: [...normalizedPolls, ...missingDaily],
       messages: Array.isArray(parsed.messages) && parsed.messages.length > 0 ? parsed.messages : INITIAL_ENGAGEMENT_STATE.messages,
       feedback: Array.isArray(parsed.feedback) ? parsed.feedback : INITIAL_ENGAGEMENT_STATE.feedback,
       enquiries: Array.isArray(parsed.enquiries) ? parsed.enquiries : [],
@@ -448,12 +533,22 @@ export function getAdminPollsForArticle(polls: InsightPoll[], articleId: string)
 
 export function getUserPollsForArticle(polls: InsightPoll[], articleId: string): InsightPoll[] {
   const specific = polls.filter(
-    (p) => (p.source ?? (p.id === "poll-global-1" ? "admin" : "user")) !== "admin" && p.articleId === articleId,
+    (p) =>
+      p.articleId !== "poll-of-day" &&
+      (p.source ?? (p.id === "poll-global-1" ? "admin" : "user")) !== "admin" &&
+      p.articleId === articleId,
   );
   const global = polls.filter(
-    (p) => (p.source ?? (p.id === "poll-global-1" ? "admin" : "user")) !== "admin" && p.articleId === "global",
+    (p) =>
+      p.articleId !== "poll-of-day" &&
+      (p.source ?? (p.id === "poll-global-1" ? "admin" : "user")) !== "admin" &&
+      p.articleId === "global",
   );
   return [...specific, ...global];
+}
+
+export function getPollOfDayItems(polls: InsightPoll[]): InsightPoll[] {
+  return polls.filter((p) => p.articleId === "poll-of-day").slice(0, 4);
 }
 
 export function addInsightMessage(
@@ -483,6 +578,26 @@ export function toggleInsightMessageLike(messageId: string) {
     };
   });
   commit({ ...snapshot, messages: nextMessages });
+}
+
+export function updateInsightMessageText(messageId: string, nextText: string) {
+  const clean = nextText.trim();
+  if (!clean) return;
+  commit({
+    ...snapshot,
+    messages: snapshot.messages.map((msg) =>
+      msg.id === messageId ? { ...msg, text: clean } : msg,
+    ),
+  });
+}
+
+export function deleteInsightMessage(messageId: string) {
+  commit({
+    ...snapshot,
+    messages: snapshot.messages.filter(
+      (msg) => msg.id !== messageId && msg.parentId !== messageId,
+    ),
+  });
 }
 
 export function addInsightFeedback(
