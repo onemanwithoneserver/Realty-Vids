@@ -22,6 +22,7 @@ export interface InsightDetailProps {
   onVideo: (kind: VideoKind, format?: VideoFormat, selected?: SelectedVideo) => void;
   onManageInsights?: () => void;
   onOpenAuthor?: (author: InsightAuthorRef) => void;
+  onEnquire?: () => void;
 }
 
 export function useInsightDetailState(

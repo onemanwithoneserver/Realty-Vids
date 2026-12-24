@@ -414,6 +414,7 @@ function ShellLayout({
             onVideo={openVideo}
             onManageInsights={() => openSettings("insights-management", "insight-detail")}
             onOpenAuthor={(author) => openThirdParty("insight-detail", author)}
+            onEnquire={() => openSettings("notifications", "insight-detail")}
           />
         )}
         {view === "related-videos" && (
@@ -492,6 +493,7 @@ function ShellLayout({
             onOpenInsight={(slug, playVideo) => openInsight(slug, null, playVideo)}
             onManageInsights={() => openSettings("insights-management", null)}
             onOpenAuthor={(author) => openThirdParty(null, author)}
+            onEnquire={() => openSettings("notifications", null)}
             initialTag={insightTag}
             previewPaused={false}
           />

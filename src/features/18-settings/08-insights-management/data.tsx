@@ -1,8 +1,16 @@
 import { useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, m } from "framer-motion";
-import { Modern3DTabIcon, RV_EASE, type Tab3DIconId } from "../../../components/common";
-import { useFloatingDropdown } from "../07-project-configuration/data";
+import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
+import PollRoundedIcon from "@mui/icons-material/PollRounded";
+import { Icon, Modern3DTabIcon, RV_EASE, type Tab3DIconId } from "../../../components/common";
+import { ModernSelectDropdown, useFloatingDropdown } from "../07-project-configuration/data";
+import {
+  createInsightPoll,
+  deleteInsightPoll,
+  useInsightsEngagementStore,
+  type InsightPoll,
+} from "../../../lib/insights-engagement-store";
 import {
   createEmptyInsightDraft,
   deleteInsightArticle,
@@ -21,7 +29,7 @@ import {
 import { GALLERY_POOL } from "../../../lib/assets";
 
 export type InsightsManagerViewMode = "browse" | "pick-category" | "editor";
-export type InsightsEditorTab = "article" | "media" | "sections";
+export type InsightsEditorTab = "article" | "media" | "sections" | "polls";
 
 export interface SettingsInsightsManagementProps {
   onFeedback: (msg: string) => void;
@@ -47,6 +55,7 @@ export const EDITOR_TABS: readonly {
   { id: "article", label: "Article Details", icon3d: "industryUpdates" },
   { id: "media", label: "Media & Video", icon3d: "learn" },
   { id: "sections", label: "Sections & Takeaways", icon3d: "expertAdvice" },
+  { id: "polls", label: "Admin Polls", icon3d: "marketUpdates" },
 ] as const;
 
 export const COVER_PRESETS = GALLERY_POOL.slice(0, 6);
@@ -213,6 +222,252 @@ export function InsightCategoryDropdown({
   );
 }
 
+export function AdminPollsManagerPanel({
+  articles,
+  adminPolls,
+  pollTargetId,
+  onChangeTargetId,
+  pollQuestion,
+  onChangeQuestion,
+  pollOptions,
+  onChangeOptions,
+  onPublish,
+  onDelete,
+  editorArticle,
+  compact = false,
+}: {
+  articles: readonly InsightArticle[];
+  adminPolls: readonly InsightPoll[];
+  pollTargetId: string;
+  onChangeTargetId: (nextId: string) => void;
+  pollQuestion: string;
+  onChangeQuestion: (nextQ: string) => void;
+  pollOptions: string[];
+  onChangeOptions: (nextOpts: string[]) => void;
+  onPublish: (targetOverride?: string) => void;
+  onDelete: (pollId: string) => void;
+  editorArticle?: { id: string; title: string };
+  compact?: boolean;
+}) {
+  const globalLabel = "All Insights (Right Sidebar)";
+  const targetChoices = useMemo(() => {
+    const entries: { id: string; label: string }[] = [{ id: "global", label: globalLabel }];
+    const seenLabels = new Set<string>([globalLabel]);
+    for (const item of articles) {
+      const base = item.title || item.id;
+      const uniqueLabel = seenLabels.has(base) ? `${base} (${item.id})` : base;
+      seenLabels.add(uniqueLabel);
+      entries.push({ id: item.id, label: uniqueLabel });
+    }
+    return entries;
+  }, [articles]);
+
+  const activeChoiceLabel =
+    targetChoices.find((entry) => entry.id === pollTargetId)?.label ?? globalLabel;
+
+  const visiblePolls = useMemo(() => {
+    if (!editorArticle) return adminPolls;
+    return adminPolls.filter(
+      (poll) => poll.articleId === editorArticle.id || poll.articleId === "global",
+    );
+  }, [adminPolls, editorArticle]);
+
+  const resolveTargetName = (articleId: string) => {
+    if (articleId === "global") return "All Insights";
+    if (editorArticle && articleId === editorArticle.id) {
+      return editorArticle.title.trim() || "This Insight";
+    }
+    return articles.find((item) => item.id === articleId)?.title ?? "Specific Insight";
+  };
+
+  return (
+    <div className={compact ? "space-y-4" : "space-y-5"}>
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--border-subtle)]">
+        <div className="flex items-center gap-2 min-w-0">
+          <PollRoundedIcon sx={{ fontSize: compact ? 17 : 19 }} className="text-[#c81e32] shrink-0" />
+          <div className="min-w-0">
+            <strong className={`block font-bold text-[var(--text-primary)] ${compact ? "text-[13.5px]" : "text-[14.5px]"}`}>
+              Create Admin Poll
+            </strong>
+            <span className="block text-[11px] text-[var(--text-tertiary)]">
+              Admin polls display on the right side of Insights
+            </span>
+          </div>
+        </div>
+        <span className="px-2.5 py-0.5 rounded-full bg-[#c81e32]/10 text-[#c81e32] text-[10.5px] font-bold tabular shrink-0">
+          {visiblePolls.length} Active
+        </span>
+      </div>
+
+      <div className="space-y-3">
+        {editorArticle ? (
+          <div>
+            <span className={INSIGHT_LABEL_CLASS}>Poll Placement Target</span>
+            <div className="flex flex-wrap items-center gap-2">
+              {(
+                [
+                  { id: editorArticle.id, label: "This Insight" },
+                  { id: "global", label: "All Insights (Global)" },
+                ] as const
+              ).map((choice) => {
+                const selected = pollTargetId === choice.id;
+                return (
+                  <button
+                    key={choice.id}
+                    type="button"
+                    onClick={() => onChangeTargetId(choice.id)}
+                    className={`h-8.5 px-3.5 rounded-full border text-[12px] font-bold cursor-pointer transition rv-pressable ${
+                      selected
+                        ? "bg-[#c81e32] border-[#c81e32] text-white"
+                        : "bg-[#f4f6f9] dark:bg-white/[0.06] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    }`}
+                  >
+                    {choice.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ) : (
+          <div>
+            <label className={INSIGHT_LABEL_CLASS}>Target Insight</label>
+            <ModernSelectDropdown
+              value={activeChoiceLabel}
+              options={targetChoices.map((entry) => entry.label)}
+              onChange={(nextLabel) => {
+                const matched = targetChoices.find((entry) => entry.label === nextLabel);
+                if (matched) onChangeTargetId(matched.id);
+              }}
+              ariaLabel="Target Insight for Admin Poll"
+            />
+          </div>
+        )}
+
+        <div>
+          <label className={INSIGHT_LABEL_CLASS}>Poll Question *</label>
+          <input
+            value={pollQuestion}
+            onChange={(e) => onChangeQuestion(e.target.value)}
+            placeholder="e.g. Which RERA disclosure should buyers check first?"
+            className={INSIGHT_INPUT_CLASS}
+          />
+        </div>
+
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className={INSIGHT_LABEL_CLASS}>Answer Options ({pollOptions.length}/4)</span>
+            {pollOptions.length < 4 && (
+              <button
+                type="button"
+                onClick={() => onChangeOptions([...pollOptions, ""])}
+                className="h-7 px-2.5 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] text-[11px] font-bold text-[#c81e32] inline-flex items-center gap-1 cursor-pointer"
+              >
+                <Icon name="plus" size={11} />
+                <span>Add Option</span>
+              </button>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            {pollOptions.map((opt, idx) => (
+              <div key={idx} className="flex items-center gap-2">
+                <input
+                  value={opt}
+                  onChange={(e) =>
+                    onChangeOptions(
+                      pollOptions.map((item, oIdx) => (oIdx === idx ? e.target.value : item)),
+                    )
+                  }
+                  placeholder={`Option ${idx + 1}...`}
+                  className={INSIGHT_INPUT_CLASS}
+                />
+                {pollOptions.length > 2 && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onChangeOptions(pollOptions.filter((_, oIdx) => oIdx !== idx))
+                    }
+                    aria-label="Remove poll option"
+                    className="w-9 h-9 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] text-[var(--text-tertiary)] hover:text-[#c81e32] grid place-items-center shrink-0 cursor-pointer"
+                  >
+                    <Icon name="close" size={13} />
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex justify-end pt-1">
+          <button
+            type="button"
+            onClick={() => onPublish()}
+            className="h-9 px-5 rounded-full bg-[#c81e32] hover:bg-[#ad1729] text-white text-[12px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition rv-pressable shadow-[0_6px_16px_rgba(200,30,50,0.2)]"
+          >
+            <Icon name="plus" size={12} />
+            <span>Publish Admin Poll</span>
+          </button>
+        </div>
+      </div>
+
+      <div className="pt-4 border-t border-[var(--border-subtle)] space-y-2.5">
+        <span className={INSIGHT_LABEL_CLASS}>Published Admin Polls (Right Sidebar)</span>
+        {visiblePolls.length === 0 ? (
+          <p className="text-[12.5px] text-[var(--text-secondary)] py-2">
+            No admin polls published yet. Create one above to feature it on the Insights right sidebar.
+          </p>
+        ) : (
+          <div className="divide-y divide-[var(--border-subtle)]">
+            {visiblePolls.map((poll) => {
+              const totalVotes = poll.options.reduce((sum, opt) => sum + opt.votes, 0);
+              return (
+                <div key={poll.id} className="py-3 first:pt-1 last:pb-1 space-y-2">
+                  <div className="flex items-start justify-between gap-2.5">
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="px-2 py-0.5 rounded-[4px] bg-[#0d7a3e]/10 text-[#0d7a3e] dark:text-[#34d399] text-[10px] font-bold">
+                          {resolveTargetName(poll.articleId)}
+                        </span>
+                        <span className="text-[11px] text-[var(--text-tertiary)] tabular">
+                          {totalVotes} votes
+                        </span>
+                      </div>
+                      <strong className="block text-[13px] font-bold text-[var(--text-primary)] leading-snug">
+                        {poll.question}
+                      </strong>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => onDelete(poll.id)}
+                      aria-label="Delete admin poll"
+                      className="h-7.5 px-2.5 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] hover:bg-[#fef2f2] dark:hover:bg-[#c81e32]/15 text-[#c81e32] text-[11px] font-bold inline-flex items-center gap-1 shrink-0 cursor-pointer transition"
+                    >
+                      <DeleteOutlineRoundedIcon sx={{ fontSize: 14 }} />
+                      {!compact && <span>Delete</span>}
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {poll.options.map((opt) => (
+                      <span
+                        key={opt.id}
+                        className="px-2.5 py-1 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.05] text-[11.5px] font-medium text-[var(--text-secondary)] tabular"
+                      >
+                        {opt.label} ({opt.votes})
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function InsightSectionSkeleton({ compact = false }: { compact?: boolean }) {
   return (
     <div className="space-y-4 py-1 animate-pulse">
@@ -243,10 +498,11 @@ export function useInsightsManagementState({
   onBrowseModeChange,
 }: SettingsInsightsManagementProps) {
   const articles = useInsightsStore();
+  const engagementStore = useInsightsEngagementStore();
   const [viewMode, setViewMode] = useState<InsightsManagerViewMode>("browse");
   const [pendingCategoryId, setPendingCategoryId] = useState<InsightCategoryId | null>(null);
   const [layoutMode, setLayoutMode] = useState<"grid" | "list">("grid");
-  const [browseScope, setBrowseScope] = useState<"all" | "saved">("all");
+  const [browseScope, setBrowseScope] = useState<"all" | "saved" | "polls">("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<"all" | InsightCategoryId>("all");
   const [editorTab, setEditorTab] = useState<InsightsEditorTab>("article");
@@ -254,6 +510,9 @@ export function useInsightsManagementState({
   const [draft, setDraft] = useState<InsightArticle>(() => createEmptyInsightDraft());
   const [isNew, setIsNew] = useState(true);
   const [videoDurationHint, setVideoDurationHint] = useState("");
+  const [pollTargetId, setPollTargetId] = useState<string>("global");
+  const [pollQuestion, setPollQuestion] = useState("");
+  const [pollOptions, setPollOptions] = useState<string[]>(["", ""]);
   const videoPreviewRef = useRef<HTMLVideoElement | null>(null);
   const loadingTimerRef = useRef<number | null>(null);
 
@@ -303,6 +562,7 @@ export function useInsightsManagementState({
         ...baseDraft,
         category: catMeta.id,
       });
+      setPollTargetId(baseDraft.id);
       setIsNew(true);
       setEditorTab("article");
       setViewMode("editor");
@@ -326,6 +586,7 @@ export function useInsightsManagementState({
             : [{ id: `sec-${Date.now()}`, heading: "Overview", paragraphs: [""] }],
       });
       setIsNew(false);
+      setPollTargetId(article.id);
       setEditorTab("article");
       setVideoDurationHint(article.videoDuration ?? "");
       setViewMode("editor");
@@ -655,6 +916,37 @@ export function useInsightsManagementState({
     onFeedback(`Deleted "${article.title}".`);
   };
 
+  const adminPolls = useMemo(
+    () =>
+      engagementStore.polls.filter(
+        (poll) => (poll.source ?? (poll.id === "poll-global-1" ? "admin" : "user")) === "admin",
+      ),
+    [engagementStore.polls],
+  );
+
+  const handleCreateAdminPoll = (targetOverride?: string) => {
+    const resolvedTarget = targetOverride ?? pollTargetId;
+    const created = createInsightPoll(
+      resolvedTarget,
+      pollQuestion,
+      pollOptions,
+      "admin",
+      "Insights Admin",
+    );
+    if (!created) {
+      onFeedback("Enter a poll question and at least two answer options.");
+      return;
+    }
+    setPollQuestion("");
+    setPollOptions(["", ""]);
+    onFeedback("Admin poll published to Insights right sidebar.");
+  };
+
+  const handleDeleteAdminPoll = (pollId: string) => {
+    deleteInsightPoll(pollId);
+    onFeedback("Admin poll removed.");
+  };
+
   return {
     articles,
     filteredArticles,
@@ -680,6 +972,15 @@ export function useInsightsManagementState({
     isNew,
     videoDurationHint,
     videoPreviewRef,
+    adminPolls,
+    pollTargetId,
+    setPollTargetId,
+    pollQuestion,
+    setPollQuestion,
+    pollOptions,
+    setPollOptions,
+    handleCreateAdminPoll,
+    handleDeleteAdminPoll,
     startCreate,
     confirmSelectedCategory,
     startEdit,

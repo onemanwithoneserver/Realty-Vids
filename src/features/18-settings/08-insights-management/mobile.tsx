@@ -16,6 +16,7 @@ import { useHorizontalTabOverflow } from "../../12-project-detail/data";
 import { InsightMediaFrame } from "../../06-insights/data";
 import { ModernSelectDropdown } from "../07-project-configuration/data";
 import {
+  AdminPollsManagerPanel,
   EDITOR_TABS,
   INSIGHT_INPUT_CLASS,
   INSIGHT_LABEL_CLASS,
@@ -485,7 +486,7 @@ export function MobileSettingsInsightsManagement(props: SettingsInsightsManageme
                       </div>
                     </div>
                   </m.div>
-                ) : (
+                ) : s.editorTab === "sections" ? (
                   <m.div
                     key="mobile-tab-sections"
                     initial={{ opacity: 0, y: 6 }}
@@ -553,6 +554,29 @@ export function MobileSettingsInsightsManagement(props: SettingsInsightsManageme
                       ))}
                     </div>
                   </m.div>
+                ) : (
+                  <m.div
+                    key="mobile-tab-polls"
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.18, ease: RV_EASE }}
+                  >
+                    <AdminPollsManagerPanel
+                      compact
+                      articles={s.articles}
+                      adminPolls={s.adminPolls}
+                      pollTargetId={s.pollTargetId}
+                      onChangeTargetId={s.setPollTargetId}
+                      pollQuestion={s.pollQuestion}
+                      onChangeQuestion={s.setPollQuestion}
+                      pollOptions={s.pollOptions}
+                      onChangeOptions={s.setPollOptions}
+                      onPublish={s.handleCreateAdminPoll}
+                      onDelete={s.handleDeleteAdminPoll}
+                      editorArticle={{ id: s.draft.id, title: s.draft.title }}
+                    />
+                  </m.div>
                 )}
               </AnimatePresence>
             </div>
@@ -596,6 +620,7 @@ export function MobileSettingsInsightsManagement(props: SettingsInsightsManageme
               [
                 { id: "all", label: "All Insights" },
                 { id: "saved", label: `Saved (${s.savedCount})` },
+                { id: "polls", label: `Polls (${s.adminPolls.length})` },
               ] as const
             ).map((tab) => {
               const active = s.browseScope === tab.id;
@@ -603,7 +628,10 @@ export function MobileSettingsInsightsManagement(props: SettingsInsightsManageme
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => s.setBrowseScope(tab.id)}
+                  onClick={() => {
+                    s.setBrowseScope(tab.id);
+                    if (tab.id === "polls") s.setPollTargetId("global");
+                  }}
                   className={`relative isolate flex-1 h-8 px-3 rounded-full text-[11.5px] font-medium border-0 transition ${
                     active ? "text-white" : "text-[var(--text-secondary)]"
                   }`}
@@ -621,6 +649,22 @@ export function MobileSettingsInsightsManagement(props: SettingsInsightsManageme
             })}
           </div>
 
+          {s.browseScope === "polls" ? (
+            <AdminPollsManagerPanel
+              compact
+              articles={s.articles}
+              adminPolls={s.adminPolls}
+              pollTargetId={s.pollTargetId}
+              onChangeTargetId={s.setPollTargetId}
+              pollQuestion={s.pollQuestion}
+              onChangeQuestion={s.setPollQuestion}
+              pollOptions={s.pollOptions}
+              onChangeOptions={s.setPollOptions}
+              onPublish={s.handleCreateAdminPoll}
+              onDelete={s.handleDeleteAdminPoll}
+            />
+          ) : (
+          <>
           <div className="flex items-center gap-1.5">
             <div className="relative flex-1 min-w-0">
               <Icon
@@ -771,6 +815,8 @@ export function MobileSettingsInsightsManagement(props: SettingsInsightsManageme
                 );
               })}
             </GlassReveal>
+          )}
+          </>
           )}
         </div>
       )}

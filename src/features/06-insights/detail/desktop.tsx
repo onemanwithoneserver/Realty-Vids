@@ -18,9 +18,14 @@ import {
   InsightMediaFrame,
   truncateWords,
 } from "../data";
+import {
+  InsightEngagementHub,
+  InsightSidebarPulse,
+  type EngagementPanelTab,
+} from "../engagement";
 import { useInsightDetailState, type InsightDetailProps } from "./data";
 
-type InsightReadTabId = "overview" | "takeaways" | "images" | "related-videos";
+type InsightReadTabId = "overview" | "takeaways" | "images" | "related-videos" | "engage";
 
 const READ_TABS: readonly {
   id: InsightReadTabId;
@@ -31,6 +36,7 @@ const READ_TABS: readonly {
   { id: "takeaways", label: "Key Takeaways", icon: "expertAdvice" },
   { id: "images", label: "Images", icon: "localityInsights" },
   { id: "related-videos", label: "Related Videos", icon: "learn" },
+  { id: "engage", label: "Comments & Polls", icon: "expertTalks" },
 ];
 
 export function DesktopInsightDetail({
@@ -48,12 +54,17 @@ export function DesktopInsightDetail({
   const article = state.article;
 
   const [activeTab, setActiveTab] = useState<InsightReadTabId>("overview");
+  const [engagementTab, setEngagementTab] = useState<EngagementPanelTab>("comments");
+  const [briefingNavOpen, setBriefingNavOpen] = useState(false);
+  const [activeSectionId, setActiveSectionId] = useState<string | null>(null);
   const [heroImage, setHeroImage] = useState<string>(article?.coverImage ?? "");
   const tabOverflow = useHorizontalTabOverflow(`${article?.id ?? ""}-${activeTab}`);
 
   useEffect(() => {
     setHeroImage(article?.coverImage ?? "");
     setActiveTab("overview");
+    setBriefingNavOpen(false);
+    setActiveSectionId(null);
   }, [article?.id, article?.coverImage]);
 
   const infiniteRelated = useInfiniteFeedItems(
@@ -102,6 +113,17 @@ export function DesktopInsightDetail({
   const showTakeaways = !isShortVideo && (activeTab === "overview" || activeTab === "takeaways");
   const showImages = activeTab === "overview" || activeTab === "images";
   const showRelated = activeTab === "overview" || activeTab === "related-videos";
+  const showEngage = activeTab === "overview" || activeTab === "engage";
+
+  const jumpToEngagement = (panel: EngagementPanelTab) => {
+    setEngagementTab(panel);
+    setActiveTab("engage");
+    window.setTimeout(() => {
+      document
+        .getElementById("insight-engagement-hub")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 60);
+  };
 
   return (
     <section className="rv-page !max-w-[1460px] !pt-1.5 lg:!pt-2 lg:!px-7 space-y-2.5 pb-10">
@@ -619,6 +641,21 @@ export function DesktopInsightDetail({
             </section>
           )}
 
+          {showEngage && (
+            <div id="insight-engagement-hub" className="scroll-mt-24">
+              <InsightEngagementHub
+                articleId={article.id}
+                articleTitle={article.title}
+                authorName={article.authorName}
+                authorRole={article.authorRole}
+                authorAvatar={article.authorAvatar}
+                onFeedbackToast={onShareFeedback}
+                initialTab={engagementTab}
+                layoutPrefix="desktop-insight-eng"
+              />
+            </div>
+          )}
+
           {showImages && state.visualImages.length > 0 && (
             <section className="bg-white dark:bg-[var(--bg-elevated)] rounded-[8px] border border-[var(--border-subtle)] p-4 shadow-[var(--shadow-xs)] space-y-3">
               <h2 className="text-[15.5px] font-bold tracking-[-0.015em] text-[var(--text-primary)]">
@@ -727,90 +764,94 @@ export function DesktopInsightDetail({
         </div>
 
         <aside className="xl:col-span-4 xl:sticky xl:top-[calc(var(--preview-bar-h)+10px)] space-y-3.5">
-          {state.upNextVideos.length > 0 && (
-            <div className="bg-white dark:bg-[var(--bg-elevated)] rounded-[8px] border border-[var(--border-subtle)] p-3.5 shadow-[var(--shadow-xs)] space-y-2.5">
-              <span className="block text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--text-tertiary)]">
-                Up Next · Related Videos
-              </span>
-              <div className="space-y-1.5">
-                {state.upNextVideos.map((item) => {
-                  const itemCat = getCategoryMeta(item.category);
-                  const itemShort = item.videoFormat === "portrait";
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => onOpenInsight(item.slug, true)}
-                      className="w-full text-left group flex items-center gap-2.5 p-1.5 rounded-[4px] border border-transparent hover:border-[var(--border-subtle)] hover:bg-[#f4f6f9] dark:hover:bg-white/[0.06] cursor-pointer transition"
-                    >
-                      <InsightMediaFrame
-                        src={item.videoPoster || item.coverImage}
-                        alt={item.title}
-                        isShort={itemShort}
-                        compact
-                        className="w-[104px] h-[62px] rounded-[4px] shrink-0 border border-[var(--border-subtle)]"
-                      >
-                        {item.videoSrc && (
-                          <span className="absolute z-[2] bottom-1 left-1 px-1.5 py-0.5 rounded-[2px] bg-black/80 text-white text-[9px] font-bold inline-flex items-center gap-0.5 tabular">
-                            <Icon name="playTriangle" size={7} />
-                            {item.videoDuration || "Play"}
-                          </span>
-                        )}
-                      </InsightMediaFrame>
-
-                      <div className="min-w-0 flex-1 space-y-0.5">
-                        <div className="flex items-center gap-1.5">
-                          <span
-                            style={{ color: itemCat.accentColor }}
-                            className="text-[9.5px] font-bold uppercase tracking-wider truncate"
-                          >
-                            {itemCat.label}
-                          </span>
-                          {itemShort && (
-                            <span className="px-1.5 py-0.5 rounded-[2px] bg-[#c81e32]/12 text-[#c81e32] text-[8.5px] font-bold uppercase leading-none shrink-0">
-                              Short
-                            </span>
-                          )}
-                        </div>
-                        <strong className="block text-[12.5px] font-bold text-[var(--text-primary)] group-hover:text-[#c81e32] line-clamp-2 leading-snug transition-colors">
-                          {item.title}
-                        </strong>
-                        <span className="block text-[10.5px] text-[var(--text-tertiary)]">
-                          {item.readTime}
-                        </span>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
+          <InsightSidebarPulse
+            articleId={article.id}
+            onOpenEngagement={jumpToEngagement}
+            onFeedbackToast={onShareFeedback}
+          />
 
           {article.sections.length > 0 && (
-            <div className="bg-white dark:bg-[var(--bg-elevated)] rounded-[8px] border border-[var(--border-subtle)] p-3.5 shadow-[var(--shadow-xs)] space-y-2">
-              <span className="block text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--text-tertiary)]">
-                In This Briefing
-              </span>
-              <nav className="space-y-0.5">
-                {article.sections.map((sec, idx) => (
-                  <button
-                    key={sec.id}
-                    type="button"
-                    onClick={() => {
-                      setActiveTab("overview");
-                      window.setTimeout(() => state.scrollToSection(sec.id), 40);
-                    }}
-                    className="w-full px-2 py-1.5 rounded-[4px] hover:bg-[#f4f6f9] dark:hover:bg-white/[0.06] text-left flex items-start gap-2 cursor-pointer transition group"
+            <div className="bg-white dark:bg-[var(--bg-elevated)] rounded-[8px] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] overflow-hidden">
+              <button
+                type="button"
+                aria-expanded={briefingNavOpen}
+                onClick={() => setBriefingNavOpen((v) => !v)}
+                className="w-full px-3.5 py-3 flex items-center justify-between gap-2.5 text-left bg-transparent border-0 cursor-pointer hover:bg-[#f8fafc] dark:hover:bg-white/[0.03] transition"
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="w-6 h-6 rounded-[4px] bg-[#c81e32]/12 text-[#c81e32] text-[11px] font-bold tabular grid place-items-center shrink-0">
+                    {article.sections.length}
+                  </span>
+                  <div className="min-w-0">
+                    <span className="block text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--text-primary)]">
+                      In This Briefing
+                    </span>
+                    {!briefingNavOpen && article.sections[0] && (
+                      <span className="block text-[11px] text-[var(--text-tertiary)] truncate">
+                        {article.sections[0].heading}
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <Icon
+                  name="expand"
+                  size={17}
+                  className={`text-[var(--text-tertiary)] shrink-0 transition-transform duration-200 ${
+                    briefingNavOpen ? "rotate-180 text-[#c81e32]" : ""
+                  }`}
+                />
+              </button>
+
+              <AnimatePresence initial={false}>
+                {briefingNavOpen && (
+                  <m.div
+                    initial={reduceMotion ? false : { height: 0, opacity: 0 }}
+                    animate={{ height: "auto", opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.24, ease: RV_EASE }}
+                    className="overflow-hidden border-t border-[var(--border-subtle)]"
                   >
-                    <span className="text-[10.5px] font-bold text-[#c81e32] tabular mt-0.5 shrink-0">
-                      0{idx + 1}
-                    </span>
-                    <span className="text-[12px] font-medium text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] leading-snug">
-                      {sec.heading}
-                    </span>
-                  </button>
-                ))}
-              </nav>
+                    <nav className="px-3.5 py-2.5">
+                      <div className="border-l-2 border-[var(--border-subtle)] pl-3 space-y-1">
+                        {article.sections.map((sec, idx) => {
+                          const isCurrent = activeSectionId === sec.id;
+                          return (
+                            <m.button
+                              key={sec.id}
+                              type="button"
+                              whileHover={reduceMotion ? undefined : { x: 2 }}
+                              transition={{ duration: 0.14 }}
+                              onClick={() => {
+                                setActiveSectionId(sec.id);
+                                setActiveTab("overview");
+                                window.setTimeout(() => state.scrollToSection(sec.id), 40);
+                              }}
+                              className="w-full py-1.5 text-left flex items-start gap-2 bg-transparent border-0 cursor-pointer group"
+                            >
+                              <span
+                                className={`text-[10.5px] font-bold tabular mt-0.5 shrink-0 ${
+                                  isCurrent ? "text-[#c81e32]" : "text-[var(--text-tertiary)] group-hover:text-[#c81e32]"
+                                }`}
+                              >
+                                0{idx + 1}
+                              </span>
+                              <span
+                                className={`text-[12px] leading-snug transition-colors ${
+                                  isCurrent
+                                    ? "font-bold text-[#c81e32]"
+                                    : "font-medium text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]"
+                                }`}
+                              >
+                                {sec.heading}
+                              </span>
+                            </m.button>
+                          );
+                        })}
+                      </div>
+                    </nav>
+                  </m.div>
+                )}
+              </AnimatePresence>
             </div>
           )}
         </aside>

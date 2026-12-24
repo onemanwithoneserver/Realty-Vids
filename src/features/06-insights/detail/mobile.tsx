@@ -17,9 +17,14 @@ import {
   InsightMediaFrame,
   truncateWords,
 } from "../data";
+import {
+  InsightEngagementHub,
+  InsightSidebarPulse,
+  type EngagementPanelTab,
+} from "../engagement";
 import { useInsightDetailState, type InsightDetailProps } from "./data";
 
-type InsightReadTabId = "overview" | "takeaways" | "images" | "related-videos";
+type InsightReadTabId = "overview" | "takeaways" | "images" | "related-videos" | "engage";
 
 const READ_TABS: readonly {
   id: InsightReadTabId;
@@ -30,6 +35,7 @@ const READ_TABS: readonly {
   { id: "takeaways", label: "Key Takeaways", icon: "expertAdvice" },
   { id: "images", label: "Images", icon: "localityInsights" },
   { id: "related-videos", label: "Related Videos", icon: "learn" },
+  { id: "engage", label: "Comments & Polls", icon: "expertTalks" },
 ];
 
 export function MobileInsightDetail({
@@ -46,6 +52,9 @@ export function MobileInsightDetail({
   const article = state.article;
 
   const [activeTab, setActiveTab] = useState<InsightReadTabId>("overview");
+  const [engagementTab, setEngagementTab] = useState<EngagementPanelTab>("comments");
+  const [briefingNavOpen, setBriefingNavOpen] = useState(false);
+  const [activeSectionId, setActiveSectionId] = useState<string | null>(null);
   const [heroImage, setHeroImage] = useState<string>(article?.coverImage ?? "");
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const tabOverflow = useHorizontalTabOverflow(`${article?.id ?? ""}-${activeTab}`);
@@ -54,6 +63,8 @@ export function MobileInsightDetail({
   useEffect(() => {
     setHeroImage(article?.coverImage ?? "");
     setActiveTab("overview");
+    setBriefingNavOpen(false);
+    setActiveSectionId(null);
   }, [article?.id, article?.coverImage]);
 
   useEffect(() => {
@@ -107,6 +118,17 @@ export function MobileInsightDetail({
   const showTakeaways = activeTab === "overview" || activeTab === "takeaways";
   const showImages = activeTab === "overview" || activeTab === "images";
   const showRelated = activeTab === "overview" || activeTab === "related-videos";
+  const showEngage = activeTab === "overview" || activeTab === "engage";
+
+  const jumpToEngagement = (panel: EngagementPanelTab) => {
+    setEngagementTab(panel);
+    setActiveTab("engage");
+    window.setTimeout(() => {
+      document
+        .getElementById("mobile-insight-engagement-hub")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 60);
+  };
 
   return (
     <section className="rv-page-mobile !px-2.5 !pt-1.5 space-y-2.5 pb-20">
@@ -386,55 +408,86 @@ export function MobileInsightDetail({
         </div>
       </div>
 
-      {state.upNextVideos.length > 0 && (
-        <section className="space-y-2">
-          <span className="block text-[10.5px] font-bold uppercase tracking-[0.08em] text-[var(--text-tertiary)] px-0.5">
-            Up Next · Related Videos
-          </span>
-          <div className="-mx-2.5 px-2.5 flex items-stretch gap-2.5 overflow-x-auto no-scrollbar pb-0.5">
-            {state.upNextVideos.map((item) => {
-              const itemCat = getCategoryMeta(item.category);
-              const itemShort = item.videoFormat === "portrait";
-              return (
-                <article
-                  key={item.id}
-                  onClick={() => onOpenInsight(item.slug, true)}
-                  className="w-[216px] shrink-0 flex flex-col rounded-[8px] bg-white dark:bg-[var(--bg-elevated)] border border-[var(--border-subtle)] overflow-hidden shadow-[var(--shadow-xs)]"
-                >
-                  <InsightMediaFrame
-                    src={item.videoPoster || item.coverImage}
-                    alt={item.title}
-                    isShort={itemShort}
-                    compact
-                    className="aspect-[16/9]"
-                  >
-                    <span
-                      style={{ backgroundColor: itemCat.accentColor }}
-                      className="absolute z-[2] top-0 left-0 px-2 py-0.5 rounded-br-[4px] text-[8.5px] font-bold text-white"
-                    >
-                      {itemShort ? `${itemCat.label} · Short` : itemCat.label}
-                    </span>
-                    {item.videoSrc && (
-                      <span className="absolute z-[2] bottom-1.5 left-1.5 px-1.5 py-0.5 rounded-[2px] bg-black/80 text-white text-[9px] font-bold inline-flex items-center gap-0.5 tabular">
-                        <Icon name="playTriangle" size={7} />
-                        {item.videoDuration || "Play"}
-                      </span>
-                    )}
-                  </InsightMediaFrame>
+      <InsightSidebarPulse
+        articleId={article.id}
+        onOpenEngagement={jumpToEngagement}
+        onFeedbackToast={onShareFeedback}
+      />
 
-                  <div className="p-2.5 flex-1 flex flex-col justify-between gap-1">
-                    <h3 className="text-[12px] font-bold text-[var(--text-primary)] line-clamp-2 leading-snug">
-                      {item.title}
-                    </h3>
-                    <span className="block text-[10px] text-[var(--text-tertiary)]">
-                      {item.readTime}
-                    </span>
+      {article.sections.length > 0 && (
+        <div className="bg-white dark:bg-[var(--bg-elevated)] rounded-[8px] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] overflow-hidden">
+          <button
+            type="button"
+            aria-expanded={briefingNavOpen}
+            onClick={() => setBriefingNavOpen((v) => !v)}
+            className="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left bg-transparent border-0"
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="w-5.5 h-5.5 rounded-[4px] bg-[#c81e32]/12 text-[#c81e32] text-[10.5px] font-bold tabular grid place-items-center shrink-0">
+                {article.sections.length}
+              </span>
+              <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--text-primary)] truncate">
+                In This Briefing
+              </span>
+            </div>
+            <Icon
+              name="expand"
+              size={16}
+              className={`text-[var(--text-tertiary)] shrink-0 transition-transform duration-200 ${
+                briefingNavOpen ? "rotate-180 text-[#c81e32]" : ""
+              }`}
+            />
+          </button>
+
+          <AnimatePresence initial={false}>
+            {briefingNavOpen && (
+              <m.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.22 }}
+                className="overflow-hidden border-t border-[var(--border-subtle)]"
+              >
+                <nav className="px-3.5 py-2">
+                  <div className="border-l-2 border-[var(--border-subtle)] pl-2.5 space-y-1">
+                    {article.sections.map((sec, idx) => {
+                      const isCurrent = activeSectionId === sec.id;
+                      return (
+                        <button
+                          key={sec.id}
+                          type="button"
+                          onClick={() => {
+                            setActiveSectionId(sec.id);
+                            setActiveTab("overview");
+                            window.setTimeout(() => state.scrollToSection(sec.id), 40);
+                          }}
+                          className="w-full py-1 text-left flex items-start gap-2 bg-transparent border-0"
+                        >
+                          <span
+                            className={`text-[10px] font-bold tabular mt-0.5 shrink-0 ${
+                              isCurrent ? "text-[#c81e32]" : "text-[var(--text-tertiary)]"
+                            }`}
+                          >
+                            0{idx + 1}
+                          </span>
+                          <span
+                            className={`text-[11.5px] leading-snug ${
+                              isCurrent
+                                ? "font-bold text-[#c81e32]"
+                                : "font-medium text-[var(--text-secondary)]"
+                            }`}
+                          >
+                            {sec.heading}
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
-                </article>
-              );
-            })}
-          </div>
-        </section>
+                </nav>
+              </m.div>
+            )}
+          </AnimatePresence>
+        </div>
       )}
 
       <div className="space-y-3">
@@ -460,7 +513,11 @@ export function MobileInsightDetail({
         {showBriefing && article.sections.length > 0 && (
           <section className="bg-white dark:bg-[var(--bg-elevated)] rounded-[8px] border border-[var(--border-subtle)] p-3.5 shadow-[var(--shadow-xs)] space-y-3.5">
             {article.sections.map((section) => (
-              <div key={section.id} className="space-y-1.5">
+              <div
+                key={section.id}
+                id={`insight-sec-${section.id}`}
+                className="scroll-mt-20 space-y-1.5"
+              >
                 <h2 className="text-[16px] font-bold text-[var(--text-primary)] leading-snug">
                   {section.heading}
                 </h2>
@@ -489,6 +546,22 @@ export function MobileInsightDetail({
               </div>
             ))}
           </section>
+        )}
+
+        {showEngage && (
+          <div id="mobile-insight-engagement-hub" className="scroll-mt-20">
+            <InsightEngagementHub
+              articleId={article.id}
+              articleTitle={article.title}
+              authorName={article.authorName}
+              authorRole={article.authorRole}
+              authorAvatar={article.authorAvatar}
+              onFeedbackToast={onShareFeedback}
+              initialTab={engagementTab}
+              compact
+              layoutPrefix="mobile-insight-eng"
+            />
+          </div>
         )}
 
         {showImages && state.visualImages.length > 0 && (

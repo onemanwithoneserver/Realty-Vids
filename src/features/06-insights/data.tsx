@@ -266,6 +266,7 @@ export interface InsightsProps {
   onOpenInsight: (slug: string, openVideo?: boolean) => void;
   onManageInsights?: () => void;
   onOpenAuthor?: (author: InsightAuthorRef) => void;
+  onEnquire?: () => void;
   initialTag?: string;
   previewPaused?: boolean;
 }

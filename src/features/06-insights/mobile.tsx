@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, m } from "framer-motion";
+import ChatBubbleOutlineRoundedIcon from "@mui/icons-material/ChatBubbleOutlineRounded";
+import PollRoundedIcon from "@mui/icons-material/PollRounded";
 import {
   Icon,
   MobileCardGridSkeleton,
@@ -14,6 +16,7 @@ import {
   useInsightsStore,
   type InsightCategoryId,
 } from "../../lib/insights-store";
+import { useViewport } from "../../lib/viewport";
 import {
   formatViewsCompact,
   getCategoryMeta,
@@ -22,6 +25,10 @@ import {
   truncateWords,
   type InsightsProps,
 } from "./data";
+import {
+  InsightEngagementDialog,
+  type EngagementPanelTab,
+} from "./engagement";
 
 const CATEGORY_TABS: readonly {
   id: "all" | InsightCategoryId;
@@ -42,9 +49,11 @@ export function MobileInsights({
   onOpenInsight,
   onOpenAuthor,
 }: InsightsProps) {
+  const { onShareFeedback } = useViewport();
   const allInsights = useInsightsStore();
   const [activeCategory, setActiveCategory] = useState<"all" | InsightCategoryId>("all");
   const [shortNewsSort, setShortNewsSort] = useState<"latest" | "popular">("latest");
+  const [communityModalTab, setCommunityModalTab] = useState<EngagementPanelTab | null>(null);
 
   const publishedInsights = useMemo(
     () => allInsights.filter((item) => item.status === "published"),
@@ -89,7 +98,28 @@ export function MobileInsights({
 
   return (
     <section className="rv-page-mobile space-y-3.5">
-      <h1 className="ios-large-title text-[24px] leading-tight">Insights</h1>
+      <div className="flex items-center justify-between gap-2">
+        <h1 className="ios-large-title text-[24px] leading-tight">Insights</h1>
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => setCommunityModalTab("polls")}
+            className="h-8 px-2.5 rounded-[4px] rv-glass-tile border border-[var(--border-subtle)] text-[11px] font-bold text-[var(--text-primary)] inline-flex items-center gap-1 rv-pressable"
+          >
+            <PollRoundedIcon sx={{ fontSize: 14 }} className="text-[#c81e32]" />
+            <span>Polls</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setCommunityModalTab("comments")}
+            className="h-8 px-2.5 rounded-[4px] rv-glass-tile border border-[var(--border-subtle)] text-[11px] font-bold text-[var(--text-primary)] inline-flex items-center gap-1 rv-pressable"
+          >
+            <ChatBubbleOutlineRoundedIcon sx={{ fontSize: 14 }} className="text-[#c81e32]" />
+            <span>Comments</span>
+          </button>
+        </div>
+      </div>
 
       {leadArticle && (
         <div className="space-y-3">
@@ -432,6 +462,18 @@ export function MobileInsights({
           </m.div>
         )}
       </AnimatePresence>
+
+      <InsightEngagementDialog
+        open={communityModalTab !== null}
+        initialTab={communityModalTab ?? "polls"}
+        articleId={leadArticle?.id ?? "global"}
+        articleTitle={leadArticle?.title ?? "Realty Vids Insights Desk"}
+        authorName={leadArticle?.authorName ?? "Rhea Mehta"}
+        authorRole={leadArticle?.authorRole ?? "Chief Editorial Analyst"}
+        authorAvatar={leadArticle?.authorAvatar ?? ""}
+        onClose={() => setCommunityModalTab(null)}
+        onFeedbackToast={onShareFeedback}
+      />
     </section>
   );
 }

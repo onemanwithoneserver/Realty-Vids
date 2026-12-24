@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
+import ChatBubbleOutlineRoundedIcon from "@mui/icons-material/ChatBubbleOutlineRounded";
+import PollRoundedIcon from "@mui/icons-material/PollRounded";
 import {
   DesktopCardGridSkeleton,
   GlassReveal,
@@ -15,6 +17,7 @@ import {
   useInsightsStore,
   type InsightCategoryId,
 } from "../../lib/insights-store";
+import { useViewport } from "../../lib/viewport";
 import { ModernSelectDropdown } from "../18-settings/07-project-configuration/data";
 import {
   formatViewsCompact,
@@ -26,6 +29,10 @@ import {
   type InsightFormatFilter,
   type InsightsProps,
 } from "./data";
+import {
+  InsightEngagementDialog,
+  type EngagementPanelTab,
+} from "./engagement";
 
 const CATEGORY_TABS: readonly {
   id: "all" | InsightCategoryId;
@@ -47,11 +54,13 @@ export function DesktopInsights({
   onOpenAuthor,
 }: InsightsProps) {
   const reduceMotion = useReducedMotion();
+  const { onShareFeedback } = useViewport();
   const allInsights = useInsightsStore();
   const [activeCategory, setActiveCategory] = useState<"all" | InsightCategoryId>("all");
   const [contentFormat, setContentFormat] = useState<InsightFormatFilter>("All Formats");
   const [shortNewsSort, setShortNewsSort] = useState<"latest" | "popular">("latest");
   const [leadPlayingVideo, setLeadPlayingVideo] = useState(false);
+  const [communityModalTab, setCommunityModalTab] = useState<EngagementPanelTab | null>(null);
 
   const publishedInsights = useMemo(
     () => allInsights.filter((item) => item.status === "published"),
@@ -102,7 +111,28 @@ export function DesktopInsights({
 
   return (
     <section className="rv-page space-y-6">
-      <h1 className="ios-large-title text-[30px] xl:text-[34px] leading-tight pb-1">Insights</h1>
+      <header className="flex flex-wrap items-center justify-between gap-3 pb-1">
+        <h1 className="ios-large-title text-[30px] xl:text-[34px] leading-tight">Insights</h1>
+
+        <div className="flex items-center gap-2 flex-wrap">
+          <button
+            type="button"
+            onClick={() => setCommunityModalTab("polls")}
+            className="h-9 px-3 rounded-[4px] rv-glass-tile border border-[var(--border-subtle)] hover:border-[#c81e32]/50 text-[12px] font-bold text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer transition rv-pressable"
+          >
+            <PollRoundedIcon sx={{ fontSize: 16 }} className="text-[#c81e32]" />
+            <span>Live Polls</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setCommunityModalTab("comments")}
+            className="h-9 px-3 rounded-[4px] rv-glass-tile border border-[var(--border-subtle)] hover:border-[#c81e32]/50 text-[12px] font-bold text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer transition rv-pressable"
+          >
+            <ChatBubbleOutlineRoundedIcon sx={{ fontSize: 16 }} className="text-[#c81e32]" />
+            <span>Comments</span>
+          </button>
+        </div>
+      </header>
 
       {leadArticle && (
         <GlassReveal className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
@@ -528,6 +558,18 @@ export function DesktopInsights({
           </m.div>
         )}
       </AnimatePresence>
+
+      <InsightEngagementDialog
+        open={communityModalTab !== null}
+        initialTab={communityModalTab ?? "polls"}
+        articleId={leadArticle?.id ?? "global"}
+        articleTitle={leadArticle?.title ?? "Realty Vids Insights Desk"}
+        authorName={leadArticle?.authorName ?? "Rhea Mehta"}
+        authorRole={leadArticle?.authorRole ?? "Chief Editorial Analyst"}
+        authorAvatar={leadArticle?.authorAvatar ?? ""}
+        onClose={() => setCommunityModalTab(null)}
+        onFeedbackToast={onShareFeedback}
+      />
     </section>
   );
 }

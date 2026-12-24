@@ -16,6 +16,7 @@ import { useHorizontalTabOverflow } from "../../12-project-detail/data";
 import { InsightMediaFrame } from "../../06-insights/data";
 import { ModernSelectDropdown } from "../07-project-configuration/data";
 import {
+  AdminPollsManagerPanel,
   EDITOR_TABS,
   INSIGHT_INPUT_CLASS,
   INSIGHT_LABEL_CLASS,
@@ -110,6 +111,7 @@ export function DesktopSettingsInsightsManagement(props: SettingsInsightsManagem
                 [
                   { id: "all", label: "All Insights" },
                   { id: "saved", label: `Saved (${s.savedCount})` },
+                  { id: "polls", label: `Admin Polls (${s.adminPolls.length})` },
                 ] as const
               ).map((tab) => {
                 const active = s.browseScope === tab.id;
@@ -117,7 +119,10 @@ export function DesktopSettingsInsightsManagement(props: SettingsInsightsManagem
                   <button
                     key={tab.id}
                     type="button"
-                    onClick={() => s.setBrowseScope(tab.id)}
+                    onClick={() => {
+                      s.setBrowseScope(tab.id);
+                      if (tab.id === "polls") s.setPollTargetId("global");
+                    }}
                     className={`relative isolate h-8 px-3.5 rounded-full text-[12px] font-medium border-0 transition cursor-pointer ${
                       active
                         ? "text-white"
@@ -585,7 +590,7 @@ export function DesktopSettingsInsightsManagement(props: SettingsInsightsManagem
                       </div>
                     </div>
                   </m.div>
-                ) : (
+                ) : s.editorTab === "sections" ? (
                   <m.div
                     key="tab-sections"
                     initial={{ opacity: 0, y: 8 }}
@@ -685,6 +690,28 @@ export function DesktopSettingsInsightsManagement(props: SettingsInsightsManagem
                       ))}
                     </div>
                   </m.div>
+                ) : (
+                  <m.div
+                    key="tab-polls"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.2, ease: RV_EASE }}
+                  >
+                    <AdminPollsManagerPanel
+                      articles={s.articles}
+                      adminPolls={s.adminPolls}
+                      pollTargetId={s.pollTargetId}
+                      onChangeTargetId={s.setPollTargetId}
+                      pollQuestion={s.pollQuestion}
+                      onChangeQuestion={s.setPollQuestion}
+                      pollOptions={s.pollOptions}
+                      onChangeOptions={s.setPollOptions}
+                      onPublish={s.handleCreateAdminPoll}
+                      onDelete={s.handleDeleteAdminPoll}
+                      editorArticle={{ id: s.draft.id, title: s.draft.title }}
+                    />
+                  </m.div>
                 )}
               </AnimatePresence>
             </div>
@@ -722,6 +749,20 @@ export function DesktopSettingsInsightsManagement(props: SettingsInsightsManagem
       </AnimatePresence>
 
       {s.viewMode === "browse" && (
+        s.browseScope === "polls" ? (
+          <AdminPollsManagerPanel
+            articles={s.articles}
+            adminPolls={s.adminPolls}
+            pollTargetId={s.pollTargetId}
+            onChangeTargetId={s.setPollTargetId}
+            pollQuestion={s.pollQuestion}
+            onChangeQuestion={s.setPollQuestion}
+            pollOptions={s.pollOptions}
+            onChangeOptions={s.setPollOptions}
+            onPublish={s.handleCreateAdminPoll}
+            onDelete={s.handleDeleteAdminPoll}
+          />
+        ) : (
         <div className="space-y-4">
           <div className="flex items-center gap-2">
             <div className="relative flex-1 min-w-0">
@@ -900,6 +941,7 @@ export function DesktopSettingsInsightsManagement(props: SettingsInsightsManagem
             </GlassReveal>
           )}
         </div>
+        )
       )}
     </div>
   );
