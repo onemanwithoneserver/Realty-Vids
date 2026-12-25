@@ -740,8 +740,11 @@
     transition: margin-left 300ms var(--ease-out);
   }
 
-  .rv-desktop-main.is-sidebar-pinned {
-    margin-left: var(--sidebar-w);
+  @media (min-width: 920px) {
+    .rv-desktop-main.is-sidebar-pinned,
+    aside[aria-expanded="true"] + .rv-desktop-main {
+      margin-left: var(--sidebar-w);
+    }
   }
 
   .ios-glass {

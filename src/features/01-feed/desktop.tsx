@@ -1593,7 +1593,7 @@ export function DesktopFeed({
           <button
             type="button"
             onClick={onLocation}
-            className="inline-flex items-center gap-2 h-9 px-3.5 rounded-full rv-glass-pill hover:border-[var(--accent-border)] shrink-0 rv-pressable group"
+            className="inline-flex items-center gap-2 h-9 px-3.5 rounded-full rv-glass-pill hover:border-[var(--accent-border)] shrink-0 rv-pressable group cursor-pointer"
             aria-label={`Current location: ${locationLabel}. Click to change location.`}
           >
             <Icon
@@ -1601,7 +1601,7 @@ export function DesktopFeed({
               size={18}
               className="text-[var(--accent)] shrink-0 group-hover:scale-110 transition-transform"
             />
-            <span className="text-[14px] font-bold text-[var(--text-primary)] tracking-tight">
+            <span className="text-[14px] font-bold text-[var(--text-primary)] tracking-tight whitespace-nowrap">
               {locationLabel}
             </span>
             <Icon
