@@ -1,6 +1,12 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, m } from "framer-motion";
-import { Icon, MobileCardGridSkeleton, RV_EASE, RV_SPRING } from "../../components/common";
+import {
+  Icon,
+  MobileCardGridSkeleton,
+  MobileStickyTabBar,
+  RV_EASE,
+  RV_SPRING,
+} from "../../components/common";
 import { useInfiniteFeedItems } from "../../lib/feed-utils";
 import {
   CITY_TIERS,
@@ -325,16 +331,15 @@ export function MobileDiscover({
         </div>
       </div>
 
-      <nav
-        aria-label="Property type"
-        className="-mx-3 px-3 py-0.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar"
-      >
+      <MobileStickyTabBar ariaLabel="Property type">
         {DISCOVER_CATEGORIES.map((item) => {
           const active = category === item;
           return (
             <button
               key={item}
               type="button"
+              role="tab"
+              aria-selected={active}
               onClick={() => setCategory(item)}
               className={`relative isolate h-8 px-3.5 rounded-full text-[12px] font-medium shrink-0 transition rv-pressable ${
                 active ? "text-white font-bold" : "rv-glass-pill text-[var(--text-secondary)]"
@@ -351,7 +356,7 @@ export function MobileDiscover({
             </button>
           );
         })}
-      </nav>
+      </MobileStickyTabBar>
 
       <div className="space-y-3.5">
         {infiniteItems.map(({ item, renderKey }) => {

@@ -3,6 +3,7 @@ import { AnimatePresence, m } from "framer-motion";
 import {
   Icon,
   MobileCardGridSkeleton,
+  MobileStickyTabBar,
   ResultsHeader,
   RV_EASE,
   RV_SPRING,
@@ -49,13 +50,15 @@ export function MobileSecondaryMarket({
         onFilters={onFilters}
       />
 
-      <div className="-mx-3 px-3 py-1 mb-3.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
+      <MobileStickyTabBar ariaLabel="Secondary market filters" className="-mx-3 px-3 mb-3.5">
         {SECONDARY_FILTERS.map((tab) => {
           const active = quickFilter === tab;
           return (
             <button
               key={tab}
               type="button"
+              role="tab"
+              aria-selected={active}
               onClick={() => setQuickFilter(tab)}
               className={`relative isolate h-8 px-3.5 rounded-full text-[11.5px] font-medium shrink-0 transition rv-pressable ${
                 active
@@ -74,7 +77,7 @@ export function MobileSecondaryMarket({
             </button>
           );
         })}
-      </div>
+      </MobileStickyTabBar>
 
       <AnimatePresence mode="wait">
         {isFiltering ? (

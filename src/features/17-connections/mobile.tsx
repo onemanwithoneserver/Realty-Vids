@@ -9,7 +9,7 @@ export function MobileConnections({ onBack, onOpenThirdParty }: ConnectionsPageP
 
   return (
     <section className="rv-page-mobile !pt-0 !px-0 min-h-full bg-white dark:bg-[var(--bg-elevated)]">
-      <header className="sticky top-0 z-10 px-4 py-3 rv-liquid-bar flex items-center gap-3">
+      <header className="rv-mobile-sticky-tabs px-4 py-3 rv-liquid-bar flex items-center gap-3">
         <button
           type="button"
           onClick={onBack}

@@ -43,7 +43,7 @@ export function MobileNotifications(props: NotificationsPageProps) {
     const previewContent = getNotificationPreviewContent(preview);
     return (
       <section className="rv-page-mobile !pt-0 !px-0 !pb-[calc(var(--mobile-tabbar-h)/2+10px)] min-h-full bg-white dark:bg-[var(--bg-elevated)]">
-        <header className="sticky top-0 z-10 px-2.5 py-2 bg-white/95 dark:bg-[var(--bg-elevated)]/95 backdrop-blur-md flex items-center justify-between gap-2">
+        <header className="rv-mobile-sticky-tabs px-2.5 py-2 bg-white/95 dark:bg-[var(--bg-elevated)]/95 backdrop-blur-md flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={state.closePreview}

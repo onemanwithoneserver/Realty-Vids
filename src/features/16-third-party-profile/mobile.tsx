@@ -212,8 +212,11 @@ export function MobileThirdPartyProfile({
         </div>
       </article>
 
-      <div className="bg-white dark:bg-[var(--bg-elevated)] overflow-hidden">
-        <div className="grid grid-cols-3 border-b border-[var(--border-subtle)]" role="tablist">
+      <div className="bg-white dark:bg-[var(--bg-elevated)]">
+        <div
+          className="rv-mobile-sticky-tabs grid grid-cols-3 border-b border-[var(--border-subtle)] bg-white/95 dark:bg-[var(--bg-elevated)]/95 backdrop-blur-md"
+          role="tablist"
+        >
           {THIRD_PARTY_TABS.map((tab) => {
             const active = profile.activeTab === tab.id;
             return (

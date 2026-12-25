@@ -247,9 +247,9 @@ export function MobileProfile({
         </div>
       </article>
 
-      <div className="bg-white dark:bg-[var(--bg-elevated)] overflow-hidden">
+      <div className="bg-white dark:bg-[var(--bg-elevated)]">
         <div
-          className="grid grid-cols-3 border-b border-[var(--border-subtle)] bg-[#f8fafc]/40 dark:bg-white/[0.02]"
+          className="rv-mobile-sticky-tabs grid grid-cols-3 border-b border-[var(--border-subtle)] bg-white/95 dark:bg-[var(--bg-elevated)]/95 backdrop-blur-md"
           role="tablist"
         >
           {PROFILE_TABS.map((tab) => {

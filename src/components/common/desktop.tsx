@@ -1,5 +1,6 @@
-import { useState, type ReactNode } from "react";
-import { m, useReducedMotion } from "framer-motion";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { getThemeBrandAssets } from "../../lib/assets";
 import { useViewport } from "../../lib/viewport";
 import type { AppTheme, VerticalVideoItem } from "../../lib/types";
@@ -14,6 +15,7 @@ import {
   type FeaturedBannerProps,
   type IconName,
   type ResultsToolbarProps,
+  type SectionSearchPreviewItem,
   type VerticalFeedProps,
   type VideoCardProps,
 } from "./data";
@@ -762,5 +764,279 @@ export function DesktopResultsToolbar({ market, count, onBack, onFilters }: Resu
         </button>
       </div>
     </div>
+  );
+}
+
+export function SectionSearchResultsStack({
+  query,
+  previewItems,
+  totalMatches,
+  onSelectItem,
+  onDone,
+  maxHeightClass = "max-h-[58vh]",
+}: {
+  query: string;
+  previewItems: readonly SectionSearchPreviewItem[];
+  totalMatches?: number;
+  onSelectItem: (item: SectionSearchPreviewItem) => void;
+  onDone: () => void;
+  maxHeightClass?: string;
+}) {
+  const trimmed = query.trim();
+  if (!trimmed) return null;
+
+  if (previewItems.length === 0) {
+    return (
+      <div className="px-4 py-7 text-center space-y-1">
+        <strong className="block text-[13.5px] font-bold text-[var(--text-primary)]">
+          No matches for "{trimmed}"
+        </strong>
+        <span className="block text-[12px] text-[var(--text-secondary)]">
+          Try another user name, company name, locality, or topic.
+        </span>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col">
+      {typeof totalMatches === "number" && (
+        <div className="px-4 py-2 border-b border-[var(--border-subtle)] flex items-center justify-between gap-2">
+          <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--text-tertiary)]">
+            {totalMatches} {totalMatches === 1 ? "result" : "results"}
+          </span>
+          <button
+            type="button"
+            onClick={onDone}
+            className="text-[11.5px] font-bold text-[#c81e32] bg-transparent border-0 p-0 cursor-pointer"
+          >
+            View all in feed
+          </button>
+        </div>
+      )}
+
+      <div
+        className={`flex flex-col divide-y divide-[var(--border-subtle)] ${maxHeightClass} overflow-y-auto overflow-x-hidden no-scrollbar`}
+      >
+        {previewItems.map((item) => {
+          const kind = item.kind ?? "property";
+          const kindTag = kind === "user" ? "User" : kind === "news" ? "News" : "Property";
+          const kindClass =
+            kind === "user"
+              ? "bg-[#1d4ed8]/10 text-[#1d4ed8] dark:text-[#60a5fa]"
+              : kind === "news"
+                ? "bg-[#c81e32]/10 text-[#c81e32]"
+                : "bg-[#0d7a3e]/10 text-[#0d7a3e] dark:text-[#34d399]";
+
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => onSelectItem(item)}
+              className="w-full px-4 py-2.5 bg-transparent hover:bg-[#f8fafc] dark:hover:bg-white/[0.04] border-0 border-l-2 border-l-transparent hover:border-l-[#c81e32] flex flex-col items-stretch gap-1 text-left cursor-pointer transition"
+            >
+              <div className="flex items-center gap-1.5">
+                <span
+                  className={`px-1.5 py-0.5 rounded-[2px] text-[9.5px] font-bold uppercase tracking-[0.06em] leading-none shrink-0 ${kindClass}`}
+                >
+                  {kindTag}
+                </span>
+                {item.sectionLabel && (
+                  <span className="text-[10.5px] font-medium text-[var(--text-tertiary)] truncate">
+                    {item.sectionLabel}
+                  </span>
+                )}
+              </div>
+
+              <strong className="text-[13.5px] font-bold text-[var(--text-primary)] leading-snug line-clamp-1">
+                {item.title}
+              </strong>
+
+              <span className="text-[11.5px] text-[var(--text-secondary)] leading-snug truncate">
+                {item.subtitle}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+export function DesktopSectionSearch({
+  value,
+  onChange,
+  placeholder,
+  ariaLabel,
+  previewItems = [],
+  totalMatches,
+}: {
+  value: string;
+  onChange: (next: string) => void;
+  placeholder: string;
+  ariaLabel: string;
+  previewItems?: readonly SectionSearchPreviewItem[];
+  totalMatches?: number;
+}) {
+  const reduceMotion = useReducedMotion();
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const [open, setOpen] = useState(false);
+
+  const trimmed = value.trim();
+  const hasQuery = trimmed.length > 0;
+
+  useEffect(() => {
+    if (!open) return;
+    const timer = window.setTimeout(() => {
+      inputRef.current?.focus();
+    }, 50);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  const modal =
+    typeof document !== "undefined"
+      ? createPortal(
+          <AnimatePresence>
+            {open && (
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-label={ariaLabel}
+                className="fixed inset-0 z-[135] flex items-start justify-center px-4 pt-16 sm:pt-20"
+              >
+                <m.div
+                  initial={reduceMotion ? false : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={reduceMotion ? undefined : { opacity: 0 }}
+                  transition={{ duration: 0.18 }}
+                  onClick={() => setOpen(false)}
+                  className="absolute inset-0 bg-black/30 dark:bg-black/55 backdrop-blur-md"
+                />
+
+                <m.div
+                  initial={reduceMotion ? false : { opacity: 0, y: -12, scale: 0.95 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={reduceMotion ? undefined : { opacity: 0, y: -10, scale: 0.96 }}
+                  transition={
+                    reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 30 }
+                  }
+                  className="relative z-10 w-full max-w-[520px] rounded-[8px] bg-white/95 dark:bg-[#161a29]/95 backdrop-blur-xl border border-[var(--border-strong)] shadow-[0_24px_64px_rgba(15,23,42,0.28)] dark:shadow-[0_28px_68px_rgba(0,0,0,0.62)] overflow-hidden"
+                >
+                  <div className="px-4 py-3 border-b border-[var(--border-subtle)] flex items-center gap-2.5">
+                    <SharedIcon name="search" size={17} className="text-[#c81e32] shrink-0" />
+                    <input
+                      ref={inputRef}
+                      type="text"
+                      value={value}
+                      onChange={(e) => onChange(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") setOpen(false);
+                      }}
+                      placeholder={placeholder}
+                      aria-label={ariaLabel}
+                      className="flex-1 min-w-0 bg-transparent border-0 focus:outline-none text-[14px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)]"
+                    />
+                    {hasQuery && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onChange("");
+                          inputRef.current?.focus();
+                        }}
+                        aria-label="Clear search"
+                        className="w-6.5 h-6.5 rounded-full bg-black/[0.06] dark:bg-white/[0.1] hover:bg-[#c81e32]/14 hover:text-[#c81e32] text-[var(--text-secondary)] grid place-items-center border-0 cursor-pointer transition shrink-0"
+                      >
+                        <SharedIcon name="close" size={12} />
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setOpen(false)}
+                      className="h-7 px-3 rounded-full bg-[#f8fafc] dark:bg-white/[0.08] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[11.5px] font-bold text-[var(--text-secondary)] cursor-pointer transition shrink-0"
+                    >
+                      Done
+                    </button>
+                  </div>
+
+                  <SectionSearchResultsStack
+                    query={value}
+                    previewItems={previewItems}
+                    totalMatches={totalMatches}
+                    onSelectItem={(item) => {
+                      setOpen(false);
+                      item.onSelect();
+                    }}
+                    onDone={() => setOpen(false)}
+                  />
+                </m.div>
+              </div>
+            )}
+          </AnimatePresence>,
+          document.body,
+        )
+      : null;
+
+  return (
+    <>
+      <div className="w-full sm:w-[270px] lg:w-[320px]">
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => setOpen(true)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              setOpen(true);
+            }
+          }}
+          aria-label={ariaLabel}
+          className="h-10 pl-3.5 pr-2 rounded-full bg-white/95 dark:bg-[#161a29]/95 backdrop-blur-md border border-[var(--border-subtle)] hover:border-[var(--border-strong)] shadow-[0_4px_14px_rgba(15,23,42,0.05)] dark:shadow-[0_6px_18px_rgba(0,0,0,0.3)] flex items-center gap-2.5 cursor-pointer transition"
+        >
+          <SharedIcon
+            name="search"
+            size={16}
+            className={`shrink-0 transition-colors ${
+              hasQuery ? "text-[#c81e32]" : "text-[var(--text-tertiary)]"
+            }`}
+          />
+          <span
+            className={`flex-1 min-w-0 truncate text-[13px] font-medium ${
+              hasQuery ? "text-[var(--text-primary)]" : "text-[var(--text-tertiary)]"
+            }`}
+          >
+            {hasQuery ? value : placeholder}
+          </span>
+          {hasQuery && (
+            <div className="flex items-center gap-1.5 shrink-0">
+              {typeof totalMatches === "number" && (
+                <span className="px-2 py-0.5 rounded-full bg-[#c81e32]/10 text-[#c81e32] text-[10.5px] font-bold tabular">
+                  {totalMatches}
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onChange("");
+                }}
+                aria-label="Clear search"
+                className="w-6 h-6 rounded-full bg-black/[0.06] dark:bg-white/[0.1] hover:bg-[#c81e32]/14 hover:text-[#c81e32] text-[var(--text-secondary)] grid place-items-center border-0 cursor-pointer transition"
+              >
+                <SharedIcon name="close" size={12} />
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {modal}
+    </>
   );
 }

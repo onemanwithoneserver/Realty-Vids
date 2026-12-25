@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import {
   DesktopCardGridSkeleton,
+  DesktopSectionSearch,
   GlassReveal,
   Icon,
   Modern3DTabIcon,
@@ -16,6 +17,8 @@ import {
   type OpportunityCategoryId,
 } from "../../lib/opportunities-store";
 import {
+  buildOpportunitySearchPreview,
+  getOpportunityAdvisorName,
   getOpportunityBulletPoints,
   getOpportunityCategoryMeta,
   interleaveOpportunityFormats,
@@ -36,18 +39,27 @@ export function DesktopOpportunities({
   const allDeals = useOpportunitiesStore();
   const [mode, setMode] = useState<OpportunityMode>("all");
   const [activeCategory, setActiveCategory] = useState<"All" | OpportunityCategoryId>("All");
+  const [searchQuery, setSearchQuery] = useState("");
+  const normalizedQuery = searchQuery.trim().toLowerCase();
 
-  const filterKey = `${mode}-${activeCategory}`;
-  const isFiltering = useBriefSkeleton(filterKey);
+  const filterKey = `${mode}-${activeCategory}-${normalizedQuery}`;
+  const isFiltering = useBriefSkeleton(`${mode}-${activeCategory}`);
 
   const filteredDeals = useMemo(() => {
     const base = allDeals.filter((deal) => {
       if (mode === "high-yield" && !deal.highYield) return false;
       if (activeCategory !== "All" && deal.category !== activeCategory) return false;
+      if (normalizedQuery) {
+        const advisor = getOpportunityAdvisorName(deal);
+        const hay =
+          `${deal.title} ${advisor} ${deal.location} ${deal.propertyType} ${deal.category} ${deal.signalTag} ${deal.developerOrDesk} ${deal.highlights.join(" ")}`.toLowerCase();
+        if (!hay.includes(normalizedQuery)) return false;
+      }
       return true;
     });
+    if (base.length === 0 && normalizedQuery) return [];
     return interleaveOpportunityFormats(base.length > 0 ? base : allDeals);
-  }, [activeCategory, allDeals, mode]);
+  }, [activeCategory, allDeals, mode, normalizedQuery]);
 
   const { entries: infiniteDeals, loadingMore, sentinelRef, loadMore } = useInfiniteFeedItems(
     filteredDeals,
@@ -61,43 +73,56 @@ export function DesktopOpportunities({
       <header className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="ios-large-title text-[30px] xl:text-[34px] leading-tight">Opportunities</h1>
 
-        <div
-          className="inline-flex items-center p-1 rounded-full rv-glass-tile border border-[var(--border-subtle)]"
-          role="group"
-          aria-label="Opportunity filter mode"
-        >
-          {OPPORTUNITY_MODES.map((item) => {
-            const active = mode === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => {
-                  setMode(item.id);
-                }}
-                className={`relative isolate h-9 px-4 rounded-full text-[13px] font-medium transition cursor-pointer ${
-                  active
-                    ? "text-white font-bold"
-                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                }`}
-              >
-                {active && (
-                  <m.span
-                    layoutId="opp-mode-seg"
-                    transition={RV_SPRING}
-                    className="absolute inset-0 z-0 pointer-events-none rounded-full rv-accent-fill"
-                  />
-                )}
-                <span className="relative z-10">{item.label}</span>
-              </button>
-            );
-          })}
+        <div className="flex flex-wrap items-center gap-3">
+          <DesktopSectionSearch
+            value={searchQuery}
+            onChange={setSearchQuery}
+            placeholder="Search deals, users, companies…"
+            ariaLabel="Search opportunities"
+            previewItems={buildOpportunitySearchPreview(filteredDeals, (deal) =>
+              onPlayDeal(filteredDeals, deal.id),
+            )}
+            totalMatches={filteredDeals.length}
+          />
+
+          <div
+            className="inline-flex items-center p-0.5 rounded-full rv-glass-tile border border-[var(--border-subtle)]"
+            role="group"
+            aria-label="Opportunity filter mode"
+          >
+            {OPPORTUNITY_MODES.map((item) => {
+              const active = mode === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => {
+                    setMode(item.id);
+                  }}
+                  className={`relative isolate h-8 px-3.5 rounded-full text-[12px] font-medium transition cursor-pointer ${
+                    active
+                      ? "text-white font-bold"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  {active && (
+                    <m.span
+                      layoutId="opp-mode-seg"
+                      transition={RV_SPRING}
+                      className="absolute inset-0 z-0 pointer-events-none rounded-full rv-accent-fill"
+                    />
+                  )}
+                  <span className="relative z-10">{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </header>
 
       <div
-        className="flex flex-wrap items-center gap-2.5"
+        className="flex flex-wrap items-center gap-1.5"
         role="tablist"
         aria-label="Opportunity categories"
       >
@@ -112,13 +137,13 @@ export function DesktopOpportunities({
               onClick={() => {
                 setActiveCategory(cat.id);
               }}
-              className={`h-10 px-4 rounded-[4px] inline-flex items-center gap-2.5 text-[13px] whitespace-nowrap transition-all cursor-pointer shrink-0 rv-pressable border ${
+              className={`h-8 px-2.5 rounded-[4px] inline-flex items-center gap-1.5 text-[11.5px] whitespace-nowrap transition-all cursor-pointer shrink-0 rv-pressable border ${
                 active
                   ? "bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent)] font-bold"
                   : "rv-glass-tile border-[var(--border-subtle)] text-[var(--text-secondary)] font-medium hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
               }`}
             >
-              <Modern3DTabIcon name={cat.icon} active={active} size={20} />
+              <Modern3DTabIcon name={cat.icon} active={active} size={15} />
               <span>{cat.label}</span>
             </button>
           );
@@ -147,6 +172,23 @@ export function DesktopOpportunities({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
           >
+            {infiniteDeals.length === 0 ? (
+              <div className="rounded-[8px] bg-white/95 dark:bg-[#161a29]/95 backdrop-blur-md border border-[var(--border-subtle)] p-10 text-center space-y-2.5">
+                <strong className="block text-[15px] font-bold text-[var(--text-primary)]">
+                  No matching opportunities found
+                </strong>
+                <p className="text-[13px] text-[var(--text-secondary)]">
+                  No deals matched "{searchQuery.trim()}".
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  className="h-9 px-4 rounded-full bg-[#c81e32] text-white text-[12.5px] font-bold border-0 cursor-pointer"
+                >
+                  Clear Search
+                </button>
+              </div>
+            ) : (
             <GlassReveal className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch rv-stagger">
               {infiniteDeals.map(({ item: deal, renderKey }) => {
                 const isSaved = saved.has(deal.id);
@@ -295,6 +337,7 @@ export function DesktopOpportunities({
                 );
               })}
             </GlassReveal>
+            )}
           </m.div>
         )}
       </AnimatePresence>

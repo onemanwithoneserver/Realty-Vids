@@ -2,7 +2,13 @@ import { useEffect, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import type { SelectedVideo, VideoFormat, VideoKind } from "../../lib/types";
-import { Icon, RV_EASE, type Tab3DIconId } from "../../components/common";
+import {
+  Icon,
+  RV_EASE,
+  shortenSearchLabel,
+  type SectionSearchPreviewItem,
+  type Tab3DIconId,
+} from "../../components/common";
 import type { LinkedInVideoPost } from "../01-feed/data";
 import {
   OPPORTUNITY_CATEGORIES_META,
@@ -33,6 +39,58 @@ export const OPPORTUNITY_CATEGORY_FILTERS: readonly OpportunityCategoryFilter[] 
     icon: cat.icon,
   })),
 ];
+
+export function getOpportunityAdvisorName(deal: Pick<OpportunityDeal, "id">): string {
+  const advisors = [
+    "Rohan Kulkarni",
+    "Meera Nair",
+    "Aarav Sen",
+    "Kavita Joshi",
+    "Devansh Mehta",
+    "Nisha Verma",
+  ];
+  const code = deal.id.split("").reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+  return advisors[code % advisors.length];
+}
+
+export function buildOpportunitySearchPreview(
+  deals: readonly OpportunityDeal[],
+  onSelect: (deal: OpportunityDeal) => void,
+): SectionSearchPreviewItem[] {
+  const seenUsers = new Set<string>();
+  const userRows: SectionSearchPreviewItem[] = [];
+  const propertyRows: SectionSearchPreviewItem[] = [];
+
+  for (const deal of deals) {
+    const userName = getOpportunityAdvisorName(deal);
+    const propertyName = shortenSearchLabel(deal.title.split("·")[0]?.trim() || deal.title, 4);
+
+    if (!seenUsers.has(userName) && userRows.length < 3) {
+      seenUsers.add(userName);
+      userRows.push({
+        id: `user-${deal.id}`,
+        kind: "user",
+        sectionLabel: deal.developerOrDesk,
+        title: userName,
+        subtitle: `${propertyName} · ${deal.roiPotential}`,
+        onSelect: () => onSelect(deal),
+      });
+    }
+
+    if (propertyRows.length < 5) {
+      propertyRows.push({
+        id: deal.id,
+        kind: "property",
+        sectionLabel: deal.category,
+        title: propertyName,
+        subtitle: `${deal.developerOrDesk} · ${deal.offerValue} · ${deal.roiPotential}`,
+        onSelect: () => onSelect(deal),
+      });
+    }
+  }
+
+  return [...propertyRows, ...userRows];
+}
 
 export function getOpportunityCategoryMeta(category: OpportunityCategoryId) {
   return (

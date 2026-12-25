@@ -1,7 +1,8 @@
 import { m } from "framer-motion";
+import { getThemeBrandAssets } from "../../lib/assets";
 import { useUploadStore } from "../../lib/upload-store";
 import { useViewport } from "../../lib/viewport";
-import { Brand, Icon, PerimeterRedProgress } from "../common";
+import { Icon, PerimeterRedProgress } from "../common";
 import { NavIcon, PRIMARY_NAV, USER_PROFILE, type NavigationProps } from "./data";
 
 const FOOTER_SLIDER_TRANSITION = {
@@ -12,46 +13,35 @@ const FOOTER_SLIDER_TRANSITION = {
 } as const;
 
 export function MobileTopBar({
-  active,
-  headerVisible,
   currentView,
   onOpenLocation,
   onOpenLists,
 }: NavigationProps) {
   const { locationLabel } = useViewport();
   const { activeJob } = useUploadStore();
-  const showLocation = active === "feed" && !currentView;
 
   return (
-    <header
-      className={`sticky z-40 h-[var(--mobile-topbar-h)] px-3.5 rv-liquid-bar flex items-center justify-between gap-2 ${
-        headerVisible ? "top-[var(--preview-bar-h)]" : "top-0"
-      }`}
-    >
-      <Brand className="[&_.rv-brand-logo]:h-7 shrink-0" />
+    <header className="relative z-30 h-[var(--mobile-topbar-h)] px-3.5 rv-liquid-bar flex items-center justify-between gap-2 shrink-0">
+      <button
+        type="button"
+        onClick={onOpenLocation}
+        className="inline-flex items-center gap-1 h-9 px-2.5 rounded-full rv-glass-pill text-[11.5px] font-bold text-[var(--text-primary)] max-w-[160px] rv-pressable group shrink-0"
+        aria-label={`Current location: ${locationLabel}. Click to change location.`}
+      >
+        <Icon
+          name="pin"
+          size={15}
+          className="text-[var(--accent)] shrink-0 group-hover:scale-110 transition-transform"
+        />
+        <span className="truncate">{locationLabel}</span>
+        <Icon
+          name="expand"
+          size={13}
+          className="text-[var(--accent)] shrink-0 group-hover:translate-y-0.5 transition-transform"
+        />
+      </button>
 
       <div className="flex items-center gap-1.5 shrink-0">
-        {showLocation && (
-          <button
-            type="button"
-            onClick={onOpenLocation}
-            className="inline-flex items-center gap-1 h-9 px-2.5 rounded-full rv-glass-pill text-[11.5px] font-bold text-[var(--text-primary)] max-w-[116px] rv-pressable group"
-            aria-label={`Current location: ${locationLabel}. Click to change location.`}
-          >
-            <Icon
-              name="pin"
-              size={15}
-              className="text-[var(--accent)] shrink-0 group-hover:scale-110 transition-transform"
-            />
-            <span className="truncate">{locationLabel}</span>
-            <Icon
-              name="expand"
-              size={13}
-              className="text-[var(--accent)] shrink-0 group-hover:translate-y-0.5 transition-transform"
-            />
-          </button>
-        )}
-
         <button
           type="button"
           onClick={onOpenLists}
@@ -87,11 +77,14 @@ export function MobileTabBar({
   onNotify,
   onOpenProfile,
 }: NavigationProps) {
-  const { isPreviewFrame } = useViewport();
+  const { isPreviewFrame, theme } = useViewport();
   const [feedItem, ...clusterItems] = PRIMARY_NAV;
   const isFeedActive = !currentView && active === feedItem.id;
   const isNotificationsActive = currentView === "notifications";
   const isProfileActive = currentView === "profile";
+  const logoSymbolSrc = isFeedActive
+    ? getThemeBrandAssets("dark").symbol
+    : getThemeBrandAssets(theme).symbol;
 
   return (
     <nav
@@ -105,15 +98,19 @@ export function MobileTabBar({
         whileTap={{ scale: 0.92 }}
         onClick={() => onSelectSection(feedItem.id)}
         aria-label={feedItem.label}
-        title={feedItem.label}
+        title="Realty Vids"
         aria-current={isFeedActive ? "page" : undefined}
-        className={`group/nav pointer-events-auto w-[44px] h-[46px] rounded-full shrink-0 grid place-items-center transition-all duration-500 ${
+        className={`group/nav pointer-events-auto w-[46px] h-[46px] rounded-full shrink-0 grid place-items-center transition-all duration-500 ${
           isFeedActive
             ? "rv-accent-fill border border-white/35 scale-[1.03]"
             : "rv-liquid-dock text-[var(--text-primary)] hover:scale-[1.03]"
         }`}
       >
-        <NavIcon name={feedItem.icon} active={isFeedActive} size={22} />
+        <img
+          src={logoSymbolSrc}
+          alt="Realty Vids"
+          className="w-[22px] h-[22px] object-contain transition-transform duration-200 group-hover/nav:scale-105"
+        />
       </m.button>
 
       <div className="pointer-events-auto flex-1 h-[48px] p-[3px] rounded-full rv-liquid-dock grid grid-flow-col auto-cols-fr items-center gap-0">

@@ -3,9 +3,12 @@ import { AnimatePresence, m } from "framer-motion";
 import {
   Icon,
   MobileCardGridSkeleton,
+  MobileSectionSearchTrigger,
+  MobileStickyTabBar,
   Modern3DTabIcon,
   RV_EASE,
   useBriefSkeleton,
+  useMobileStickySearch,
   type Tab3DIconId,
 } from "../../components/common";
 import { useInfiniteFeedItems } from "../../lib/feed-utils";
@@ -16,6 +19,7 @@ import {
 } from "../../lib/insights-store";
 import { useViewport } from "../../lib/viewport";
 import {
+  buildInsightSearchPreview,
   formatViewsCompact,
   getCategoryMeta,
   InsightMediaFrame,
@@ -47,6 +51,8 @@ export function MobileInsights({
   const { onShareFeedback } = useViewport();
   const allInsights = useInsightsStore();
   const [activeCategory, setActiveCategory] = useState<"all" | InsightCategoryId>("all");
+  const stickySearch = useMobileStickySearch();
+  const normalizedQuery = stickySearch.searchQuery.trim().toLowerCase();
 
   const publishedInsights = useMemo(
     () => allInsights.filter((item) => item.status === "published"),
@@ -58,10 +64,16 @@ export function MobileInsights({
   const filteredInsights = useMemo(() => {
     const exact = publishedInsights.filter((article) => {
       if (activeCategory !== "all" && article.category !== activeCategory) return false;
+      if (normalizedQuery) {
+        const hay =
+          `${article.title} ${article.subtitle} ${article.summary} ${article.category} ${article.contentType} ${article.authorName} ${article.authorRole} ${article.tags.join(" ")}`.toLowerCase();
+        if (!hay.includes(normalizedQuery)) return false;
+      }
       return true;
     });
+    if (exact.length === 0 && normalizedQuery) return [];
     return exact.length > 0 ? exact : publishedInsights;
-  }, [activeCategory, publishedInsights]);
+  }, [activeCategory, normalizedQuery, publishedInsights]);
 
   const leadArticle = useMemo(() => {
     if (publishedInsights.length === 0) return null;
@@ -69,21 +81,47 @@ export function MobileInsights({
   }, [publishedInsights]);
 
   const feedSource = useMemo(() => {
-    const rest = leadArticle
-      ? filteredInsights.filter((a) => a.id !== leadArticle.id)
-      : filteredInsights;
+    if (filteredInsights.length === 0) return [];
+    const rest =
+      leadArticle && !normalizedQuery
+        ? filteredInsights.filter((a) => a.id !== leadArticle.id)
+        : filteredInsights;
     return interleaveShortAndLongInsights(rest.length > 0 ? rest : filteredInsights);
-  }, [filteredInsights, leadArticle]);
+  }, [filteredInsights, leadArticle, normalizedQuery]);
 
-  const infiniteFeed = useInfiniteFeedItems(feedSource, activeCategory, 4, 4);
+  const infiniteFeed = useInfiniteFeedItems(
+    feedSource,
+    `${activeCategory}-${normalizedQuery}`,
+    4,
+    4,
+  );
 
   return (
     <section className="rv-page-mobile space-y-3.5">
-      <div>
+      <div className="flex items-center justify-between gap-2">
         <h1 className="ios-large-title text-[24px] leading-tight">Insights</h1>
+        <AnimatePresence initial={false}>
+          {!stickySearch.isStuck && (
+            <m.div
+              key="insights-header-search"
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.8 }}
+              transition={{ duration: 0.16, ease: RV_EASE }}
+              className="shrink-0"
+            >
+              <MobileSectionSearchTrigger
+                active={stickySearch.searchOpen}
+                hasQuery={normalizedQuery.length > 0}
+                onClick={() => stickySearch.setSearchOpen((v) => !v)}
+                ariaLabel="Search insights"
+              />
+            </m.div>
+          )}
+        </AnimatePresence>
       </div>
 
-      {leadArticle && (
+      {leadArticle && !normalizedQuery && (
         <div className="space-y-3">
           <article
             onClick={() => onOpenInsight(leadArticle.slug, true)}
@@ -188,10 +226,32 @@ export function MobileInsights({
         </div>
       )}
 
-      <div
-        role="tablist"
-        aria-label="Insight topics"
-        className="-mx-3 px-3 flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5"
+      <div ref={stickySearch.sentinelRef} className="h-px w-full pointer-events-none !mt-0" aria-hidden="true" />
+
+      <MobileStickyTabBar
+        ariaLabel="Insight topics"
+        stickyBarRef={stickySearch.stickyBarRef}
+        isStuck={stickySearch.isStuck}
+        showSearchControl
+        searchOpen={stickySearch.searchOpen}
+        onToggleSearch={() => stickySearch.setSearchOpen((v) => !v)}
+        searchQuery={stickySearch.searchQuery}
+        onChangeSearchQuery={stickySearch.setSearchQuery}
+        searchPlaceholder="Search news headings, users, firms…"
+        previewItems={buildInsightSearchPreview(
+          filteredInsights,
+          (article) => onOpenInsight(article.slug, true),
+          onOpenAuthor
+            ? (article) =>
+                onOpenAuthor({
+                  name: article.authorName,
+                  role: article.authorRole,
+                  avatar: article.authorAvatar,
+                })
+            : undefined,
+        )}
+        totalMatches={filteredInsights.length}
+        inputRef={stickySearch.inputRef}
       >
         {CATEGORY_TABS.map((tab) => {
           const active = activeCategory === tab.id;
@@ -202,18 +262,18 @@ export function MobileInsights({
               role="tab"
               aria-selected={active}
               onClick={() => setActiveCategory(tab.id)}
-              className={`h-9 px-3 rounded-[4px] inline-flex items-center gap-1.5 text-[12px] whitespace-nowrap shrink-0 border transition rv-pressable ${
+              className={`h-7.5 px-2.5 rounded-[4px] inline-flex items-center gap-1 text-[11px] whitespace-nowrap shrink-0 border transition rv-pressable ${
                 active
                   ? "bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent)] font-bold"
                   : "rv-glass-tile border-[var(--border-subtle)] text-[var(--text-secondary)] font-medium"
               }`}
             >
-              <Modern3DTabIcon name={tab.icon} active={active} size={16} />
+              <Modern3DTabIcon name={tab.icon} active={active} size={14} />
               <span>{tab.label}</span>
             </button>
           );
         })}
-      </div>
+      </MobileStickyTabBar>
 
       <AnimatePresence mode="wait">
         {isFiltering ? (
@@ -228,13 +288,30 @@ export function MobileInsights({
           </m.div>
         ) : (
           <m.div
-            key={`insights-mobile-${activeCategory}`}
+            key={`insights-mobile-${activeCategory}-${normalizedQuery}`}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
             className="space-y-3"
           >
+            {infiniteFeed.entries.length === 0 ? (
+              <div className="rounded-[8px] bg-white/90 dark:bg-[#141724] border border-[var(--border-subtle)] p-6 text-center space-y-2">
+                <strong className="block text-[13.5px] font-bold text-[var(--text-primary)]">
+                  No matching insights found
+                </strong>
+                <p className="text-[12px] text-[var(--text-secondary)]">
+                  No insights matched "{stickySearch.searchQuery.trim()}".
+                </p>
+                <button
+                  type="button"
+                  onClick={() => stickySearch.setSearchQuery("")}
+                  className="h-8 px-3.5 rounded-full bg-[#c81e32] text-white text-[11.5px] font-bold border-0 cursor-pointer"
+                >
+                  Clear Search
+                </button>
+              </div>
+            ) : (
             <div className="grid grid-cols-1 gap-3">
               {infiniteFeed.entries.map(({ renderKey, item: article }) => {
                 const isSaved = saved.has(article.id);
@@ -336,6 +413,7 @@ export function MobileInsights({
                 );
               })}
             </div>
+            )}
 
             {infiniteFeed.loadingMore && <MobileCardGridSkeleton count={2} />}
             <div ref={infiniteFeed.sentinelRef} className="h-6 w-full" aria-hidden="true" />

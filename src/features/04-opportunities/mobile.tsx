@@ -3,12 +3,15 @@ import { AnimatePresence, m } from "framer-motion";
 import {
   Icon,
   MobileCardGridSkeleton,
+  MobileSectionSearchTrigger,
+  MobileStickyTabBar,
   Modern3DTabIcon,
   RV_EASE,
   RV_SPRING,
   RV_VIEWPORT,
   SmoothImage,
   useBriefSkeleton,
+  useMobileStickySearch,
 } from "../../components/common";
 import { useInfiniteFeedItems } from "../../lib/feed-utils";
 import {
@@ -16,6 +19,8 @@ import {
   type OpportunityCategoryId,
 } from "../../lib/opportunities-store";
 import {
+  buildOpportunitySearchPreview,
+  getOpportunityAdvisorName,
   getOpportunityBulletPoints,
   getOpportunityCategoryMeta,
   interleaveOpportunityFormats,
@@ -35,18 +40,27 @@ export function MobileOpportunities({
   const allDeals = useOpportunitiesStore();
   const [mode, setMode] = useState<OpportunityMode>("all");
   const [activeCategory, setActiveCategory] = useState<"All" | OpportunityCategoryId>("All");
+  const stickySearch = useMobileStickySearch();
+  const normalizedQuery = stickySearch.searchQuery.trim().toLowerCase();
 
-  const filterKey = `${mode}-${activeCategory}`;
-  const isFiltering = useBriefSkeleton(filterKey);
+  const filterKey = `${mode}-${activeCategory}-${normalizedQuery}`;
+  const isFiltering = useBriefSkeleton(`${mode}-${activeCategory}`);
 
   const filteredDeals = useMemo(() => {
     const base = allDeals.filter((deal) => {
       if (mode === "high-yield" && !deal.highYield) return false;
       if (activeCategory !== "All" && deal.category !== activeCategory) return false;
+      if (normalizedQuery) {
+        const advisor = getOpportunityAdvisorName(deal);
+        const hay =
+          `${deal.title} ${advisor} ${deal.location} ${deal.propertyType} ${deal.category} ${deal.signalTag} ${deal.developerOrDesk} ${deal.highlights.join(" ")}`.toLowerCase();
+        if (!hay.includes(normalizedQuery)) return false;
+      }
       return true;
     });
+    if (base.length === 0 && normalizedQuery) return [];
     return interleaveOpportunityFormats(base.length > 0 ? base : allDeals);
-  }, [activeCategory, allDeals, mode]);
+  }, [activeCategory, allDeals, mode, normalizedQuery]);
 
   const { entries: infiniteDeals, loadingMore, sentinelRef, loadMore } = useInfiniteFeedItems(
     filteredDeals,
@@ -58,63 +72,104 @@ export function MobileOpportunities({
   return (
     <section className="rv-page-mobile space-y-3.5">
       <div className="flex items-center justify-between gap-2">
-        <h1 className="ios-large-title text-[24px] leading-tight">Opportunities</h1>
+        <h1 className="ios-large-title text-[24px] leading-tight truncate">Opportunities</h1>
 
-        <div
-          className="inline-flex items-center p-0.5 rounded-full rv-glass-tile border border-[var(--border-subtle)]"
-          role="group"
-          aria-label="Opportunity filter mode"
-        >
-          {OPPORTUNITY_MODES.map((item) => {
-            const active = mode === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => {
-                  setMode(item.id);
-                }}
-                className={`relative isolate h-8 px-2.5 rounded-full text-[11px] font-medium transition rv-pressable ${
-                  active ? "text-white font-bold" : "text-[var(--text-secondary)]"
-                }`}
+        <div className="flex items-center gap-1.5 shrink-0">
+          <div
+            className="inline-flex items-center p-0.5 rounded-full rv-glass-tile border border-[var(--border-subtle)] shrink-0"
+            role="group"
+            aria-label="Opportunity filter mode"
+          >
+            {OPPORTUNITY_MODES.map((item) => {
+              const active = mode === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => {
+                    setMode(item.id);
+                  }}
+                  className={`relative isolate h-7.5 px-2.5 rounded-full text-[11px] font-medium transition rv-pressable ${
+                    active ? "text-white font-bold" : "text-[var(--text-secondary)]"
+                  }`}
+                >
+                  {active && (
+                    <m.span
+                      layoutId="opp-mobile-mode-seg"
+                      transition={RV_SPRING}
+                      className="absolute inset-0 z-0 pointer-events-none rounded-full rv-accent-fill"
+                    />
+                  )}
+                  <span className="relative z-10">{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <AnimatePresence initial={false}>
+            {!stickySearch.isStuck && (
+              <m.div
+                key="opp-header-search"
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.8 }}
+                transition={{ duration: 0.16, ease: RV_EASE }}
+                className="shrink-0"
               >
-                {active && (
-                  <m.span
-                    layoutId="opp-mobile-mode-seg"
-                    transition={RV_SPRING}
-                    className="absolute inset-0 z-0 pointer-events-none rounded-full rv-accent-fill"
-                  />
-                )}
-                <span className="relative z-10">{item.label}</span>
-              </button>
-            );
-          })}
+                <MobileSectionSearchTrigger
+                  active={stickySearch.searchOpen}
+                  hasQuery={normalizedQuery.length > 0}
+                  onClick={() => stickySearch.setSearchOpen((v) => !v)}
+                  ariaLabel="Search opportunities"
+                />
+              </m.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
 
-      <div className="-mx-3 px-3 flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+      <div ref={stickySearch.sentinelRef} className="h-px w-full pointer-events-none !mt-0" aria-hidden="true" />
+
+      <MobileStickyTabBar
+        ariaLabel="Opportunity categories"
+        stickyBarRef={stickySearch.stickyBarRef}
+        isStuck={stickySearch.isStuck}
+        showSearchControl
+        searchOpen={stickySearch.searchOpen}
+        onToggleSearch={() => stickySearch.setSearchOpen((v) => !v)}
+        searchQuery={stickySearch.searchQuery}
+        onChangeSearchQuery={stickySearch.setSearchQuery}
+        searchPlaceholder="Search deals, users, companies…"
+        previewItems={buildOpportunitySearchPreview(filteredDeals, (deal) =>
+          onPlayDeal(filteredDeals, deal.id),
+        )}
+        totalMatches={filteredDeals.length}
+        inputRef={stickySearch.inputRef}
+      >
         {OPPORTUNITY_CATEGORY_FILTERS.map((cat) => {
           const active = activeCategory === cat.id;
           return (
             <button
               key={cat.id}
               type="button"
+              role="tab"
+              aria-selected={active}
               onClick={() => {
                 setActiveCategory(cat.id);
               }}
-              className={`h-9 px-3 rounded-[4px] inline-flex items-center gap-1.5 text-[12px] whitespace-nowrap shrink-0 border transition rv-pressable ${
+              className={`h-7.5 px-2.5 rounded-[4px] inline-flex items-center gap-1 text-[11px] whitespace-nowrap shrink-0 border transition rv-pressable ${
                 active
                   ? "bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent)] font-bold"
                   : "rv-glass-tile border-[var(--border-subtle)] text-[var(--text-secondary)] font-medium"
               }`}
             >
-              <Modern3DTabIcon name={cat.icon} active={active} size={17} />
+              <Modern3DTabIcon name={cat.icon} active={active} size={14} />
               <span>{cat.label}</span>
             </button>
           );
         })}
-      </div>
+      </MobileStickyTabBar>
 
       <AnimatePresence mode="wait">
         {isFiltering ? (
@@ -136,7 +191,24 @@ export function MobileOpportunities({
             transition={{ duration: 0.18 }}
             className="space-y-3.5"
           >
-            {infiniteDeals.map(({ item: deal, renderKey }, idx) => {
+            {infiniteDeals.length === 0 ? (
+              <div className="rounded-[8px] bg-white/90 dark:bg-[#141724] border border-[var(--border-subtle)] p-6 text-center space-y-2">
+                <strong className="block text-[13.5px] font-bold text-[var(--text-primary)]">
+                  No matching opportunities found
+                </strong>
+                <p className="text-[12px] text-[var(--text-secondary)]">
+                  No deals matched "{stickySearch.searchQuery.trim()}".
+                </p>
+                <button
+                  type="button"
+                  onClick={() => stickySearch.setSearchQuery("")}
+                  className="h-8 px-3.5 rounded-full bg-[#c81e32] text-white text-[11.5px] font-bold border-0 cursor-pointer"
+                >
+                  Clear Search
+                </button>
+              </div>
+            ) : (
+              infiniteDeals.map(({ item: deal, renderKey }, idx) => {
               const isSaved = saved.has(deal.id);
               const isShort = deal.videoFormat === "portrait";
               const catMeta = getOpportunityCategoryMeta(deal.category);
@@ -280,7 +352,7 @@ export function MobileOpportunities({
                   </div>
                 </m.article>
               );
-            })}
+            }))}
           </m.div>
         )}
       </AnimatePresence>

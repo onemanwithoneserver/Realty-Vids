@@ -1,5 +1,8 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
+import ChevronLeftRoundedIcon from "@mui/icons-material/ChevronLeftRounded";
+import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import { useViewport } from "../../lib/viewport";
 import type { VerticalVideoItem } from "../../lib/types";
 import {
@@ -12,10 +15,11 @@ import {
   useVideoPreview,
   type FeaturedBannerProps,
   type ResultsToolbarProps,
+  type SectionSearchPreviewItem,
   type VerticalFeedProps,
   type VideoCardProps,
 } from "./data";
-import { PlayOrb, SharedIcon, SmoothImage } from "./desktop";
+import { PlayOrb, SectionSearchResultsStack, SharedIcon, SmoothImage } from "./desktop";
 
 export function MobilePageSkeleton() {
   return (
@@ -588,31 +592,436 @@ export function MobileResultsToolbar({ market, count, onBack, onFilters }: Resul
           {count} matched to your search
         </p>
 
-        <div className="flex items-center gap-2 mt-3.5 overflow-x-auto no-scrollbar pb-0.5">
-          <button
-            type="button"
-            onClick={onFilters}
-            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full rv-accent-fill text-white text-[12px] font-medium border-0 shrink-0"
+      <div className="flex items-center gap-2 mt-3.5 overflow-x-auto no-scrollbar pb-0.5">
+        <button
+          type="button"
+          onClick={onFilters}
+          className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full rv-accent-fill text-white text-[12px] font-medium border-0 shrink-0"
+        >
+          <SharedIcon name="tune" size={17} />
+          <span>Filters (2)</span>
+        </button>
+        <label className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full rv-glass-pill text-[12px] font-medium shrink-0">
+          <select
+            value={sort}
+            onChange={(e) => setSort(e.target.value)}
+            className="bg-transparent border-0 focus:outline-none font-medium text-[var(--text-primary)]"
           >
-            <SharedIcon name="tune" size={17} />
-            <span>Filters (2)</span>
-          </button>
-          <label className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full rv-glass-pill text-[12px] font-medium shrink-0">
-            <select
-              value={sort}
-              onChange={(e) => setSort(e.target.value)}
-              className="bg-transparent border-0 focus:outline-none font-medium text-[var(--text-primary)]"
-            >
-              <option>Sort: Recommended</option>
-              <option>Sort: Newest</option>
-              <option>Price: Low to High</option>
-            </select>
-          </label>
-          <span className="inline-flex items-center h-9 px-3 rounded-full rv-glass-pill text-[12px] font-medium shrink-0">
-            3–4 BHK
-          </span>
-        </div>
+            <option>Sort: Recommended</option>
+            <option>Sort: Newest</option>
+            <option>Price: Low to High</option>
+          </select>
+        </label>
+        <span className="inline-flex items-center h-9 px-3 rounded-full rv-glass-pill text-[12px] font-medium shrink-0">
+          3–4 BHK
+        </span>
+      </div>
       </div>
     </div>
+  );
+}
+
+export function useMobileStickySearch() {
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
+  const stickyBarRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const [isStuck, setIsStuck] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  useEffect(() => {
+    const syncStuck = () => {
+      const sentinel = sentinelRef.current;
+      const bar = stickyBarRef.current;
+      if (!sentinel || !bar) return;
+      const stickyTop = parseFloat(window.getComputedStyle(bar).top) || 0;
+      const next = sentinel.getBoundingClientRect().top <= stickyTop + 2;
+      setIsStuck((prev) => (prev === next ? prev : next));
+    };
+
+    syncStuck();
+    const raf = window.requestAnimationFrame(syncStuck);
+    window.addEventListener("scroll", syncStuck, { passive: true });
+    window.addEventListener("resize", syncStuck, { passive: true });
+
+    const observer =
+      typeof ResizeObserver !== "undefined" ? new ResizeObserver(syncStuck) : null;
+    if (observer && stickyBarRef.current) {
+      observer.observe(stickyBarRef.current);
+    }
+
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", syncStuck);
+      window.removeEventListener("resize", syncStuck);
+      observer?.disconnect();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!searchOpen) return;
+    const timer = window.setTimeout(() => {
+      inputRef.current?.focus();
+    }, 60);
+    return () => window.clearTimeout(timer);
+  }, [searchOpen]);
+
+  return {
+    sentinelRef,
+    stickyBarRef,
+    inputRef,
+    isStuck,
+    searchOpen,
+    setSearchOpen,
+    searchQuery,
+    setSearchQuery,
+  };
+}
+
+export function MobileSectionSearchTrigger({
+  active,
+  hasQuery,
+  onClick,
+  ariaLabel = "Search section",
+}: {
+  active: boolean;
+  hasQuery: boolean;
+  onClick: () => void;
+  ariaLabel?: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={ariaLabel}
+      aria-expanded={active}
+      title="Search"
+      className={`relative w-8 h-8 rounded-full grid place-items-center shrink-0 transition rv-pressable ${
+        active
+          ? "rv-accent-fill text-white border-0 shadow-[0_3px_10px_rgba(200,30,50,0.22)]"
+          : "bg-white/65 dark:bg-[#161a29]/65 backdrop-blur-md border border-[var(--border-subtle)] hover:border-[#c81e32] text-[var(--text-primary)]"
+      }`}
+    >
+      <SharedIcon name="search" size={14} />
+      {hasQuery && !active && (
+        <span
+          aria-hidden="true"
+          className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-[#c81e32] ring-2 ring-white dark:ring-[#141724]"
+        />
+      )}
+    </button>
+  );
+}
+
+export function MobileStickyTabBar({
+  children,
+  ariaLabel,
+  className = "-mx-3 px-3",
+  role = "tablist",
+  stickyBarRef,
+  isStuck,
+  showSearchControl = false,
+  searchOpen = false,
+  onToggleSearch,
+  searchQuery = "",
+  onChangeSearchQuery,
+  searchPlaceholder = "Search…",
+  previewItems = [],
+  totalMatches,
+  inputRef,
+  trailing,
+}: {
+  children: ReactNode;
+  ariaLabel?: string;
+  className?: string;
+  role?: "tablist" | "group" | "navigation";
+  stickyBarRef?: RefObject<HTMLDivElement | null>;
+  isStuck?: boolean;
+  showSearchControl?: boolean;
+  searchOpen?: boolean;
+  onToggleSearch?: () => void;
+  searchQuery?: string;
+  onChangeSearchQuery?: (val: string) => void;
+  searchPlaceholder?: string;
+  previewItems?: readonly SectionSearchPreviewItem[];
+  totalMatches?: number;
+  inputRef?: RefObject<HTMLInputElement | null>;
+  trailing?: ReactNode;
+}) {
+  const { railRef, canScrollLeft, canScrollRight, scrollByStep, centerElement } =
+    useHorizontalScrollArrows(0.55, 130);
+  const internalSentinelRef = useRef<HTMLDivElement | null>(null);
+  const internalBarRef = useRef<HTMLDivElement | null>(null);
+  const [internalStuck, setInternalStuck] = useState(false);
+  const reduceMotion = useReducedMotion();
+  const hasQuery = searchQuery.trim().length > 0;
+  const usesExternalStuck = typeof isStuck === "boolean";
+  const resolvedBarRef = stickyBarRef ?? internalBarRef;
+  const resolvedStuck = usesExternalStuck ? isStuck : internalStuck;
+
+  useEffect(() => {
+    if (usesExternalStuck) return;
+    const syncInternalStuck = () => {
+      const sentinel = internalSentinelRef.current;
+      const bar = internalBarRef.current;
+      if (!sentinel || !bar) return;
+      const stickyTop = parseFloat(window.getComputedStyle(bar).top) || 0;
+      const next = sentinel.getBoundingClientRect().top <= stickyTop + 2;
+      setInternalStuck((prev) => (prev === next ? prev : next));
+    };
+
+    syncInternalStuck();
+    const raf = window.requestAnimationFrame(syncInternalStuck);
+    window.addEventListener("scroll", syncInternalStuck, { passive: true });
+    window.addEventListener("resize", syncInternalStuck, { passive: true });
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", syncInternalStuck);
+      window.removeEventListener("resize", syncInternalStuck);
+    };
+  }, [usesExternalStuck]);
+
+  useEffect(() => {
+    const rail = railRef.current;
+    if (!rail) return;
+
+    const centerActiveTab = () => {
+      const selected = rail.querySelector<HTMLElement>('[aria-selected="true"]');
+      if (selected) centerElement(selected);
+    };
+
+    const raf = window.requestAnimationFrame(centerActiveTab);
+    const observer = new MutationObserver(centerActiveTab);
+    observer.observe(rail, {
+      attributes: true,
+      attributeFilter: ["aria-selected"],
+      subtree: true,
+    });
+
+    return () => {
+      window.cancelAnimationFrame(raf);
+      observer.disconnect();
+    };
+  }, [centerElement, railRef]);
+
+  useEffect(() => {
+    if (!searchOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onToggleSearch?.();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onToggleSearch, searchOpen]);
+
+  const floatingOverlay =
+    typeof document !== "undefined" && onChangeSearchQuery
+      ? createPortal(
+          <AnimatePresence>
+            {searchOpen && (
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-label={searchPlaceholder}
+                className="fixed inset-0 z-[135] flex items-start justify-center px-3 pt-16 sm:pt-20"
+              >
+                <m.div
+                  initial={reduceMotion ? false : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={reduceMotion ? undefined : { opacity: 0 }}
+                  transition={{ duration: 0.18 }}
+                  onClick={onToggleSearch}
+                  className="absolute inset-0 bg-black/30 dark:bg-black/55 backdrop-blur-md"
+                />
+
+                <m.div
+                  initial={reduceMotion ? false : { opacity: 0, y: -12, scale: 0.94 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={reduceMotion ? undefined : { opacity: 0, y: -10, scale: 0.95 }}
+                  transition={
+                    reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 30 }
+                  }
+                  className="relative z-10 w-full max-w-[404px] rounded-[8px] bg-white/95 dark:bg-[#161a29]/95 backdrop-blur-xl border border-[var(--border-strong)] shadow-[0_22px_54px_rgba(15,23,42,0.24)] dark:shadow-[0_26px_62px_rgba(0,0,0,0.62)] overflow-hidden"
+                >
+                  <div className="px-3.5 py-2.5 border-b border-[var(--border-subtle)] flex items-center gap-2.5">
+                    <SharedIcon name="search" size={16} className="text-[#c81e32] shrink-0" />
+                    <input
+                      ref={inputRef}
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => onChangeSearchQuery(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          onToggleSearch?.();
+                        }
+                      }}
+                      placeholder={searchPlaceholder}
+                      aria-label={searchPlaceholder}
+                      className="flex-1 min-w-0 bg-transparent border-0 focus:outline-none text-[13.5px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)]"
+                    />
+                    {hasQuery && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onChangeSearchQuery("");
+                          inputRef?.current?.focus();
+                        }}
+                        aria-label="Clear search"
+                        className="w-6 h-6 rounded-full bg-black/[0.06] dark:bg-white/[0.1] text-[var(--text-secondary)] grid place-items-center border-0 shrink-0 cursor-pointer"
+                      >
+                        <SharedIcon name="close" size={12} />
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={onToggleSearch}
+                      aria-label="Close search"
+                      className="h-7 px-2.5 rounded-full bg-[#f8fafc] dark:bg-white/[0.08] border border-[var(--border-subtle)] text-[11px] font-bold text-[var(--text-secondary)] shrink-0 cursor-pointer"
+                    >
+                      Done
+                    </button>
+                  </div>
+
+                  <SectionSearchResultsStack
+                    query={searchQuery}
+                    previewItems={previewItems}
+                    totalMatches={totalMatches}
+                    maxHeightClass="max-h-[54vh]"
+                    onSelectItem={(item) => {
+                      onToggleSearch?.();
+                      item.onSelect();
+                    }}
+                    onDone={() => onToggleSearch?.()}
+                  />
+                </m.div>
+              </div>
+            )}
+          </AnimatePresence>,
+          document.body,
+        )
+      : null;
+
+  return (
+    <>
+      {!usesExternalStuck && (
+        <div
+          ref={internalSentinelRef}
+          className="h-px w-full pointer-events-none !my-0"
+          aria-hidden="true"
+        />
+      )}
+
+      <div
+        ref={resolvedBarRef}
+        className={`rv-mobile-sticky-tabs ${className} py-2 space-y-2 transition-[background-color,box-shadow,border-color] duration-200 ${
+          resolvedStuck
+            ? "bg-white/95 dark:bg-[#141724]/95 backdrop-blur-md border-b border-[var(--border-subtle)] shadow-[0_6px_20px_rgba(15,23,42,0.06)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.42)]"
+            : "bg-transparent border-b border-transparent"
+        }`}
+      >
+        <div className="flex items-center gap-1.5 min-w-0">
+          {canScrollLeft && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                scrollByStep(-1);
+              }}
+              aria-label="Scroll tabs left"
+              className="w-6 h-6 rounded-full inline-flex items-center justify-center shrink-0 bg-white/90 dark:bg-[#1b2030]/90 backdrop-blur-md border border-[var(--border-subtle)] hover:border-[#c81e32]/55 text-[var(--text-primary)] hover:text-[#c81e32] shadow-[0_2px_8px_rgba(15,23,42,0.08)] transition cursor-pointer rv-pressable"
+            >
+              <ChevronLeftRoundedIcon sx={{ fontSize: 15 }} />
+            </button>
+          )}
+
+          <div
+            ref={railRef}
+            role={role === "tablist" ? "tablist" : role === "group" ? "group" : undefined}
+            aria-label={ariaLabel}
+            onClick={(e) => {
+              const btn = (e.target as HTMLElement | null)?.closest<HTMLElement>(
+                'button, [role="tab"]',
+              );
+              if (btn && railRef.current?.contains(btn)) {
+                window.requestAnimationFrame(() => centerElement(btn));
+              }
+            }}
+            className="flex-1 min-w-0 flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth"
+          >
+            {children}
+          </div>
+
+          {canScrollRight && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                scrollByStep(1);
+              }}
+              aria-label="Scroll tabs right"
+              className="w-6 h-6 rounded-full inline-flex items-center justify-center shrink-0 bg-white/90 dark:bg-[#1b2030]/90 backdrop-blur-md border border-[var(--border-subtle)] hover:border-[#c81e32]/55 text-[var(--text-primary)] hover:text-[#c81e32] shadow-[0_2px_8px_rgba(15,23,42,0.08)] transition cursor-pointer rv-pressable"
+            >
+              <ChevronRightRoundedIcon sx={{ fontSize: 15 }} />
+            </button>
+          )}
+
+          {trailing}
+
+          <AnimatePresence initial={false}>
+            {showSearchControl && resolvedStuck && onToggleSearch && (
+              <m.div
+                key="sticky-search-trigger"
+                initial={{ opacity: 0, scale: 0.78, width: 0 }}
+                animate={{ opacity: 1, scale: 1, width: "auto" }}
+                exit={{ opacity: 0, scale: 0.78, width: 0 }}
+                transition={{ duration: 0.18, ease: RV_EASE }}
+                className="overflow-hidden shrink-0"
+              >
+                <MobileSectionSearchTrigger
+                  active={searchOpen}
+                  hasQuery={hasQuery}
+                  onClick={onToggleSearch}
+                  ariaLabel={searchOpen ? "Hide search" : "Open search"}
+                />
+              </m.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        {hasQuery && !searchOpen && onChangeSearchQuery && (
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={onToggleSearch}
+              className="h-7 pl-2.5 pr-1.5 rounded-full bg-white/80 dark:bg-[#161a29]/80 backdrop-blur-md border border-[#c81e32]/35 text-[11.5px] font-bold text-[var(--text-primary)] inline-flex items-center gap-1.5 max-w-full cursor-pointer"
+            >
+              <SharedIcon name="search" size={12} className="text-[#c81e32] shrink-0" />
+              <span className="truncate">{searchQuery.trim()}</span>
+              <span
+                role="button"
+                tabIndex={0}
+                aria-label="Clear active search"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onChangeSearchQuery("");
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.stopPropagation();
+                    onChangeSearchQuery("");
+                  }
+                }}
+                className="w-4.5 h-4.5 rounded-full bg-[#c81e32]/12 text-[#c81e32] grid place-items-center shrink-0"
+              >
+                <SharedIcon name="close" size={10} />
+              </span>
+            </button>
+          </div>
+        )}
+      </div>
+
+      {floatingOverlay}
+    </>
   );
 }

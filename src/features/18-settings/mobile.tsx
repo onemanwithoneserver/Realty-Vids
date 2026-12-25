@@ -169,7 +169,7 @@ export function MobileSettings({
 
   return (
     <section className="rv-page-mobile !pt-0 !px-0 !pb-[calc(var(--mobile-tabbar-h)/2+6px)] min-h-full bg-white dark:bg-[var(--bg-elevated)]">
-      <header className="sticky top-0 z-10 px-2.5 py-2 bg-white/95 dark:bg-[var(--bg-elevated)]/95 backdrop-blur-md flex items-center justify-between gap-2">
+      <header className="rv-mobile-sticky-tabs px-2.5 py-2 bg-white/95 dark:bg-[var(--bg-elevated)]/95 backdrop-blur-md flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
           <button
             type="button"

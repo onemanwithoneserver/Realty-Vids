@@ -2,6 +2,7 @@ import { useIsMobile } from "../../lib/viewport";
 import type {
   FeaturedBannerProps,
   ResultsToolbarProps,
+  SectionSearchPreviewItem,
   VerticalFeedProps,
   VideoCardProps,
 } from "./data";
@@ -12,6 +13,7 @@ import {
   DesktopFeaturedBanner,
   DesktopPageSkeleton,
   DesktopResultsToolbar,
+  DesktopSectionSearch,
   DesktopVerticalFeed,
   DesktopVideoCard,
   GlassReveal,
@@ -26,8 +28,11 @@ import {
   MobileFeaturedBanner,
   MobilePageSkeleton,
   MobileResultsToolbar,
+  MobileSectionSearchTrigger,
+  MobileStickyTabBar,
   MobileVerticalFeed,
   MobileVideoCard,
+  useMobileStickySearch,
 } from "./mobile";
 
 export {
@@ -36,6 +41,7 @@ export {
   RV_SPRING,
   RV_SPRING_SOFT,
   RV_VIEWPORT,
+  shortenSearchLabel,
   useBriefSkeleton,
   useHorizontalScrollArrows,
 } from "./data";
@@ -44,14 +50,24 @@ export { Modern3DTabIcon, type Tab3DIconId } from "./ThreeDTabIcon";
 export {
   BrandLogo as Brand,
   DesktopCardGridSkeleton,
+  DesktopSectionSearch,
   GlassReveal,
   HorizontalScrollRail,
   MobileCardGridSkeleton,
+  MobileSectionSearchTrigger,
+  MobileStickyTabBar,
   PlayOrb as PlayButton,
   SharedIcon as Icon,
   SmoothImage,
+  useMobileStickySearch,
 };
-export type { FeaturedBannerProps, ResultsToolbarProps, VerticalFeedProps, VideoCardProps };
+export type {
+  FeaturedBannerProps,
+  ResultsToolbarProps,
+  SectionSearchPreviewItem,
+  VerticalFeedProps,
+  VideoCardProps,
+};
 
 export function PageSkeleton() {
   const isMobile = useIsMobile();

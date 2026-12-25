@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, m } from "framer-motion";
 import { useUploadStore } from "../../lib/upload-store";
-import { Icon, RV_SPRING } from "../../components/common";
+import { Icon, MobileStickyTabBar, RV_SPRING } from "../../components/common";
 import {
   deleteFeedTab,
   LINKEDIN_VIDEO_POSTS,
@@ -79,10 +79,30 @@ export function MobileFeed({
 
   return (
     <section className="rv-page-mobile !py-0 !px-2 !pt-0">
-      <div
-        className="sticky top-0 z-20 -mx-3 px-3 scroll-px-3 py-2 rv-liquid-bar flex items-center gap-2 overflow-x-auto no-scrollbar mb-3"
-        role="tablist"
-        aria-label="Feed topics"
+      <MobileStickyTabBar
+        ariaLabel="Feed topics"
+        className="-mx-2 px-2 mb-3"
+        trailing={
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={onCreateFeed}
+              aria-label="Create custom feed"
+              className="w-8 h-8 rounded-full rv-glass-pill text-[var(--accent)] hover:border-[var(--accent-border)] grid place-items-center shrink-0 rv-pressable"
+            >
+              <Icon name="plus" size={18} />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setManageOpen(true)}
+              aria-label="All feed lists"
+              className="w-8 h-8 rounded-full rv-glass-pill text-[var(--text-primary)] hover:border-[var(--accent-border)] hover:text-[var(--accent)] grid place-items-center shrink-0 rv-pressable"
+            >
+              <Icon name="list" size={16} />
+            </button>
+          </div>
+        }
       >
         {tabs.map((item) => {
           const active = feed === item;
@@ -113,27 +133,7 @@ export function MobileFeed({
             </button>
           );
         })}
-
-        <div className="ml-auto flex items-center gap-1.5 shrink-0">
-          <button
-            type="button"
-            onClick={onCreateFeed}
-            aria-label="Create custom feed"
-            className="w-8 h-8 rounded-full rv-glass-pill text-[var(--accent)] hover:border-[var(--accent-border)] grid place-items-center shrink-0 rv-pressable"
-          >
-            <Icon name="plus" size={18} />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setManageOpen(true)}
-            aria-label="All feed lists"
-            className="w-8 h-8 rounded-full rv-glass-pill text-[var(--text-primary)] hover:border-[var(--accent-border)] hover:text-[var(--accent)] grid place-items-center shrink-0 rv-pressable"
-          >
-            <Icon name="list" size={16} />
-          </button>
-        </div>
-      </div>
+      </MobileStickyTabBar>
 
       <ManageFeedTabsDialog
         isOpen={manageOpen}

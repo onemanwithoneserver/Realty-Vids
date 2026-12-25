@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { shortenSearchLabel, type SectionSearchPreviewItem } from "../../components/common";
 import {
   INSIGHT_CATEGORIES_META,
   INSIGHT_CONTENT_TYPES,
@@ -42,6 +43,43 @@ export function truncateWords(text: string, maxWords: number): string {
   if (words.length <= maxWords) return text.trim();
   const slice = words.slice(0, maxWords).join(" ").replace(/[,;:\-–—]+$/, "");
   return `${slice}...`;
+}
+
+export function buildInsightSearchPreview(
+  articles: readonly InsightArticle[],
+  onSelectArticle: (article: InsightArticle) => void,
+  onSelectAuthor?: (article: InsightArticle) => void,
+): SectionSearchPreviewItem[] {
+  const seenUsers = new Set<string>();
+  const userRows: SectionSearchPreviewItem[] = [];
+  const newsRows: SectionSearchPreviewItem[] = [];
+
+  for (const article of articles) {
+    if (!seenUsers.has(article.authorName) && userRows.length < 3) {
+      seenUsers.add(article.authorName);
+      userRows.push({
+        id: `user-${article.id}`,
+        kind: "user",
+        sectionLabel: article.authorRole,
+        title: article.authorName,
+        subtitle: shortenSearchLabel(article.title, 5),
+        onSelect: () => (onSelectAuthor ? onSelectAuthor(article) : onSelectArticle(article)),
+      });
+    }
+
+    if (newsRows.length < 5) {
+      newsRows.push({
+        id: article.id,
+        kind: "news",
+        sectionLabel: `${article.category} · ${article.contentType}`,
+        title: shortenSearchLabel(article.title, 6),
+        subtitle: `${article.authorName} · ${article.readTime}`,
+        onSelect: () => onSelectArticle(article),
+      });
+    }
+  }
+
+  return [...newsRows, ...userRows];
 }
 
 export function getRelatedInsights(

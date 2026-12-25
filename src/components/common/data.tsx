@@ -95,6 +95,12 @@ export function formatRadiusKm(radiusKm: number): string {
   return radiusKm >= 100 ? "100+ km" : `${radiusKm} km`;
 }
 
+export function shortenSearchLabel(text: string, maxWords = 6): string {
+  const words = text.trim().split(/\s+/).filter(Boolean);
+  if (words.length <= maxWords) return text.trim();
+  return `${words.slice(0, maxWords).join(" ").replace(/[,;:\-–—]+$/, "")}…`;
+}
+
 function LongVideoSvg({ sx, className = "" }: { sx?: { fontSize?: number }; className?: string }) {
   const s = sx?.fontSize ?? 22;
   return (
@@ -233,6 +239,15 @@ export interface ResultsToolbarProps {
   onFilters: () => void;
 }
 
+export interface SectionSearchPreviewItem {
+  id: string;
+  kind?: "property" | "user" | "news";
+  sectionLabel?: string;
+  title: string;
+  subtitle: string;
+  onSelect: () => void;
+}
+
 export function useVideoPreview(videoSrc: string, previewPaused: boolean) {
   const containerRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -356,7 +371,7 @@ export function useInfiniteVideoFeed(items: VerticalVideoItem[], contextKey: str
   };
 }
 
-export function useHorizontalScrollArrows() {
+export function useHorizontalScrollArrows(stepRatio = 0.78, minStep = 210) {
   const railRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
@@ -377,6 +392,7 @@ export function useHorizontalScrollArrows() {
     const raf = window.requestAnimationFrame(syncScrollState);
     const onScroll = () => syncScrollState();
     el.addEventListener("scroll", onScroll, { passive: true });
+    el.addEventListener("scrollend", onScroll, { passive: true });
     window.addEventListener("resize", syncScrollState);
 
     const observer =
@@ -386,17 +402,41 @@ export function useHorizontalScrollArrows() {
     return () => {
       window.cancelAnimationFrame(raf);
       el.removeEventListener("scroll", onScroll);
+      el.removeEventListener("scrollend", onScroll);
       window.removeEventListener("resize", syncScrollState);
       observer?.disconnect();
     };
   }, [syncScrollState]);
 
-  const scrollByStep = useCallback((direction: -1 | 1) => {
-    const el = railRef.current;
-    if (!el) return;
-    const step = Math.max(210, Math.round(el.clientWidth * 0.78));
-    el.scrollBy({ left: direction * step, behavior: "smooth" });
-  }, []);
+  const scrollByStep = useCallback(
+    (direction: -1 | 1) => {
+      const el = railRef.current;
+      if (!el) return;
+      const step = Math.max(minStep, Math.round(el.clientWidth * stepRatio));
+      const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+      const nextLeft = Math.max(0, Math.min(el.scrollLeft + direction * step, maxScroll));
+      el.scrollTo({ left: nextLeft, behavior: "smooth" });
+      window.setTimeout(syncScrollState, 180);
+      window.setTimeout(syncScrollState, 360);
+    },
+    [minStep, stepRatio, syncScrollState],
+  );
 
-  return { railRef, canScrollLeft, canScrollRight, scrollByStep };
+  const centerElement = useCallback(
+    (target: HTMLElement | null) => {
+      const rail = railRef.current;
+      if (!rail || !target) return;
+      const railRect = rail.getBoundingClientRect();
+      const targetRect = target.getBoundingClientRect();
+      const delta = targetRect.left - railRect.left - (railRect.width - targetRect.width) / 2;
+      const maxScroll = Math.max(0, rail.scrollWidth - rail.clientWidth);
+      const nextLeft = Math.max(0, Math.min(rail.scrollLeft + delta, maxScroll));
+      rail.scrollTo({ left: nextLeft, behavior: "smooth" });
+      window.setTimeout(syncScrollState, 200);
+      window.setTimeout(syncScrollState, 380);
+    },
+    [syncScrollState],
+  );
+
+  return { railRef, canScrollLeft, canScrollRight, scrollByStep, centerElement };
 }

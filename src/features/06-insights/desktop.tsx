@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import {
   DesktopCardGridSkeleton,
+  DesktopSectionSearch,
   GlassReveal,
   Icon,
   Modern3DTabIcon,
@@ -18,6 +19,7 @@ import {
 import { useViewport } from "../../lib/viewport";
 import { ModernSelectDropdown } from "../18-settings/07-project-configuration/data";
 import {
+  buildInsightSearchPreview,
   formatViewsCompact,
   getCategoryMeta,
   INSIGHT_FORMAT_FILTERS,
@@ -53,24 +55,32 @@ export function DesktopInsights({
   const allInsights = useInsightsStore();
   const [activeCategory, setActiveCategory] = useState<"all" | InsightCategoryId>("all");
   const [contentFormat, setContentFormat] = useState<InsightFormatFilter>("All Formats");
+  const [searchQuery, setSearchQuery] = useState("");
   const [leadPlayingVideo, setLeadPlayingVideo] = useState(false);
+  const normalizedQuery = searchQuery.trim().toLowerCase();
 
   const publishedInsights = useMemo(
     () => allInsights.filter((item) => item.status === "published"),
     [allInsights],
   );
 
-  const filterKey = `${activeCategory}-${contentFormat}`;
-  const isFiltering = useBriefSkeleton(filterKey);
+  const filterKey = `${activeCategory}-${contentFormat}-${normalizedQuery}`;
+  const isFiltering = useBriefSkeleton(`${activeCategory}-${contentFormat}`);
 
   const filteredInsights = useMemo(() => {
     const exact = publishedInsights.filter((article) => {
       if (activeCategory !== "all" && article.category !== activeCategory) return false;
       if (contentFormat !== "All Formats" && article.contentType !== contentFormat) return false;
+      if (normalizedQuery) {
+        const hay =
+          `${article.title} ${article.subtitle} ${article.summary} ${article.category} ${article.contentType} ${article.authorName} ${article.authorRole} ${article.tags.join(" ")}`.toLowerCase();
+        if (!hay.includes(normalizedQuery)) return false;
+      }
       return true;
     });
+    if (exact.length === 0 && normalizedQuery) return [];
     return exact.length > 0 ? exact : publishedInsights;
-  }, [activeCategory, contentFormat, publishedInsights]);
+  }, [activeCategory, contentFormat, normalizedQuery, publishedInsights]);
 
   const leadArticle = useMemo(() => {
     if (publishedInsights.length === 0) return null;
@@ -82,21 +92,43 @@ export function DesktopInsights({
   }, [leadArticle?.id]);
 
   const feedSource = useMemo(() => {
-    const rest = leadArticle
-      ? filteredInsights.filter((a) => a.id !== leadArticle.id)
-      : filteredInsights;
+    if (filteredInsights.length === 0) return [];
+    const rest =
+      leadArticle && !normalizedQuery
+        ? filteredInsights.filter((a) => a.id !== leadArticle.id)
+        : filteredInsights;
     return interleaveShortAndLongInsights(rest.length > 0 ? rest : filteredInsights);
-  }, [filteredInsights, leadArticle]);
+  }, [filteredInsights, leadArticle, normalizedQuery]);
 
   const infiniteFeed = useInfiniteFeedItems(feedSource, filterKey, 6, 6);
 
   return (
     <section className="rv-page space-y-6">
-      <header className="pb-1">
+      <header className="flex flex-wrap items-center justify-between gap-4 pb-1">
         <h1 className="ios-large-title text-[30px] xl:text-[34px] leading-tight">Insights</h1>
+
+        <DesktopSectionSearch
+          value={searchQuery}
+          onChange={setSearchQuery}
+          placeholder="Search news headings, users, firms…"
+          ariaLabel="Search insights"
+          previewItems={buildInsightSearchPreview(
+            filteredInsights,
+            (article) => onOpenInsight(article.slug, true),
+            onOpenAuthor
+              ? (article) =>
+                  onOpenAuthor({
+                    name: article.authorName,
+                    role: article.authorRole,
+                    avatar: article.authorAvatar,
+                  })
+              : undefined,
+          )}
+          totalMatches={filteredInsights.length}
+        />
       </header>
 
-      {leadArticle && (
+      {leadArticle && !normalizedQuery && (
         <GlassReveal className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
           <m.article
             key={`lead-${leadArticle.id}`}
@@ -237,7 +269,7 @@ export function DesktopInsights({
 
       <div className="flex items-center justify-between gap-2.5 flex-wrap">
         <div
-          className="flex flex-wrap items-center gap-2 min-w-0 flex-1"
+          className="flex flex-wrap items-center gap-1.5 min-w-0 flex-1"
           role="tablist"
           aria-label="Insight topics"
         >
@@ -250,13 +282,13 @@ export function DesktopInsights({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setActiveCategory(tab.id)}
-                className={`h-9 px-3.5 rounded-[4px] inline-flex items-center gap-2 text-[12.5px] whitespace-nowrap transition-all cursor-pointer shrink-0 rv-pressable border ${
+                className={`h-8 px-2.5 rounded-[4px] inline-flex items-center gap-1.5 text-[11.5px] whitespace-nowrap transition-all cursor-pointer shrink-0 rv-pressable border ${
                   active
                     ? "bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent)] font-bold"
                     : "rv-glass-tile border-[var(--border-subtle)] text-[var(--text-secondary)] font-medium hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
                 }`}
               >
-                <Modern3DTabIcon name={tab.icon} active={active} size={18} />
+                <Modern3DTabIcon name={tab.icon} active={active} size={15} />
                 <span>{tab.label}</span>
               </button>
             );
@@ -295,6 +327,23 @@ export function DesktopInsights({
             transition={{ duration: 0.16 }}
             className="space-y-4"
           >
+            {infiniteFeed.entries.length === 0 ? (
+              <div className="rounded-[8px] bg-white/95 dark:bg-[#161a29]/95 backdrop-blur-md border border-[var(--border-subtle)] p-10 text-center space-y-2.5">
+                <strong className="block text-[15px] font-bold text-[var(--text-primary)]">
+                  No matching insights found
+                </strong>
+                <p className="text-[13px] text-[var(--text-secondary)]">
+                  No insights matched "{searchQuery.trim()}".
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  className="h-9 px-4 rounded-full bg-[#c81e32] text-white text-[12.5px] font-bold border-0 cursor-pointer"
+                >
+                  Clear Search
+                </button>
+              </div>
+            ) : (
             <GlassReveal className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch rv-stagger">
               {infiniteFeed.entries.map(({ renderKey, item: article }) => {
                 const isSaved = saved.has(article.id);
@@ -410,6 +459,7 @@ export function DesktopInsights({
                 );
               })}
             </GlassReveal>
+            )}
 
             {infiniteFeed.loadingMore && <DesktopCardGridSkeleton count={3} />}
             <div ref={infiniteFeed.sentinelRef} className="h-6 w-full" aria-hidden="true" />
