@@ -338,30 +338,30 @@ export function DesktopOpportunities({
               })}
             </GlassReveal>
             )}
+
+            {loadingMore && (
+              <div className="pt-4">
+                <DesktopCardGridSkeleton
+                  count={3}
+                  columns="grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
+                />
+              </div>
+            )}
+
+            <div ref={sentinelRef} className="py-4 flex items-center justify-center">
+              {!loadingMore && (
+                <button
+                  type="button"
+                  onClick={loadMore}
+                  className="h-9 px-5 rounded-full rv-glass-pill text-[12px] font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--accent-border)] transition cursor-pointer rv-pressable"
+                >
+                  Load More Opportunities
+                </button>
+              )}
+            </div>
           </m.div>
         )}
       </AnimatePresence>
-
-      {loadingMore && (
-        <div className="pt-2">
-          <DesktopCardGridSkeleton
-            count={3}
-            columns="grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
-          />
-        </div>
-      )}
-
-      <div ref={sentinelRef} className="py-4 flex items-center justify-center">
-        {!loadingMore && (
-          <button
-            type="button"
-            onClick={loadMore}
-            className="h-9 px-5 rounded-full rv-glass-pill text-[12px] font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--accent-border)] transition cursor-pointer rv-pressable"
-          >
-            Load More Opportunities
-          </button>
-        )}
-      </div>
     </section>
   );
 }

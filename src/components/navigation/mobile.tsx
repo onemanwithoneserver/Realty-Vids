@@ -7,9 +7,9 @@ import { NavIcon, PRIMARY_NAV, USER_PROFILE, type NavigationProps } from "./data
 
 const FOOTER_SLIDER_TRANSITION = {
   type: "spring",
-  stiffness: 155,
-  damping: 24,
-  mass: 1.1,
+  stiffness: 380,
+  damping: 32,
+  mass: 0.85,
 } as const;
 
 export function MobileTopBar({
@@ -100,16 +100,16 @@ export function MobileTabBar({
         aria-label={feedItem.label}
         title="Realty Vids"
         aria-current={isFeedActive ? "page" : undefined}
-        className={`group/nav pointer-events-auto w-[46px] h-[46px] rounded-full shrink-0 grid place-items-center transition-all duration-500 ${
+        className={`group/nav pointer-events-auto w-[46px] h-[46px] rounded-full shrink-0 grid place-items-center transition-colors duration-200 ${
           isFeedActive
-            ? "rv-accent-fill border border-white/35 scale-[1.03]"
-            : "rv-liquid-dock text-[var(--text-primary)] hover:scale-[1.03]"
+            ? "rv-accent-fill border border-white/25"
+            : "rv-liquid-dock text-[var(--text-primary)]"
         }`}
       >
         <img
           src={logoSymbolSrc}
           alt="Realty Vids"
-          className="w-[22px] h-[22px] object-contain transition-transform duration-200 group-hover/nav:scale-105"
+          className="w-[22px] h-[22px] object-contain"
         />
       </m.button>
 

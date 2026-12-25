@@ -717,8 +717,7 @@ export function MobileProjectSectionRenderer({
               <div className="absolute inset-0 bg-slate-950/30" />
               <div className="absolute inset-0 grid place-items-center">
                 <div className="relative inline-flex items-center justify-center">
-                  <span className="animate-ping absolute inline-flex h-10 w-10 rounded-full bg-[#c81e32]/45" />
-                  <div className="relative px-3.5 py-1.5 rounded-full bg-[#c81e32] text-white text-[11.5px] font-bold inline-flex items-center gap-1.5">
+                  <div className="relative px-3.5 py-1.5 rounded-full bg-[#c81e32] text-white text-[11.5px] font-bold shadow-[var(--shadow-sm)] inline-flex items-center gap-1.5">
                     <Icon name="pin" size={13} />
                     <span>{project.location}</span>
                   </div>

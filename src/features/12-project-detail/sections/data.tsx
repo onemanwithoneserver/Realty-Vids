@@ -1193,14 +1193,14 @@ export function AgentContactCard({
                 <m.div
                   initial={{ opacity: 0, y: 16, scale: 0.96 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 12, scale: 0.97 }}
-                  transition={{ duration: 0.22, ease: RV_EASE }}
+                  exit={{ opacity: 0, y: 8, scale: 0.98 }}
+                  transition={{ duration: 0.18, ease: RV_EASE }}
                   onClick={(e) => e.stopPropagation()}
                   className={`relative z-10 w-full ${
                     compact
-                      ? "max-w-[430px] rounded-t-[8px] rounded-b-none"
-                      : "max-w-[450px] sm:rounded-[8px]"
-                  } bg-white dark:bg-[var(--bg-elevated)] border border-[var(--border-subtle)] shadow-[0_24px_64px_rgba(15,23,42,0.28)] dark:shadow-[0_28px_72px_rgba(0,0,0,0.65)] max-h-[88dvh] overflow-y-auto p-5 space-y-4`}
+                      ? "max-w-[430px] rounded-t-[4px] rounded-b-none"
+                      : "max-w-[450px] sm:rounded-[4px]"
+                  } bg-white dark:bg-[var(--bg-elevated)] border border-[var(--border-subtle)] shadow-[var(--shadow-lg)] max-h-[88dvh] overflow-y-auto p-5 space-y-4`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
@@ -1213,10 +1213,7 @@ export function AgentContactCard({
                       )}
                       <div className="min-w-0">
                         <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#0d7a3e] dark:text-[#34d399]">
-                          <span className="relative flex h-2 w-2">
-                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#10b981] opacity-75" />
-                            <span className="relative inline-flex rounded-full h-2 w-2 bg-[#10b981]" />
-                          </span>
+                          <span className="inline-flex rounded-full h-2 w-2 bg-[#10b981]" />
                           <span>Live Availability</span>
                         </span>
                         <h3 className="text-[15.5px] font-bold text-[var(--text-primary)] truncate">
@@ -1437,11 +1434,11 @@ export function DocumentPreviewModal({
       className="fixed inset-0 z-[170] bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6"
     >
       <m.div
-        initial={{ opacity: 0, scale: 0.96, y: 12 }}
+        initial={{ opacity: 0, scale: 0.985, y: 8 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ duration: 0.22, ease: RV_EASE }}
+        transition={{ duration: 0.18, ease: RV_EASE }}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[740px] max-h-[88vh] flex flex-col bg-white dark:bg-[var(--bg-elevated)] rounded-[8px] border border-[var(--border-subtle)] shadow-[0_24px_60px_rgba(15,23,42,0.28)] overflow-hidden"
+        className="w-full max-w-[740px] max-h-[88vh] flex flex-col bg-white dark:bg-[var(--bg-elevated)] rounded-[4px] border border-[var(--border-subtle)] shadow-[var(--shadow-lg)] overflow-hidden"
       >
         <div className="px-5 py-3.5 border-b border-[var(--border-subtle)] flex items-center justify-between gap-3">
           <div className="min-w-0 flex items-center gap-2.5">

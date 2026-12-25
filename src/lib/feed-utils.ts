@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GALLERY_POOL } from "./assets";
 import type { CuratedRow, VerticalVideoItem, VideoKind } from "./types";
 
@@ -16,38 +16,58 @@ export function useInfiniteFeedItems<T extends { id: string }>(
 ) {
   const [visibleCount, setVisibleCount] = useState(initialBatch);
   const [loadingMore, setLoadingMore] = useState(false);
-  const sentinelRef = useRef<HTMLDivElement>(null);
+  const [sentinelNode, setSentinelNode] = useState<HTMLDivElement | null>(null);
+  const timerRef = useRef<number | null>(null);
+  const loadingRef = useRef(false);
+
+  const sentinelRef = useCallback((node: HTMLDivElement | null) => {
+    setSentinelNode(node);
+  }, []);
+
+  const clearPendingTimer = useCallback(() => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    loadingRef.current = false;
+  }, []);
+
+  const triggerLoadMore = useCallback(() => {
+    if (loadingRef.current || items.length === 0) return;
+    loadingRef.current = true;
+    setLoadingMore(true);
+    timerRef.current = window.setTimeout(() => {
+      setVisibleCount((current) => current + batchStep);
+      setLoadingMore(false);
+      loadingRef.current = false;
+      timerRef.current = null;
+    }, 260);
+  }, [batchStep, items.length]);
 
   useEffect(() => {
+    clearPendingTimer();
     setVisibleCount(initialBatch);
     setLoadingMore(false);
-  }, [initialBatch, resetKey]);
+  }, [clearPendingTimer, initialBatch, resetKey]);
+
+  useEffect(() => clearPendingTimer, [clearPendingTimer]);
 
   useEffect(() => {
-    if (items.length === 0) return;
-    const sentinel = sentinelRef.current;
-    if (!sentinel) return;
+    if (items.length === 0 || !sentinelNode) return;
+    if (typeof IntersectionObserver === "undefined") return;
 
-    let timer: number | undefined;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
         observer.disconnect();
-        setLoadingMore(true);
-        timer = window.setTimeout(() => {
-          setVisibleCount((current) => current + batchStep);
-          setLoadingMore(false);
-        }, 220);
+        triggerLoadMore();
       },
-      { rootMargin: "520px 0px" },
+      { rootMargin: "260px 0px" },
     );
 
-    observer.observe(sentinel);
-    return () => {
-      observer.disconnect();
-      if (timer) window.clearTimeout(timer);
-    };
-  }, [batchStep, items.length, visibleCount]);
+    observer.observe(sentinelNode);
+    return () => observer.disconnect();
+  }, [items.length, resetKey, sentinelNode, triggerLoadMore, visibleCount]);
 
   const entries: InfiniteFeedEntry<T>[] = useMemo(() => {
     if (items.length === 0) return [];
@@ -62,9 +82,7 @@ export function useInfiniteFeedItems<T extends { id: string }>(
     });
   }, [items, visibleCount]);
 
-  const loadMore = () => setVisibleCount((current) => current + batchStep);
-
-  return { entries, loadingMore, sentinelRef, loadMore };
+  return { entries, loadingMore, sentinelRef, loadMore: triggerLoadMore };
 }
 
 export function createCuratedRow(

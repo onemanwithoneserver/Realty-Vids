@@ -68,25 +68,34 @@ export const RV_VIEWPORT = {
   amount: "some" as const,
 };
 
-export function useBriefSkeleton(triggerKey: string | number, durationMs = 170): boolean {
-  const [loading, setLoading] = useState(false);
+function prefersReducedMotionNow(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
+  );
+}
+
+export function useBriefSkeleton(
+  triggerKey: string | number,
+  durationMs = 240,
+  initialLoad = true,
+): boolean {
+  const [loading, setLoading] = useState(() => initialLoad && !prefersReducedMotionNow());
   const firstRenderRef = useRef(true);
 
   useEffect(() => {
-    if (firstRenderRef.current) {
-      firstRenderRef.current = false;
+    if (prefersReducedMotionNow()) {
+      setLoading(false);
       return;
     }
-    if (
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return;
+    if (firstRenderRef.current) {
+      firstRenderRef.current = false;
+      if (!initialLoad) return;
     }
     setLoading(true);
     const timer = window.setTimeout(() => setLoading(false), durationMs);
     return () => window.clearTimeout(timer);
-  }, [triggerKey, durationMs]);
+  }, [triggerKey, durationMs, initialLoad]);
 
   return loading;
 }

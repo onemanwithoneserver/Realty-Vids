@@ -82,7 +82,7 @@ export function MobileScrollReveal({
       initial={{ opacity: 0, y: 10 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.1 }}
-      transition={{ duration: 0.28, delay, ease: RV_EASE }}
+      transition={{ duration: 0.2, delay: Math.min(delay, 0.08), ease: RV_EASE }}
       className={className}
     >
       {children}
@@ -98,24 +98,18 @@ export function MobileProfileMediaSkeleton({
 
   if (variant === "reels") {
     return (
-      <div className="grid grid-cols-3 gap-2" aria-busy="true">
+      <div className="grid grid-cols-3 gap-2" aria-busy="true" aria-label="Loading reels">
         {items.map((idx) => (
-          <div
-            key={idx}
-            className="aspect-[9/16] rounded-[8px] bg-[#f1f5f9] dark:bg-white/[0.06] animate-pulse"
-          />
+          <div key={idx} className="aspect-[9/16] rounded-[4px] rv-skeleton" />
         ))}
       </div>
     );
   }
 
   return (
-    <div className="space-y-2.5" aria-busy="true">
+    <div className="space-y-2.5" aria-busy="true" aria-label="Loading videos">
       {items.map((idx) => (
-        <div
-          key={idx}
-          className="aspect-video rounded-[8px] bg-[#f1f5f9] dark:bg-white/[0.06] animate-pulse"
-        />
+        <div key={idx} className="aspect-video rounded-[4px] rv-skeleton" />
       ))}
     </div>
   );

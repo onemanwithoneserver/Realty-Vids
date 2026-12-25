@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { shortenSearchLabel, type SectionSearchPreviewItem } from "../../components/common";
 import {
   INSIGHT_CATEGORIES_META,
@@ -156,31 +156,32 @@ export function useInfiniteInsightsFeed<T extends InsightArticle>(
 ) {
   const [visibleCount, setVisibleCount] = useState(initialBatch);
   const [loadingMore, setLoadingMore] = useState(false);
-  const sentinelRef = useRef<HTMLDivElement | null>(null);
+  const [sentinelNode, setSentinelNode] = useState<HTMLDivElement | null>(null);
   const timerRef = useRef<number | null>(null);
   const loadingRef = useRef(false);
 
-  useEffect(() => {
-    setVisibleCount(initialBatch);
-    setLoadingMore(false);
-    loadingRef.current = false;
+  const sentinelRef = useCallback((node: HTMLDivElement | null) => {
+    setSentinelNode(node);
+  }, []);
+
+  const clearPendingTimer = useCallback(() => {
     if (timerRef.current !== null) {
       window.clearTimeout(timerRef.current);
       timerRef.current = null;
     }
-  }, [resetKey, initialBatch]);
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current !== null) {
-        window.clearTimeout(timerRef.current);
-      }
-    };
+    loadingRef.current = false;
   }, []);
 
   useEffect(() => {
-    const node = sentinelRef.current;
-    if (!node || sourceItems.length === 0) return;
+    clearPendingTimer();
+    setVisibleCount(initialBatch);
+    setLoadingMore(false);
+  }, [clearPendingTimer, resetKey, initialBatch]);
+
+  useEffect(() => clearPendingTimer, [clearPendingTimer]);
+
+  useEffect(() => {
+    if (!sentinelNode || sourceItems.length === 0) return;
 
     const triggerLoad = () => {
       if (loadingRef.current) return;
@@ -198,15 +199,16 @@ export function useInfiniteInsightsFeed<T extends InsightArticle>(
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
           triggerLoad();
         }
       },
       { rootMargin: "260px 0px" },
     );
 
-    observer.observe(node);
+    observer.observe(sentinelNode);
     return () => observer.disconnect();
-  }, [sourceItems.length, stepBatch, resetKey, visibleCount]);
+  }, [sentinelNode, sourceItems.length, stepBatch, resetKey, visibleCount]);
 
   const entries: InfiniteFeedEntry<T>[] = useMemo(() => {
     if (sourceItems.length === 0) return [];

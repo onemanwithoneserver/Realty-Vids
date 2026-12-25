@@ -609,20 +609,20 @@ export function AdminPollsManagerPanel({
 
 export function InsightSectionSkeleton({ compact = false }: { compact?: boolean }) {
   return (
-    <div className="space-y-4 py-1 animate-pulse">
+    <div className="space-y-4 py-1" role="status" aria-busy="true" aria-label="Loading section">
       <div className={`grid ${compact ? "grid-cols-1 gap-3" : "grid-cols-2 gap-3.5"}`}>
         <div className="space-y-2">
-          <div className="h-3 w-20 rounded-[4px] bg-[#e2e8f0] dark:bg-white/[0.08]" />
-          <div className="h-10 rounded-[4px] bg-[#eef2f6] dark:bg-white/[0.05]" />
+          <div className="h-3 w-20 rounded-[4px] rv-skeleton" />
+          <div className="h-10 rounded-[4px] rv-skeleton" />
         </div>
         <div className="space-y-2">
-          <div className="h-3 w-24 rounded-[4px] bg-[#e2e8f0] dark:bg-white/[0.08]" />
-          <div className="h-10 rounded-[4px] bg-[#eef2f6] dark:bg-white/[0.05]" />
+          <div className="h-3 w-24 rounded-[4px] rv-skeleton" />
+          <div className="h-10 rounded-[4px] rv-skeleton" />
         </div>
       </div>
       <div className="space-y-2">
-        <div className="h-3 w-28 rounded-[4px] bg-[#e2e8f0] dark:bg-white/[0.08]" />
-        <div className="h-24 rounded-[8px] bg-[#eef2f6] dark:bg-white/[0.05]" />
+        <div className="h-3 w-28 rounded-[4px] rv-skeleton" />
+        <div className="h-24 rounded-[4px] rv-skeleton" />
       </div>
     </div>
   );

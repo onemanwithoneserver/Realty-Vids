@@ -513,12 +513,12 @@ export function DesktopEngagementDialog({
           className="fixed inset-0 z-[220] bg-slate-950/70 backdrop-blur-md flex items-center justify-center p-5"
         >
           <m.div
-            initial={reduceMotion ? false : { opacity: 0, scale: 0.94, y: 12 }}
+            initial={reduceMotion ? false : { opacity: 0, scale: 0.98, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={reduceMotion ? undefined : { opacity: 0, scale: 0.95, y: 8 }}
-            transition={{ duration: 0.22, ease: RV_EASE }}
+            exit={reduceMotion ? undefined : { opacity: 0, scale: 0.98, y: 6 }}
+            transition={{ duration: 0.18, ease: RV_EASE }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-[660px] max-h-[88vh] flex flex-col bg-white dark:bg-[#141724] rounded-[8px] border border-[var(--border-subtle)] shadow-[0_24px_60px_rgba(15,23,42,0.42)] overflow-hidden"
+            className="w-full max-w-[660px] max-h-[88vh] flex flex-col bg-white dark:bg-[#141724] rounded-[4px] border border-[var(--border-subtle)] shadow-[var(--shadow-lg)] overflow-hidden"
           >
             <div className="px-5 py-3 bg-[#f8fafc] dark:bg-white/[0.03] border-b border-[var(--border-subtle)] flex items-center justify-between gap-3 shrink-0">
               <div className="min-w-0">

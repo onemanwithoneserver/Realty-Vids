@@ -32,16 +32,14 @@ export function DesktopSearchPopup({
           />
 
           <m.div
-            initial={reduceMotion ? false : { opacity: 0, scale: 0.88 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={reduceMotion ? undefined : { opacity: 0, scale: 0.92 }}
-            transition={
-              reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 440, damping: 28 }
-            }
+            initial={reduceMotion ? false : { opacity: 0, y: -8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={reduceMotion ? undefined : { opacity: 0, y: -6, scale: 0.98 }}
+            transition={{ duration: reduceMotion ? 0 : 0.16, ease: RV_EASE }}
             className="relative z-10 w-full max-w-[480px] flex flex-col gap-2.5 max-h-[78vh]"
           >
             <form onSubmit={(e) => e.preventDefault()} className="flex items-center gap-2">
-              <div className="flex-1 h-12 px-4 rounded-full bg-[var(--bg-glass-heavy)] backdrop-blur-2xl border border-[var(--border-strong)] focus-within:border-[var(--accent)] focus-within:shadow-[0_0_0_3px_var(--accent-soft),0_18px_44px_rgba(0,0,0,0.28)] shadow-[0_16px_40px_rgba(0,0,0,0.24),inset_0_1px_0_var(--glass-edge)] flex items-center gap-2.5 transition">
+              <div className="flex-1 h-12 px-4 rounded-full bg-[var(--bg-glass-heavy)] backdrop-blur-md border border-[var(--border-strong)] focus-within:border-[var(--accent)] focus-within:shadow-[var(--accent-ring)] shadow-[var(--shadow-md)] flex items-center gap-2.5 transition">
                 <Icon name="search" size={18} className="text-[var(--accent)] shrink-0" />
                 <input
                   ref={inputRef}
@@ -69,7 +67,7 @@ export function DesktopSearchPopup({
                 type="button"
                 onClick={onClose}
                 aria-label="Close search"
-                className="w-10 h-10 rounded-full bg-[var(--bg-glass-heavy)] backdrop-blur-2xl border border-[var(--border-strong)] shadow-[0_12px_28px_rgba(0,0,0,0.22),inset_0_1px_0_var(--glass-edge)] grid place-items-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer shrink-0 transition rv-pressable"
+                className="w-10 h-10 rounded-full bg-[var(--bg-glass-heavy)] backdrop-blur-md border border-[var(--border-strong)] shadow-[var(--shadow-sm)] grid place-items-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer shrink-0 transition rv-pressable"
               >
                 <Icon name="close" size={16} />
               </button>
@@ -78,11 +76,11 @@ export function DesktopSearchPopup({
             <AnimatePresence>
               {hasQuery && (
                 <m.div
-                  initial={reduceMotion ? false : { opacity: 0, y: 6, scale: 0.97 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={reduceMotion ? undefined : { opacity: 0, y: 4, scale: 0.98 }}
-                  transition={{ duration: reduceMotion ? 0 : 0.18, ease: RV_EASE }}
-                  className="ios-card overflow-y-auto no-scrollbar p-3 space-y-3 shadow-[0_24px_64px_rgba(0,0,0,0.34)]"
+                  initial={reduceMotion ? false : { opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reduceMotion ? undefined : { opacity: 0, y: 4 }}
+                  transition={{ duration: reduceMotion ? 0 : 0.16, ease: RV_EASE }}
+                  className="ios-card overflow-y-auto no-scrollbar p-3 space-y-3 shadow-[var(--shadow-lg)]"
                 >
                   {profiles.length === 0 && places.length === 0 ? (
                     <div className="py-8 px-4 text-center space-y-2">

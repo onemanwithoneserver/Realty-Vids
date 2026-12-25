@@ -5,12 +5,14 @@ import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
 import {
   DesktopCardGridSkeleton,
+  DesktopDiscoverHeroSkeleton,
   DesktopSectionSearch,
   GlassReveal,
   Icon,
   Modern3DTabIcon,
   RV_EASE,
   RV_SPRING,
+  useBriefSkeleton,
   useHorizontalScrollArrows,
 } from "../../components/common";
 import { useInfiniteFeedItems } from "../../lib/feed-utils";
@@ -68,9 +70,10 @@ function DesktopDiscoverCard({
             src={item.image}
             alt={item.title}
             loading="lazy"
-            className="w-full h-full object-cover group-hover:scale-[1.03] transition duration-500"
+            decoding="async"
+            className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
           />
-          <div className="absolute inset-0 bg-black/5 group-hover:bg-black/45 transition-colors duration-300" />
+          <div className="absolute inset-0 bg-black/5 group-hover:bg-black/40 transition-colors duration-200" />
 
           <button
             type="button"
@@ -79,17 +82,17 @@ function DesktopDiscoverCard({
               onToggleSave();
             }}
             aria-label={isSaved ? "Unsave" : "Save"}
-            className={`absolute top-2 right-2 z-10 w-7 h-7 rounded-full grid place-items-center backdrop-blur-md border transition cursor-pointer rv-pressable ${
+            className={`absolute top-2 right-2 z-10 w-7 h-7 rounded-full grid place-items-center backdrop-blur-sm border transition-colors cursor-pointer rv-pressable ${
               isSaved
-                ? "rv-save-fill border-white/60 text-white shadow-[var(--save-glow)]"
-                : "bg-black/40 border-white/25 text-white hover:bg-black/75"
+                ? "rv-save-fill border-white/40 text-white"
+                : "bg-black/45 border-white/25 text-white hover:bg-black/70"
             }`}
           >
             <Icon name={isSaved ? "bookmarkFilled" : "bookmark"} size={13} />
           </button>
 
           <span className="absolute inset-0 grid place-items-center pointer-events-none">
-            <span className="w-8.5 h-8.5 rounded-full bg-white/88 text-[#11131a] group-hover:bg-[#c81e32] group-hover:text-white border border-white/40 group-hover:border-[#ff7a85]/45 backdrop-blur-md shadow-[0_4px_14px_rgba(0,0,0,0.22)] group-hover:shadow-[0_6px_18px_rgba(200,30,50,0.45)] grid place-items-center transition-all duration-200">
+            <span className="w-8.5 h-8.5 rounded-full bg-white/90 text-[#11131a] group-hover:bg-[#c81e32] group-hover:text-white border border-white/40 group-hover:border-transparent shadow-[0_2px_8px_rgba(0,0,0,0.2)] grid place-items-center transition-colors duration-150">
               <PlayArrowRoundedIcon sx={{ fontSize: 18 }} />
             </span>
           </span>
@@ -347,6 +350,7 @@ export function DesktopDiscover({
     6,
     6,
   );
+  const isSwitchingView = useBriefSkeleton(`${market}-${category}`, 140);
 
   const openItemVideo = (item: DiscoverPropertyVideo) => {
     onVideo(item.market === "primary" ? "project" : "property", "landscape", {
@@ -411,6 +415,10 @@ export function DesktopDiscover({
         </div>
       </header>
 
+      {isSwitchingView ? (
+        <DesktopDiscoverHeroSkeleton showTabsRow={!normalizedQuery} cardCount={6} />
+      ) : (
+        <>
       {!normalizedQuery && (
         <GlassReveal className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
           <div
@@ -668,6 +676,8 @@ export function DesktopDiscover({
             />
           ))}
         </div>
+      )}
+        </>
       )}
     </section>
   );

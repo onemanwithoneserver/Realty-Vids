@@ -369,7 +369,7 @@ function InteractiveHyderabadMap({
       </div>
 
       <div className="absolute bottom-3 inset-x-3 z-30">
-        <div className="p-2.5 pl-3 rounded-[4px] bg-[#0f172a]/88 backdrop-blur-2xl border border-white/20 shadow-[0_14px_34px_rgba(0,0,0,0.45)] flex items-center justify-between gap-3">
+        <div className="p-2.5 pl-3 rounded-[4px] bg-[#0f172a]/92 backdrop-blur-md border border-white/15 shadow-[var(--shadow-md)] flex items-center justify-between gap-3">
           <div className="min-w-0 flex-1">
             <div className="text-[10px] font-bold uppercase tracking-wider text-[#fda4af] truncate">
               {selectedLoc.coords} · {formatRadiusKm(radius)}

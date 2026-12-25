@@ -166,7 +166,7 @@ export function MobileSecondaryMarket({
         )}
       </AnimatePresence>
 
-      {!showAll && quickFilter === "All Homes" && (
+      {!isFiltering && !showAll && quickFilter === "All Homes" && (
         <button
           type="button"
           onClick={() => setShowAll(true)}

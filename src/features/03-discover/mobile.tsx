@@ -6,11 +6,13 @@ import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
 import {
   Icon,
   MobileCardGridSkeleton,
+  MobileDiscoverHeroSkeleton,
   MobileSectionSearchTrigger,
   MobileStickyTabBar,
   Modern3DTabIcon,
   RV_EASE,
   RV_SPRING,
+  useBriefSkeleton,
   useMobileStickySearch,
 } from "../../components/common";
 import { useInfiniteFeedItems } from "../../lib/feed-utils";
@@ -418,6 +420,7 @@ export function MobileDiscover({
     6,
     6,
   );
+  const isSwitchingView = useBriefSkeleton(`${market}-${category}`, 140);
 
   const openItemVideo = (item: DiscoverPropertyVideo) => {
     onVideo(item.market === "primary" ? "project" : "property", "landscape", {
@@ -488,6 +491,10 @@ export function MobileDiscover({
         </AnimatePresence>
       </div>
 
+      {isSwitchingView ? (
+        <MobileDiscoverHeroSkeleton showTabsRow={!normalizedQuery} cardCount={3} />
+      ) : (
+        <>
       {!normalizedQuery && (
         <div className="space-y-2.5">
           <div
@@ -695,6 +702,8 @@ export function MobileDiscover({
             />
           ))}
         </div>
+      )}
+        </>
       )}
     </section>
   );

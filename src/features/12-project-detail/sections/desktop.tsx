@@ -842,8 +842,7 @@ export function DesktopProjectSectionRenderer({
               <div className="absolute inset-0 bg-slate-950/30" />
               <div className="absolute inset-0 grid place-items-center">
                 <div className="relative inline-flex items-center justify-center">
-                  <span className="animate-ping absolute inline-flex h-12 w-12 rounded-full bg-[#c81e32]/45" />
-                  <div className="relative px-4 py-2 rounded-full bg-[#c81e32] text-white text-[12px] font-bold shadow-[0_10px_24px_rgba(200,30,50,0.45)] inline-flex items-center gap-1.5">
+                  <div className="relative px-4 py-2 rounded-full bg-[#c81e32] text-white text-[12px] font-bold shadow-[var(--shadow-md)] inline-flex items-center gap-1.5">
                     <Icon name="pin" size={14} />
                     <span>{project.location}</span>
                   </div>

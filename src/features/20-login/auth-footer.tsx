@@ -297,12 +297,12 @@ export function AuthFooter({ align = "center" }: { align?: "center" | "responsiv
                   role="dialog"
                   aria-modal="true"
                   aria-labelledby="auth-footer-dialog-title"
-                  initial={reduceMotion ? false : { opacity: 0, y: 12, scale: 0.97 }}
+                  initial={reduceMotion ? false : { opacity: 0, y: 8, scale: 0.985 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={reduceMotion ? undefined : { opacity: 0, y: 8, scale: 0.97 }}
-                  transition={{ duration: 0.22, ease: RV_EASE }}
+                  exit={reduceMotion ? undefined : { opacity: 0, y: 6, scale: 0.985 }}
+                  transition={{ duration: 0.18, ease: RV_EASE }}
                   onClick={(e) => e.stopPropagation()}
-                  className="w-full max-w-[460px] rounded-[8px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] shadow-[0_28px_64px_rgba(15,23,42,0.24)] dark:shadow-[0_28px_64px_rgba(0,0,0,0.58)] overflow-hidden"
+                  className="w-full max-w-[460px] rounded-[4px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] shadow-[var(--shadow-lg)] overflow-hidden"
                 >
                   <div className="px-5 pt-4 pb-3 border-b border-[var(--border-subtle)] flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2 min-w-0">

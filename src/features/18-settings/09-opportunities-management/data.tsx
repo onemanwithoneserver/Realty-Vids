@@ -199,13 +199,13 @@ export function OpportunityCategoryDropdown({
 
 export function OpportunitySectionSkeleton() {
   return (
-    <div className="space-y-4 animate-pulse" aria-busy="true" aria-label="Loading section">
-      <div className="h-10 w-full rounded-[4px] bg-[#f1f5f9] dark:bg-white/[0.06]" />
+    <div className="space-y-4" role="status" aria-busy="true" aria-label="Loading section">
+      <div className="h-10 w-full rounded-[4px] rv-skeleton" />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-        <div className="h-10 rounded-[4px] bg-[#f1f5f9] dark:bg-white/[0.06]" />
-        <div className="h-10 rounded-[4px] bg-[#f1f5f9] dark:bg-white/[0.06]" />
+        <div className="h-10 rounded-[4px] rv-skeleton" />
+        <div className="h-10 rounded-[4px] rv-skeleton" />
       </div>
-      <div className="h-24 w-full rounded-[4px] bg-[#f1f5f9] dark:bg-white/[0.06]" />
+      <div className="h-24 w-full rounded-[4px] rv-skeleton" />
     </div>
   );
 }

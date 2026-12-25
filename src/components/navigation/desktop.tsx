@@ -54,11 +54,11 @@ export function DesktopSidebar({
         }
       }}
       aria-expanded={expanded}
-      className={`fixed left-0 bottom-0 z-40 px-3 pb-5 bg-[var(--bg-sidebar)] backdrop-blur-3xl border-r border-[var(--border-subtle)]/80 shadow-[4px_0_24px_rgba(15,20,36,0.04)] dark:shadow-[8px_0_28px_rgba(0,0,0,0.32)] flex flex-col justify-between overflow-x-hidden overflow-y-auto no-scrollbar transition-[width,top,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+      className={`fixed left-0 bottom-0 z-40 px-3 pb-5 bg-[var(--bg-sidebar)] backdrop-blur-md border-r border-[var(--border-subtle)] flex flex-col justify-between overflow-x-hidden overflow-y-auto no-scrollbar transition-[width,top,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
         headerVisible ? "top-[var(--preview-bar-h)]" : "top-0"
       } ${
         expanded
-          ? "w-[var(--sidebar-w)] shadow-[var(--shadow-xl)]"
+          ? "w-[var(--sidebar-w)] shadow-[var(--shadow-md)]"
           : "w-[var(--sidebar-collapsed-w)]"
       }`}
     >
@@ -99,7 +99,7 @@ export function DesktopSidebar({
                 className={`${rowBaseClass} ${isActive ? rowActiveClass : rowIdleClass}`}
               >
                 {isActive && activePill}
-                <span className="relative z-10 inline-flex items-center justify-center shrink-0 transition-transform duration-150 group-hover/nav:scale-105">
+                <span className="relative z-10 inline-flex items-center justify-center shrink-0">
                   <NavIcon name={item.icon} active={isActive} size={24} />
                 </span>
                 {expanded && (
@@ -122,7 +122,7 @@ export function DesktopSidebar({
             }`}
           >
             {currentView === "notifications" && activePill}
-            <span className="relative z-10 inline-flex items-center justify-center shrink-0 transition-transform duration-150 group-hover/nav:scale-105">
+            <span className="relative z-10 inline-flex items-center justify-center shrink-0">
               <NavIcon name="notifications" active={currentView === "notifications"} size={24} />
               {unreadCount > 0 && (
                 <span aria-hidden="true" className="absolute -top-1 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#b91c1c] text-white text-[10px] font-bold grid place-items-center ring-2 ring-[var(--bg-page)] tabular">
@@ -154,7 +154,7 @@ export function DesktopSidebar({
               />
             )}
             {currentView === "lists" && activePill}
-            <span className="relative z-10 inline-flex items-center justify-center shrink-0 transition-transform duration-150 group-hover/nav:scale-105">
+            <span className="relative z-10 inline-flex items-center justify-center shrink-0">
               <NavIcon name="lists" active={currentView === "lists" || Boolean(activeJob)} size={24} />
             </span>
             {expanded && (
@@ -183,7 +183,7 @@ export function DesktopSidebar({
           >
             {currentView === "profile" && activePill}
             <span
-              className={`relative z-10 w-6 h-6 rounded-full rv-accent-fill text-white font-bold text-[10px] grid place-items-center shrink-0 transition-transform duration-150 group-hover/nav:scale-105 ${
+              className={`relative z-10 w-6 h-6 rounded-full rv-accent-fill text-white font-bold text-[10px] grid place-items-center shrink-0 ${
                 currentView === "profile" ? "ring-2 ring-[var(--accent)] ring-offset-1 ring-offset-[var(--bg-page)]" : ""
               }`}
             >

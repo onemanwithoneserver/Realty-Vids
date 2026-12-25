@@ -321,7 +321,7 @@ function RoleDropdown({
                   maxHeight: coords.maxHeight,
                   zIndex: 200,
                 }}
-                className="overflow-y-auto rounded-[8px] bg-white dark:bg-[#1a1f32] border border-[var(--border-subtle)] shadow-[0_22px_52px_rgba(15,23,42,0.2)] dark:shadow-[0_24px_56px_rgba(0,0,0,0.58)] p-1.5 space-y-1"
+                className="overflow-y-auto rounded-[4px] bg-white dark:bg-[#1a1f32] border border-[var(--border-subtle)] shadow-[var(--shadow-lg)] p-1.5 space-y-1"
               >
                 {ACCOUNT_ROLE_OPTIONS.map((option, index) => {
                   const selected = option.id === value;

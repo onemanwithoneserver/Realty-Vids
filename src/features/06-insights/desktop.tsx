@@ -3,6 +3,7 @@ import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
 import {
   DesktopCardGridSkeleton,
+  DesktopInsightsHeroSkeleton,
   DesktopSectionSearch,
   GlassReveal,
   Icon,
@@ -129,6 +130,10 @@ export function DesktopInsights({
         />
       </header>
 
+      {isFiltering ? (
+        <DesktopInsightsHeroSkeleton cardCount={6} />
+      ) : (
+        <>
       {leadArticle && !normalizedQuery && (
         <GlassReveal className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
           <m.article
@@ -319,25 +324,14 @@ export function DesktopInsights({
       </div>
 
       <AnimatePresence mode="wait">
-        {isFiltering ? (
-          <m.div
-            key="insights-grid-skeleton"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.14 }}
-          >
-            <DesktopCardGridSkeleton count={6} />
-          </m.div>
-        ) : (
-          <m.div
-            key={`insights-feed-${filterKey}`}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.16 }}
-            className="space-y-4"
-          >
+        <m.div
+          key={`insights-feed-${filterKey}`}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.16 }}
+          className="space-y-4"
+        >
             {infiniteFeed.entries.length === 0 ? (
               <div className="rounded-[8px] bg-white/95 dark:bg-[#161a29]/95 backdrop-blur-md border border-[var(--border-subtle)] p-10 text-center space-y-2.5">
                 <strong className="block text-[15px] font-bold text-[var(--text-primary)]">
@@ -478,8 +472,9 @@ export function DesktopInsights({
             {infiniteFeed.loadingMore && <DesktopCardGridSkeleton count={3} />}
             <div ref={infiniteFeed.sentinelRef} className="h-6 w-full" aria-hidden="true" />
           </m.div>
-        )}
       </AnimatePresence>
+        </>
+      )}
     </section>
   );
 }

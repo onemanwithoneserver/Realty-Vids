@@ -1,6 +1,6 @@
 import { AnimatePresence, m } from "framer-motion";
 import { useEffect, useState } from "react";
-import { Icon, Modern3DTabIcon, RV_EASE, RV_SPRING } from "../../components/common";
+import { Icon, Modern3DTabIcon, RV_EASE, RV_SPRING, useBriefSkeleton } from "../../components/common";
 import {
   CHANNEL_OPTIONS,
   DIGEST_FREQUENCIES,
@@ -15,6 +15,10 @@ import {
 export function DesktopNotifications(props: NotificationsPageProps) {
   const { onVideo } = props;
   const state = useNotificationsInbox(props);
+  const isFiltering = useBriefSkeleton(
+    `${state.box}-${state.reasonFilter}-${state.sourceFilter}-${state.onlyUnread}-${state.activeFilterId ?? ""}`,
+    130,
+  );
   const allSelected =
     state.visibleItems.length > 0 && state.visibleItems.every((i) => state.selectedIds.has(i.id));
 
@@ -293,7 +297,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
               className="fixed inset-0 z-50 flex items-center justify-center p-6 pointer-events-none"
             >
               <div
-                className="w-full max-w-xl rounded-[8px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] p-0 overflow-hidden pointer-events-auto shadow-2xl"
+                className="w-full max-w-xl rounded-[4px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] p-0 overflow-hidden pointer-events-auto shadow-[var(--shadow-lg)]"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border-subtle)]">
@@ -442,7 +446,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
               className="fixed inset-0 z-50 flex items-center justify-center p-6 pointer-events-none"
             >
               <div
-                className="w-full max-w-md ios-card p-0 overflow-hidden pointer-events-auto shadow-2xl"
+                className="w-full max-w-md ios-card p-0 overflow-hidden pointer-events-auto shadow-[var(--shadow-lg)]"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="flex items-center justify-between p-5 border-b border-[var(--border-subtle)]">
@@ -759,7 +763,25 @@ export function DesktopNotifications(props: NotificationsPageProps) {
           </div>
         </div>
 
-        {state.visibleItems.length === 0 ? (
+        {isFiltering ? (
+          <div className="space-y-2.5" aria-busy="true" aria-label="Loading notifications">
+            {[0, 1, 2, 3].map((idx) => (
+              <div
+                key={idx}
+                className="rounded-[4px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] p-3.5 flex items-center gap-3.5"
+              >
+                <div className="w-4 h-4 rounded-[2px] rv-skeleton shrink-0" />
+                <div className="w-24 h-16 rounded-[4px] rv-skeleton shrink-0" />
+                <div className="flex-1 space-y-2 min-w-0">
+                  <div className="h-3.5 w-3/5 rv-skeleton" />
+                  <div className="h-3 w-4/5 rv-skeleton" />
+                  <div className="h-2.5 w-1/3 rv-skeleton" />
+                </div>
+                <div className="h-7 w-16 rounded-full rv-skeleton shrink-0" />
+              </div>
+            ))}
+          </div>
+        ) : state.visibleItems.length === 0 ? (
           <div className="rounded-[8px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] py-16 px-6 text-center space-y-3">
             <div className="w-16 h-16 mx-auto rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] grid place-items-center">
               <Modern3DTabIcon name="settingsNotifications" active size={32} />
@@ -1050,7 +1072,7 @@ export function DesktopNotifications(props: NotificationsPageProps) {
                   aria-modal="true"
                   aria-label={preview.title}
                   onClick={(e) => e.stopPropagation()}
-                  className="w-full max-w-lg rounded-[8px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] overflow-hidden pointer-events-auto shadow-2xl"
+                  className="w-full max-w-lg rounded-[4px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] overflow-hidden pointer-events-auto shadow-[var(--shadow-lg)]"
                 >
                   <div className="relative h-52 bg-black/10 overflow-hidden">
                     <img

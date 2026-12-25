@@ -2925,6 +2925,7 @@ export function ProjectSectionSkeleton({ compact = false }: { compact?: boolean 
   return (
     <div
       role="status"
+      aria-busy="true"
       aria-label="Loading section"
       className={compact ? "space-y-3" : "space-y-3.5"}
     >
@@ -2937,18 +2938,14 @@ export function ProjectSectionSkeleton({ compact = false }: { compact?: boolean 
       >
         {Array.from({ length: rowCount }).map((_, idx) => (
           <div key={idx} className="space-y-1.5">
-            <div className="h-3 w-24 rounded-full bg-[#e2e8f0]/80 dark:bg-white/[0.08] animate-pulse" />
-            <div
-              className={`${
-                compact ? "h-9" : "h-10"
-              } w-full rounded-[8px] bg-[#f1f5f9] dark:bg-white/[0.05] animate-pulse`}
-            />
+            <div className="h-3 w-24 rounded-[4px] rv-skeleton" />
+            <div className={`${compact ? "h-9" : "h-10"} w-full rounded-[4px] rv-skeleton`} />
           </div>
         ))}
       </div>
       <div className="space-y-1.5">
-        <div className="h-3 w-32 rounded-full bg-[#e2e8f0]/80 dark:bg-white/[0.08] animate-pulse" />
-        <div className="h-24 w-full rounded-[8px] bg-[#f1f5f9] dark:bg-white/[0.05] animate-pulse" />
+        <div className="h-3 w-32 rounded-[4px] rv-skeleton" />
+        <div className="h-24 w-full rounded-[4px] rv-skeleton" />
       </div>
     </div>
   );

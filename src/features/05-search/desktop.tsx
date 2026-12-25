@@ -102,8 +102,6 @@ export function DesktopSearch({
                 return (
                   <m.article
                     key={renderKey}
-                    whileHover={reduceMotion ? undefined : { y: -3 }}
-                    transition={{ duration: 0.16, ease: RV_EASE }}
                     onClick={() => openItem(item)}
                     onKeyDown={(e) => {
                       if (e.key === "Enter" || e.key === " ") {
@@ -114,7 +112,7 @@ export function DesktopSearch({
                     role="button"
                     tabIndex={0}
                     aria-label={`Open ${item.title}`}
-                    className={`group relative rounded-[4px] overflow-hidden bg-black border border-[var(--border-subtle)] hover:border-[var(--accent-border)] shadow-[var(--shadow-sm)] hover:shadow-[var(--shadow-lg)] cursor-pointer transition-all duration-200 ${
+                    className={`group relative rounded-[4px] overflow-hidden bg-black border border-[var(--border-subtle)] hover:border-[var(--accent-border)] shadow-[var(--shadow-xs)] hover:shadow-[var(--shadow-md)] cursor-pointer transition-all duration-200 ${
                       useTall ? "row-span-2" : ""
                     }`}
                   >

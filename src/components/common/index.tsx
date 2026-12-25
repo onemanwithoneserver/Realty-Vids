@@ -10,8 +10,11 @@ import {
   BrandLogo,
   DesktopCardGridSkeleton,
   DesktopDetailHeader,
+  DesktopDiscoverHeroSkeleton,
   DesktopFeaturedBanner,
+  DesktopInsightsHeroSkeleton,
   DesktopPageSkeleton,
+  type PageSkeletonVariant,
   DesktopResultsToolbar,
   DesktopSectionSearch,
   DesktopVerticalFeed,
@@ -25,7 +28,9 @@ import {
   HorizontalScrollRail,
   MobileCardGridSkeleton,
   MobileDetailHeader,
+  MobileDiscoverHeroSkeleton,
   MobileFeaturedBanner,
+  MobileInsightsHeroSkeleton,
   MobilePageSkeleton,
   MobileResultsToolbar,
   MobileSectionSearchTrigger,
@@ -50,10 +55,14 @@ export { Modern3DTabIcon, type Tab3DIconId } from "./ThreeDTabIcon";
 export {
   BrandLogo as Brand,
   DesktopCardGridSkeleton,
+  DesktopDiscoverHeroSkeleton,
+  DesktopInsightsHeroSkeleton,
   DesktopSectionSearch,
   GlassReveal,
   HorizontalScrollRail,
   MobileCardGridSkeleton,
+  MobileDiscoverHeroSkeleton,
+  MobileInsightsHeroSkeleton,
   MobileSectionSearchTrigger,
   MobileStickyTabBar,
   PlayOrb as PlayButton,
@@ -62,6 +71,7 @@ export {
   useMobileStickySearch,
 };
 export type {
+  PageSkeletonVariant,
   FeaturedBannerProps,
   ResultsToolbarProps,
   SectionSearchPreviewItem,
@@ -69,9 +79,13 @@ export type {
   VideoCardProps,
 };
 
-export function PageSkeleton() {
+export function PageSkeleton({ variant = "grid" }: { variant?: PageSkeletonVariant }) {
   const isMobile = useIsMobile();
-  return isMobile ? <MobilePageSkeleton /> : <DesktopPageSkeleton />;
+  return isMobile ? (
+    <MobilePageSkeleton variant={variant} />
+  ) : (
+    <DesktopPageSkeleton variant={variant} />
+  );
 }
 
 export function DetailHeader(_props: { label: string; onBack: () => void }) {

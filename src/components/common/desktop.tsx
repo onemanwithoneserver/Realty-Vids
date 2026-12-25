@@ -20,6 +20,8 @@ import {
   type VideoCardProps,
 } from "./data";
 
+export type PageSkeletonVariant = "grid" | "feed" | "detail" | "profile" | "list";
+
 export function GlassReveal({
   children,
   className = "",
@@ -35,10 +37,10 @@ export function GlassReveal({
   }
   return (
     <m.div
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0, y: 6 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={RV_VIEWPORT}
-      transition={{ duration: 0.3, delay: Math.min(delay, 0.18), ease: RV_EASE }}
+      transition={{ duration: 0.22, delay: Math.min(delay, 0.1), ease: RV_EASE }}
       className={className}
     >
       {children}
@@ -57,41 +59,189 @@ export function SmoothImage({
   className?: string;
   loading?: "eager" | "lazy";
 }) {
+  const imgRef = useRef<HTMLImageElement | null>(null);
   const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img && img.complete && img.naturalWidth > 0) {
+      setLoaded(true);
+    } else {
+      setLoaded(false);
+    }
+  }, [src]);
+
   return (
     <>
-      {!loaded && <span aria-hidden="true" className="absolute inset-0 rv-skeleton rounded-none border-0" />}
+      {!loaded && <span aria-hidden="true" className="absolute inset-0 rv-skeleton rounded-none" />}
       <img
+        ref={imgRef}
         src={src}
         alt={alt}
         loading={loading}
+        decoding="async"
         onLoad={() => setLoaded(true)}
         onError={() => setLoaded(true)}
-        className={`${className} transition-opacity duration-300 ${loaded ? "opacity-100" : "opacity-0"}`}
+        className={`${className} transition-opacity duration-200 ${loaded ? "opacity-100" : "opacity-0"}`}
       />
     </>
   );
 }
 
-export function DesktopPageSkeleton() {
-  return (
-    <div className="rv-page space-y-6" aria-busy="true" aria-label="Loading page">
-      <div className="ios-card p-6 space-y-4">
-        <div className="h-4 w-28 rv-skeleton rounded-full" />
-        <div className="h-9 w-2/5 rv-skeleton" />
-        <div className="h-4 w-3/5 rv-skeleton" />
+export function DesktopPageSkeleton({
+  variant = "grid",
+}: {
+  variant?: PageSkeletonVariant;
+}) {
+  if (variant === "feed") {
+    return (
+      <div className="w-full pb-16" aria-busy="true" aria-label="Loading feed">
+        <div className="h-16 px-6 lg:px-8 border-b border-[var(--border-subtle)] flex items-center justify-between gap-4">
+          <div className="h-9 w-36 rounded-full rv-skeleton" />
+          <div className="flex items-center gap-2">
+            {[64, 96, 84, 76].map((w) => (
+              <div key={w} style={{ width: w }} className="h-9 rounded-full rv-skeleton" />
+            ))}
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="w-9 h-9 rounded-full rv-skeleton" />
+            <div className="w-9 h-9 rounded-full rv-skeleton" />
+          </div>
+        </div>
+        <div className="max-w-[580px] mx-auto pt-4 px-2 space-y-4">
+          {[0, 1].map((idx) => (
+            <div key={idx} className="ios-card p-4 space-y-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-full rv-skeleton shrink-0" />
+                <div className="flex-1 space-y-1.5">
+                  <div className="h-3.5 w-40 rv-skeleton" />
+                  <div className="h-2.5 w-24 rv-skeleton" />
+                </div>
+              </div>
+              <div className="aspect-video w-full rounded-[4px] rv-skeleton" />
+              <div className="flex items-center justify-between pt-1">
+                <div className="flex items-center gap-2">
+                  <div className="h-7 w-16 rounded-full rv-skeleton" />
+                  <div className="h-7 w-16 rounded-full rv-skeleton" />
+                </div>
+                <div className="h-7 w-20 rounded-full rv-skeleton" />
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {[0, 1, 2, 3, 4, 5].map((idx) => (
-          <div key={idx} className="ios-card overflow-hidden">
-            <div className="aspect-[16/10] rv-skeleton rounded-none border-0" />
-            <div className="p-4 space-y-2.5">
-              <div className="h-4 w-4/5 rv-skeleton" />
-              <div className="h-3.5 w-1/2 rv-skeleton" />
+    );
+  }
+
+  if (variant === "detail") {
+    return (
+      <div className="rv-page space-y-5" aria-busy="true" aria-label="Loading details">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
+          <div className="xl:col-span-8 space-y-3">
+            <div className="aspect-video w-full rounded-[4px] rv-skeleton" />
+            <div className="ios-card p-4 space-y-2.5">
+              <div className="h-5 w-2/3 rv-skeleton" />
+              <div className="h-3.5 w-1/3 rv-skeleton" />
             </div>
           </div>
-        ))}
+          <div className="xl:col-span-4 space-y-3">
+            <div className="ios-card p-4 space-y-3">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-full rv-skeleton shrink-0" />
+                <div className="flex-1 space-y-1.5">
+                  <div className="h-3.5 w-32 rv-skeleton" />
+                  <div className="h-3 w-24 rv-skeleton" />
+                </div>
+              </div>
+              <div className="h-9 w-full rounded-full rv-skeleton" />
+              <div className="h-9 w-full rounded-full rv-skeleton" />
+            </div>
+          </div>
+        </div>
+        <DesktopCardGridSkeleton count={3} />
       </div>
+    );
+  }
+
+  if (variant === "profile") {
+    return (
+      <div className="rv-page" aria-busy="true" aria-label="Loading profile">
+        <div className="max-w-[940px] mx-auto space-y-5">
+          <div className="ios-card overflow-hidden">
+            <div className="h-40 w-full rv-skeleton rounded-none" />
+            <div className="px-6 pb-6">
+              <div className="flex items-end justify-between gap-4 -mt-12">
+                <div className="w-24 h-24 rounded-full rv-skeleton border-4 border-[var(--bg-elevated)]" />
+                <div className="flex gap-2">
+                  <div className="h-9 w-24 rounded-full rv-skeleton" />
+                  <div className="h-9 w-28 rounded-full rv-skeleton" />
+                </div>
+              </div>
+              <div className="mt-4 space-y-2">
+                <div className="h-5 w-48 rv-skeleton" />
+                <div className="h-3.5 w-72 rv-skeleton" />
+              </div>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+            {[0, 1, 2, 3].map((idx) => (
+              <div key={idx} className="aspect-[9/16] rounded-[4px] rv-skeleton" />
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (variant === "list") {
+    return (
+      <div className="rv-page space-y-4" aria-busy="true" aria-label="Loading list">
+        <div className="flex items-center justify-between gap-4">
+          <div className="h-7 w-40 rv-skeleton" />
+          <div className="flex gap-2">
+            <div className="h-9 w-28 rounded-[4px] rv-skeleton" />
+            <div className="h-9 w-28 rounded-[4px] rv-skeleton" />
+          </div>
+        </div>
+        <div className="ios-card divide-y divide-[var(--border-subtle)] overflow-hidden">
+          {[0, 1, 2, 3, 4].map((idx) => (
+            <div key={idx} className="px-4 py-3.5 flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full rv-skeleton shrink-0" />
+              <div className="flex-1 space-y-1.5 min-w-0">
+                <div className="h-3.5 w-2/5 rv-skeleton" />
+                <div className="h-3 w-3/5 rv-skeleton" />
+              </div>
+              <div className="h-7 w-20 rounded-full rv-skeleton shrink-0" />
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="rv-page space-y-5" aria-busy="true" aria-label="Loading page">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          {[88, 108, 96, 92].map((w) => (
+            <div key={w} style={{ width: w }} className="h-8 rounded-[4px] rv-skeleton" />
+          ))}
+        </div>
+        <div className="h-9 w-64 rounded-full rv-skeleton" />
+      </div>
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <div className="xl:col-span-8 aspect-[16/9] rounded-[4px] rv-skeleton" />
+        <div className="xl:col-span-4 ios-card p-5 space-y-3">
+          <div className="h-4 w-28 rv-skeleton" />
+          <div className="h-5 w-4/5 rv-skeleton" />
+          <div className="space-y-2 pt-2">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="h-10 w-full rounded-[4px] rv-skeleton" />
+            ))}
+          </div>
+        </div>
+      </div>
+      <DesktopCardGridSkeleton count={6} />
     </div>
   );
 }
@@ -108,18 +258,128 @@ export function DesktopCardGridSkeleton({
   return (
     <div className={`grid ${columns} gap-5`} aria-busy="true" aria-label="Loading items">
       {Array.from({ length: count }).map((_, idx) => (
-        <div key={idx} className="ios-card overflow-hidden">
-          <div
-            className={`${
-              portrait ? "aspect-[9/14]" : "aspect-[16/10]"
-            } rv-skeleton rounded-none border-0`}
-          />
-          <div className="p-4 space-y-2.5">
-            <div className="h-4 w-4/5 rv-skeleton" />
-            <div className="h-3.5 w-1/2 rv-skeleton" />
+        <div key={idx} className="ios-card overflow-hidden flex flex-col justify-between">
+          <div>
+            <div
+              className={`${
+                portrait ? "aspect-[9/14]" : "aspect-[16/10]"
+              } rv-skeleton rounded-none`}
+            />
+            <div className="p-3 pb-2 space-y-1.5">
+              <div className="flex items-center justify-between gap-3">
+                <div className="h-3.5 w-3/5 rv-skeleton" />
+                <div className="h-3.5 w-16 rv-skeleton shrink-0" />
+              </div>
+              <div className="h-3 w-2/5 rv-skeleton" />
+            </div>
+          </div>
+          <div className="px-3 pb-2.5 pt-2 flex items-center justify-between gap-2 border-t border-[var(--border-subtle)]">
+            <div className="flex items-center gap-2">
+              <div className="w-6 h-6 rounded-full rv-skeleton shrink-0" />
+              <div className="h-3 w-20 rv-skeleton" />
+            </div>
+            <div className="h-6 w-14 rounded-full rv-skeleton shrink-0" />
           </div>
         </div>
       ))}
+    </div>
+  );
+}
+
+export function DesktopDiscoverHeroSkeleton({
+  showTabsRow = true,
+  cardCount = 6,
+}: {
+  showTabsRow?: boolean;
+  cardCount?: number;
+}) {
+  return (
+    <div className="space-y-6" aria-busy="true" aria-label="Loading listings">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+        <div className="xl:col-span-7 relative min-h-[320px] rounded-[4px] overflow-hidden rv-skeleton" />
+        <div className="xl:col-span-5 flex flex-col justify-between gap-4">
+          <div className="flex-1 min-h-[150px] rounded-[4px] rv-skeleton" />
+          <div className="rounded-[4px] ios-card p-4 flex items-center gap-4">
+            <div className="w-[80px] h-[80px] rounded-[4px] rv-skeleton shrink-0" />
+            <div className="flex-1 min-w-0 space-y-2">
+              <div className="flex items-center gap-2">
+                <div className="h-4 w-16 rounded-[2px] rv-skeleton" />
+                <div className="h-3 w-24 rv-skeleton" />
+              </div>
+              <div className="h-4 w-4/5 rv-skeleton" />
+              <div className="h-3 w-3/5 rv-skeleton" />
+              <div className="flex items-center justify-between pt-1">
+                <div className="h-4 w-20 rv-skeleton" />
+                <div className="w-8 h-8 rounded-[4px] rv-skeleton" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {showTabsRow && (
+        <div className="flex items-center gap-1.5 overflow-hidden py-0.5">
+          {[96, 82, 74, 88, 92, 78, 84].map((w, i) => (
+            <div key={i} style={{ width: w }} className="h-8 rounded-[4px] rv-skeleton shrink-0" />
+          ))}
+        </div>
+      )}
+
+      <DesktopCardGridSkeleton
+        count={cardCount}
+        columns="grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
+      />
+    </div>
+  );
+}
+
+export function DesktopInsightsHeroSkeleton({
+  cardCount = 6,
+}: {
+  cardCount?: number;
+}) {
+  return (
+    <div className="space-y-6" aria-busy="true" aria-label="Loading insights">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+        <div className="xl:col-span-7 ios-card overflow-hidden flex flex-col">
+          <div className="min-h-[256px] w-full rv-skeleton rounded-none" />
+          <div className="p-4 space-y-2.5">
+            <div className="h-3 w-40 rv-skeleton" />
+            <div className="h-5 w-4/5 rv-skeleton" />
+            <div className="h-3.5 w-full rv-skeleton" />
+            <div className="pt-2.5 border-t border-[var(--border-subtle)] flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="w-6.5 h-6.5 rounded-full rv-skeleton" />
+                <div className="h-3 w-28 rv-skeleton" />
+              </div>
+              <div className="h-8 w-28 rounded-full rv-skeleton" />
+            </div>
+          </div>
+        </div>
+        <div className="xl:col-span-5 ios-card p-5 space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="h-4 w-28 rv-skeleton" />
+            <div className="h-3 w-12 rv-skeleton" />
+          </div>
+          <div className="h-5 w-4/5 rv-skeleton" />
+          <div className="space-y-2.5">
+            {[0, 1, 2, 3].map((idx) => (
+              <div key={idx} className="h-11 w-full rounded-[4px] rv-skeleton" />
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between gap-2.5">
+        <div className="flex items-center gap-1.5 overflow-hidden">
+          {[64, 88, 96, 84, 92, 78].map((w, i) => (
+            <div key={i} style={{ width: w }} className="h-8 rounded-[4px] rv-skeleton shrink-0" />
+          ))}
+        </div>
+        <div className="w-[158px] h-8 rounded-[4px] rv-skeleton shrink-0" />
+      </div>
+
+      <DesktopCardGridSkeleton count={cardCount} />
     </div>
   );
 }
@@ -234,9 +494,9 @@ export function DesktopFeaturedBanner(props: FeaturedBannerProps) {
     <m.article
       ref={containerRef}
       onClick={onWatch}
-      initial={reducedMotion ? false : { opacity: 0, y: 12 }}
+      initial={reducedMotion ? false : { opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.36, ease: RV_EASE }}
+      transition={{ duration: 0.24, ease: RV_EASE }}
       className={`rv-hero-banner rv-hero-banner-desktop group ${
         ready && !failed && !reducedMotion ? "is-video-ready" : ""
       }`}
@@ -263,7 +523,7 @@ export function DesktopFeaturedBanner(props: FeaturedBannerProps) {
       <div className="absolute top-6 left-7 right-7 flex items-center justify-between gap-3 z-10">
         <div className="flex items-center gap-2.5 flex-wrap">
           <span className="rv-badge-glass">
-            <span className="w-2 h-2 rounded-full bg-[var(--accent)] animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
             {eyebrow}
           </span>
           {verified && (
@@ -284,7 +544,7 @@ export function DesktopFeaturedBanner(props: FeaturedBannerProps) {
                 setMuted((v) => !v);
               }}
               aria-label={muted ? "Unmute preview" : "Mute preview"}
-              className="w-9 h-9 rounded-full bg-black/50 border border-white/30 backdrop-blur-xl grid place-items-center text-white hover:bg-black/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.3)] transition"
+              className="w-9 h-9 rounded-full bg-black/55 border border-white/25 backdrop-blur-sm grid place-items-center text-white hover:bg-black/75 transition"
             >
               <SharedIcon name={muted ? "mute" : "volume"} size={18} />
             </button>
@@ -293,7 +553,7 @@ export function DesktopFeaturedBanner(props: FeaturedBannerProps) {
       </div>
 
       <div className="absolute bottom-6 left-7 right-7 flex items-end justify-between gap-8 z-10">
-        <div className="max-w-2xl p-5 rounded-[4px] bg-black/32 backdrop-blur-xl border border-white/18 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_16px_40px_rgba(0,0,0,0.32)]">
+        <div className="max-w-2xl p-5 rounded-[4px] bg-black/42 backdrop-blur-md border border-white/15 shadow-[var(--shadow-md)]">
           <h2 className="font-bold text-[clamp(28px,3vw,42px)] leading-[1.06] tracking-[-0.03em] text-white whitespace-pre-line drop-shadow-sm">
             {title}
           </h2>
@@ -353,8 +613,7 @@ export function DesktopVideoCard({
   return (
     <m.article
       onClick={onOpen}
-      whileHover={reduceMotion ? undefined : { y: -4 }}
-      whileTap={reduceMotion ? undefined : { scale: 0.985 }}
+      whileTap={reduceMotion ? undefined : { scale: 0.99 }}
       transition={RV_SPRING}
       className="group ios-card ios-card-interactive overflow-hidden cursor-pointer flex flex-col"
     >
@@ -366,30 +625,30 @@ export function DesktopVideoCard({
         <SmoothImage
           src={image}
           alt=""
-          className="w-full h-full object-cover transition duration-500 group-hover:scale-105"
+          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
         />
-        <div className="absolute inset-0 bg-black/45 pointer-events-none" />
+        <div className="absolute inset-0 bg-black/30 group-hover:bg-black/45 transition-colors duration-200 pointer-events-none" />
         <span className="rv-badge-glass absolute top-3 left-3 !py-1 !px-2.5">{label}</span>
         <m.button
           type="button"
-          whileTap={reduceMotion ? undefined : { scale: 0.86 }}
+          whileTap={reduceMotion ? undefined : { scale: 0.9 }}
           onClick={(e) => {
             e.stopPropagation();
             toggle(saveId);
           }}
           aria-label={isSaved ? "Remove saved video" : "Save video"}
-          className={`absolute top-3 right-3 w-9 h-9 rounded-full grid place-items-center backdrop-blur-xl border transition-all duration-200 ${
+          className={`absolute top-3 right-3 w-8.5 h-8.5 rounded-full grid place-items-center backdrop-blur-sm border transition-colors duration-150 ${
             isSaved
-              ? "rv-save-fill border-white/60 shadow-[var(--save-glow)] scale-105"
-              : "bg-black/45 border-white/30 text-white hover:bg-black/70 hover:scale-105 shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]"
+              ? "rv-save-fill border-white/40"
+              : "bg-black/45 border-white/25 text-white hover:bg-black/70"
           }`}
         >
-          <SharedIcon name={isSaved ? "bookmarkFilled" : "bookmark"} size={19} />
+          <SharedIcon name={isSaved ? "bookmarkFilled" : "bookmark"} size={18} />
         </m.button>
         <div className="absolute inset-0 grid place-items-center pointer-events-none opacity-90 group-hover:opacity-100 transition">
           <PlayOrb small />
         </div>
-        <span className="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-black/55 border border-white/20 backdrop-blur-xl text-white text-[11px] font-medium tracking-wide tabular">
+        <span className="absolute bottom-3 right-3 px-2 py-0.5 rounded-[4px] bg-black/68 text-white text-[11px] font-medium tracking-wide tabular">
           {duration}
         </span>
       </div>
@@ -921,13 +1180,11 @@ export function DesktopSectionSearch({
                 />
 
                 <m.div
-                  initial={reduceMotion ? false : { opacity: 0, y: -12, scale: 0.95 }}
+                  initial={reduceMotion ? false : { opacity: 0, y: -8, scale: 0.98 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={reduceMotion ? undefined : { opacity: 0, y: -10, scale: 0.96 }}
-                  transition={
-                    reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 30 }
-                  }
-                  className="relative z-10 w-full max-w-[520px] rounded-[8px] bg-white/95 dark:bg-[#161a29]/95 backdrop-blur-xl border border-[var(--border-strong)] shadow-[0_24px_64px_rgba(15,23,42,0.28)] dark:shadow-[0_28px_68px_rgba(0,0,0,0.62)] overflow-hidden"
+                  exit={reduceMotion ? undefined : { opacity: 0, y: -6, scale: 0.98 }}
+                  transition={{ duration: reduceMotion ? 0 : 0.16, ease: RV_EASE }}
+                  className="relative z-10 w-full max-w-[520px] rounded-[4px] bg-white/96 dark:bg-[#161a29]/96 backdrop-blur-md border border-[var(--border-strong)] shadow-[var(--shadow-lg)] overflow-hidden"
                 >
                   <div className="px-4 py-3 border-b border-[var(--border-subtle)] flex items-center gap-2.5">
                     <SharedIcon name="search" size={17} className="text-[#c81e32] shrink-0" />

@@ -453,24 +453,31 @@ export function ShortsShelfCarousel({
 export function ActivitySkeletonGrid({ variant }: { variant: ActivitySectionMode }) {
   if (variant === "saved") {
     return (
-      <div className="space-y-4 animate-pulse">
-        <div className="h-4 w-32 rounded-[4px] bg-[#eef2f6] dark:bg-white/[0.06]" />
+      <div className="space-y-4" role="status" aria-busy="true" aria-label="Loading saved activity">
+        <div className="h-4 w-32 rounded-[4px] rv-skeleton" />
         <div className="flex flex-wrap gap-2">
-          <div className="h-[132px] w-[234px] rounded-[4px] bg-[#eef2f6] dark:bg-white/[0.06]" />
-          <div className="h-[172px] w-[96px] rounded-[4px] bg-[#eef2f6] dark:bg-white/[0.06]" />
-          <div className="h-[132px] w-[234px] rounded-[4px] bg-[#eef2f6] dark:bg-white/[0.06]" />
+          <div className="h-[132px] w-[234px] rounded-[4px] rv-skeleton" />
+          <div className="h-[172px] w-[96px] rounded-[4px] rv-skeleton" />
+          <div className="h-[132px] w-[234px] rounded-[4px] rv-skeleton" />
         </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-3 animate-pulse">
+    <div className="space-y-3" role="status" aria-busy="true" aria-label="Loading activity">
       {[0, 1, 2].map((idx) => (
         <div
           key={idx}
-          className="h-24 rounded-[8px] bg-[#eef2f6] dark:bg-white/[0.06]"
-        />
+          className="rounded-[4px] border border-[var(--border-subtle)] p-3.5 flex items-center gap-3"
+        >
+          <div className="w-16 h-12 rounded-[4px] rv-skeleton shrink-0" />
+          <div className="flex-1 space-y-2 min-w-0">
+            <div className="h-3.5 w-3/5 rv-skeleton" />
+            <div className="h-3 w-4/5 rv-skeleton" />
+          </div>
+          <div className="h-7 w-16 rounded-full rv-skeleton shrink-0" />
+        </div>
       ))}
     </div>
   );

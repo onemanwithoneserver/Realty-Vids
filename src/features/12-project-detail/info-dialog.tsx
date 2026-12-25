@@ -590,16 +590,16 @@ export function ProjectInformationDialog({
           />
 
           <m.div
-            initial={reduceMotion ? false : { opacity: 0, y: 18, scale: 0.97 }}
+            initial={reduceMotion ? false : { opacity: 0, y: 10, scale: 0.985 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={reduceMotion ? undefined : { opacity: 0, y: 14, scale: 0.98 }}
-            transition={{ duration: 0.24, ease: RV_EASE }}
+            exit={reduceMotion ? undefined : { opacity: 0, y: 8, scale: 0.985 }}
+            transition={{ duration: 0.18, ease: RV_EASE }}
             onClick={(e) => e.stopPropagation()}
             className={`relative z-10 w-full ${
               compact
-                ? "max-w-[430px] h-auto max-h-[88dvh] rounded-t-[8px] rounded-b-none"
-                : "max-w-[1080px] h-auto max-h-[86vh] sm:rounded-[8px]"
-            } bg-white/98 dark:bg-[#141724]/98 backdrop-blur-xl border border-[var(--border-subtle)] shadow-[0_28px_72px_rgba(15,23,42,0.32)] dark:shadow-[0_32px_80px_rgba(0,0,0,0.68)] flex flex-col overflow-hidden`}
+                ? "max-w-[430px] h-auto max-h-[88dvh] rounded-t-[4px] rounded-b-none"
+                : "max-w-[1080px] h-auto max-h-[86vh] sm:rounded-[4px]"
+            } bg-white/98 dark:bg-[#141724]/98 backdrop-blur-md border border-[var(--border-subtle)] shadow-[var(--shadow-lg)] flex flex-col overflow-hidden`}
           >
             <header className="px-5 sm:px-6 py-4 flex items-start justify-between gap-3 shrink-0">
               <h2 className="text-[16px] sm:text-[18px] font-bold tracking-[-0.02em] text-[var(--text-primary)] leading-snug">

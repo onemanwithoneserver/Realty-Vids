@@ -3,9 +3,11 @@ import { AnimatePresence, m } from "framer-motion";
 import {
   Icon,
   MobileCardGridSkeleton,
+  MobileDiscoverHeroSkeleton,
   MobileStickyTabBar,
   RV_EASE,
   RV_SPRING,
+  useBriefSkeleton,
 } from "../../components/common";
 import { useInfiniteFeedItems } from "../../lib/feed-utils";
 import {
@@ -77,6 +79,10 @@ export function MobileDiscover({
     6,
     6,
   );
+  const isLoadingSection = useBriefSkeleton(
+    `${market}-${activeTier}-${selectedCity.id}-${category}`,
+    240,
+  );
 
   return (
     <section className="rv-page-mobile space-y-3.5">
@@ -115,6 +121,10 @@ export function MobileDiscover({
         </div>
       </div>
 
+      {isLoadingSection ? (
+        <MobileDiscoverHeroSkeleton showTabsRow cardCount={3} />
+      ) : (
+        <>
       <div className="inline-flex items-center gap-1 p-1 rounded-full rv-glass-tile border border-[var(--border-subtle)]">
         {CITY_TIERS.map((tier) => {
           const active = activeTier === tier.id;
@@ -478,6 +488,8 @@ export function MobileDiscover({
           </button>
         )}
       </div>
+        </>
+      )}
     </section>
   );
 }

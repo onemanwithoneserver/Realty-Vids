@@ -4,6 +4,7 @@ import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
 import {
   Icon,
   MobileCardGridSkeleton,
+  MobileInsightsHeroSkeleton,
   MobileSectionSearchTrigger,
   MobileStickyTabBar,
   Modern3DTabIcon,
@@ -167,6 +168,10 @@ export function MobileInsights({
         </AnimatePresence>
       </div>
 
+      {isFiltering ? (
+        <MobileInsightsHeroSkeleton cardCount={3} />
+      ) : (
+        <>
       {leadArticle && !normalizedQuery && (
         <div className="space-y-3">
           <article
@@ -324,25 +329,14 @@ export function MobileInsights({
       </MobileStickyTabBar>
 
       <AnimatePresence mode="wait">
-        {isFiltering ? (
-          <m.div
-            key="insights-mobile-skeleton"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.14 }}
-          >
-            <MobileCardGridSkeleton count={3} />
-          </m.div>
-        ) : (
-          <m.div
-            key={`insights-mobile-${activeCategory}-${normalizedQuery}`}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.16 }}
-            className="space-y-3"
-          >
+        <m.div
+          key={`insights-mobile-${activeCategory}-${normalizedQuery}`}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.16 }}
+          className="space-y-3"
+        >
             {infiniteFeed.entries.length === 0 ? (
               <div className="rounded-[8px] bg-white/90 dark:bg-[#141724] border border-[var(--border-subtle)] p-6 text-center space-y-2">
                 <strong className="block text-[13.5px] font-bold text-[var(--text-primary)]">
@@ -472,8 +466,9 @@ export function MobileInsights({
             {infiniteFeed.loadingMore && <MobileCardGridSkeleton count={2} />}
             <div ref={infiniteFeed.sentinelRef} className="h-6 w-full" aria-hidden="true" />
           </m.div>
-        )}
       </AnimatePresence>
+        </>
+      )}
     </section>
   );
 }

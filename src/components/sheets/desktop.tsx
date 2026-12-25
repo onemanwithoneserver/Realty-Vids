@@ -214,15 +214,21 @@ export function SheetBodyContent({
 
   if (step === "loading") {
     return (
-      <div className="py-14 px-6 text-center space-y-3">
-        <div className="inline-flex gap-2">
-          <span className="w-3 h-3 rounded-full bg-[var(--accent)] animate-bounce" />
-          <span className="w-3 h-3 rounded-full bg-[var(--accent)] animate-bounce [animation-delay:120ms]" />
-          <span className="w-3 h-3 rounded-full bg-[var(--accent)] animate-bounce [animation-delay:240ms]" />
+      <div className="py-6 space-y-4" role="status" aria-busy="true" aria-label="Updating preferences">
+        <div className="space-y-2.5">
+          <div className="h-10 w-full rounded-[4px] rv-skeleton" />
+          <div className="grid grid-cols-2 gap-2.5">
+            <div className="h-14 rounded-[4px] rv-skeleton" />
+            <div className="h-14 rounded-[4px] rv-skeleton" />
+          </div>
+          <div className="h-9 w-2/3 rounded-[4px] rv-skeleton" />
         </div>
-        <p className="text-[14px] font-medium text-[var(--text-secondary)]">
-          Updating your experience…
-        </p>
+        <div className="flex items-center justify-center gap-2.5 pt-2">
+          <span className="rv-spinner shrink-0" aria-hidden="true" />
+          <p className="text-[13px] font-medium text-[var(--text-secondary)]">
+            Updating your preferences…
+          </p>
+        </div>
       </div>
     );
   }

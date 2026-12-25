@@ -32,16 +32,14 @@ export function MobileSearchPopup({
           />
 
           <m.div
-            initial={reduceMotion ? false : { opacity: 0, scale: 0.92 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={reduceMotion ? undefined : { opacity: 0, scale: 0.94 }}
-            transition={
-              reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 440, damping: 28 }
-            }
+            initial={reduceMotion ? false : { opacity: 0, y: -8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={reduceMotion ? undefined : { opacity: 0, y: -6, scale: 0.98 }}
+            transition={{ duration: reduceMotion ? 0 : 0.16, ease: RV_EASE }}
             className="relative z-10 w-full max-w-[380px] flex flex-col gap-2 max-h-[80vh]"
           >
             <form onSubmit={(e) => e.preventDefault()} className="flex items-center gap-2">
-              <div className="flex-1 h-11 px-3.5 rounded-full bg-[var(--bg-glass-heavy)] backdrop-blur-2xl border border-[var(--border-strong)] focus-within:border-[var(--accent)] flex items-center gap-2 transition">
+              <div className="flex-1 h-11 px-3.5 rounded-full bg-[var(--bg-glass-heavy)] backdrop-blur-md border border-[var(--border-strong)] focus-within:border-[var(--accent)] shadow-[var(--shadow-sm)] flex items-center gap-2 transition">
                 <Icon name="search" size={16} className="text-[var(--accent)] shrink-0" />
                 <input
                   ref={inputRef}
@@ -69,7 +67,7 @@ export function MobileSearchPopup({
                 type="button"
                 onClick={onClose}
                 aria-label="Close search"
-                className="w-9 h-9 rounded-full bg-[var(--bg-glass-heavy)] backdrop-blur-2xl border border-[var(--border-strong)] grid place-items-center text-[var(--text-secondary)] shrink-0"
+                className="w-9 h-9 rounded-full bg-[var(--bg-glass-heavy)] backdrop-blur-md border border-[var(--border-strong)] shadow-[var(--shadow-sm)] grid place-items-center text-[var(--text-secondary)] shrink-0"
               >
                 <Icon name="close" size={15} />
               </button>
@@ -78,11 +76,11 @@ export function MobileSearchPopup({
             <AnimatePresence>
               {hasQuery && (
                 <m.div
-                  initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+                  initial={reduceMotion ? false : { opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={reduceMotion ? undefined : { opacity: 0, y: 4 }}
-                  transition={{ duration: reduceMotion ? 0 : 0.18, ease: RV_EASE }}
-                  className="ios-card overflow-y-auto no-scrollbar p-2.5 space-y-2.5 shadow-[0_20px_48px_rgba(0,0,0,0.3)]"
+                  transition={{ duration: reduceMotion ? 0 : 0.16, ease: RV_EASE }}
+                  className="ios-card overflow-y-auto no-scrollbar p-2.5 space-y-2.5 shadow-[var(--shadow-lg)]"
                 >
                   {profiles.length === 0 && places.length === 0 ? (
                     <div className="py-7 px-3 text-center space-y-1.5">

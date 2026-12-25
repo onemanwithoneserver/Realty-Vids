@@ -3,7 +3,14 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { useViewport } from "../../lib/viewport";
 import { useUploadStore, type ActiveUploadJob } from "../../lib/upload-store";
-import { Icon, PerimeterRedProgress, PlayButton, RV_EASE, RV_SPRING } from "../../components/common";
+import {
+  Icon,
+  PerimeterRedProgress,
+  PlayButton,
+  RV_EASE,
+  RV_SPRING,
+  useBriefSkeleton,
+} from "../../components/common";
 import {
   deleteFeedTab,
   formatVideoClock,
@@ -205,7 +212,7 @@ export function FeedPostCard({
     >
       <div
         className={`${
-          compact ? "px-3 py-2" : "px-3.5 py-2.5"
+          compact ? "px-3 py-1.5" : "px-3.5 py-2"
         } flex items-center justify-between gap-2.5`}
       >
         <button
@@ -516,7 +523,7 @@ export function FeedPostCard({
       </div>
 
       <div
-        className={`${compact ? "px-3 py-2.5" : "px-3.5 py-3"} flex items-center justify-between gap-3`}
+        className={`${compact ? "px-3 py-2" : "px-3.5 py-2.5"} flex items-center justify-between gap-3`}
       >
         <div className="min-w-0 flex-1">
           <button
@@ -1264,7 +1271,7 @@ export function FeedReelsSlider({
       aria-label={post.title}
       onClick={onClose}
       onWheel={handleWheel}
-      className="fixed inset-0 z-[140] bg-[#0a0b10]/96 backdrop-blur-2xl flex items-center justify-center px-6"
+      className="fixed inset-0 z-[140] bg-[#0a0b10]/94 backdrop-blur-md flex items-center justify-center px-6"
     >
       <button
         type="button"
@@ -1351,7 +1358,7 @@ export function FeedReelsSlider({
             animate={{ opacity: 1, y: 0 }}
             exit={reduceMotion ? undefined : { opacity: 0.25, y: direction > 0 ? -36 : 36 }}
             transition={{ duration: 0.24, ease: RV_EASE }}
-            className={`group/player relative mx-auto shrink-0 overflow-hidden rounded-[4px] bg-black border border-white/15 shadow-[0_28px_80px_rgba(0,0,0,0.8)] ${
+            className={`group/player relative mx-auto shrink-0 overflow-hidden rounded-[4px] bg-black border border-white/15 shadow-[var(--shadow-xl)] ${
               isShort
                 ? "h-[min(86vh,760px)] aspect-[9/16] max-w-[430px]"
                 : "w-[min(54vw,760px)] aspect-video my-auto"
@@ -1487,7 +1494,7 @@ export function LiveHomeUploadCard({
                 <Icon name="check" size={14} />
               </span>
             ) : (
-              <span className="w-2.5 h-2.5 rounded-full bg-[#ff2e4c] animate-ping" />
+              <span className="rv-spinner !w-4 !h-4 !border-2" aria-hidden="true" />
             )}
           </div>
         </div>
@@ -1521,6 +1528,41 @@ export function LiveHomeUploadCard({
   );
 }
 
+export function FeedPostSkeleton({ compact = false }: { compact?: boolean }) {
+  return (
+    <div
+      className={`ios-card ${compact ? "p-3 space-y-2.5" : "p-4 space-y-3"}`}
+      aria-label="Loading video post"
+      aria-busy="true"
+      role="status"
+    >
+      <div className={`flex items-center ${compact ? "gap-2" : "gap-2.5"}`}>
+        <div
+          className={`${compact ? "w-8 h-8" : "w-9 h-9"} rounded-full rv-skeleton shrink-0`}
+        />
+        <div className="flex-1 space-y-1.5 min-w-0">
+          <div className={`h-3 ${compact ? "w-32" : "w-40"} rounded-[4px] rv-skeleton`} />
+          <div className={`h-2.5 ${compact ? "w-18" : "w-24"} rounded-[4px] rv-skeleton`} />
+        </div>
+        <div className="h-6 w-14 rounded-full rv-skeleton shrink-0" />
+      </div>
+      <div className="space-y-1.5">
+        <div className="h-3.5 w-4/5 rounded-[4px] rv-skeleton" />
+        <div className="h-3 w-3/5 rounded-[4px] rv-skeleton" />
+      </div>
+      <div className="aspect-video w-full rounded-[4px] rv-skeleton" />
+      <div className="flex items-center justify-between pt-1">
+        <div className="flex items-center gap-2">
+          <div className="h-7 w-14 rounded-full rv-skeleton" />
+          <div className="h-7 w-14 rounded-full rv-skeleton" />
+          <div className="h-7 w-14 rounded-full rv-skeleton" />
+        </div>
+        <div className="h-7 w-20 rounded-full rv-skeleton" />
+      </div>
+    </div>
+  );
+}
+
 export function DesktopFeed({
   saved,
   toggle,
@@ -1535,6 +1577,7 @@ export function DesktopFeed({
   const { activeJob, publishedFilms } = useUploadStore();
   const [tabs, setTabs] = useState<string[]>(() => loadFeedTabs());
   const [feed, setFeed] = useState<string>("All");
+  const isSwitchingFeed = useBriefSkeleton(feed, 140);
   const [sliderIndex, setSliderIndex] = useState<number | null>(null);
   const [manageOpen, setManageOpen] = useState(false);
   const { likedIds, toggleLike } = useLikedPosts();
@@ -1585,7 +1628,7 @@ export function DesktopFeed({
   return (
     <section className="w-full pb-16">
       <header
-        className={`sticky z-30 h-16 px-6 lg:px-8 bg-[var(--bg-page)]/85 dark:bg-[#060811]/85 backdrop-blur-2xl backdrop-saturate-150 border-b border-[var(--border-subtle)]/55 flex items-center justify-between gap-4 transition-[top] duration-200 ${
+        className={`sticky z-30 h-16 px-6 lg:px-8 bg-[var(--bg-page)]/92 dark:bg-[#0b0e18]/92 backdrop-blur-md border-b border-[var(--border-subtle)] flex items-center justify-between gap-4 transition-[top] duration-200 ${
           headerVisible ? "top-[var(--preview-bar-h)]" : "top-0"
         }`}
       >
@@ -1671,42 +1714,40 @@ export function DesktopFeed({
         </div>
       </header>
 
-      <div className="max-w-[580px] mx-auto pt-2 px-2 space-y-2">
-        <AnimatePresence>
-          {activeJob && <LiveHomeUploadCard key={activeJob.id} job={activeJob} />}
-        </AnimatePresence>
-
-        {feedEntries.map(({ post, sourceIndex, renderKey }) => (
-          <FeedPostCard
-            key={renderKey}
-            post={post}
-            isPlaying={false}
-            onStartPlay={() => setSliderIndex(sourceIndex)}
-            onStopPlay={() => setSliderIndex(null)}
-            liked={likedIds.has(post.id)}
-            onToggleLike={() => toggleLike(post.id)}
-            saved={saved}
-            toggle={toggle}
-            onVideo={onVideo}
-            onProject={onProject}
-            onOpenProfile={post.isUserUpload ? onOpenOwnProfile : onOpenThirdParty}
-          />
-        ))}
-
-        {loading && (
-          <div className="ios-card p-4 space-y-3" aria-label="Loading more videos" role="status">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-full rv-skeleton shrink-0" />
-              <div className="flex-1 space-y-1.5">
-                <div className="h-3 w-36 rounded-[4px] rv-skeleton" />
-                <div className="h-2.5 w-20 rounded-[4px] rv-skeleton" />
-              </div>
-            </div>
-            <div className="aspect-video w-full rounded-[4px] rv-skeleton" />
+      <div className="max-w-[580px] mx-auto pt-1.5 px-2 space-y-2">
+        {isSwitchingFeed ? (
+          <div className="space-y-3">
+            <FeedPostSkeleton />
+            <FeedPostSkeleton />
           </div>
-        )}
+        ) : (
+          <>
+            <AnimatePresence>
+              {activeJob && <LiveHomeUploadCard key={activeJob.id} job={activeJob} />}
+            </AnimatePresence>
 
-        <div ref={sentinelRef} className="h-8" aria-hidden="true" />
+            {feedEntries.map(({ post, sourceIndex, renderKey }) => (
+              <FeedPostCard
+                key={renderKey}
+                post={post}
+                isPlaying={false}
+                onStartPlay={() => setSliderIndex(sourceIndex)}
+                onStopPlay={() => setSliderIndex(null)}
+                liked={likedIds.has(post.id)}
+                onToggleLike={() => toggleLike(post.id)}
+                saved={saved}
+                toggle={toggle}
+                onVideo={onVideo}
+                onProject={onProject}
+                onOpenProfile={post.isUserUpload ? onOpenOwnProfile : onOpenThirdParty}
+              />
+            ))}
+
+            {loading && <FeedPostSkeleton />}
+
+            <div ref={sentinelRef} className="h-8" aria-hidden="true" />
+          </>
+        )}
       </div>
 
       {sliderIndex !== null && (

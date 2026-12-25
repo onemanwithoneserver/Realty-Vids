@@ -2,10 +2,12 @@ import { useMemo, useState } from "react";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import {
   DesktopCardGridSkeleton,
+  DesktopDiscoverHeroSkeleton,
   GlassReveal,
   Icon,
   RV_EASE,
   RV_SPRING,
+  useBriefSkeleton,
 } from "../../components/common";
 import { useInfiniteFeedItems } from "../../lib/feed-utils";
 import {
@@ -95,6 +97,10 @@ export function DesktopDiscover({
     6,
     6,
   );
+  const isLoadingSection = useBriefSkeleton(
+    `${market}-${activeTier}-${selectedCity.id}-${corridorFilter ?? ""}-${category}`,
+    240,
+  );
 
   return (
     <section className="rv-page space-y-6">
@@ -137,6 +143,10 @@ export function DesktopDiscover({
         </div>
       </header>
 
+      {isLoadingSection ? (
+        <DesktopDiscoverHeroSkeleton showTabsRow cardCount={6} />
+      ) : (
+        <>
       <div className="space-y-3">
         <div
           className="inline-flex items-center gap-1.5 p-1 rounded-full rv-glass-tile border border-[var(--border-subtle)]"
@@ -636,6 +646,8 @@ export function DesktopDiscover({
           </button>
         )}
       </div>
+        </>
+      )}
     </section>
   );
 }

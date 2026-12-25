@@ -1,6 +1,6 @@
 import { AnimatePresence, m } from "framer-motion";
 import { useEffect, useState } from "react";
-import { Icon, Modern3DTabIcon, RV_EASE, RV_SPRING } from "../../components/common";
+import { Icon, Modern3DTabIcon, RV_EASE, RV_SPRING, useBriefSkeleton } from "../../components/common";
 import {
   CHANNEL_OPTIONS,
   DIGEST_FREQUENCIES,
@@ -15,6 +15,10 @@ import {
 export function MobileNotifications(props: NotificationsPageProps) {
   const { onVideo } = props;
   const state = useNotificationsInbox(props);
+  const isFiltering = useBriefSkeleton(
+    `${state.box}-${state.reasonFilter}-${state.sourceFilter}-${state.onlyUnread}-${state.activeFilterId ?? ""}`,
+    130,
+  );
   const [moreMenuId, setMoreMenuId] = useState<string | null>(null);
   const [moreMenuPlacement, setMoreMenuPlacement] = useState<"top" | "bottom">("top");
   const [filterDropdownOpen, setFilterDropdownOpen] = useState(false);
@@ -578,7 +582,23 @@ export function MobileNotifications(props: NotificationsPageProps) {
         )}
       </div>
 
-      {state.visibleItems.length === 0 ? (
+      {isFiltering ? (
+        <div className="px-1.5 space-y-2.5" aria-busy="true" aria-label="Loading notifications">
+          {[0, 1, 2, 3].map((idx) => (
+            <div
+              key={idx}
+              className="rounded-[4px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] p-3 flex items-start gap-3"
+            >
+              <div className="w-18 h-18 rounded-[4px] rv-skeleton shrink-0" />
+              <div className="flex-1 space-y-2 min-w-0 pt-0.5">
+                <div className="h-3.5 w-4/5 rv-skeleton" />
+                <div className="h-3 w-full rv-skeleton" />
+                <div className="h-2.5 w-1/2 rv-skeleton" />
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : state.visibleItems.length === 0 ? (
         <div className="mx-1.5 rounded-[8px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] p-8 text-center space-y-2.5">
           <div className="w-14 h-14 mx-auto rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] grid place-items-center">
             <Modern3DTabIcon name="settingsNotifications" active size={28} />
@@ -615,10 +635,10 @@ export function MobileNotifications(props: NotificationsPageProps) {
                       key={item.id}
                       layout
                       transition={RV_SPRING}
-                      className={`rounded-[8px] bg-white dark:bg-[#141724] border p-3 transition ${
+                      className={`rounded-[4px] bg-white dark:bg-[#141724] border p-3 transition ${
                         item.unread
-                          ? "border-[#c81e32]/35 bg-[#c81e32]/[0.015] shadow-[0_4px_16px_rgba(200,30,50,0.07)]"
-                          : "border-[var(--border-subtle)] shadow-[0_2px_10px_rgba(15,23,42,0.04)]"
+                          ? "border-[#c81e32]/30 bg-[#c81e32]/[0.015]"
+                          : "border-[var(--border-subtle)]"
                       }`}
                     >
                       <div className="flex items-start gap-3">

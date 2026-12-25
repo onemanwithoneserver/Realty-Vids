@@ -605,7 +605,7 @@ export function SettingsAuthenticationView({
               transition={{ duration: 0.2, ease: RV_EASE }}
               className="absolute inset-0 z-[5] flex items-center justify-center p-4"
             >
-              <div className="rounded-[8px] bg-white/95 dark:bg-[#161a29]/95 backdrop-blur-md border border-[var(--border-subtle)] shadow-[0_18px_46px_rgba(15,23,42,0.14)] dark:shadow-[0_22px_52px_rgba(0,0,0,0.52)] px-6 py-5 text-center max-w-[340px] space-y-3">
+              <div className="rounded-[4px] bg-white/96 dark:bg-[#161a29]/96 backdrop-blur-md border border-[var(--border-subtle)] shadow-[var(--shadow-md)] px-6 py-5 text-center max-w-[340px] space-y-3">
                 <Modern3DTabIcon
                   name="settingsAuthentication"
                   size={32}

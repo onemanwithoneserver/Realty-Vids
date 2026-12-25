@@ -352,23 +352,23 @@ export function MobileOpportunities({
                 </m.article>
               );
             }))}
+
+            {loadingMore && <MobileCardGridSkeleton count={1} />}
+
+            <div ref={sentinelRef} className="py-3 flex items-center justify-center">
+              {!loadingMore && (
+                <button
+                  type="button"
+                  onClick={loadMore}
+                  className="h-8 px-4 rounded-full rv-glass-pill text-[11.5px] font-bold text-[var(--text-secondary)] rv-pressable"
+                >
+                  Load More
+                </button>
+              )}
+            </div>
           </m.div>
         )}
       </AnimatePresence>
-
-      {loadingMore && <MobileCardGridSkeleton count={1} />}
-
-      <div ref={sentinelRef} className="py-3 flex items-center justify-center">
-        {!loadingMore && (
-          <button
-            type="button"
-            onClick={loadMore}
-            className="h-8 px-4 rounded-full rv-glass-pill text-[11.5px] font-bold text-[var(--text-secondary)] rv-pressable"
-          >
-            Load More
-          </button>
-        )}
-      </div>
     </section>
   );
 }

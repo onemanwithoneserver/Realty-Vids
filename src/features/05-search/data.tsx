@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { IMAGES, VIDEOS } from "../../lib/assets";
 import type { PublishedUserFilm } from "../../lib/upload-store";
 import type { SelectedVideo, VideoFormat, VideoKind } from "../../lib/types";
@@ -376,27 +376,53 @@ export function useInfiniteExploreFeed(
 ) {
   const isFiltering = query.trim().length > 0;
   const [visibleCount, setVisibleCount] = useState(batchSize);
-  const sentinelRef = useRef<HTMLDivElement>(null);
+  const [loading, setLoading] = useState(false);
+  const [sentinelNode, setSentinelNode] = useState<HTMLDivElement | null>(null);
+  const timerRef = useRef<number | null>(null);
+  const loadingRef = useRef(false);
+
+  const sentinelRef = useCallback((node: HTMLDivElement | null) => {
+    setSentinelNode(node);
+  }, []);
+
+  const clearPendingTimer = useCallback(() => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    loadingRef.current = false;
+  }, []);
 
   useEffect(() => {
+    clearPendingTimer();
     setVisibleCount(batchSize);
-  }, [batchSize, query]);
+    setLoading(false);
+  }, [batchSize, clearPendingTimer, query]);
+
+  useEffect(() => clearPendingTimer, [clearPendingTimer]);
 
   useEffect(() => {
-    if (isFiltering || items.length === 0) return;
-    const sentinel = sentinelRef.current;
-    if (!sentinel) return;
+    if (isFiltering || items.length === 0 || !sentinelNode) return;
+    if (typeof IntersectionObserver === "undefined") return;
+
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting) return;
+        if (!entry.isIntersecting || loadingRef.current) return;
         observer.disconnect();
-        setVisibleCount((current) => current + batchSize);
+        loadingRef.current = true;
+        setLoading(true);
+        timerRef.current = window.setTimeout(() => {
+          setVisibleCount((current) => current + batchSize);
+          setLoading(false);
+          loadingRef.current = false;
+          timerRef.current = null;
+        }, 260);
       },
-      { rootMargin: "900px 0px" },
+      { rootMargin: "260px 0px" },
     );
-    observer.observe(sentinel);
+    observer.observe(sentinelNode);
     return () => observer.disconnect();
-  }, [batchSize, isFiltering, items.length, visibleCount]);
+  }, [batchSize, isFiltering, items.length, sentinelNode, visibleCount]);
 
   const feedItems = useMemo(() => {
     if (isFiltering) {
@@ -411,7 +437,7 @@ export function useInfiniteExploreFeed(
 
   return {
     feedItems,
-    loading: false,
+    loading,
     sentinelRef,
     isInfinite: !isFiltering && items.length > 0,
   };

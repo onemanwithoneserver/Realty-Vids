@@ -153,10 +153,10 @@ export function DesktopScrollReveal({
 
   return (
     <m.div
-      initial={{ opacity: 0, y: 14 }}
+      initial={{ opacity: 0, y: 6 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.14 }}
-      transition={{ duration: 0.36, delay, ease: RV_EASE }}
+      transition={{ duration: 0.22, delay: Math.min(delay, 0.1), ease: RV_EASE }}
       className={className}
     >
       {children}
@@ -172,16 +172,15 @@ export function DesktopProfileMediaSkeleton({
 
   if (variant === "reels") {
     return (
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3" aria-busy="true">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3" aria-busy="true" aria-label="Loading reels">
         {items.map((idx) => (
           <div
             key={idx}
-            className="aspect-[9/16] rounded-[8px] bg-[#f1f5f9] dark:bg-white/[0.06] border border-[var(--border-subtle)] overflow-hidden relative"
+            className="aspect-[9/16] rounded-[4px] border border-[var(--border-subtle)] overflow-hidden relative rv-skeleton"
           >
-            <div className="absolute inset-0 animate-pulse bg-[#e2e8f0]/60 dark:bg-white/[0.04]" />
             <div className="absolute inset-x-3 bottom-3 space-y-1.5">
-              <div className="h-3 w-3/4 rounded-[2px] bg-white/70 dark:bg-white/15 animate-pulse" />
-              <div className="h-2.5 w-1/3 rounded-[2px] bg-white/50 dark:bg-white/10 animate-pulse" />
+              <div className="h-3 w-3/4 rounded-[2px] bg-white/55 dark:bg-white/10" />
+              <div className="h-2.5 w-1/3 rounded-[2px] bg-white/40 dark:bg-white/10" />
             </div>
           </div>
         ))}
@@ -190,16 +189,15 @@ export function DesktopProfileMediaSkeleton({
   }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5" aria-busy="true">
+    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5" aria-busy="true" aria-label="Loading videos">
       {items.map((idx) => (
         <div
           key={idx}
-          className="aspect-video rounded-[8px] bg-[#f1f5f9] dark:bg-white/[0.06] border border-[var(--border-subtle)] overflow-hidden relative"
+          className="aspect-video rounded-[4px] border border-[var(--border-subtle)] overflow-hidden relative rv-skeleton"
         >
-          <div className="absolute inset-0 animate-pulse bg-[#e2e8f0]/60 dark:bg-white/[0.04]" />
           <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2">
-            <div className="h-3 w-2/3 rounded-[2px] bg-white/70 dark:bg-white/15 animate-pulse" />
-            <div className="h-3 w-10 rounded-[2px] bg-white/50 dark:bg-white/10 animate-pulse" />
+            <div className="h-3 w-2/3 rounded-[2px] bg-white/55 dark:bg-white/10" />
+            <div className="h-3 w-10 rounded-[2px] bg-white/40 dark:bg-white/10" />
           </div>
         </div>
       ))}

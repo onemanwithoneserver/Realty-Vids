@@ -381,15 +381,26 @@ function ShellLayout({
     onNotify: () => setView("notifications"),
   };
 
+  const skeletonVariant =
+    view === "project" || view === "insight-detail"
+      ? "detail"
+      : view === "profile" || view === "third-party-profile"
+        ? "profile"
+        : view === "notifications" || view === "connections" || view === "settings"
+          ? "list"
+          : !view && active === "feed"
+            ? "feed"
+            : "grid";
+
   const mainRoutes = (
     <m.main
       key={routePath}
-      initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+      initial={reduceMotion ? false : { opacity: 0, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: reduceMotion ? 0 : 0.22, ease: RV_EASE }}
+      transition={{ duration: reduceMotion ? 0 : 0.16, ease: RV_EASE }}
       className="flex-1 min-w-0"
     >
-      <Suspense fallback={<PageSkeleton />}>
+      <Suspense fallback={<PageSkeleton variant={skeletonVariant} />}>
         {view === "lists" && (
           <MyLists
             saved={saved}
@@ -940,14 +951,6 @@ function ShellOuter({
         !headerVisible ? "header-hidden" : ""
       }`}
     >
-
-      <div className="rv-ambient-canvas" aria-hidden="true">
-        <span className="rv-ambient-orb rv-ambient-orb-1" />
-        <span className="rv-ambient-orb rv-ambient-orb-2" />
-        <span className="rv-ambient-orb rv-ambient-orb-3" />
-        <span className="rv-ambient-orb rv-ambient-orb-4" />
-      </div>
-
       <ShellLayout
         theme={theme}
         viewMode={viewMode}
@@ -960,12 +963,12 @@ function ShellOuter({
         {toast && (
           <m.div
             key={toast.message}
-            initial={{ opacity: 0, y: 20, scale: 0.94 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.95 }}
-            transition={{ type: "spring", stiffness: 460, damping: 32 }}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 8 }}
+            transition={{ duration: 0.18, ease: RV_EASE }}
             role="status"
-            className="fixed bottom-24 lg:bottom-7 left-1/2 -translate-x-1/2 z-[150] pl-4 pr-3 py-2.5 rounded-full bg-[#12141e]/88 backdrop-blur-2xl text-white border border-white/22 shadow-[0_18px_48px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.22)] inline-flex items-center gap-3 text-[13px] font-medium whitespace-nowrap max-w-[92vw]"
+            className="fixed bottom-24 lg:bottom-7 left-1/2 -translate-x-1/2 z-[150] pl-4 pr-3 py-2.5 rounded-full bg-[#12141e]/92 backdrop-blur-md text-white border border-white/15 shadow-[var(--shadow-lg)] inline-flex items-center gap-3 text-[13px] font-medium whitespace-nowrap max-w-[92vw]"
           >
             <span className="w-5 h-5 rounded-full bg-white text-[#0d7a3e] grid place-items-center shrink-0">
               <Icon name="check" size={12} />

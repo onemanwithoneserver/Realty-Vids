@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, m } from "framer-motion";
 import { useUploadStore } from "../../lib/upload-store";
-import { Icon, MobileStickyTabBar, RV_SPRING } from "../../components/common";
+import { Icon, MobileStickyTabBar, RV_SPRING, useBriefSkeleton } from "../../components/common";
 import {
   deleteFeedTab,
   LINKEDIN_VIDEO_POSTS,
@@ -13,6 +13,7 @@ import {
 } from "./data";
 import {
   FeedPostCard,
+  FeedPostSkeleton,
   FeedReelsSlider,
   LiveHomeUploadCard,
   ManageFeedTabsDialog,
@@ -30,6 +31,7 @@ export function MobileFeed({
   const { activeJob, publishedFilms } = useUploadStore();
   const [tabs, setTabs] = useState<string[]>(() => loadFeedTabs());
   const [feed, setFeed] = useState<string>("All");
+  const isSwitchingFeed = useBriefSkeleton(feed, 140);
   const [sliderIndex, setSliderIndex] = useState<number | null>(null);
   const [manageOpen, setManageOpen] = useState(false);
   const { likedIds, toggleLike } = useLikedPosts();
@@ -81,7 +83,7 @@ export function MobileFeed({
     <section className="rv-page-mobile !py-0 !px-2 !pt-0">
       <MobileStickyTabBar
         ariaLabel="Feed topics"
-        className="-mx-2 px-2 mb-3"
+        className="-mx-2 px-2 mb-1"
         trailing={
           <div className="flex items-center gap-1.5 shrink-0">
             <button
@@ -148,43 +150,41 @@ export function MobileFeed({
         onClose={() => setManageOpen(false)}
       />
 
-      <div className="space-y-4">
-        <AnimatePresence>
-          {activeJob && <LiveHomeUploadCard key={activeJob.id} job={activeJob} compact />}
-        </AnimatePresence>
-
-        {feedEntries.map(({ post, sourceIndex, renderKey }) => (
-          <FeedPostCard
-            key={renderKey}
-            post={post}
-            isPlaying={false}
-            onStartPlay={() => setSliderIndex(sourceIndex)}
-            onStopPlay={() => setSliderIndex(null)}
-            liked={likedIds.has(post.id)}
-            onToggleLike={() => toggleLike(post.id)}
-            saved={saved}
-            toggle={toggle}
-            onVideo={onVideo}
-            onProject={onProject}
-            onOpenProfile={post.isUserUpload ? onOpenOwnProfile : onOpenThirdParty}
-            compact
-          />
-        ))}
-
-        {loading && (
-          <div className="ios-card p-3 space-y-2.5" aria-label="Loading more videos" role="status">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-full rv-skeleton shrink-0" />
-              <div className="flex-1 space-y-1.5">
-                <div className="h-3 w-32 rounded-[4px] rv-skeleton" />
-                <div className="h-2.5 w-16 rounded-[4px] rv-skeleton" />
-              </div>
-            </div>
-            <div className="aspect-video w-full rounded-[4px] rv-skeleton" />
+      <div className="space-y-2.5">
+        {isSwitchingFeed ? (
+          <div className="space-y-2.5">
+            <FeedPostSkeleton compact />
+            <FeedPostSkeleton compact />
           </div>
-        )}
+        ) : (
+          <>
+            <AnimatePresence>
+              {activeJob && <LiveHomeUploadCard key={activeJob.id} job={activeJob} compact />}
+            </AnimatePresence>
 
-        <div ref={sentinelRef} className="h-8" aria-hidden="true" />
+            {feedEntries.map(({ post, sourceIndex, renderKey }) => (
+              <FeedPostCard
+                key={renderKey}
+                post={post}
+                isPlaying={false}
+                onStartPlay={() => setSliderIndex(sourceIndex)}
+                onStopPlay={() => setSliderIndex(null)}
+                liked={likedIds.has(post.id)}
+                onToggleLike={() => toggleLike(post.id)}
+                saved={saved}
+                toggle={toggle}
+                onVideo={onVideo}
+                onProject={onProject}
+                onOpenProfile={post.isUserUpload ? onOpenOwnProfile : onOpenThirdParty}
+                compact
+              />
+            ))}
+
+            {loading && <FeedPostSkeleton compact />}
+
+            <div ref={sentinelRef} className="h-8" aria-hidden="true" />
+          </>
+        )}
       </div>
 
       {sliderIndex !== null && (

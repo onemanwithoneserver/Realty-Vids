@@ -2,8 +2,9 @@ import { AnimatePresence, m } from "framer-motion";
 import { IMAGES } from "../../lib/assets";
 import { queueComposeForHandle } from "../../lib/notifications-store";
 import { useViewport } from "../../lib/viewport";
-import { DetailHeader, Icon, PlayButton, RV_EASE } from "../../components/common";
+import { DetailHeader, Icon, PlayButton, RV_EASE, useBriefSkeleton } from "../../components/common";
 import { ProfileTabIcon } from "../09-profile/08-tab-icon";
+import { ProfileMediaSkeleton } from "../09-profile/10-motion-primitives";
 import {
   resolveThirdPartyMember,
   THIRD_PARTY_CERTIFICATIONS,
@@ -25,6 +26,7 @@ export function DesktopThirdPartyProfile({
   const { onShareFeedback } = useViewport();
   const member = resolveThirdPartyMember(author);
   const profile = useThirdPartyProfile(onShareFeedback, member);
+  const isTabLoading = useBriefSkeleton(profile.activeTab, 130);
 
   return (
     <section className="rv-page">
@@ -93,7 +95,7 @@ export function DesktopThirdPartyProfile({
                         title="Click to withdraw request"
                         className="h-9 px-4 rounded-full bg-[#f8fafc] dark:bg-white/[0.06] border border-[var(--border-strong)] text-[12.5px] font-bold text-[var(--text-secondary)] inline-flex items-center gap-1.5 cursor-pointer transition"
                       >
-                        <span className="w-2 h-2 rounded-full bg-[#d97706] animate-pulse" />
+                        <span className="w-2 h-2 rounded-full bg-[#d97706]" />
                         <span>Requested</span>
                       </button>
                     )}
@@ -257,6 +259,25 @@ export function DesktopThirdPartyProfile({
           </div>
 
           <div className="p-4">
+            {isTabLoading ? (
+              profile.activeTab === "about" ? (
+                <div className="p-2 space-y-4" aria-busy="true" aria-label="Loading profile details">
+                  <div className="h-4 w-36 rv-skeleton" />
+                  <div className="space-y-2">
+                    <div className="h-3.5 w-full rv-skeleton" />
+                    <div className="h-3.5 w-4/5 rv-skeleton" />
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    {[0, 1, 2].map((i) => (
+                      <div key={i} className="h-16 rounded-[4px] rv-skeleton" />
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <ProfileMediaSkeleton variant={profile.activeTab} />
+              )
+            ) : (
+              <>
             {profile.activeTab === "reels" && (
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
                 {THIRD_PARTY_REELS.map((reel) => (
@@ -442,6 +463,8 @@ export function DesktopThirdPartyProfile({
                   </div>
                 </section>
               </div>
+            )}
+              </>
             )}
           </div>
         </div>

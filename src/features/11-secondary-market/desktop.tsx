@@ -198,7 +198,7 @@ export function DesktopSecondaryMarket({
         )}
       </AnimatePresence>
 
-      {!showAll && quickFilter === "All Homes" && (
+      {!isFiltering && !showAll && quickFilter === "All Homes" && (
         <div className="flex justify-center mt-8">
           <button
             type="button"

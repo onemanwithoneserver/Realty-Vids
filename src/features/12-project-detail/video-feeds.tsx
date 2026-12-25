@@ -4,7 +4,9 @@ import ChevronLeftRoundedIcon from "@mui/icons-material/ChevronLeftRounded";
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
 import {
+  DesktopCardGridSkeleton,
   Icon,
+  MobileCardGridSkeleton,
   Modern3DTabIcon,
   RV_EASE,
   SmoothImage,
@@ -416,7 +418,7 @@ export function RelatedVideosInfiniteFeed({
                       </button>
 
                       <span className="absolute inset-0 grid place-items-center pointer-events-none">
-                        <span className="w-8.5 h-8.5 rounded-full bg-white/88 text-[#11131a] group-hover:bg-[#c81e32] group-hover:text-white border border-white/40 group-hover:border-[#ff7a85]/45 backdrop-blur-md shadow-[0_4px_14px_rgba(0,0,0,0.22)] group-hover:shadow-[0_6px_18px_rgba(200,30,50,0.45)] grid place-items-center transition-all duration-200">
+                        <span className="w-8.5 h-8.5 rounded-full bg-white/90 text-[#11131a] group-hover:bg-[#c81e32] group-hover:text-white border border-white/40 group-hover:border-transparent shadow-[0_2px_8px_rgba(0,0,0,0.2)] grid place-items-center transition-colors duration-150">
                           <PlayArrowRoundedIcon sx={{ fontSize: 18 }} />
                         </span>
                       </span>
@@ -489,13 +491,21 @@ export function RelatedVideosInfiniteFeed({
         })}
       </div>
 
+      {loadingMore && (
+        <div className="pt-1">
+          {compact ? (
+            <MobileCardGridSkeleton count={1} />
+          ) : (
+            <DesktopCardGridSkeleton
+              count={3}
+              columns="grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
+            />
+          )}
+        </div>
+      )}
+
       <div ref={sentinelRef} className="py-4 flex items-center justify-center">
-        {loadingMore ? (
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white dark:bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[12px] font-medium text-[var(--text-secondary)]">
-            <span className="w-2 h-2 rounded-full bg-[#c81e32] animate-pulse" />
-            <span>Loading more videos...</span>
-          </div>
-        ) : (
+        {!loadingMore && (
           <button
             type="button"
             onClick={loadMore}

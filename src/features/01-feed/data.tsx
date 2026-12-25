@@ -342,27 +342,53 @@ export function useInfiniteFeedPosts(
   batchSize = 6,
 ) {
   const [visibleCount, setVisibleCount] = useState(batchSize);
-  const sentinelRef = useRef<HTMLDivElement>(null);
+  const [loading, setLoading] = useState(false);
+  const [sentinelNode, setSentinelNode] = useState<HTMLDivElement | null>(null);
+  const timerRef = useRef<number | null>(null);
+  const loadingRef = useRef(false);
+
+  const sentinelRef = useCallback((node: HTMLDivElement | null) => {
+    setSentinelNode(node);
+  }, []);
+
+  const clearPendingTimer = useCallback(() => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    loadingRef.current = false;
+  }, []);
 
   useEffect(() => {
+    clearPendingTimer();
     setVisibleCount(batchSize);
-  }, [batchSize, resetKey]);
+    setLoading(false);
+  }, [batchSize, clearPendingTimer, resetKey]);
+
+  useEffect(() => clearPendingTimer, [clearPendingTimer]);
 
   useEffect(() => {
-    if (posts.length === 0) return;
-    const sentinel = sentinelRef.current;
-    if (!sentinel) return;
+    if (posts.length === 0 || !sentinelNode) return;
+    if (typeof IntersectionObserver === "undefined") return;
+
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting) return;
+        if (!entry.isIntersecting || loadingRef.current) return;
         observer.disconnect();
-        setVisibleCount((current) => current + batchSize);
+        loadingRef.current = true;
+        setLoading(true);
+        timerRef.current = window.setTimeout(() => {
+          setVisibleCount((current) => current + batchSize);
+          setLoading(false);
+          loadingRef.current = false;
+          timerRef.current = null;
+        }, 260);
       },
-      { rootMargin: "900px 0px" },
+      { rootMargin: "280px 0px" },
     );
-    observer.observe(sentinel);
+    observer.observe(sentinelNode);
     return () => observer.disconnect();
-  }, [batchSize, posts.length, visibleCount]);
+  }, [batchSize, posts.length, resetKey, sentinelNode, visibleCount]);
 
   const feedEntries = useMemo(() => {
     if (posts.length === 0) return [];
@@ -377,7 +403,7 @@ export function useInfiniteFeedPosts(
     });
   }, [posts, visibleCount]);
 
-  return { feedEntries, loading: false, sentinelRef };
+  return { feedEntries, loading, sentinelRef };
 }
 
 export function formatVideoClock(seconds: number): string {

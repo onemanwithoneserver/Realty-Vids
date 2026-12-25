@@ -19,27 +19,119 @@ import {
   type VerticalFeedProps,
   type VideoCardProps,
 } from "./data";
-import { PlayOrb, SectionSearchResultsStack, SharedIcon, SmoothImage } from "./desktop";
+import {
+  PlayOrb,
+  SectionSearchResultsStack,
+  SharedIcon,
+  SmoothImage,
+  type PageSkeletonVariant,
+} from "./desktop";
 
-export function MobilePageSkeleton() {
-  return (
-    <div className="rv-page-mobile space-y-4" aria-busy="true" aria-label="Loading page">
-      <div className="ios-card p-4 space-y-3">
-        <div className="h-3.5 w-24 rv-skeleton rounded-full" />
-        <div className="h-7 w-3/4 rv-skeleton" />
-        <div className="h-3.5 w-1/2 rv-skeleton" />
-      </div>
-      <div className="space-y-3.5">
-        {[0, 1, 2].map((idx) => (
-          <div key={idx} className="ios-card overflow-hidden">
-            <div className="aspect-[16/10] rv-skeleton rounded-none border-0" />
-            <div className="p-3.5 space-y-2">
-              <div className="h-4 w-4/5 rv-skeleton" />
-              <div className="h-3 w-1/2 rv-skeleton" />
+export function MobilePageSkeleton({
+  variant = "grid",
+}: {
+  variant?: PageSkeletonVariant;
+}) {
+  if (variant === "feed") {
+    return (
+      <div className="rv-page-mobile !py-0 !px-2 !pt-0 space-y-3" aria-busy="true" aria-label="Loading feed">
+        <div className="py-2 flex items-center gap-2 overflow-hidden">
+          {[56, 86, 76, 72].map((w) => (
+            <div key={w} style={{ width: w }} className="h-[34px] rounded-full rv-skeleton shrink-0" />
+          ))}
+        </div>
+        {[0, 1].map((idx) => (
+          <div key={idx} className="ios-card p-3 space-y-2.5">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-full rv-skeleton shrink-0" />
+              <div className="flex-1 space-y-1.5">
+                <div className="h-3 w-32 rv-skeleton" />
+                <div className="h-2.5 w-20 rv-skeleton" />
+              </div>
+            </div>
+            <div className="aspect-video w-full rounded-[4px] rv-skeleton" />
+            <div className="flex items-center justify-between pt-0.5">
+              <div className="h-6 w-24 rounded-full rv-skeleton" />
+              <div className="h-6 w-16 rounded-full rv-skeleton" />
             </div>
           </div>
         ))}
       </div>
+    );
+  }
+
+  if (variant === "detail") {
+    return (
+      <div className="rv-page-mobile space-y-3.5" aria-busy="true" aria-label="Loading details">
+        <div className="aspect-video w-full rounded-[4px] rv-skeleton" />
+        <div className="ios-card p-3.5 space-y-2">
+          <div className="h-4.5 w-3/4 rv-skeleton" />
+          <div className="h-3 w-1/2 rv-skeleton" />
+        </div>
+        <div className="ios-card p-3.5 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-full rv-skeleton shrink-0" />
+          <div className="flex-1 space-y-1.5">
+            <div className="h-3.5 w-32 rv-skeleton" />
+            <div className="h-2.5 w-20 rv-skeleton" />
+          </div>
+          <div className="h-8 w-20 rounded-full rv-skeleton shrink-0" />
+        </div>
+        <MobileCardGridSkeleton count={2} />
+      </div>
+    );
+  }
+
+  if (variant === "profile") {
+    return (
+      <div className="rv-page-mobile space-y-3.5" aria-busy="true" aria-label="Loading profile">
+        <div className="ios-card overflow-hidden">
+          <div className="h-28 w-full rv-skeleton rounded-none" />
+          <div className="px-4 pb-4 space-y-2.5">
+            <div className="w-18 h-18 -mt-9 rounded-full rv-skeleton border-4 border-[var(--bg-elevated)]" />
+            <div className="h-4.5 w-40 rv-skeleton" />
+            <div className="h-3 w-56 rv-skeleton" />
+          </div>
+        </div>
+        <div className="grid grid-cols-3 gap-2">
+          {[0, 1, 2].map((idx) => (
+            <div key={idx} className="aspect-[9/16] rounded-[4px] rv-skeleton" />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (variant === "list") {
+    return (
+      <div className="rv-page-mobile space-y-3" aria-busy="true" aria-label="Loading list">
+        <div className="flex items-center justify-between gap-2">
+          <div className="h-6 w-32 rv-skeleton" />
+          <div className="h-8 w-24 rounded-full rv-skeleton" />
+        </div>
+        <div className="ios-card divide-y divide-[var(--border-subtle)] overflow-hidden">
+          {[0, 1, 2, 3].map((idx) => (
+            <div key={idx} className="p-3 flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-full rv-skeleton shrink-0" />
+              <div className="flex-1 space-y-1.5">
+                <div className="h-3.5 w-2/3 rv-skeleton" />
+                <div className="h-2.5 w-1/2 rv-skeleton" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="rv-page-mobile space-y-3.5" aria-busy="true" aria-label="Loading page">
+      <div className="flex items-center gap-2 overflow-hidden">
+        {[68, 92, 82, 76].map((w) => (
+          <div key={w} style={{ width: w }} className="h-8 rounded-[4px] rv-skeleton shrink-0" />
+        ))}
+      </div>
+      <div className="aspect-[16/10] w-full rounded-[4px] rv-skeleton" />
+      <MobileCardGridSkeleton count={3} />
     </div>
   );
 }
@@ -49,13 +141,104 @@ export function MobileCardGridSkeleton({ count = 3 }: { count?: number }) {
     <div className="space-y-3.5" aria-busy="true" aria-label="Loading items">
       {Array.from({ length: count }).map((_, idx) => (
         <div key={idx} className="ios-card overflow-hidden">
-          <div className="aspect-[16/10] rv-skeleton rounded-none border-0" />
-          <div className="p-3.5 space-y-2">
-            <div className="h-4 w-4/5 rv-skeleton" />
-            <div className="h-3 w-1/2 rv-skeleton" />
+          <div className="aspect-[16/10] rv-skeleton rounded-none" />
+          <div className="p-3 space-y-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="h-3.5 w-3/5 rv-skeleton" />
+              <div className="h-3.5 w-14 rv-skeleton shrink-0" />
+            </div>
+            <div className="h-3 w-2/5 rv-skeleton" />
+          </div>
+          <div className="px-3 pb-2.5 pt-2 flex items-center justify-between gap-2 border-t border-[var(--border-subtle)]">
+            <div className="flex items-center gap-2">
+              <div className="w-5.5 h-5.5 rounded-full rv-skeleton shrink-0" />
+              <div className="h-2.5 w-20 rv-skeleton" />
+            </div>
+            <div className="h-6 w-14 rounded-full rv-skeleton shrink-0" />
           </div>
         </div>
       ))}
+    </div>
+  );
+}
+
+export function MobileDiscoverHeroSkeleton({
+  showTabsRow = true,
+  cardCount = 3,
+}: {
+  showTabsRow?: boolean;
+  cardCount?: number;
+}) {
+  return (
+    <div className="space-y-3.5" aria-busy="true" aria-label="Loading listings">
+      <div className="space-y-2.5">
+        <div className="h-[186px] w-full rounded-[4px] rv-skeleton" />
+        <div className="ios-card p-3 flex items-center gap-3">
+          <div className="w-14 h-14 rounded-[4px] rv-skeleton shrink-0" />
+          <div className="flex-1 min-w-0 space-y-1.5">
+            <div className="h-3 w-20 rv-skeleton" />
+            <div className="h-3.5 w-4/5 rv-skeleton" />
+            <div className="flex items-center justify-between pt-0.5">
+              <div className="h-3.5 w-16 rv-skeleton" />
+              <div className="w-7 h-7 rounded-[4px] rv-skeleton" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {showTabsRow && (
+        <div className="flex items-center gap-1.5 overflow-hidden py-0.5">
+          {[74, 68, 72, 64, 78].map((w, i) => (
+            <div key={i} style={{ width: w }} className="h-7.5 rounded-[4px] rv-skeleton shrink-0" />
+          ))}
+        </div>
+      )}
+
+      <MobileCardGridSkeleton count={cardCount} />
+    </div>
+  );
+}
+
+export function MobileInsightsHeroSkeleton({
+  cardCount = 3,
+}: {
+  cardCount?: number;
+}) {
+  return (
+    <div className="space-y-3.5" aria-busy="true" aria-label="Loading insights">
+      <div className="ios-card overflow-hidden">
+        <div className="aspect-[16/9] w-full rv-skeleton rounded-none" />
+        <div className="p-3 space-y-2">
+          <div className="h-3 w-32 rv-skeleton" />
+          <div className="h-4.5 w-4/5 rv-skeleton" />
+          <div className="h-3 w-full rv-skeleton" />
+          <div className="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <div className="w-5.5 h-5.5 rounded-full rv-skeleton" />
+              <div className="h-3 w-24 rv-skeleton" />
+            </div>
+            <div className="h-3.5 w-20 rv-skeleton" />
+          </div>
+        </div>
+      </div>
+
+      <div className="ios-card p-3.5 space-y-2.5">
+        <div className="h-3.5 w-24 rv-skeleton" />
+        <div className="h-4 w-4/5 rv-skeleton" />
+        <div className="space-y-2">
+          {[0, 1, 2].map((idx) => (
+            <div key={idx} className="h-9 w-full rounded-[4px] rv-skeleton" />
+          ))}
+        </div>
+      </div>
+
+      <div className="flex items-center gap-1.5 overflow-hidden py-0.5">
+        {[58, 76, 84, 72, 78].map((w, i) => (
+          <div key={i} style={{ width: w }} className="h-7.5 rounded-[4px] rv-skeleton shrink-0" />
+        ))}
+      </div>
+
+      <MobileCardGridSkeleton count={cardCount} />
     </div>
   );
 }
@@ -175,9 +358,9 @@ export function MobileFeaturedBanner(props: FeaturedBannerProps) {
     <m.article
       ref={containerRef}
       onClick={onWatch}
-      initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+      initial={reducedMotion ? false : { opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.42, ease: RV_EASE }}
+      transition={{ duration: 0.24, ease: RV_EASE }}
       className={`rv-hero-banner rv-hero-banner-mobile ${
         ready && !failed && !reducedMotion ? "is-video-ready" : ""
       }`}
@@ -216,7 +399,7 @@ export function MobileFeaturedBanner(props: FeaturedBannerProps) {
                 setMuted((v) => !v);
               }}
               aria-label={muted ? "Unmute" : "Mute"}
-              className="w-8 h-8 rounded-full bg-black/50 backdrop-blur-xl border border-white/25 grid place-items-center text-white"
+              className="w-8 h-8 rounded-full bg-black/55 backdrop-blur-sm border border-white/25 grid place-items-center text-white"
             >
               <SharedIcon name={muted ? "mute" : "volume"} size={17} />
             </button>
@@ -224,7 +407,7 @@ export function MobileFeaturedBanner(props: FeaturedBannerProps) {
         </div>
       </div>
 
-      <div className="absolute bottom-3.5 left-3.5 right-3.5 z-10 p-3.5 rounded-[4px] bg-black/38 backdrop-blur-xl border border-white/18 shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
+      <div className="absolute bottom-3.5 left-3.5 right-3.5 z-10 p-3.5 rounded-[4px] bg-black/45 backdrop-blur-md border border-white/15">
         <span className="text-[10px] font-bold tracking-[0.12em] uppercase text-[#ffa3aa]">
           {eyebrow}
         </span>
@@ -296,24 +479,24 @@ export function MobileVideoCard({
         <span className="rv-badge-glass absolute top-3 left-3 !py-1 !px-2.5">{label}</span>
         <m.button
           type="button"
-          whileTap={reduceMotion ? undefined : { scale: 0.86 }}
+          whileTap={reduceMotion ? undefined : { scale: 0.9 }}
           onClick={(e) => {
             e.stopPropagation();
             toggle(saveId);
           }}
           aria-label={isSaved ? "Unsave" : "Save"}
-          className={`absolute top-3 right-3 w-10 h-10 rounded-full grid place-items-center backdrop-blur-xl border transition-all duration-200 ${
+          className={`absolute top-3 right-3 w-9 h-9 rounded-full grid place-items-center backdrop-blur-sm border transition-colors duration-150 ${
             isSaved
-              ? "rv-save-fill border-white/60 shadow-[var(--save-glow)] scale-105"
-              : "bg-black/45 border-white/30 text-white hover:bg-black/75"
+              ? "rv-save-fill border-white/40"
+              : "bg-black/45 border-white/25 text-white hover:bg-black/70"
           }`}
         >
-          <SharedIcon name={isSaved ? "bookmarkFilled" : "bookmark"} size={19} />
+          <SharedIcon name={isSaved ? "bookmarkFilled" : "bookmark"} size={18} />
         </m.button>
         <div className="absolute inset-0 grid place-items-center pointer-events-none">
           <PlayOrb small />
         </div>
-        <span className="absolute bottom-3 right-3 px-2.5 py-0.5 rounded-full bg-black/55 border border-white/20 backdrop-blur-xl text-white text-[11px] font-medium tabular">
+        <span className="absolute bottom-3 right-3 px-2 py-0.5 rounded-[4px] bg-black/68 text-white text-[11px] font-medium tabular">
           {duration}
         </span>
       </div>
@@ -893,13 +1076,11 @@ export function MobileStickyTabBar({
                 />
 
                 <m.div
-                  initial={reduceMotion ? false : { opacity: 0, y: -12, scale: 0.94 }}
+                  initial={reduceMotion ? false : { opacity: 0, y: -8, scale: 0.98 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={reduceMotion ? undefined : { opacity: 0, y: -10, scale: 0.95 }}
-                  transition={
-                    reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 30 }
-                  }
-                  className="relative z-10 w-full max-w-[404px] rounded-[8px] bg-white/95 dark:bg-[#161a29]/95 backdrop-blur-xl border border-[var(--border-strong)] shadow-[0_22px_54px_rgba(15,23,42,0.24)] dark:shadow-[0_26px_62px_rgba(0,0,0,0.62)] overflow-hidden"
+                  exit={reduceMotion ? undefined : { opacity: 0, y: -6, scale: 0.98 }}
+                  transition={{ duration: reduceMotion ? 0 : 0.16, ease: RV_EASE }}
+                  className="relative z-10 w-full max-w-[404px] rounded-[4px] bg-white/96 dark:bg-[#161a29]/96 backdrop-blur-md border border-[var(--border-strong)] shadow-[var(--shadow-lg)] overflow-hidden"
                 >
                   <div className="px-3.5 py-2.5 border-b border-[var(--border-subtle)] flex items-center gap-2.5">
                     <SharedIcon name="search" size={16} className="text-[#c81e32] shrink-0" />
@@ -971,7 +1152,7 @@ export function MobileStickyTabBar({
 
       <div
         ref={resolvedBarRef}
-        className={`rv-mobile-sticky-tabs ${className} py-2 space-y-2 transition-[background-color,box-shadow,border-color] duration-200 ${
+        className={`rv-mobile-sticky-tabs ${className} py-1.5 transition-[background-color,box-shadow,border-color] duration-200 ${
           resolvedStuck
             ? "bg-white/95 dark:bg-[#141724]/95 backdrop-blur-md border-b border-[var(--border-subtle)] shadow-[0_6px_20px_rgba(15,23,42,0.06)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.42)]"
             : "bg-transparent border-b border-transparent"
@@ -1005,7 +1186,7 @@ export function MobileStickyTabBar({
                 window.requestAnimationFrame(() => centerElement(btn));
               }
             }}
-            className="flex-1 min-w-0 flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth"
+            className="flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-smooth"
           >
             {children}
           </div>
@@ -1050,7 +1231,7 @@ export function MobileStickyTabBar({
         </div>
 
         {hasQuery && !searchOpen && onChangeSearchQuery && (
-          <div className="flex items-center gap-1.5">
+          <div className="mt-1.5 flex items-center gap-1.5">
             <button
               type="button"
               onClick={onToggleSearch}
