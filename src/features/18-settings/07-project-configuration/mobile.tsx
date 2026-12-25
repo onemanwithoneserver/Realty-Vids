@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { AnimatePresence, m } from "framer-motion";
+import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
 import {
   Icon,
   Modern3DTabIcon,
@@ -9,8 +10,9 @@ import {
 import { useHorizontalTabOverflow } from "../../12-project-detail/data";
 import { getTab3DIcon } from "../../12-project-detail/sections/data";
 import {
-  ApprovalBadgePill,
+  CreateProjectPhaseBar,
   getBlueprintByType,
+  ProjectMediaUploadPhase,
   ProjectSectionFields,
   ProjectSectionSkeleton,
   PROPERTY_TYPE_BLUEPRINTS,
@@ -83,10 +85,14 @@ export function MobileSettingsProjectConfiguration({
     backHandlerRef.current = () => {
       if (s.mode === "editor") {
         if (s.editingIsNew) {
-          s.setMode("pick-type");
+          s.goToUploadMediaPhase();
         } else {
           s.cancelFlow();
         }
+        return true;
+      }
+      if (s.mode === "upload-media") {
+        s.setMode("pick-type");
         return true;
       }
       if (s.mode === "pick-type") {
@@ -135,6 +141,24 @@ export function MobileSettingsProjectConfiguration({
 
   return (
     <div ref={topAnchorRef} className="space-y-3">
+      {s.editingIsNew && s.mode !== "browse" && (
+        <div className="pt-0.5">
+          <CreateProjectPhaseBar
+            mode={s.mode}
+            compact
+            onSelectPhase={(phase) => {
+              if (phase === "pick-type") {
+                s.setMode("pick-type");
+              } else if (phase === "upload-media") {
+                s.goToUploadMediaPhase();
+              } else {
+                s.goToInfoStepperPhase();
+              }
+            }}
+          />
+        </div>
+      )}
+
       <AnimatePresence mode="wait">
         {s.mode === "pick-type" && (
           <m.div
@@ -202,6 +226,38 @@ export function MobileSettingsProjectConfiguration({
           </m.div>
         )}
 
+        {s.mode === "upload-media" && s.draft && s.activeBlueprint && (
+          <m.div
+            key="mobile-upload-media"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.2, ease: RV_EASE }}
+            className="space-y-3"
+          >
+            <ProjectMediaUploadPhase s={s} compact />
+
+            <div className="pt-1 flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => s.setMode("pick-type")}
+                className="h-8.5 px-4 rounded-full bg-[#f1f5f9] dark:bg-white/[0.06] border-0 text-[12px] font-medium text-[var(--text-primary)]"
+              >
+                Previous
+              </button>
+
+              <button
+                type="button"
+                onClick={s.goToInfoStepperPhase}
+                className="h-8.5 px-5 rounded-full bg-[#c81e32] text-white text-[12px] font-medium rv-pressable inline-flex items-center gap-1"
+              >
+                <span>Next: Info</span>
+                <Icon name="arrow" size={11} />
+              </button>
+            </div>
+          </m.div>
+        )}
+
         {s.mode === "editor" && s.draft && s.activeBlueprint && (
           <m.div
             key="mobile-editor"
@@ -209,76 +265,83 @@ export function MobileSettingsProjectConfiguration({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2, ease: RV_EASE }}
-            className="space-y-3 pt-0"
+            className="space-y-3.5 pt-0.5"
           >
-            <h3 className="text-center text-[15px] font-medium tracking-[-0.01em] text-[var(--text-primary)] truncate">
-              {s.editingIsNew
-                ? `New ${s.activeBlueprint.label} Project`
-                : s.draft.title || s.activeBlueprint.label}
-            </h3>
+            <header className="flex items-center gap-2 min-w-0">
+              <Modern3DTabIcon name="projectInfo" active size={20} className="shrink-0" />
+              <div className="flex items-center gap-1.5 min-w-0">
+                <h3 className="text-[14.5px] font-bold tracking-[-0.015em] text-[var(--text-primary)] truncate">
+                  {s.draft.title.trim() ||
+                    (s.editingIsNew
+                      ? `New ${s.activeBlueprint.label}`
+                      : s.activeBlueprint.label)}
+                </h3>
+                <span className="px-1.5 py-0.5 rounded-[4px] bg-[#f1f5f9] dark:bg-white/[0.08] text-[9px] font-bold uppercase tracking-[0.06em] text-[var(--text-secondary)] shrink-0">
+                  {s.activeBlueprint.label}
+                </span>
+              </div>
+            </header>
 
-            <div className="flex items-center justify-center gap-1.5 max-w-full">
+            <div className="flex items-center gap-1.5">
               <AnimatePresence initial={false}>
                 {tabOverflow.canScrollLeft && (
                   <m.button
                     key="mobile-tab-prev"
                     type="button"
                     initial={{ opacity: 0, scale: 0.75, width: 0 }}
-                    animate={{ opacity: 1, scale: 1, width: 28 }}
+                    animate={{ opacity: 1, scale: 1, width: 26 }}
                     exit={{ opacity: 0, scale: 0.75, width: 0 }}
                     transition={{ duration: 0.16, ease: RV_EASE }}
                     onClick={() => tabOverflow.scrollBy("left")}
                     aria-label="Scroll sections left"
-                    className="h-7 rounded-full inline-flex items-center justify-center shrink-0 overflow-hidden bg-white dark:bg-[#141724] border border-[var(--border-strong)] text-[var(--text-primary)] shadow-sm"
+                    className="h-6.5 rounded-full inline-flex items-center justify-center shrink-0 overflow-hidden bg-white dark:bg-[#1b2030] border border-[var(--border-subtle)] text-[var(--text-primary)]"
                   >
                     <Icon name="chevron" size={12} className="rotate-180" />
                   </m.button>
                 )}
               </AnimatePresence>
 
-              <div className="w-fit max-w-full min-w-0 p-1 rounded-full bg-[#f4f6f9] dark:bg-white/[0.05] border border-[var(--border-subtle)] overflow-hidden">
-                <div
-                  ref={tabOverflow.scrollerRef}
-                  role="tablist"
-                  aria-label="Project sections"
-                  className="flex items-center gap-0.5 overflow-x-auto no-scrollbar scroll-smooth rounded-full"
-                >
-                  {s.activeTabs.map((tab) => {
-                    const active = s.activeTabId === tab.id;
-                    return (
-                      <button
-                        key={tab.id}
-                        ref={(el) => {
-                          tabRefs.current[tab.id] = el;
-                        }}
-                        type="button"
-                        role="tab"
-                        aria-selected={active}
-                        onClick={() => s.selectEditorTab(tab.id)}
-                        className={`relative isolate h-7.5 px-2.5 rounded-full text-[11px] inline-flex items-center gap-1 shrink-0 whitespace-nowrap bg-transparent border-0 ${
-                          active
-                            ? "text-white font-medium"
-                            : "text-[var(--text-secondary)] font-medium"
-                        }`}
-                      >
-                        {active && (
-                          <m.span
-                            layoutId="mobile-project-config-tab-pill"
-                            transition={RV_SPRING}
-                            className="absolute inset-0 z-0 rounded-full bg-[#c81e32]"
-                          />
-                        )}
-                        <Modern3DTabIcon
-                          name={getTab3DIcon(tab.id, s.draft!.propertyType)}
-                          active={active}
-                          size={14}
-                          className="relative z-10"
+              <div
+                ref={tabOverflow.scrollerRef}
+                role="tablist"
+                aria-label="Project information steps"
+                className="w-fit max-w-full min-w-0 inline-flex items-center gap-0.5 p-1 rounded-full bg-[#f1f5f9]/85 dark:bg-white/[0.05] border border-[var(--border-subtle)] overflow-x-auto no-scrollbar scroll-smooth"
+              >
+                {s.activeTabs.map((tab) => {
+                  const active = s.activeTabId === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      ref={(el) => {
+                        tabRefs.current[tab.id] = el;
+                      }}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => s.selectEditorTab(tab.id)}
+                      className={`relative isolate h-7 px-2.5 rounded-full inline-flex items-center gap-1 text-[11px] whitespace-nowrap shrink-0 border-0 bg-transparent ${
+                        active
+                          ? "text-[#c81e32] dark:text-[#ff7a85] font-bold"
+                          : "text-[var(--text-secondary)] font-medium"
+                      }`}
+                    >
+                      {active && (
+                        <m.span
+                          layoutId="mobile-project-config-tab-pill"
+                          transition={RV_SPRING}
+                          className="absolute inset-0 z-0 rounded-full bg-white dark:bg-[#1b2133] border border-[var(--accent-border)] shadow-[0_2px_8px_rgba(200,30,50,0.1)]"
                         />
-                        <span className="relative z-10">{tab.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
+                      )}
+                      <Modern3DTabIcon
+                        name={getTab3DIcon(tab.id, s.draft!.propertyType)}
+                        active={active}
+                        size={14}
+                        className="relative z-10 shrink-0"
+                      />
+                      <span className="relative z-10">{tab.label}</span>
+                    </button>
+                  );
+                })}
               </div>
 
               <AnimatePresence initial={false}>
@@ -287,12 +350,12 @@ export function MobileSettingsProjectConfiguration({
                     key="mobile-tab-next"
                     type="button"
                     initial={{ opacity: 0, scale: 0.75, width: 0 }}
-                    animate={{ opacity: 1, scale: 1, width: 28 }}
+                    animate={{ opacity: 1, scale: 1, width: 26 }}
                     exit={{ opacity: 0, scale: 0.75, width: 0 }}
                     transition={{ duration: 0.16, ease: RV_EASE }}
                     onClick={() => tabOverflow.scrollBy("right")}
                     aria-label="Scroll sections right"
-                    className="h-7 rounded-full inline-flex items-center justify-center shrink-0 overflow-hidden bg-white dark:bg-[#141724] border border-[var(--border-strong)] text-[var(--text-primary)] shadow-sm"
+                    className="h-6.5 rounded-full inline-flex items-center justify-center shrink-0 overflow-hidden bg-white dark:bg-[#1b2030] border border-[var(--border-subtle)] text-[var(--text-primary)]"
                   >
                     <Icon name="chevron" size={12} />
                   </m.button>
@@ -300,7 +363,7 @@ export function MobileSettingsProjectConfiguration({
               </AnimatePresence>
             </div>
 
-            <div>
+            <div className="space-y-3 pt-0.5">
               <AnimatePresence mode="wait">
                 {s.sectionLoading ? (
                   <m.div
@@ -326,12 +389,12 @@ export function MobileSettingsProjectConfiguration({
               </AnimatePresence>
             </div>
 
-            <div className="pt-2.5 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
+            <footer className="pt-2 flex items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={s.goPrevTab}
-                disabled={s.activeTabIndex === 0}
-                className="h-8.5 px-4 rounded-full bg-white dark:bg-[#141724] border border-[var(--border-strong)] text-[12px] font-medium text-[var(--text-primary)] disabled:opacity-35"
+                disabled={s.activeTabIndex === 0 && !s.editingIsNew}
+                className="h-8.5 px-4 rounded-full bg-[#f1f5f9] dark:bg-white/[0.06] border-0 text-[12px] font-medium text-[var(--text-primary)] disabled:opacity-35"
               >
                 Previous
               </button>
@@ -340,9 +403,10 @@ export function MobileSettingsProjectConfiguration({
                 <button
                   type="button"
                   onClick={s.goNextTab}
-                  className="h-8.5 px-5 rounded-full bg-[#c81e32] text-white text-[12px] font-medium rv-pressable"
+                  className="h-8.5 px-5 rounded-full bg-[#c81e32] text-white text-[12px] font-medium rv-pressable inline-flex items-center gap-1"
                 >
-                  Next
+                  <span>Next</span>
+                  <Icon name="arrow" size={11} />
                 </button>
               ) : (
                 <button
@@ -353,7 +417,7 @@ export function MobileSettingsProjectConfiguration({
                   {s.editingIsNew ? "Save Project" : "Update Project"}
                 </button>
               )}
-            </div>
+            </footer>
           </m.div>
         )}
       </AnimatePresence>
@@ -365,20 +429,20 @@ export function MobileSettingsProjectConfiguration({
             <Icon
               name="search"
               size={14}
-              className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--text-tertiary)] pointer-events-none"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-tertiary)] pointer-events-none"
             />
             <input
               value={s.searchQuery}
               onChange={(e) => s.setSearchQuery(e.target.value)}
               placeholder="Search projects..."
-              className="w-full h-9 pl-8 pr-7 rounded-[4px] bg-white dark:bg-[#141724] border border-[var(--border-strong)] text-[12px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[#c81e32]"
+              className="w-full h-9 pl-8.5 pr-7 rounded-full bg-white/90 dark:bg-[#141724] backdrop-blur-md border border-[var(--border-subtle)] text-[12px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[#c81e32]"
             />
             {s.searchQuery && (
               <button
                 type="button"
                 onClick={() => s.setSearchQuery("")}
                 aria-label="Clear search"
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--text-tertiary)]"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-tertiary)]"
               >
                 <Icon name="close" size={12} />
               </button>
@@ -391,14 +455,14 @@ export function MobileSettingsProjectConfiguration({
             compact
           />
 
-          <div className="inline-flex items-center p-0.5 rounded-[4px] bg-white dark:bg-[#141724] border border-[var(--border-strong)] shrink-0">
+          <div className="inline-flex items-center p-0.5 rounded-full bg-[#f1f5f9]/90 dark:bg-white/[0.06] border border-[var(--border-subtle)] shrink-0">
             <button
               type="button"
               onClick={() => s.setCardsLayout("grid")}
               aria-label="Grid view"
-              className={`h-7.5 w-7.5 rounded-[4px] inline-flex items-center justify-center ${
+              className={`h-7.5 w-7.5 rounded-full inline-flex items-center justify-center ${
                 s.cardsLayout === "grid"
-                  ? "bg-[#c81e32] text-white"
+                  ? "rv-accent-fill text-white"
                   : "text-[var(--text-secondary)]"
               }`}
             >
@@ -408,9 +472,9 @@ export function MobileSettingsProjectConfiguration({
               type="button"
               onClick={() => s.setCardsLayout("list")}
               aria-label="List view"
-              className={`h-7.5 w-7.5 rounded-[4px] inline-flex items-center justify-center ${
+              className={`h-7.5 w-7.5 rounded-full inline-flex items-center justify-center ${
                 s.cardsLayout === "list"
-                  ? "bg-[#c81e32] text-white"
+                  ? "rv-accent-fill text-white"
                   : "text-[var(--text-secondary)]"
               }`}
             >
@@ -432,7 +496,7 @@ export function MobileSettingsProjectConfiguration({
                 s.setFilterStatus("all");
                 s.setSortBy("default");
               }}
-              className="h-8 px-3 rounded-[4px] bg-white dark:bg-white/[0.06] border border-[var(--border-strong)] text-[11.5px] font-bold text-[var(--text-primary)]"
+              className="h-8 px-3 rounded-full bg-white dark:bg-white/[0.06] border border-[var(--border-strong)] text-[11.5px] font-bold text-[var(--text-primary)]"
             >
               Reset Filters
             </button>
@@ -445,13 +509,17 @@ export function MobileSettingsProjectConfiguration({
               return (
                 <article
                   key={project.id}
-                  className={`rounded-[8px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] overflow-hidden shadow-[0_3px_14px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_14px_rgba(0,0,0,0.28)] ${
-                    isList ? "flex items-stretch" : ""
+                  className={`group ios-card rounded-[8px] overflow-hidden ${
+                    isList ? "flex items-stretch" : "flex flex-col justify-between"
                   }`}
                 >
                   <div
-                    className={`relative bg-black/5 shrink-0 ${
-                      isList ? "w-[112px]" : "aspect-[16/9]"
+                    onClick={() => {
+                      s.startEditProject(project);
+                      scrollToTop();
+                    }}
+                    className={`relative bg-black shrink-0 overflow-hidden cursor-pointer ${
+                      isList ? "w-[116px]" : "aspect-[16/10]"
                     }`}
                   >
                     <img
@@ -459,67 +527,40 @@ export function MobileSettingsProjectConfiguration({
                       alt={project.title}
                       className="w-full h-full object-cover"
                     />
-                    <span
-                      className="absolute top-0 left-0 h-5.5 px-2.5 rounded-br-[4px] text-[9.5px] font-bold tracking-[0.02em] text-white inline-flex items-center shadow-[0_2px_6px_rgba(15,23,42,0.18)]"
-                      style={{ backgroundColor: bp.accent }}
-                    >
-                      {bp.label}
+                    <div className="absolute inset-0 bg-black/10" />
+                    <span className="absolute inset-0 grid place-items-center pointer-events-none">
+                      <span className="w-7.5 h-7.5 rounded-full bg-white/88 text-[#11131a] border border-white/40 backdrop-blur-md shadow-[0_4px_12px_rgba(0,0,0,0.22)] grid place-items-center">
+                        <PlayArrowRoundedIcon sx={{ fontSize: 16 }} />
+                      </span>
                     </span>
+                    {!isList && (
+                      <span className="pointer-events-none absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded-[4px] bg-black/75 text-white text-[9.5px] font-bold tabular">
+                        {project.videoDuration}
+                      </span>
+                    )}
                   </div>
 
-                  <div className="p-3.5 flex-1 min-w-0 flex flex-col justify-between gap-2.5">
-                    <div className="space-y-2">
-                      <div>
-                        <strong className="block text-[14.5px] font-bold tracking-[-0.01em] text-[var(--text-primary)] leading-snug truncate">
+                  <div className="flex-1 min-w-0 flex flex-col justify-between">
+                    <div className="p-2.5 pb-2 space-y-0.5">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <strong className="text-[13px] font-bold text-[var(--text-primary)] truncate">
                           {project.title}
                         </strong>
-                        <span className="flex items-center gap-1 text-[11.5px] text-[var(--text-secondary)] truncate mt-0.5">
-                          <svg
-                            width="11"
-                            height="11"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            aria-hidden="true"
-                            className="shrink-0 text-[var(--text-tertiary)]"
-                          >
-                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                            <circle cx="12" cy="10" r="3" />
-                          </svg>
-                          <span className="truncate">
-                            {project.location}, {project.city}
-                          </span>
-                        </span>
+                        <strong className="text-[12.5px] font-bold text-[var(--accent)] tabular shrink-0">
+                          {project.price}
+                        </strong>
                       </div>
-
-                      <div className="pt-1 flex flex-wrap items-end justify-between gap-x-2 gap-y-1.5">
-                        <div className="min-w-0">
-                          <div className="text-[14px] font-bold tracking-[-0.01em] text-[#c81e32] tabular leading-tight truncate">
-                            {project.price}
-                          </div>
-                          <div className="text-[11px] font-medium text-[var(--text-secondary)] tabular truncate mt-0.5">
-                            {project.area}
-                          </div>
-                        </div>
-
-                        {!isList && (
-                          <ApprovalBadgePill
-                            text={project.primaryApprovalBadge}
-                            compact
-                          />
-                        )}
-                      </div>
+                      <p className="text-[11px] text-[var(--text-secondary)] truncate">
+                        {project.location}, {project.city} · {bp.label}
+                      </p>
                     </div>
 
-                    <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-[var(--border-subtle)]">
+                    <div className="flex items-center justify-between gap-2 px-2.5 pb-2.5 pt-2 border-t border-[var(--border-subtle)]">
                       <button
                         type="button"
                         onClick={() => s.deleteProject(project)}
                         aria-label="Delete project"
-                        className="h-8 px-3 rounded-[4px] bg-white dark:bg-white/[0.04] border border-[var(--border-strong)] text-[#c81e32] text-[11.5px] font-bold inline-flex items-center justify-center gap-1"
+                        className="w-6.5 h-6.5 rounded-full bg-transparent border border-[var(--border-subtle)] text-[#c81e32] grid place-items-center"
                       >
                         <svg
                           width="12"
@@ -527,7 +568,7 @@ export function MobileSettingsProjectConfiguration({
                           viewBox="0 0 24 24"
                           fill="none"
                           stroke="currentColor"
-                          strokeWidth="2.2"
+                          strokeWidth="2.1"
                           strokeLinecap="round"
                           strokeLinejoin="round"
                           aria-hidden="true"
@@ -538,7 +579,6 @@ export function MobileSettingsProjectConfiguration({
                           <path d="M14 11v6" />
                           <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
                         </svg>
-                        <span>Delete</span>
                       </button>
 
                       <button
@@ -547,23 +587,10 @@ export function MobileSettingsProjectConfiguration({
                           s.startEditProject(project);
                           scrollToTop();
                         }}
-                        className="h-8 px-4 rounded-[4px] bg-[#c81e32] text-white text-[11.5px] font-bold inline-flex items-center justify-center gap-1.5"
+                        className="h-6.5 px-2.5 rounded-full rv-accent-fill text-white text-[10.5px] font-bold inline-flex items-center justify-center gap-1 border-0"
                       >
-                        <svg
-                          width="12"
-                          height="12"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2.2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          aria-hidden="true"
-                        >
-                          <path d="M12 20h9" />
-                          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-                        </svg>
                         <span>Edit</span>
+                        <Icon name="arrow" size={11} />
                       </button>
                     </div>
                   </div>

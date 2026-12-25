@@ -2,6 +2,7 @@ import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import BookmarkRemoveRoundedIcon from "@mui/icons-material/BookmarkRemoveRounded";
 import BookmarkRoundedIcon from "@mui/icons-material/BookmarkRounded";
 import ChatBubbleOutlineRoundedIcon from "@mui/icons-material/ChatBubbleOutlineRounded";
+import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
 import EditRoundedIcon from "@mui/icons-material/EditRounded";
@@ -9,6 +10,7 @@ import GraphicEqRoundedIcon from "@mui/icons-material/GraphicEqRounded";
 import HistoryRoundedIcon from "@mui/icons-material/HistoryRounded";
 import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
 import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
+import PollRoundedIcon from "@mui/icons-material/PollRounded";
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import { Icon, RV_EASE, RV_SPRING } from "../../../components/common";
 import {
@@ -32,38 +34,40 @@ export function DesktopSettingsActivity(props: SettingsActivityProps) {
           {SECTION_TITLES[props.sectionMode]}
         </h2>
 
-        <div
-          role="tablist"
-          aria-label="Filter by source section"
-          className="inline-flex items-center p-1 rounded-full bg-[#f4f6f9] dark:bg-white/[0.06] border border-[var(--border-subtle)]"
-        >
-          {SOURCE_FILTER_TABS.map((tab) => {
-            const active = s.sourceTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => s.selectSourceTab(tab.id)}
-                className={`relative isolate h-8 px-4 rounded-full text-[12px] font-medium inline-flex items-center justify-center cursor-pointer border-0 bg-transparent transition ${
-                  active
-                    ? "text-white"
-                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                }`}
-              >
-                {active && (
-                  <m.span
-                    layoutId={`desktop-source-tab-${props.sectionMode}`}
-                    transition={RV_SPRING}
-                    className="absolute inset-0 z-0 rounded-full bg-[#c81e32] shadow-[0_4px_14px_rgba(200,30,50,0.28)]"
-                  />
-                )}
-                <span className="relative z-10">{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
+        {props.sectionMode !== "polls" && (
+          <div
+            role="tablist"
+            aria-label="Filter by source section"
+            className="inline-flex items-center p-1 rounded-full bg-[#f4f6f9] dark:bg-white/[0.06] border border-[var(--border-subtle)]"
+          >
+            {SOURCE_FILTER_TABS.map((tab) => {
+              const active = s.sourceTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => s.selectSourceTab(tab.id)}
+                  className={`relative isolate h-8 px-4 rounded-full text-[12px] font-medium inline-flex items-center justify-center cursor-pointer border-0 bg-transparent transition ${
+                    active
+                      ? "text-white"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  {active && (
+                    <m.span
+                      layoutId={`desktop-source-tab-${props.sectionMode}`}
+                      transition={RV_SPRING}
+                      className="absolute inset-0 z-0 rounded-full bg-[#c81e32] shadow-[0_4px_14px_rgba(200,30,50,0.28)]"
+                    />
+                  )}
+                  <span className="relative z-10">{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       <AnimatePresence mode="wait">
@@ -434,6 +438,247 @@ export function DesktopSettingsActivity(props: SettingsActivityProps) {
                     </div>
                   </section>
                 ))}
+              </div>
+            )}
+          </m.div>
+        ) : props.sectionMode === "polls" ? (
+          <m.div
+            key={`desktop-polls-${s.sourceTab}`}
+            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2, ease: RV_EASE }}
+            className="space-y-4"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2 flex-wrap text-[12px]">
+                <span className="h-7 px-3 rounded-full bg-[#f4f6f9] dark:bg-white/[0.06] text-[var(--text-primary)] font-bold inline-flex items-center gap-1.5 tabular">
+                  <PollRoundedIcon sx={{ fontSize: 14 }} className="text-[#c81e32]" />
+                  <span>{s.pollsSummary.totalPolls} Polls</span>
+                </span>
+                <span className="h-7 px-3 rounded-full bg-[#f4f6f9] dark:bg-white/[0.06] text-[var(--text-secondary)] font-medium inline-flex items-center tabular">
+                  {s.pollsSummary.totalVotes.toLocaleString()} Total Votes
+                </span>
+                <span className="h-7 px-3 rounded-full bg-[#0d7a3e]/10 text-[#0d7a3e] dark:text-[#34d399] font-bold inline-flex items-center gap-1.5 tabular">
+                  <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                  <span>{s.pollsSummary.livePolls} Live</span>
+                </span>
+              </div>
+
+              <div className="relative w-full sm:w-[250px]">
+                <SearchRoundedIcon
+                  sx={{ fontSize: 16 }}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-tertiary)] pointer-events-none"
+                />
+                <input
+                  value={s.pollSearch}
+                  onChange={(e) => s.setPollSearch(e.target.value)}
+                  placeholder="Filter polls or videos..."
+                  aria-label="Filter polls"
+                  className="w-full h-8.5 pl-8.5 pr-7 rounded-full bg-white dark:bg-[#141724] border border-[var(--border-subtle)] focus:border-[#c81e32] text-[12px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none transition"
+                />
+                {s.pollSearch && (
+                  <button
+                    type="button"
+                    onClick={() => s.setPollSearch("")}
+                    aria-label="Clear search"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-tertiary)] hover:text-[var(--text-primary)] cursor-pointer"
+                  >
+                    <CloseRoundedIcon sx={{ fontSize: 14 }} />
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {s.filteredPolls.length === 0 ? (
+              <div className="p-10 rounded-[8px] border border-dashed border-[var(--border-strong)] bg-[#f8fafc] dark:bg-white/[0.02] text-center space-y-2">
+                <span className="w-11 h-11 rounded-full bg-[#c81e32]/10 text-[#c81e32] mx-auto grid place-items-center">
+                  <PollRoundedIcon sx={{ fontSize: 22 }} />
+                </span>
+                <strong className="block text-[14.5px] font-bold text-[var(--text-primary)]">
+                  No Opportunities polls found
+                </strong>
+                <p className="text-[12.5px] text-[var(--text-secondary)]">
+                  Polls you create across Opportunities videos &amp; shorts will appear here.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-3.5">
+                <AnimatePresence initial={false}>
+                  {s.filteredPolls.map((poll, idx) => (
+                    <m.article
+                      key={poll.id}
+                      layout
+                      initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.97 }}
+                      transition={{ duration: 0.2, delay: idx * 0.03, ease: RV_EASE }}
+                      className="group rounded-[8px] border border-[var(--border-subtle)] hover:border-[#c81e32]/45 bg-white dark:bg-[#141724] hover:shadow-[0_10px_28px_rgba(15,23,42,0.06)] p-4 transition-all"
+                    >
+                      <div className="flex flex-col lg:flex-row lg:items-start gap-4">
+                        <div className="flex-1 min-w-0 space-y-3">
+                          <div className="flex items-center justify-between gap-2 flex-wrap">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="px-2 py-0.5 rounded-[4px] bg-[#c81e32]/10 text-[#c81e32] text-[10.5px] font-bold">
+                                {poll.targetFormat === "portrait" ? "Short" : "Video"}
+                              </span>
+                              <span className="px-2 py-0.5 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] text-[10.5px] font-bold text-[var(--text-secondary)]">
+                                {poll.sourceSection}
+                              </span>
+                              <span
+                                className={`px-2 py-0.5 rounded-[4px] text-[10.5px] font-bold inline-flex items-center gap-1 ${
+                                  poll.status === "Live"
+                                    ? "bg-[#0d7a3e]/10 text-[#0d7a3e] dark:text-[#34d399]"
+                                    : "bg-[#e2e8f0]/70 dark:bg-white/[0.08] text-[var(--text-tertiary)]"
+                                }`}
+                              >
+                                {poll.status === "Live" && (
+                                  <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                                )}
+                                <span>{poll.status}</span>
+                              </span>
+                              <span className="text-[11px] font-medium text-[var(--text-tertiary)] tabular">
+                                {poll.totalVotes.toLocaleString()} votes · {poll.createdAt}
+                              </span>
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() => s.handleDeletePoll(poll)}
+                              aria-label="Delete poll"
+                              className="h-7 px-2.5 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] hover:bg-[#fef2f2] dark:hover:bg-[#c81e32]/15 text-[11px] font-bold text-[#c81e32] inline-flex items-center gap-1 cursor-pointer transition border-0"
+                            >
+                              <DeleteOutlineRoundedIcon sx={{ fontSize: 13 }} />
+                              <span>Delete</span>
+                            </button>
+                          </div>
+
+                          <h3 className="text-[14.5px] font-bold text-[var(--text-primary)] leading-snug">
+                            {poll.question}
+                          </h3>
+
+                          <div className="space-y-2">
+                            {poll.options.map((opt) => {
+                              const pct =
+                                poll.totalVotes > 0
+                                  ? Math.round((opt.votes / poll.totalVotes) * 100)
+                                  : 0;
+                              const isVoted = poll.votedOptionId === opt.id;
+                              const isLeading =
+                                poll.leadingOptionId === opt.id && poll.totalVotes > 0;
+
+                              return (
+                                <button
+                                  key={opt.id}
+                                  type="button"
+                                  onClick={() => s.handleVotePoll(poll, opt.id)}
+                                  className={`relative w-full overflow-hidden rounded-[6px] border px-3 py-2 text-left transition cursor-pointer ${
+                                    isVoted
+                                      ? "border-[#c81e32]/65 bg-[#c81e32]/[0.03]"
+                                      : "border-[var(--border-subtle)] hover:border-[var(--border-strong)] bg-[#f8fafc]/70 dark:bg-white/[0.02]"
+                                  }`}
+                                >
+                                  <span
+                                    aria-hidden="true"
+                                    style={{ width: `${pct}%` }}
+                                    className={`absolute inset-y-0 left-0 transition-all duration-300 ${
+                                      isVoted
+                                        ? "bg-[#c81e32]/14"
+                                        : isLeading
+                                          ? "bg-[#0d7a3e]/10"
+                                          : "bg-[#e2e8f0]/55 dark:bg-white/[0.06]"
+                                    }`}
+                                  />
+                                  <div className="relative z-10 flex items-center justify-between gap-3">
+                                    <div className="flex items-center gap-2 min-w-0">
+                                      {isVoted ? (
+                                        <CheckCircleRoundedIcon
+                                          sx={{ fontSize: 15 }}
+                                          className="text-[#c81e32] shrink-0"
+                                        />
+                                      ) : (
+                                        <span className="w-3.5 h-3.5 rounded-full border border-[var(--border-strong)] shrink-0" />
+                                      )}
+                                      <span
+                                        className={`text-[12.5px] truncate ${
+                                          isVoted || isLeading
+                                            ? "font-bold text-[var(--text-primary)]"
+                                            : "font-medium text-[var(--text-secondary)]"
+                                        }`}
+                                      >
+                                        {opt.label}
+                                      </span>
+                                      {isLeading && (
+                                        <span className="px-1.5 py-0.5 rounded-[3px] bg-[#0d7a3e]/12 text-[#0d7a3e] dark:text-[#34d399] text-[9.5px] font-bold shrink-0">
+                                          Leading
+                                        </span>
+                                      )}
+                                    </div>
+
+                                    <div className="flex items-center gap-2 shrink-0 tabular">
+                                      <span className="text-[11px] text-[var(--text-tertiary)]">
+                                        {opt.votes}
+                                      </span>
+                                      <span
+                                        className={`text-[12px] font-bold w-9 text-right ${
+                                          isVoted
+                                            ? "text-[#c81e32]"
+                                            : "text-[var(--text-primary)]"
+                                        }`}
+                                      >
+                                        {pct}%
+                                      </span>
+                                    </div>
+                                  </div>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => s.navigateToPollVideo(poll)}
+                          className="group/media lg:w-[244px] shrink-0 rounded-[6px] overflow-hidden bg-[#f8fafc] dark:bg-white/[0.04] hover:bg-[#f1f5f9] dark:hover:bg-white/[0.08] border border-[var(--border-subtle)] hover:border-[#c81e32]/45 text-left cursor-pointer transition"
+                        >
+                          <div className="relative aspect-[16/10] bg-black overflow-hidden">
+                            <img
+                              src={poll.targetPoster}
+                              alt={poll.targetTitle}
+                              className="w-full h-full object-cover group-hover/media:scale-105 transition-transform duration-300"
+                            />
+                            <div className="absolute inset-0 bg-black/15 group-hover/media:bg-black/40 transition-colors" />
+                            <span className="absolute inset-0 grid place-items-center">
+                              <span className="w-8 h-8 rounded-full bg-white/88 text-[#11131a] group-hover/media:bg-[#c81e32] group-hover/media:text-white grid place-items-center shadow-md transition-colors">
+                                <PlayArrowRoundedIcon sx={{ fontSize: 17 }} />
+                              </span>
+                            </span>
+                            <span className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded-[3px] bg-black/80 text-white text-[9.5px] font-bold tabular">
+                              {poll.targetDuration}
+                            </span>
+                          </div>
+
+                          <div className="p-2.5 space-y-1">
+                            <strong className="block text-[12px] font-bold text-[var(--text-primary)] group-hover/media:text-[#c81e32] line-clamp-2 leading-snug transition-colors">
+                              {poll.targetTitle}
+                            </strong>
+                            <div className="flex items-center gap-1 text-[11px] text-[var(--text-secondary)] truncate">
+                              <span className="font-medium truncate">{poll.targetCreator}</span>
+                              <Icon
+                                name="verified"
+                                size={11}
+                                className="text-[#0d7a3e] dark:text-[#34d399] shrink-0"
+                              />
+                            </div>
+                            <span className="block text-[10.5px] text-[var(--text-tertiary)] truncate">
+                              {poll.targetSubtitle}
+                            </span>
+                          </div>
+                        </button>
+                      </div>
+                    </m.article>
+                  ))}
+                </AnimatePresence>
               </div>
             )}
           </m.div>

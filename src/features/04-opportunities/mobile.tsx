@@ -70,66 +70,65 @@ export function MobileOpportunities({
   );
 
   return (
-    <section className="rv-page-mobile space-y-3.5">
+    <section className="rv-page-mobile flex flex-col gap-4">
       <div className="flex items-center justify-between gap-2">
-        <h1 className="ios-large-title text-[24px] leading-tight truncate">Opportunities</h1>
-
-        <div className="flex items-center gap-1.5 shrink-0">
-          <div
-            className="inline-flex items-center p-0.5 rounded-full rv-glass-tile border border-[var(--border-subtle)] shrink-0"
-            role="group"
-            aria-label="Opportunity filter mode"
-          >
-            {OPPORTUNITY_MODES.map((item) => {
-              const active = mode === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => {
-                    setMode(item.id);
-                  }}
-                  className={`relative isolate h-7.5 px-2.5 rounded-full text-[11px] font-medium transition rv-pressable ${
-                    active ? "text-white font-bold" : "text-[var(--text-secondary)]"
-                  }`}
-                >
-                  {active && (
-                    <m.span
-                      layoutId="opp-mobile-mode-seg"
-                      transition={RV_SPRING}
-                      className="absolute inset-0 z-0 pointer-events-none rounded-full rv-accent-fill"
-                    />
-                  )}
-                  <span className="relative z-10">{item.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <AnimatePresence initial={false}>
-            {!stickySearch.isStuck && (
-              <m.div
-                key="opp-header-search"
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.8 }}
-                transition={{ duration: 0.16, ease: RV_EASE }}
-                className="shrink-0"
+        <div
+          className="inline-flex items-center p-0.5 rounded-full rv-glass-tile border border-[var(--border-subtle)] shrink-0"
+          role="group"
+          aria-label="Opportunity filter mode"
+        >
+          {OPPORTUNITY_MODES.map((item) => {
+            const active = mode === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => {
+                  setMode(item.id);
+                }}
+                className={`relative isolate h-7.5 px-2.5 rounded-full text-[11px] font-medium transition rv-pressable ${
+                  active ? "text-white font-bold" : "text-[var(--text-secondary)]"
+                }`}
               >
-                <MobileSectionSearchTrigger
-                  active={stickySearch.searchOpen}
-                  hasQuery={normalizedQuery.length > 0}
-                  onClick={() => stickySearch.setSearchOpen((v) => !v)}
-                  ariaLabel="Search opportunities"
-                />
-              </m.div>
-            )}
-          </AnimatePresence>
+                {active && (
+                  <m.span
+                    layoutId="opp-mobile-mode-seg"
+                    transition={RV_SPRING}
+                    className="absolute inset-0 z-0 pointer-events-none rounded-full rv-accent-fill"
+                  />
+                )}
+                <span className="relative z-10">{item.label}</span>
+              </button>
+            );
+          })}
         </div>
+
+        <AnimatePresence initial={false}>
+          {!stickySearch.isStuck && (
+            <m.div
+              key="opp-header-search"
+              initial={{ opacity: 0, scale: 0.94 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.94 }}
+              transition={{ duration: 0.16, ease: RV_EASE }}
+              className="flex-1 min-w-0"
+            >
+              <MobileSectionSearchTrigger
+                active={stickySearch.searchOpen}
+                hasQuery={normalizedQuery.length > 0}
+                query={stickySearch.searchQuery}
+                onClear={() => stickySearch.setSearchQuery("")}
+                placeholder="Search deals…"
+                onClick={() => stickySearch.setSearchOpen((v) => !v)}
+                ariaLabel="Search opportunities"
+              />
+            </m.div>
+          )}
+        </AnimatePresence>
       </div>
 
-      <div ref={stickySearch.sentinelRef} className="h-px w-full pointer-events-none !mt-0" aria-hidden="true" />
+      <div ref={stickySearch.sentinelRef} className="h-px w-full pointer-events-none -my-2" aria-hidden="true" />
 
       <MobileStickyTabBar
         ariaLabel="Opportunity categories"

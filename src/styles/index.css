@@ -1546,7 +1546,7 @@
 
   .rv-page-mobile {
     width: 100%;
-    padding: 10px 12px calc(var(--mobile-tabbar-h) + 20px);
+    padding: 16px 12px calc(var(--mobile-tabbar-h) + 22px);
   }
 
   .rv-section {

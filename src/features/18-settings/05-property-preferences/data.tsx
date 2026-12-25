@@ -44,15 +44,15 @@ export const APP_LANGUAGES: readonly ShortSelectOption[] = [
 ] as const;
 
 export const QUICK_LOCATIONS = [
+  "Hyderabad",
   "Mumbai",
   "Delhi NCR",
   "Bengaluru",
-  "Hyderabad",
   "Pune",
   "Goa",
 ] as const;
 
-export const RADIUS_PRESETS = [5, 10, 25, 50, 100] as const;
+export const RADIUS_PRESETS = [2, 10, 25, 50, 100] as const;
 
 export interface SettingsPropertyPreferencesProps {
   locationLabel: string;
@@ -653,7 +653,7 @@ export function PropertyPreferencesView({
                       : "bg-white dark:bg-white/[0.06] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   }`}
                 >
-                  {radius === 100 ? "100+ km" : `${radius} km`}
+                  {radius >= 100 ? "100+ km" : `${radius} km`}
                 </m.button>
               );
             })}

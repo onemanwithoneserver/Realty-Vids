@@ -321,10 +321,6 @@ export function UploadStepsDesktop({
                 transition={{ duration: 0.22, ease: RV_EASE }}
                 className="space-y-6"
               >
-                <h2 className="text-[17px] font-bold tracking-[-0.015em] text-[var(--text-primary)]">
-                  Format &amp; Cut
-                </h2>
-
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   {UPLOAD_FORMATS.map((fmt) => {
                     const active = flow.format === fmt.id;
@@ -407,10 +403,6 @@ export function UploadStepsDesktop({
                 transition={{ duration: 0.22, ease: RV_EASE }}
                 className="space-y-5"
               >
-                <h2 className="text-[17px] font-bold tracking-[-0.015em] text-[var(--text-primary)]">
-                  Title &amp; Story
-                </h2>
-
                 <div>
                   <label htmlFor="atelier-film-title" className={UPLOAD_LABEL_CLASS}>
                     Film Title
@@ -727,10 +719,6 @@ export function UploadStepsDesktop({
                 transition={{ duration: 0.22, ease: RV_EASE }}
                 className="space-y-5"
               >
-                <h2 className="text-[17px] font-bold tracking-[-0.015em] text-[var(--text-primary)]">
-                  Final Release
-                </h2>
-
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {RELEASE_MODES.map((mode) => {
                     const active = flow.releaseMode === mode.id;

@@ -2,7 +2,7 @@ import { useMemo, useRef } from "react";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { undoPublishedFilm, useUploadStore } from "../../lib/upload-store";
 import { useViewport } from "../../lib/viewport";
-import { DetailHeader, Icon, PlayButton, RV_EASE } from "../../components/common";
+import { DetailHeader, formatRadiusKm, Icon, PlayButton, RV_EASE } from "../../components/common";
 import { ImageCropModal } from "./04-image-crop";
 import { PhotoSourceModal } from "./05-photo-source";
 import { ProfileAboutSection } from "./06-about";
@@ -71,7 +71,8 @@ export function DesktopProfile({
   const { locationLabel, radiusKm, onShareFeedback } = useViewport();
   const { publishedFilms } = useUploadStore();
   const profile = useInstagramProfile(onShareFeedback);
-  const displayedLocation = profile.location || `${locationLabel}, India · ${radiusKm} km`;
+  const displayedLocation =
+    profile.location || `${locationLabel}, India · ${formatRadiusKm(radiusKm)}`;
   const avatarInputRef = useRef<HTMLInputElement>(null);
 
   const shortReels = useMemo(() => {

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, m } from "framer-motion";
 import ChevronLeftRoundedIcon from "@mui/icons-material/ChevronLeftRounded";
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
+import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
 import {
   Icon,
   MobileCardGridSkeleton,
@@ -20,6 +21,7 @@ import {
   DISCOVER_ITEMS,
   DISCOVER_MARKETS,
   DISCOVER_SPOTLIGHT,
+  getDiscoverAdvisorAvatar,
   getDiscoverAdvisorName,
   groupDiscoverItemsByType,
   type DiscoverGroupedSection,
@@ -35,34 +37,39 @@ function MobileDiscoverCard({
   className = "",
   onToggleSave,
   onOpenVideo,
-  onEnquire,
   onOpenDetail,
+  onOpenProfile,
 }: {
   item: DiscoverPropertyVideo;
   isSaved: boolean;
   className?: string;
   onToggleSave: () => void;
   onOpenVideo: () => void;
-  onEnquire: () => void;
+  onEnquire?: () => void;
   onOpenDetail: () => void;
+  onOpenProfile?: (author: { name: string; role?: string; avatar?: string }) => void;
 }) {
+  const advisorAvatar = getDiscoverAdvisorAvatar(item);
   return (
     <article
       onClick={onOpenDetail}
       className={`group ios-card overflow-hidden flex flex-col justify-between ${className}`}
     >
       <div>
-        <div className="relative aspect-[16/10] bg-black">
+        <div
+          onClick={(e) => {
+            e.stopPropagation();
+            onOpenVideo();
+          }}
+          className="relative aspect-[16/10] bg-black overflow-hidden"
+        >
           <img
             src={item.image}
             alt={item.title}
             loading="lazy"
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-black/45" />
-          <span className="absolute top-0 left-0 px-2.5 py-1 rounded-br-[4px] bg-black/70 backdrop-blur-md border-b border-r border-white/15 text-[9.5px] font-bold text-white">
-            {item.badge}
-          </span>
+          <div className="absolute inset-0 bg-black/10" />
           <button
             type="button"
             onClick={(e) => {
@@ -70,84 +77,76 @@ function MobileDiscoverCard({
               onToggleSave();
             }}
             aria-label={isSaved ? "Unsave" : "Save"}
-            className={`absolute top-1.5 right-1.5 w-7.5 h-7.5 rounded-full grid place-items-center backdrop-blur-md border transition ${
+            className={`absolute top-1.5 right-1.5 z-10 w-7 h-7 rounded-full grid place-items-center backdrop-blur-md border transition ${
               isSaved
                 ? "rv-save-fill border-white/60 text-white"
-                : "bg-black/55 border-white/30 text-white"
+                : "bg-black/40 border-white/25 text-white"
             }`}
           >
-            <Icon name={isSaved ? "bookmarkFilled" : "bookmark"} size={14} />
+            <Icon name={isSaved ? "bookmarkFilled" : "bookmark"} size={13} />
           </button>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onOpenVideo();
-            }}
-            className="absolute bottom-1.5 left-1.5 h-6.5 pl-1.5 pr-2.5 rounded-full bg-black/75 backdrop-blur-md border border-white/25 text-white text-[10px] font-medium inline-flex items-center gap-1.5 tabular"
-          >
-            <span className="w-4 h-4 rounded-full bg-[#c81e32] grid place-items-center shrink-0">
-              <Icon name="playTriangle" size={9} className="text-white" />
+
+          <span className="absolute inset-0 grid place-items-center pointer-events-none">
+            <span className="w-8 h-8 rounded-full bg-white/88 text-[#11131a] group-hover:bg-[#c81e32] group-hover:text-white border border-white/40 group-hover:border-[#ff7a85]/45 backdrop-blur-md shadow-[0_4px_12px_rgba(0,0,0,0.22)] group-hover:shadow-[0_6px_16px_rgba(200,30,50,0.4)] grid place-items-center transition-all duration-200">
+              <PlayArrowRoundedIcon sx={{ fontSize: 17 }} />
             </span>
-            <span>Tour · {item.duration}</span>
-          </button>
-        </div>
+          </span>
 
-        <div className="p-3 space-y-1">
-          <div className="flex items-center justify-between gap-2 text-[10px] font-medium text-[var(--text-tertiary)] uppercase tracking-wider">
-            <span className="truncate">
-              {item.location} · {item.verifiedLabel}
-            </span>
-            <span className="shrink-0 text-[var(--emerald)] font-bold">{item.trendDelta}</span>
-          </div>
-
-          <div className="flex items-baseline justify-between gap-2">
-            <h3 className="font-bold text-[14px] text-[var(--text-primary)] truncate">
-              {item.title}
-            </h3>
-            <strong className="text-[13.5px] font-bold text-[var(--accent)] tabular shrink-0">
-              {item.price}
-            </strong>
-          </div>
-
-          <p className="text-[11.5px] text-[var(--text-secondary)] truncate">
-            {item.config} · {item.developerOrSource}
-          </p>
-        </div>
-      </div>
-
-      <div className="flex items-center justify-between gap-2 px-3 pb-3 pt-2 border-t border-[var(--border-subtle)]">
-        <div className="relative group/enquire shrink-0">
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onEnquire();
-            }}
-            title="Enquire"
-            aria-label="Enquire"
-            className="w-7.5 h-7.5 rounded-[4px] bg-[#0d7a3e] text-white shadow-[0_3px_10px_rgba(13,122,62,0.22)] grid place-items-center rv-pressable"
-          >
-            <Icon name="mail" size={13} />
-          </button>
-          <span
-            role="tooltip"
-            className="pointer-events-none absolute bottom-full left-0 mb-1.5 px-2 py-0.5 rounded-[4px] bg-[#111116] dark:bg-white text-white dark:text-[#111116] text-[10px] font-bold whitespace-nowrap opacity-0 group-hover/enquire:opacity-100 group-focus-within/enquire:opacity-100 transition shadow-sm z-30"
-          >
-            Enquire
+          <span className="pointer-events-none absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded-[4px] bg-black/75 text-white text-[9.5px] font-bold tabular">
+            {item.duration}
           </span>
         </div>
 
+        <div className="p-2.5 pb-2 space-y-0.5">
+          <div className="flex items-baseline justify-between gap-2">
+            <h3 className="font-bold text-[13px] text-[var(--text-primary)] truncate">
+              {item.title}
+            </h3>
+            <strong className="text-[12.5px] font-bold text-[var(--accent)] tabular shrink-0">
+              {item.price}
+            </strong>
+          </div>
+          {item.location && (
+            <p className="text-[11px] text-[var(--text-secondary)] truncate">
+              {item.location}
+            </p>
+          )}
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between gap-2 px-2.5 pb-2.5 pt-2 border-t border-[var(--border-subtle)]">
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onOpenProfile?.({
+              name: item.developerOrSource,
+              role: "Verified Developer & Advisory Desk",
+              avatar: advisorAvatar,
+            });
+          }}
+          aria-label={`View profile of ${item.developerOrSource}`}
+          className="group/profile flex items-center gap-1.5 min-w-0 bg-transparent border-0 p-0 text-left cursor-pointer rounded-[4px] focus:outline-none"
+        >
+          <img
+            src={advisorAvatar}
+            alt={item.developerOrSource}
+            className="w-6 h-6 rounded-full object-cover object-top shrink-0 ring-1 ring-black/10 dark:ring-white/15 group-hover/profile:ring-[#c81e32] transition"
+          />
+          <span className="text-[11px] font-medium text-[var(--text-secondary)] group-hover/profile:text-[#c81e32] truncate transition">
+            {item.developerOrSource}
+          </span>
+        </button>
         <button
           type="button"
           onClick={(e) => {
             e.stopPropagation();
             onOpenDetail();
           }}
-          className="!w-auto btn-ios-primary !min-h-[30px] h-7.5 px-3 rounded-[4px] text-[11.5px] font-bold inline-flex items-center justify-center gap-1 shrink-0"
+          className="!w-auto btn-ios-primary !min-h-[27px] h-6.5 px-2.5 rounded-full text-[10.5px] font-bold inline-flex items-center justify-center gap-1 shrink-0"
         >
           <span>View Details</span>
-          <Icon name="arrow" size={13} />
+          <Icon name="arrow" size={11} />
         </button>
       </div>
     </article>
@@ -165,6 +164,7 @@ function MobilePropertyTypeRow({
   onEnquire,
   onProject,
   onProperty,
+  onOpenProfile,
 }: {
   group: DiscoverGroupedSection;
   isSingleCategory: boolean;
@@ -176,6 +176,7 @@ function MobilePropertyTypeRow({
   onEnquire: () => void;
   onProject: () => void;
   onProperty: () => void;
+  onOpenProfile?: (author: { name: string; role?: string; avatar?: string }) => void;
 }) {
   const railRef = useRef<HTMLDivElement | null>(null);
   const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -185,7 +186,6 @@ function MobilePropertyTypeRow({
   const safeIndex = Math.max(0, Math.min(activeIndex, Math.max(0, count - 1)));
   const showLeftArrow = count > 1 && safeIndex > 0;
   const showRightArrow = count > 1 && safeIndex < count - 1;
-  const bothArrowsVisible = showLeftArrow && showRightArrow;
 
   useEffect(() => {
     setActiveIndex(0);
@@ -211,7 +211,11 @@ function MobilePropertyTypeRow({
               behavior: "smooth",
             });
           } else {
-            rail.scrollTo({ left: slide.offsetLeft, behavior: "smooth" });
+            const centeredLeft = Math.max(
+              0,
+              slide.offsetLeft - (rail.clientWidth - slide.offsetWidth) / 2,
+            );
+            rail.scrollTo({ left: centeredLeft, behavior: "smooth" });
           }
         });
       });
@@ -295,32 +299,10 @@ function MobilePropertyTypeRow({
         </div>
       </div>
 
-      <div className="flex items-center gap-1.5">
-        {showLeftArrow && (
-          <div className="w-6.5 shrink-0 flex items-center justify-center">
-            <m.button
-              key={`${group.category.id}-mobile-left`}
-              type="button"
-              initial={{ opacity: 0, scale: 0.82 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.16, ease: RV_EASE }}
-              onClick={(e) => {
-                e.stopPropagation();
-                scrollToSlide(safeIndex - 1);
-              }}
-              aria-label={`Previous ${group.category.label}`}
-              className="w-6.5 h-6.5 rounded-full inline-flex items-center justify-center bg-white/95 dark:bg-[#161a29]/95 backdrop-blur-md border border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-[#c81e32] hover:text-[#c81e32] shadow-[0_3px_10px_rgba(15,23,42,0.12)] transition cursor-pointer rv-pressable"
-            >
-              <ChevronLeftRoundedIcon sx={{ fontSize: 15 }} />
-            </m.button>
-          </div>
-        )}
-
+      <div className="relative">
         <div
           ref={railRef}
-          className={`relative flex-1 min-w-0 flex items-stretch overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory pb-1 ${
-            bothArrowsVisible ? "gap-0" : "gap-2.5"
-          }`}
+          className="relative flex items-stretch gap-2.5 overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory pb-1"
         >
           {group.items.map((item, idx) => (
             <div
@@ -329,11 +311,9 @@ function MobilePropertyTypeRow({
                 slideRefs.current[idx] = el;
               }}
               className={`shrink-0 ${
-                bothArrowsVisible
-                  ? "w-full snap-center px-0.5"
-                  : count > 1
-                    ? "w-[84%] snap-start"
-                    : "w-full snap-start"
+                count > 1
+                  ? `w-[84%] ${idx === 0 ? "snap-start" : idx === count - 1 ? "snap-end" : "snap-center"}`
+                  : "w-full snap-center"
               }`}
             >
               <MobileDiscoverCard
@@ -344,29 +324,46 @@ function MobilePropertyTypeRow({
                 onOpenVideo={() => onOpenVideo(item)}
                 onEnquire={onEnquire}
                 onOpenDetail={item.market === "secondary" ? onProperty : onProject}
+                onOpenProfile={onOpenProfile}
               />
             </div>
           ))}
         </div>
 
+        {showLeftArrow && (
+          <m.button
+            key={`${group.category.id}-mobile-left`}
+            type="button"
+            initial={{ opacity: 0, scale: 0.85 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.16, ease: RV_EASE }}
+            onClick={(e) => {
+              e.stopPropagation();
+              scrollToSlide(safeIndex - 1);
+            }}
+            aria-label={`Previous ${group.category.label}`}
+            className="absolute left-0 top-[34%] -translate-y-1/2 z-20 w-7 h-7 rounded-full inline-flex items-center justify-center bg-white dark:bg-[#161a29] border border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-[#c81e32] hover:text-[#c81e32] shadow-[0_2px_10px_rgba(15,23,42,0.14)] transition cursor-pointer rv-pressable"
+          >
+            <ChevronLeftRoundedIcon sx={{ fontSize: 16 }} />
+          </m.button>
+        )}
+
         {showRightArrow && (
-          <div className="w-6.5 shrink-0 flex items-center justify-center">
-            <m.button
-              key={`${group.category.id}-mobile-right`}
-              type="button"
-              initial={{ opacity: 0, scale: 0.82 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.16, ease: RV_EASE }}
-              onClick={(e) => {
-                e.stopPropagation();
-                scrollToSlide(safeIndex + 1);
-              }}
-              aria-label={`Next ${group.category.label}`}
-              className="w-6.5 h-6.5 rounded-full inline-flex items-center justify-center bg-white/95 dark:bg-[#161a29]/95 backdrop-blur-md border border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-[#c81e32] hover:text-[#c81e32] shadow-[0_3px_10px_rgba(15,23,42,0.12)] transition cursor-pointer rv-pressable"
-            >
-              <ChevronRightRoundedIcon sx={{ fontSize: 15 }} />
-            </m.button>
-          </div>
+          <m.button
+            key={`${group.category.id}-mobile-right`}
+            type="button"
+            initial={{ opacity: 0, scale: 0.85 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.16, ease: RV_EASE }}
+            onClick={(e) => {
+              e.stopPropagation();
+              scrollToSlide(safeIndex + 1);
+            }}
+            aria-label={`Next ${group.category.label}`}
+            className="absolute right-0 top-[34%] -translate-y-1/2 z-20 w-7 h-7 rounded-full inline-flex items-center justify-center bg-white dark:bg-[#161a29] border border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-[#c81e32] hover:text-[#c81e32] shadow-[0_2px_10px_rgba(15,23,42,0.14)] transition cursor-pointer rv-pressable"
+          >
+            <ChevronRightRoundedIcon sx={{ fontSize: 16 }} />
+          </m.button>
         )}
       </div>
     </section>
@@ -380,6 +377,7 @@ export function MobileDiscover({
   onProject,
   onProperty,
   onEnquire,
+  onOpenProfile,
 }: DiscoverProps) {
   const [market, setMarket] = useState<MarketSegment>("primary");
   const [category, setCategory] = useState<PropertyCategory>("All Properties");
@@ -433,62 +431,61 @@ export function MobileDiscover({
   };
 
   return (
-    <section className="rv-page-mobile space-y-3.5">
+    <section className="rv-page-mobile flex flex-col gap-4">
       <div className="flex items-center justify-between gap-2">
-        <h1 className="ios-large-title text-[24px] leading-tight truncate">Discover</h1>
-
-        <div className="flex items-center gap-1.5 shrink-0">
-          <div
-            className="inline-flex items-center p-0.5 rounded-full rv-glass-tile border border-[var(--border-subtle)] shrink-0"
-            role="tablist"
-            aria-label="Choose market type"
-          >
-            {DISCOVER_MARKETS.map((tab) => {
-              const active = market === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setMarket(tab.id)}
-                  className={`relative isolate h-7.5 px-2.5 rounded-full inline-flex items-center gap-1 text-[11px] font-medium transition rv-pressable ${
-                    active ? "text-white font-bold" : "text-[var(--text-secondary)]"
-                  }`}
-                >
-                  {active && (
-                    <m.span
-                      layoutId="discover-main-mobile-market"
-                      transition={RV_SPRING}
-                      className="absolute inset-0 z-0 pointer-events-none rounded-full rv-accent-fill"
-                    />
-                  )}
-                  <span className="relative z-10">{tab.shortTitle}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <AnimatePresence initial={false}>
-            {!stickySearch.isStuck && (
-              <m.div
-                key="discover-header-search"
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.8 }}
-                transition={{ duration: 0.16, ease: RV_EASE }}
-                className="shrink-0"
+        <div
+          className="inline-flex items-center p-0.5 rounded-full rv-glass-tile border border-[var(--border-subtle)] shrink-0"
+          role="tablist"
+          aria-label="Choose market type"
+        >
+          {DISCOVER_MARKETS.map((tab) => {
+            const active = market === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setMarket(tab.id)}
+                className={`relative isolate h-7.5 px-2.5 rounded-full inline-flex items-center gap-1 text-[11px] font-medium transition rv-pressable ${
+                  active ? "text-white font-bold" : "text-[var(--text-secondary)]"
+                }`}
               >
-                <MobileSectionSearchTrigger
-                  active={stickySearch.searchOpen}
-                  hasQuery={normalizedQuery.length > 0}
-                  onClick={() => stickySearch.setSearchOpen((v) => !v)}
-                  ariaLabel="Search discover properties"
-                />
-              </m.div>
-            )}
-          </AnimatePresence>
+                {active && (
+                  <m.span
+                    layoutId="discover-main-mobile-market"
+                    transition={RV_SPRING}
+                    className="absolute inset-0 z-0 pointer-events-none rounded-full rv-accent-fill"
+                  />
+                )}
+                <span className="relative z-10">{tab.shortTitle}</span>
+              </button>
+            );
+          })}
         </div>
+
+        <AnimatePresence initial={false}>
+          {!stickySearch.isStuck && (
+            <m.div
+              key="discover-header-search"
+              initial={{ opacity: 0, scale: 0.94 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.94 }}
+              transition={{ duration: 0.16, ease: RV_EASE }}
+              className="flex-1 min-w-0"
+            >
+              <MobileSectionSearchTrigger
+                active={stickySearch.searchOpen}
+                hasQuery={normalizedQuery.length > 0}
+                query={stickySearch.searchQuery}
+                onClear={() => stickySearch.setSearchQuery("")}
+                placeholder="Search properties…"
+                onClick={() => stickySearch.setSearchOpen((v) => !v)}
+                ariaLabel="Search discover properties"
+              />
+            </m.div>
+          )}
+        </AnimatePresence>
       </div>
 
       {!normalizedQuery && (
@@ -592,7 +589,7 @@ export function MobileDiscover({
 
       <div
         ref={stickySearch.sentinelRef}
-        className="h-px w-full pointer-events-none !mt-0"
+        className="h-px w-full pointer-events-none -my-2"
         aria-hidden="true"
       />
 
@@ -661,6 +658,7 @@ export function MobileDiscover({
               onOpenVideo={() => openItemVideo(item)}
               onEnquire={onEnquire}
               onOpenDetail={item.market === "secondary" ? onProperty : onProject}
+              onOpenProfile={onOpenProfile}
             />
           ))}
 
@@ -693,6 +691,7 @@ export function MobileDiscover({
               onEnquire={onEnquire}
               onProject={onProject}
               onProperty={onProperty}
+              onOpenProfile={onOpenProfile}
             />
           ))}
         </div>

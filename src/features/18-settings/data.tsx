@@ -11,6 +11,7 @@ export type SettingsSectionId =
   | "saved"
   | "history"
   | "comments"
+  | "polls"
   | "notifications"
   | "privacy-blocked"
   | "messages-enquiries"
@@ -31,6 +32,7 @@ export interface SettingsMenuItem {
     | "saved"
     | "history"
     | "comments"
+    | "polls"
     | "bell"
     | "lock"
     | "mail"
@@ -111,6 +113,13 @@ export const SETTINGS_GROUPS: readonly SettingsMenuGroup[] = [
         keywords: "comments replies voice discover insights opportunities",
         icon: "comments",
       },
+      {
+        id: "polls",
+        label: "Polls",
+        subtitle: "Your polls across Opportunities videos & shorts",
+        keywords: "polls votes survey questions videos shorts opportunities deals",
+        icon: "polls",
+      },
     ],
   },
   {
@@ -175,6 +184,8 @@ export function getSetting3DIcon(icon: SettingsMenuItem["icon"]): Tab3DIconId {
       return "settingsHistory";
     case "comments":
       return "settingsComments";
+    case "polls":
+      return "settingsPolls";
     case "bell":
       return "settingsNotifications";
     case "lock":

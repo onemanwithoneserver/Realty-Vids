@@ -1,39 +1,79 @@
 import { useEffect, useRef } from "react";
 import { AnimatePresence, m } from "framer-motion";
+import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
 import {
-  CloudUploadGlyph,
-  GlassReveal,
   Icon,
   Modern3DTabIcon,
   RV_EASE,
   RV_SPRING,
 } from "../../../components/common";
-import type {
-  InsightCategoryId,
-  InsightContentType,
-} from "../../../lib/insights-store";
 import { useHorizontalTabOverflow } from "../../12-project-detail/data";
-import { InsightMediaFrame } from "../../06-insights/data";
-import { ModernSelectDropdown } from "../07-project-configuration/data";
 import {
   AdminPollsManagerPanel,
-  EDITOR_TABS,
-  INSIGHT_INPUT_CLASS,
-  INSIGHT_LABEL_CLASS,
+  CreateInsightPhaseBar,
+  formatViewsCompact,
+  getCategoryMeta,
   InsightCategoryDropdown,
+  InsightEditorFields,
+  InsightMediaFrame,
+  InsightMediaUploadPhase,
   InsightSectionSkeleton,
+  truncateWords,
   useInsightsManagementState,
   type SettingsInsightsManagementProps,
 } from "./data";
 
+function GridIcon({ size = 14 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="3" y="3" width="7" height="7" rx="1" />
+      <rect x="14" y="3" width="7" height="7" rx="1" />
+      <rect x="3" y="14" width="7" height="7" rx="1" />
+      <rect x="14" y="14" width="7" height="7" rx="1" />
+    </svg>
+  );
+}
+
+function ListIcon({ size = 14 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <line x1="8" y1="6" x2="21" y2="6" />
+      <line x1="8" y1="12" x2="21" y2="12" />
+      <line x1="8" y1="18" x2="21" y2="18" />
+      <circle cx="4" cy="6" r="1" fill="currentColor" />
+      <circle cx="4" cy="12" r="1" fill="currentColor" />
+      <circle cx="4" cy="18" r="1" fill="currentColor" />
+    </svg>
+  );
+}
+
 export function DesktopSettingsInsightsManagement(props: SettingsInsightsManagementProps) {
   const s = useInsightsManagementState(props);
   const topAnchorRef = useRef<HTMLDivElement | null>(null);
-  const coverInputRef = useRef<HTMLInputElement>(null);
-  const videoInputRef = useRef<HTMLInputElement>(null);
-  const posterInputRef = useRef<HTMLInputElement>(null);
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
-  const tabOverflow = useHorizontalTabOverflow(`${s.viewMode}-${s.editorTab}-${EDITOR_TABS.length}`);
+  const tabOverflow = useHorizontalTabOverflow(
+    `${s.viewMode}-${s.isNew}-${s.editorTab}-${s.activeTabs.length}`,
+  );
   const { updateOverflow } = tabOverflow;
 
   useEffect(() => {
@@ -54,39 +94,10 @@ export function DesktopSettingsInsightsManagement(props: SettingsInsightsManagem
     topAnchorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
+  const activeCategoryMeta = getCategoryMeta(s.draft.category);
+
   return (
     <div ref={topAnchorRef} className="space-y-4">
-      <input
-        ref={coverInputRef}
-        type="file"
-        accept="image/*"
-        className="hidden"
-        onChange={(e) => {
-          s.handleImageFile(e.target.files?.[0], "cover");
-          e.target.value = "";
-        }}
-      />
-      <input
-        ref={videoInputRef}
-        type="file"
-        accept="video/*"
-        className="hidden"
-        onChange={(e) => {
-          s.handleVideoFile(e.target.files?.[0]);
-          e.target.value = "";
-        }}
-      />
-      <input
-        ref={posterInputRef}
-        type="file"
-        accept="image/*"
-        className="hidden"
-        onChange={(e) => {
-          s.handleImageFile(e.target.files?.[0], "videoPoster");
-          e.target.value = "";
-        }}
-      />
-
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           {s.viewMode !== "browse" && (
@@ -106,7 +117,7 @@ export function DesktopSettingsInsightsManagement(props: SettingsInsightsManagem
 
         {s.viewMode === "browse" && (
           <div className="flex items-center gap-2.5 flex-wrap">
-            <div className="inline-flex items-center p-1 rounded-full bg-[#f4f6f9] dark:bg-white/[0.06] border border-[var(--border-subtle)]">
+            <div className="inline-flex items-center p-1 rounded-full bg-[#f1f5f9]/90 dark:bg-white/[0.06] border border-[var(--border-subtle)]">
               {(
                 [
                   { id: "all", label: "All Insights" },
@@ -153,6 +164,23 @@ export function DesktopSettingsInsightsManagement(props: SettingsInsightsManagem
           </div>
         )}
       </div>
+
+      {s.isNew && s.viewMode !== "browse" && (
+        <div className="pt-0.5">
+          <CreateInsightPhaseBar
+            mode={s.viewMode}
+            onSelectPhase={(phase) => {
+              if (phase === "pick-category") {
+                s.setViewMode("pick-category");
+              } else if (phase === "upload-media") {
+                s.goToUploadMediaPhase();
+              } else {
+                s.goToInfoStepperPhase();
+              }
+            }}
+          />
+        </div>
+      )}
 
       <AnimatePresence mode="wait">
         {s.viewMode === "pick-category" && (
@@ -230,6 +258,38 @@ export function DesktopSettingsInsightsManagement(props: SettingsInsightsManagem
           </m.div>
         )}
 
+        {s.viewMode === "upload-media" && (
+          <m.div
+            key="upload-media"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.22, ease: RV_EASE }}
+            className="space-y-4 pt-1"
+          >
+            <InsightMediaUploadPhase s={s} />
+
+            <div className="pt-1 flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => s.setViewMode("pick-category")}
+                className="h-9 px-4 rounded-full bg-[#f1f5f9] dark:bg-white/[0.06] hover:bg-[#e2e8f0] dark:hover:bg-white/[0.12] border-0 text-[12.5px] font-medium text-[var(--text-primary)] cursor-pointer transition"
+              >
+                Previous
+              </button>
+
+              <button
+                type="button"
+                onClick={s.goToInfoStepperPhase}
+                className="h-9 px-5 rounded-full bg-[#c81e32] hover:bg-[#ad1729] text-white text-[12.5px] font-medium cursor-pointer transition rv-pressable shadow-[0_6px_16px_rgba(200,30,50,0.22)] inline-flex items-center gap-1.5"
+              >
+                <span>Next: Insight Info</span>
+                <Icon name="arrow" size={12} />
+              </button>
+            </div>
+          </m.div>
+        )}
+
         {s.viewMode === "editor" && (
           <m.div
             key="insights-editor"
@@ -237,76 +297,98 @@ export function DesktopSettingsInsightsManagement(props: SettingsInsightsManagem
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.22, ease: RV_EASE }}
-            className="max-w-[840px] mx-auto space-y-4 pt-0"
+            className="space-y-4 pt-1"
           >
-            <h3 className="text-center text-[16px] font-medium tracking-[-0.01em] text-[var(--text-primary)] truncate">
-              {s.isNew
-                ? `New ${s.draft.category} Insight`
-                : s.draft.title || "Edit Insight"}
-            </h3>
+            <header className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <Modern3DTabIcon
+                  name={activeCategoryMeta.icon}
+                  active
+                  size={22}
+                  className="shrink-0"
+                />
+                <div className="flex items-center gap-2 min-w-0">
+                  <h3 className="text-[16px] sm:text-[17px] font-bold tracking-[-0.02em] text-[var(--text-primary)] truncate">
+                    {s.draft.title.trim() ||
+                      (s.isNew
+                        ? `New ${activeCategoryMeta.label} Insight`
+                        : activeCategoryMeta.label)}
+                  </h3>
+                  <span className="px-2 py-0.5 rounded-[4px] bg-[#f1f5f9] dark:bg-white/[0.08] text-[9.5px] font-bold uppercase tracking-[0.06em] text-[var(--text-secondary)] shrink-0">
+                    {activeCategoryMeta.label}
+                  </span>
+                </div>
+              </div>
 
-            <div className="flex items-center justify-center gap-2 max-w-full">
+              <button
+                type="button"
+                onClick={() => s.saveDraft("published")}
+                className="h-9 px-4 rounded-full bg-[#c81e32] hover:bg-[#ad1729] text-white text-[12px] font-bold inline-flex items-center gap-1.5 border-0 cursor-pointer transition rv-pressable shrink-0 shadow-[0_4px_14px_rgba(200,30,50,0.22)]"
+              >
+                <span>{s.isNew ? "Publish Insight" : "Update Insight"}</span>
+              </button>
+            </header>
+
+            <div className="flex items-center gap-2">
               <AnimatePresence initial={false}>
                 {tabOverflow.canScrollLeft && (
                   <m.button
                     key="desktop-insight-tab-prev"
                     type="button"
                     initial={{ opacity: 0, scale: 0.75, width: 0 }}
-                    animate={{ opacity: 1, scale: 1, width: 32 }}
+                    animate={{ opacity: 1, scale: 1, width: 28 }}
                     exit={{ opacity: 0, scale: 0.75, width: 0 }}
-                    transition={{ duration: 0.18, ease: RV_EASE }}
+                    transition={{ duration: 0.16, ease: RV_EASE }}
                     onClick={() => tabOverflow.scrollBy("left")}
                     aria-label="Scroll sections left"
-                    className="h-8 rounded-full inline-flex items-center justify-center shrink-0 overflow-hidden bg-white dark:bg-[#141724] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#c81e32] hover:text-[#c81e32] shadow-sm cursor-pointer transition-colors"
+                    className="h-7 rounded-full inline-flex items-center justify-center shrink-0 overflow-hidden bg-white dark:bg-[#1b2030] border border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-[#c81e32]/50 hover:text-[#c81e32] cursor-pointer transition-colors"
                   >
-                    <Icon name="chevron" size={14} className="rotate-180" />
+                    <Icon name="chevron" size={13} className="rotate-180" />
                   </m.button>
                 )}
               </AnimatePresence>
 
-              <div className="w-fit max-w-full min-w-0 p-1 rounded-full bg-[#f4f6f9] dark:bg-white/[0.05] border border-[var(--border-subtle)] overflow-hidden">
-                <div
-                  ref={tabOverflow.scrollerRef}
-                  role="tablist"
-                  aria-label="Insight editor sections"
-                  className="flex items-center gap-0.5 overflow-x-auto no-scrollbar scroll-smooth rounded-full"
-                >
-                  {EDITOR_TABS.map((tab) => {
-                    const active = s.editorTab === tab.id;
-                    return (
-                      <button
-                        key={tab.id}
-                        ref={(el) => {
-                          tabRefs.current[tab.id] = el;
-                        }}
-                        type="button"
-                        role="tab"
-                        aria-selected={active}
-                        onClick={() => s.selectEditorTab(tab.id)}
-                        className={`relative isolate h-8 px-3 rounded-full text-[12px] inline-flex items-center gap-1.5 shrink-0 cursor-pointer transition whitespace-nowrap bg-transparent border-0 ${
-                          active
-                            ? "text-white font-medium"
-                            : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium"
-                        }`}
-                      >
-                        {active && (
-                          <m.span
-                            layoutId="desktop-insights-mgmt-tab-pill"
-                            transition={RV_SPRING}
-                            className="absolute inset-0 z-0 rounded-full bg-[#c81e32] shadow-[0_3px_10px_rgba(200,30,50,0.24)]"
-                          />
-                        )}
-                        <Modern3DTabIcon
-                          name={tab.icon3d}
-                          active={active}
-                          size={15}
-                          className="relative z-10"
+              <div
+                ref={tabOverflow.scrollerRef}
+                role="tablist"
+                aria-label="Insight information steps"
+                className="w-fit max-w-full min-w-0 inline-flex items-center gap-1 p-1 rounded-full bg-[#f1f5f9]/85 dark:bg-white/[0.05] border border-[var(--border-subtle)] overflow-x-auto no-scrollbar scroll-smooth"
+              >
+                {s.activeTabs.map((tab) => {
+                  const active = s.editorTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      ref={(el) => {
+                        tabRefs.current[tab.id] = el;
+                      }}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => s.selectEditorTab(tab.id)}
+                      className={`relative isolate h-8 px-3 rounded-full inline-flex items-center gap-1.5 text-[11.5px] whitespace-nowrap shrink-0 border-0 bg-transparent cursor-pointer transition-colors ${
+                        active
+                          ? "text-[#c81e32] dark:text-[#ff7a85] font-bold"
+                          : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium"
+                      }`}
+                    >
+                      {active && (
+                        <m.span
+                          layoutId="desktop-insights-mgmt-tab-pill"
+                          transition={RV_SPRING}
+                          className="absolute inset-0 z-0 rounded-full bg-white dark:bg-[#1b2133] border border-[var(--accent-border)] shadow-[0_2px_10px_rgba(200,30,50,0.1)]"
                         />
-                        <span className="relative z-10">{tab.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
+                      )}
+                      <Modern3DTabIcon
+                        name={tab.icon3d}
+                        active={active}
+                        size={15}
+                        className="relative z-10 shrink-0"
+                      />
+                      <span className="relative z-10">{tab.label}</span>
+                    </button>
+                  );
+                })}
               </div>
 
               <AnimatePresence initial={false}>
@@ -315,20 +397,20 @@ export function DesktopSettingsInsightsManagement(props: SettingsInsightsManagem
                     key="desktop-insight-tab-next"
                     type="button"
                     initial={{ opacity: 0, scale: 0.75, width: 0 }}
-                    animate={{ opacity: 1, scale: 1, width: 32 }}
+                    animate={{ opacity: 1, scale: 1, width: 28 }}
                     exit={{ opacity: 0, scale: 0.75, width: 0 }}
-                    transition={{ duration: 0.18, ease: RV_EASE }}
+                    transition={{ duration: 0.16, ease: RV_EASE }}
                     onClick={() => tabOverflow.scrollBy("right")}
                     aria-label="Scroll sections right"
-                    className="h-8 rounded-full inline-flex items-center justify-center shrink-0 overflow-hidden bg-white dark:bg-[#141724] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#c81e32] hover:text-[#c81e32] shadow-sm cursor-pointer transition-colors"
+                    className="h-7 rounded-full inline-flex items-center justify-center shrink-0 overflow-hidden bg-white dark:bg-[#1b2030] border border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-[#c81e32]/50 hover:text-[#c81e32] cursor-pointer transition-colors"
                   >
-                    <Icon name="chevron" size={14} />
+                    <Icon name="chevron" size={13} />
                   </m.button>
                 )}
               </AnimatePresence>
             </div>
 
-            <div>
+            <div className="pt-1 space-y-4">
               <AnimatePresence mode="wait">
                 {s.sectionLoading ? (
                   <m.div
@@ -340,399 +422,38 @@ export function DesktopSettingsInsightsManagement(props: SettingsInsightsManagem
                   >
                     <InsightSectionSkeleton />
                   </m.div>
-                ) : s.editorTab === "article" ? (
-                  <m.div
-                    key="tab-article"
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.2, ease: RV_EASE }}
-                    className="space-y-4"
-                  >
-                    <div>
-                      <label className={INSIGHT_LABEL_CLASS}>Headline *</label>
-                      <input
-                        value={s.draft.title}
-                        onChange={(e) => s.updateField("title", e.target.value)}
-                        placeholder="e.g. How to Audit RERA Carpet Area Before Signing"
-                        className={INSIGHT_INPUT_CLASS}
-                      />
-                    </div>
-
-                    <div>
-                      <label className={INSIGHT_LABEL_CLASS}>Reading Short Summary</label>
-                      <textarea
-                        value={s.draft.summary}
-                        onChange={(e) => s.updateField("summary", e.target.value)}
-                        rows={4}
-                        placeholder="Short editorial paragraph shown beside the top video..."
-                        className="w-full p-3.5 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[13px] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none resize-none transition"
-                      />
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                      <div>
-                        <label className={INSIGHT_LABEL_CLASS}>Category</label>
-                        <ModernSelectDropdown
-                          value={s.draft.category}
-                          options={s.categoriesMeta.map((cat) => cat.id)}
-                          onChange={(next) =>
-                            s.updateField("category", next as InsightCategoryId)
-                          }
-                          ariaLabel="Category"
-                        />
-                      </div>
-
-                      <div>
-                        <label className={INSIGHT_LABEL_CLASS}>Format</label>
-                        <ModernSelectDropdown
-                          value={s.draft.contentType}
-                          options={s.contentTypes}
-                          onChange={(next) =>
-                            s.updateField("contentType", next as InsightContentType)
-                          }
-                          ariaLabel="Format"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                      <div>
-                        <label className={INSIGHT_LABEL_CLASS}>Author</label>
-                        <input
-                          value={s.draft.authorName}
-                          onChange={(e) => s.updateField("authorName", e.target.value)}
-                          className={INSIGHT_INPUT_CLASS}
-                        />
-                      </div>
-                      <div>
-                        <label className={INSIGHT_LABEL_CLASS}>Read Time</label>
-                        <input
-                          value={s.draft.readTime}
-                          onChange={(e) => s.updateField("readTime", e.target.value)}
-                          placeholder="6 min read"
-                          className={INSIGHT_INPUT_CLASS}
-                        />
-                      </div>
-                    </div>
-                  </m.div>
-                ) : s.editorTab === "media" ? (
-                  <m.div
-                    key="tab-media"
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.2, ease: RV_EASE }}
-                    className="space-y-5"
-                  >
-                    <div className="space-y-2.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className={INSIGHT_LABEL_CLASS}>Cover Image</span>
-                        {s.draft.coverImage && (
-                          <div className="flex items-center gap-2">
-                            <button
-                              type="button"
-                              onClick={() => coverInputRef.current?.click()}
-                              className="h-8 px-3 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-[var(--border-subtle)] hover:border-[#c81e32] text-[12px] font-bold text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer transition"
-                            >
-                              <CloudUploadGlyph size={14} />
-                              <span>Replace Cover</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => s.updateField("coverImage", "")}
-                              className="h-8 px-2.5 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] text-[12px] font-bold text-[#c81e32] cursor-pointer"
-                            >
-                              Remove
-                            </button>
-                          </div>
-                        )}
-                      </div>
-
-                      {s.draft.coverImage ? (
-                        <div className="relative aspect-[16/8] rounded-[8px] overflow-hidden border border-[var(--border-subtle)] bg-black">
-                          <img
-                            src={s.draft.coverImage}
-                            alt="Cover preview"
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => coverInputRef.current?.click()}
-                          className="w-full py-7 px-4 rounded-[8px] border border-dashed border-[var(--border-strong)] hover:border-[#c81e32] bg-[#f8fafc] dark:bg-white/[0.03] flex flex-col items-center justify-center gap-2 text-center cursor-pointer transition"
-                        >
-                          <CloudUploadGlyph size={22} className="text-[#c81e32]" />
-                          <span className="text-[13px] font-bold text-[var(--text-primary)]">
-                            Upload Cover Image
-                          </span>
-                        </button>
-                      )}
-                    </div>
-
-                    <div className="pt-4 border-t border-[var(--border-subtle)] space-y-3">
-                      <span className={INSIGHT_LABEL_CLASS}>
-                        Video &amp; Custom Thumbnail
-                      </span>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
-                        <div className="flex flex-col space-y-2">
-                          <span className="block text-[10.5px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
-                            Video
-                          </span>
-                          {s.draft.videoSrc ? (
-                            <>
-                              <div
-                                className={`rounded-[8px] overflow-hidden bg-black border border-[var(--border-subtle)] ${
-                                  s.draft.videoFormat === "portrait"
-                                    ? "aspect-[9/16] max-h-[380px] mx-auto"
-                                    : "aspect-video"
-                                }`}
-                              >
-                                <video
-                                  ref={s.videoPreviewRef}
-                                  src={s.draft.videoSrc}
-                                  poster={s.draft.videoPoster || undefined}
-                                  controls
-                                  playsInline
-                                  onLoadedMetadata={(e) =>
-                                    s.handleVideoLoadedMetadata(
-                                      e.currentTarget.duration,
-                                      e.currentTarget.videoWidth,
-                                      e.currentTarget.videoHeight,
-                                    )
-                                  }
-                                  onLoadedData={s.handleVideoFirstFrame}
-                                  className="w-full h-full object-contain"
-                                />
-                              </div>
-                              <div className="flex items-center gap-2">
-                                <button
-                                  type="button"
-                                  onClick={() => videoInputRef.current?.click()}
-                                  className="flex-1 h-8.5 px-3 rounded-[4px] bg-[#c81e32] hover:bg-[#ad1729] text-white text-[12px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition"
-                                >
-                                  <CloudUploadGlyph size={14} />
-                                  <span>Replace Video</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    s.updateField("videoSrc", "");
-                                    s.updateField("videoPoster", "");
-                                    s.updateField("videoDuration", "");
-                                  }}
-                                  className="h-8.5 px-3 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] text-[12px] font-bold text-[#c81e32] cursor-pointer"
-                                >
-                                  Remove
-                                </button>
-                              </div>
-                            </>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => videoInputRef.current?.click()}
-                              className="flex-1 min-h-[164px] py-6 px-4 rounded-[8px] border border-dashed border-[var(--border-strong)] hover:border-[#c81e32] bg-[#f8fafc] dark:bg-white/[0.03] flex flex-col items-center justify-center gap-2 text-center cursor-pointer transition"
-                            >
-                              <CloudUploadGlyph size={22} className="text-[#c81e32]" />
-                              <span className="text-[13px] font-bold text-[var(--text-primary)]">
-                                Upload Video
-                              </span>
-                            </button>
-                          )}
-                        </div>
-
-                        <div className="flex flex-col space-y-2">
-                          <span className="block text-[10.5px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
-                            Video Image / Custom Thumbnail
-                          </span>
-                          {s.draft.videoPoster ? (
-                            <>
-                              <div className="relative aspect-video rounded-[8px] overflow-hidden border border-[var(--border-subtle)] bg-black">
-                                <img
-                                  src={s.draft.videoPoster}
-                                  alt="Video thumbnail"
-                                  className="w-full h-full object-cover"
-                                />
-                              </div>
-                              <div className="flex items-center gap-2">
-                                <button
-                                  type="button"
-                                  onClick={() => posterInputRef.current?.click()}
-                                  className="flex-1 h-8.5 px-3 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] border border-[var(--border-subtle)] hover:border-[#c81e32] text-[12px] font-bold text-[var(--text-primary)] inline-flex items-center justify-center gap-1.5 cursor-pointer transition"
-                                >
-                                  <Icon name="plus" size={12} />
-                                  <span>Add Custom Image</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => s.updateField("videoPoster", "")}
-                                  className="h-8.5 px-3 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] text-[12px] font-bold text-[#c81e32] cursor-pointer"
-                                >
-                                  Remove
-                                </button>
-                              </div>
-                            </>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => posterInputRef.current?.click()}
-                              className="flex-1 min-h-[164px] py-6 px-4 rounded-[8px] border border-dashed border-[var(--border-strong)] hover:border-[#c81e32] bg-[#f8fafc] dark:bg-white/[0.03] flex flex-col items-center justify-center gap-2 text-center cursor-pointer transition"
-                            >
-                              <CloudUploadGlyph size={22} className="text-[#c81e32]" />
-                              <span className="text-[13px] font-bold text-[var(--text-primary)]">
-                                Add Custom Image
-                              </span>
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </m.div>
-                ) : s.editorTab === "sections" ? (
-                  <m.div
-                    key="tab-sections"
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.2, ease: RV_EASE }}
-                    className="space-y-5"
-                  >
-                    <div className="space-y-2.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className={INSIGHT_LABEL_CLASS}>Key Takeaways</span>
-                        <button
-                          type="button"
-                          onClick={s.addTakeaway}
-                          className="h-7.5 px-3 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] text-[11.5px] font-bold text-[var(--accent)] inline-flex items-center gap-1 cursor-pointer"
-                        >
-                          <Icon name="plus" size={12} />
-                          <span>Add</span>
-                        </button>
-                      </div>
-                      <div className="space-y-2">
-                        {s.draft.keyTakeaways.map((point, idx) => (
-                          <div key={idx} className="flex items-center gap-2">
-                            <input
-                              value={point}
-                              onChange={(e) => s.updateTakeaway(idx, e.target.value)}
-                              placeholder={`Key takeaway #${idx + 1}...`}
-                              className={INSIGHT_INPUT_CLASS}
-                            />
-                            {s.draft.keyTakeaways.length > 1 && (
-                              <button
-                                type="button"
-                                onClick={() => s.removeTakeaway(idx)}
-                                aria-label="Remove takeaway"
-                                className="w-9 h-9 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] text-[var(--text-tertiary)] hover:text-[#c81e32] grid place-items-center shrink-0 cursor-pointer"
-                              >
-                                <Icon name="close" size={13} />
-                              </button>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="pt-4 border-t border-[var(--border-subtle)] space-y-3.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className={INSIGHT_LABEL_CLASS}>Article Sections</span>
-                        <button
-                          type="button"
-                          onClick={s.addSection}
-                          className="h-7.5 px-3 rounded-[4px] bg-[#c81e32] text-white text-[11.5px] font-bold inline-flex items-center gap-1 cursor-pointer"
-                        >
-                          <Icon name="plus" size={12} />
-                          <span>Add Section</span>
-                        </button>
-                      </div>
-
-                      {s.draft.sections.map((sec, idx) => (
-                        <div
-                          key={sec.id}
-                          className="p-4 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.03] border border-[var(--border-subtle)] space-y-3"
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--accent)]">
-                              Section 0{idx + 1}
-                            </span>
-                            {s.draft.sections.length > 1 && (
-                              <button
-                                type="button"
-                                onClick={() => s.removeSection(sec.id)}
-                                className="text-[11px] font-bold text-[#c81e32] cursor-pointer"
-                              >
-                                Remove
-                              </button>
-                            )}
-                          </div>
-
-                          <input
-                            value={sec.heading}
-                            onChange={(e) => s.updateSection(sec.id, { heading: e.target.value })}
-                            placeholder="Section heading..."
-                            className={INSIGHT_INPUT_CLASS}
-                          />
-
-                          <textarea
-                            value={sec.paragraphs.join("\n\n")}
-                            onChange={(e) =>
-                              s.updateSection(sec.id, {
-                                paragraphs: e.target.value.split(/\n{2,}/),
-                              })
-                            }
-                            rows={4}
-                            placeholder="Write editorial content..."
-                            className="w-full p-3 rounded-[4px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] focus:border-[#c81e32] text-[13px] text-[var(--text-primary)] leading-relaxed focus:outline-none resize-y transition"
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  </m.div>
                 ) : (
                   <m.div
-                    key="tab-polls"
-                    initial={{ opacity: 0, y: 8 }}
+                    key={`tab-${s.editorTab}`}
+                    initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.2, ease: RV_EASE }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.18, ease: RV_EASE }}
                   >
-                    <AdminPollsManagerPanel
-                      articles={s.articles}
-                      adminPolls={s.adminPolls}
-                      pollTargetId={s.pollTargetId}
-                      onChangeTargetId={s.setPollTargetId}
-                      pollQuestion={s.pollQuestion}
-                      onChangeQuestion={s.setPollQuestion}
-                      pollOptions={s.pollOptions}
-                      onChangeOptions={s.setPollOptions}
-                      onPublish={s.handleCreateAdminPoll}
-                      onDelete={s.handleDeleteAdminPoll}
-                      editorArticle={{ id: s.draft.id, title: s.draft.title }}
-                    />
+                    <InsightEditorFields s={s} />
                   </m.div>
                 )}
               </AnimatePresence>
             </div>
 
-            <div className="pt-2.5 border-t border-[var(--border-subtle)] flex items-center justify-between gap-3">
+            <footer className="pt-3 flex items-center justify-between gap-3">
               <button
                 type="button"
                 onClick={s.goPrevTab}
-                disabled={s.activeTabIndex === 0}
-                className="h-9 px-4 rounded-full bg-white dark:bg-[#141724] border border-[var(--border-strong)] text-[12.5px] font-medium text-[var(--text-primary)] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed transition"
+                disabled={s.activeTabIndex === 0 && !s.isNew}
+                className="h-9 px-4 rounded-full bg-[#f1f5f9] dark:bg-white/[0.06] hover:bg-[#e2e8f0] dark:hover:bg-white/[0.12] border-0 text-[12.5px] font-medium text-[var(--text-primary)] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed transition"
               >
-                Previous
+                {s.activeTabIndex === 0 && s.isNew ? "Previous: Media" : "Previous"}
               </button>
 
-              {s.activeTabIndex < EDITOR_TABS.length - 1 ? (
+              {s.activeTabIndex < s.activeTabs.length - 1 ? (
                 <button
                   type="button"
                   onClick={s.goNextTab}
-                  className="h-9 px-5 rounded-full bg-[#c81e32] hover:bg-[#ad1729] text-white text-[12.5px] font-medium cursor-pointer transition rv-pressable shadow-[0_6px_16px_rgba(200,30,50,0.22)]"
+                  className="h-9 px-5 rounded-full bg-[#c81e32] hover:bg-[#ad1729] text-white text-[12.5px] font-medium cursor-pointer transition rv-pressable shadow-[0_6px_16px_rgba(200,30,50,0.22)] inline-flex items-center gap-1.5"
                 >
-                  Next
+                  <span>Next</span>
+                  <Icon name="arrow" size={12} />
                 </button>
               ) : (
                 <button
@@ -743,7 +464,7 @@ export function DesktopSettingsInsightsManagement(props: SettingsInsightsManagem
                   {s.isNew ? "Publish Insight" : "Update Insight"}
                 </button>
               )}
-            </div>
+            </footer>
           </m.div>
         )}
       </AnimatePresence>
@@ -763,184 +484,232 @@ export function DesktopSettingsInsightsManagement(props: SettingsInsightsManagem
             onDelete={s.handleDeleteAdminPoll}
           />
         ) : (
-        <div className="space-y-4">
-          <div className="flex items-center gap-2">
-            <div className="relative flex-1 min-w-0">
-              <Icon
-                name="search"
-                size={14}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-tertiary)] pointer-events-none"
+          <div className="space-y-4">
+            <div className="flex items-center gap-2">
+              <div className="relative flex-1 min-w-0">
+                <Icon
+                  name="search"
+                  size={14}
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-tertiary)] pointer-events-none"
+                />
+                <input
+                  value={s.searchQuery}
+                  onChange={(e) => s.setSearchQuery(e.target.value)}
+                  placeholder="Search insights..."
+                  aria-label="Search insights"
+                  className="w-full h-9.5 pl-9 pr-8 rounded-full bg-white/90 dark:bg-[#141724] backdrop-blur-md border border-[var(--border-subtle)] text-[12.5px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[#c81e32] transition"
+                />
+                {s.searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => s.setSearchQuery("")}
+                    aria-label="Clear search"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-tertiary)] hover:text-[var(--text-primary)] cursor-pointer"
+                  >
+                    <Icon name="close" size={13} />
+                  </button>
+                )}
+              </div>
+
+              <InsightCategoryDropdown
+                value={s.categoryFilter}
+                onChange={s.setCategoryFilter}
               />
-              <input
-                value={s.searchQuery}
-                onChange={(e) => s.setSearchQuery(e.target.value)}
-                placeholder="Search insights..."
-                aria-label="Search insights"
-                className="w-full h-9.5 pl-9 pr-8 rounded-[4px] bg-white dark:bg-[#141724] border border-[var(--border-strong)] text-[12.5px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[#c81e32] transition"
-              />
-              {s.searchQuery && (
+
+              <div className="inline-flex items-center p-0.5 rounded-full bg-[#f1f5f9]/90 dark:bg-white/[0.06] border border-[var(--border-subtle)] shrink-0">
                 <button
                   type="button"
-                  onClick={() => s.setSearchQuery("")}
-                  aria-label="Clear search"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-tertiary)] hover:text-[var(--text-primary)] cursor-pointer"
+                  onClick={() => s.setLayoutMode("grid")}
+                  aria-label="Grid view"
+                  className={`h-8 w-8 rounded-full inline-flex items-center justify-center cursor-pointer transition ${
+                    s.layoutMode === "grid"
+                      ? "rv-accent-fill text-white"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  }`}
                 >
-                  <Icon name="close" size={13} />
-                </button>
-              )}
-            </div>
-
-            <InsightCategoryDropdown
-              value={s.categoryFilter}
-              onChange={s.setCategoryFilter}
-            />
-          </div>
-
-          {s.filteredArticles.length === 0 ? (
-            <div className="p-10 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.02] border border-dashed border-[var(--border-strong)] text-center space-y-2.5">
-              <strong className="block text-[14px] font-bold text-[var(--text-primary)]">
-                No insights match your filters
-              </strong>
-              <div className="flex items-center justify-center gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    s.setSearchQuery("");
-                    s.setCategoryFilter("all");
-                  }}
-                  className="h-8.5 px-3.5 rounded-[4px] bg-white dark:bg-white/[0.06] border border-[var(--border-strong)] text-[12px] font-bold text-[var(--text-primary)] cursor-pointer"
-                >
-                  Reset Filters
+                  <GridIcon size={14} />
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    s.startCreate();
-                    scrollToTop();
-                  }}
-                  className="h-8.5 px-3.5 rounded-[4px] bg-[#c81e32] text-white text-[12px] font-bold cursor-pointer"
+                  onClick={() => s.setLayoutMode("list")}
+                  aria-label="List view"
+                  className={`h-8 w-8 rounded-full inline-flex items-center justify-center cursor-pointer transition ${
+                    s.layoutMode === "list"
+                      ? "rv-accent-fill text-white"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  }`}
                 >
-                  + Add Insight
+                  <ListIcon size={14} />
                 </button>
               </div>
             </div>
-          ) : (
-            <GlassReveal className="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch rv-stagger">
-              {s.filteredArticles.map((article) => {
-                const catMeta =
-                  s.categoriesMeta.find((c) => c.id === article.category) ??
-                  s.categoriesMeta[0];
-                const isShort = article.videoFormat === "portrait";
 
-                return (
-                  <m.article
-                    key={article.id}
-                    layout
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    whileHover={{ y: -2 }}
-                    transition={{ duration: 0.2, ease: RV_EASE }}
-                    className="group h-full flex flex-col justify-between rounded-[8px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] shadow-[0_2px_12px_rgba(15,23,42,0.05)] hover:shadow-[0_14px_32px_rgba(15,23,42,0.1)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.28)] transition-all duration-250 overflow-hidden"
+            {s.filteredArticles.length === 0 ? (
+              <div className="p-10 rounded-[8px] bg-[#f8fafc] dark:bg-white/[0.02] border border-dashed border-[var(--border-strong)] text-center space-y-2.5">
+                <strong className="block text-[14px] font-bold text-[var(--text-primary)]">
+                  No insights match your filters
+                </strong>
+                <div className="flex items-center justify-center gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      s.setSearchQuery("");
+                      s.setCategoryFilter("all");
+                    }}
+                    className="h-8.5 px-3.5 rounded-full bg-white dark:bg-white/[0.06] border border-[var(--border-strong)] text-[12px] font-bold text-[var(--text-primary)] cursor-pointer"
                   >
-                    <InsightMediaFrame
-                      src={article.videoPoster || article.coverImage}
-                      alt={article.title}
-                      isShort={isShort}
-                      className="shrink-0 aspect-[16/9]"
+                    Reset Filters
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      s.startCreate();
+                      scrollToTop();
+                    }}
+                    className="h-8.5 px-3.5 rounded-full rv-accent-fill text-white text-[12px] font-bold cursor-pointer border-0"
+                  >
+                    + Add Insight
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div
+                className={
+                  s.layoutMode === "grid"
+                    ? "grid grid-cols-1 md:grid-cols-2 gap-4"
+                    : "space-y-3"
+                }
+              >
+                {s.filteredArticles.map((article) => {
+                  const catMeta = getCategoryMeta(article.category);
+                  const isShort = article.videoFormat === "portrait";
+                  const isList = s.layoutMode === "list";
+
+                  return (
+                    <m.article
+                      key={article.id}
+                      layout
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.2, ease: RV_EASE }}
+                      className={`group ios-card rounded-[8px] hover:border-[var(--accent-border)] hover:shadow-[var(--shadow-md)] transition-all duration-200 overflow-hidden ${
+                        isList
+                          ? "flex flex-col sm:flex-row"
+                          : "flex flex-col justify-between"
+                      }`}
                     >
-                      <span
-                        style={{ backgroundColor: catMeta.accentColor }}
-                        className="absolute z-[2] top-0 left-0 h-6 px-2.5 rounded-br-[4px] text-[10px] font-bold tracking-[0.02em] text-white inline-flex items-center gap-1 shadow-[0_2px_8px_rgba(15,23,42,0.2)]"
+                      <div
+                        onClick={() => {
+                          s.startEdit(article);
+                          scrollToTop();
+                        }}
+                        className={`shrink-0 cursor-pointer ${
+                          isList ? "sm:w-[224px]" : ""
+                        }`}
                       >
-                        <span>{catMeta.label}</span>
-                        {isShort && <span>· Short</span>}
-                      </span>
-                      {article.videoSrc && (
-                        <span className="absolute z-[2] bottom-2 left-2 h-6 pl-1.5 pr-2 rounded-full bg-black/75 backdrop-blur-md border border-white/25 text-white text-[10px] font-bold inline-flex items-center gap-1 tabular">
-                          <span className="w-3.5 h-3.5 rounded-full bg-[#c81e32] grid place-items-center">
-                            <Icon name="playTriangle" size={8} />
-                          </span>
-                          <span>{article.videoDuration || "Video"}</span>
-                        </span>
-                      )}
-                    </InsightMediaFrame>
+                        <InsightMediaFrame
+                          src={article.videoPoster || article.coverImage}
+                          alt={article.title}
+                          isShort={isShort}
+                          compact={isList}
+                          className={
+                            isList ? "aspect-[16/10] sm:h-full sm:aspect-auto" : "aspect-[16/10]"
+                          }
+                        >
+                          <div className="absolute inset-0 z-[1] bg-black/5 group-hover:bg-black/45 transition-colors duration-300 pointer-events-none" />
 
-                    <div className="p-4 flex-1 min-w-0 flex flex-col justify-between gap-3.5">
-                      <div className="space-y-1.5">
-                        <h3 className="text-[15.5px] font-bold tracking-[-0.015em] text-[var(--text-primary)] leading-snug line-clamp-2">
-                          {article.title}
-                        </h3>
-                        <p className="text-[12px] text-[var(--text-secondary)] flex items-center gap-1.5 truncate">
-                          <span className="font-medium text-[#c81e32] shrink-0">
-                            {article.contentType}
+                          <span
+                            style={{ backgroundColor: catMeta.accentColor }}
+                            className="absolute z-[2] top-0 left-0 h-5.5 px-2.5 rounded-br-[4px] text-[10px] font-bold tracking-[0.02em] text-white inline-flex items-center gap-1"
+                          >
+                            <span>{catMeta.label}</span>
+                            {isShort && <span>· Short</span>}
                           </span>
-                          <span className="text-[var(--text-tertiary)] shrink-0">·</span>
-                          <span className="truncate">{article.authorName}</span>
-                        </p>
-                        <p className="text-[11.5px] text-[var(--text-tertiary)] tabular truncate">
-                          {article.publishedAt} · {article.readTime}
-                        </p>
+
+                          {article.videoSrc && (
+                            <>
+                              <span className="absolute z-[2] inset-0 grid place-items-center pointer-events-none">
+                                <span className="w-8.5 h-8.5 rounded-full bg-white/88 text-[#11131a] group-hover:bg-[#c81e32] group-hover:text-white border border-white/40 group-hover:border-[#ff7a85]/45 backdrop-blur-md shadow-[0_4px_14px_rgba(0,0,0,0.22)] group-hover:shadow-[0_6px_18px_rgba(200,30,50,0.45)] grid place-items-center transition-all duration-200">
+                                  <PlayArrowRoundedIcon sx={{ fontSize: 18 }} />
+                                </span>
+                              </span>
+
+                              {article.videoDuration && (
+                                <span className="pointer-events-none absolute z-[2] bottom-2 right-2 px-1.5 py-0.5 rounded-[4px] bg-black/80 text-white text-[10px] font-bold tabular opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                                  {article.videoDuration}
+                                </span>
+                              )}
+                            </>
+                          )}
+                        </InsightMediaFrame>
                       </div>
 
-                      <div className="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2.5">
-                        <button
-                          type="button"
-                          onClick={() => s.handleDelete(article)}
-                          aria-label="Delete insight"
-                          className="h-8.5 px-3.5 rounded-[4px] bg-white dark:bg-white/[0.04] hover:bg-[#fef2f2] dark:hover:bg-[#c81e32]/15 border border-[var(--border-strong)] hover:border-[#c81e32]/50 text-[#c81e32] text-[12px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition rv-pressable"
-                        >
-                          <svg
-                            width="13"
-                            height="13"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2.2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            aria-hidden="true"
-                          >
-                            <polyline points="3 6 5 6 21 6" />
-                            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-                            <path d="M10 11v6" />
-                            <path d="M14 11v6" />
-                            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
-                          </svg>
-                          <span>Delete</span>
-                        </button>
+                      <div className="flex-1 min-w-0 flex flex-col justify-between">
+                        <div className="p-3 pb-2 space-y-1">
+                          <div className="flex items-center justify-between gap-2 text-[10.5px] font-bold">
+                            <span className="text-[#c81e32] truncate">
+                              {article.contentType}
+                            </span>
+                            <span className="text-[var(--text-tertiary)] shrink-0 tabular">
+                              {article.readTime} · {formatViewsCompact(article.viewsCount)}
+                            </span>
+                          </div>
 
-                        <button
-                          type="button"
-                          onClick={() => {
-                            s.startEdit(article);
-                            scrollToTop();
-                          }}
-                          className="h-8.5 px-4 rounded-[4px] bg-[#c81e32] hover:bg-[#ad1729] text-white text-[12px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition rv-pressable shadow-[0_3px_10px_rgba(200,30,50,0.2)]"
-                        >
-                          <svg
-                            width="13"
-                            height="13"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2.2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            aria-hidden="true"
+                          <h3 className="font-bold text-[13.5px] text-[var(--text-primary)] group-hover:text-[#c81e32] line-clamp-2 leading-snug transition-colors">
+                            {article.title}
+                          </h3>
+
+                          <p className="text-[11.5px] text-[var(--text-secondary)] line-clamp-2 leading-relaxed">
+                            {truncateWords(article.summary, 16)}
+                          </p>
+                        </div>
+
+                        <div className="px-3 pb-2.5 pt-2 flex items-center justify-between gap-2 border-t border-[var(--border-subtle)]">
+                          <button
+                            type="button"
+                            onClick={() => s.handleDelete(article)}
+                            title="Delete insight"
+                            aria-label="Delete insight"
+                            className="w-7 h-7 rounded-full bg-transparent hover:bg-[#fef2f2] dark:hover:bg-[#c81e32]/15 border border-[var(--border-subtle)] hover:border-[#c81e32]/45 text-[var(--text-secondary)] hover:text-[#c81e32] grid place-items-center cursor-pointer transition rv-pressable"
                           >
-                            <path d="M12 20h9" />
-                            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-                          </svg>
-                          <span>Edit</span>
-                        </button>
+                            <svg
+                              width="13"
+                              height="13"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2.1"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              aria-hidden="true"
+                            >
+                              <polyline points="3 6 5 6 21 6" />
+                              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                              <path d="M10 11v6" />
+                              <path d="M14 11v6" />
+                              <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                            </svg>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              s.startEdit(article);
+                              scrollToTop();
+                            }}
+                            className="h-7 px-3 rounded-full rv-accent-fill text-white text-[11px] font-bold inline-flex items-center justify-center gap-1 cursor-pointer transition rv-pressable border-0"
+                          >
+                            <span>Edit</span>
+                            <Icon name="arrow" size={11} />
+                          </button>
+                        </div>
                       </div>
-                    </div>
-                  </m.article>
-                );
-              })}
-            </GlassReveal>
-          )}
-        </div>
+                    </m.article>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         )
       )}
     </div>

@@ -557,124 +557,160 @@ export function ManageFeedTabsDialog({
   onCreateNew: () => void;
   onClose: () => void;
 }) {
-  if (!isOpen) return null;
+  const { isMobile, isPreviewFrame } = useViewport();
 
-  return (
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isOpen, onClose]);
+
+  if (!isOpen || typeof document === "undefined") return null;
+
+  const portalTarget = document.querySelector(".rv-shell") ?? document.body;
+
+  const feedRows = (
+    <div className="space-y-1.5 max-h-[46vh] overflow-y-auto no-scrollbar">
+      {tabs.map((tab) => {
+        const isSelected = activeFeed === tab;
+        const isDefault = tab === "All";
+
+        return (
+          <div
+            key={tab}
+            className={`flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-[4px] border transition ${
+              isSelected
+                ? "bg-[#c81e32]/[0.06] border-[#c81e32]/45"
+                : "bg-[var(--bg-glass-tile)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]"
+            }`}
+          >
+            <button
+              type="button"
+              onClick={() => {
+                onSelectFeed(tab);
+                onClose();
+              }}
+              className="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer"
+            >
+              <span
+                className={`w-7 h-7 rounded-[4px] grid place-items-center shrink-0 border transition ${
+                  isSelected
+                    ? "bg-[#c81e32]/[0.14] text-[#c81e32] border-[#c81e32]/25"
+                    : "bg-[var(--bg-surface)] text-[var(--text-tertiary)] border-[var(--border-subtle)]"
+                }`}
+              >
+                <Icon name="list" size={14} />
+              </span>
+              <span
+                className={`text-[13px] truncate ${
+                  isSelected
+                    ? "font-bold text-[#c81e32]"
+                    : "font-medium text-[var(--text-secondary)]"
+                }`}
+              >
+                {tab}
+              </span>
+              {isSelected && (
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#c81e32]/12 text-[#c81e32] ml-auto">
+                  Active
+                </span>
+              )}
+            </button>
+
+            {!isDefault && (
+              <button
+                type="button"
+                onClick={() => onDeleteTab(tab)}
+                aria-label={`Delete ${tab} feed`}
+                title={`Delete ${tab}`}
+                className="w-7 h-7 rounded-full hover:bg-[#c81e32]/12 hover:text-[#c81e32] text-[var(--text-tertiary)] grid place-items-center transition shrink-0 cursor-pointer"
+              >
+                <Icon name="close" size={14} />
+              </button>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+
+  const footerActions = (
+    <div className="pt-2.5 flex items-center justify-between gap-2 border-t border-[var(--border-subtle)]">
+      <button
+        type="button"
+        onClick={() => {
+          onClose();
+          onCreateNew();
+        }}
+        className="h-9 px-3.5 rounded-full rv-glass-pill hover:border-[#c81e32]/40 text-[var(--text-primary)] hover:text-[#c81e32] inline-flex items-center gap-1.5 text-[12px] font-bold transition rv-pressable cursor-pointer"
+      >
+        <Icon name="plus" size={14} className="text-[#c81e32]" />
+        <span>New Custom Feed</span>
+      </button>
+
+      <button
+        type="button"
+        onClick={onClose}
+        className="h-9 px-5 rounded-full bg-[#c81e32] hover:bg-[#ad1729] text-white text-[12.5px] font-bold cursor-pointer transition rv-pressable border-0 shadow-[0_6px_16px_rgba(200,30,50,0.24)]"
+      >
+        Done
+      </button>
+    </div>
+  );
+
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="manage-feeds-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md"
-      onClick={onClose}
+      className={`fixed inset-0 z-[130] flex ${
+        isMobile ? "items-end justify-center" : "items-center justify-center p-4"
+      }`}
     >
+      <button
+        type="button"
+        aria-label="Close feed lists"
+        onClick={onClose}
+        className="fixed inset-0 bg-black/52 backdrop-blur-md border-0 cursor-default"
+      />
       <div
-        className="w-full max-w-[440px] rounded-[4px] ios-glass-heavy border border-[var(--border-strong)] p-5 lg:p-6 shadow-[var(--shadow-lg),var(--glass-inner-glow)] space-y-4"
+        className={`relative z-10 w-full ios-glass-heavy shadow-[var(--shadow-lg),var(--glass-inner-glow)] space-y-3 ${
+          isMobile
+            ? `${isPreviewFrame ? "max-w-[430px]" : ""} rounded-t-[4px] border-t border-[var(--border-strong)] px-5 pt-3 pb-5`
+            : "max-w-[440px] rounded-[4px] border border-[var(--border-strong)] p-5"
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-3">
-          <div>
-            <h2
-              id="manage-feeds-title"
-              className="text-[17px] font-bold text-[var(--text-primary)]"
-            >
-              All Feed Lists
-            </h2>
-            <p className="text-[12px] text-[var(--text-tertiary)]">
-              Select or remove tabs from your stream
-            </p>
-          </div>
+        {isMobile && (
+          <div className="w-10 h-1.5 rounded-full bg-[var(--border-strong)] mx-auto" />
+        )}
+        <div className="flex items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-3">
+          <h2
+            id="manage-feeds-title"
+            className={`${
+              isMobile ? "text-[18px]" : "text-[19px]"
+            } leading-snug font-bold text-[var(--text-primary)] tracking-[-0.015em]`}
+          >
+            All Feed Lists
+          </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="w-8 h-8 rounded-full rv-glass-tile grid place-items-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition rv-pressable cursor-pointer"
+            className="w-8 h-8 rounded-full rv-glass-tile grid place-items-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition rv-pressable shrink-0 cursor-pointer"
           >
             <Icon name="close" size={16} />
           </button>
         </div>
 
-        <div className="space-y-1.5 max-h-[320px] overflow-y-auto no-scrollbar py-1">
-          {tabs.map((tab) => {
-            const isSelected = activeFeed === tab;
-            const isDefault = tab === "All";
-
-            return (
-              <div
-                key={tab}
-                className={`flex items-center justify-between gap-3 px-3 py-2.5 rounded-[4px] border transition ${
-                  isSelected
-                    ? "bg-[var(--accent-soft)] border-[var(--accent-border)]"
-                    : "bg-[var(--bg-glass-tile)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]"
-                }`}
-              >
-                <button
-                  type="button"
-                  onClick={() => {
-                    onSelectFeed(tab);
-                    onClose();
-                  }}
-                  className="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer"
-                >
-                  <Icon
-                    name={isDefault ? "spark" : "list"}
-                    size={16}
-                    className={isSelected ? "text-[var(--accent)]" : "text-[var(--text-tertiary)]"}
-                  />
-                  <span
-                    className={`text-[13px] truncate ${
-                      isSelected
-                        ? "font-bold text-[var(--text-primary)]"
-                        : "font-medium text-[var(--text-secondary)]"
-                    }`}
-                  >
-                    {tab}
-                  </span>
-                  {isSelected && (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[var(--accent)] text-white ml-auto">
-                      Active
-                    </span>
-                  )}
-                </button>
-
-                {!isDefault && (
-                  <button
-                    type="button"
-                    onClick={() => onDeleteTab(tab)}
-                    aria-label={`Delete ${tab} feed`}
-                    title={`Delete ${tab}`}
-                    className="w-7 h-7 rounded-full hover:bg-[var(--accent-soft)] hover:text-[var(--accent)] text-[var(--text-tertiary)] grid place-items-center transition shrink-0 cursor-pointer"
-                  >
-                    <Icon name="close" size={15} />
-                  </button>
-                )}
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="pt-2 flex items-center justify-between gap-2 border-t border-[var(--border-subtle)]">
-          <button
-            type="button"
-            onClick={() => {
-              onClose();
-              onCreateNew();
-            }}
-            className="h-9 px-3.5 rounded-full rv-glass-pill hover:border-[var(--accent-border)] text-[var(--text-primary)] hover:text-[var(--accent)] inline-flex items-center gap-1.5 text-[12px] font-bold transition rv-pressable cursor-pointer"
-          >
-            <Icon name="plus" size={15} className="text-[var(--accent)]" />
-            <span>New Custom Feed</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="h-9 px-5 rounded-full btn-ios-primary text-[12px] font-bold cursor-pointer"
-          >
-            Done
-          </button>
-        </div>
+        {feedRows}
+        {footerActions}
       </div>
-    </div>
+    </div>,
+    portalTarget,
   );
 }
 
@@ -814,6 +850,12 @@ export function FeedReelsSlider({
       }
     : {};
 
+  const btnSizeCls = isMobile ? "w-8.5 h-8.5" : "w-10 h-10";
+  const iconSz = isMobile ? 19 : 19;
+  const labelCls = isMobile
+    ? "text-[10px] font-bold text-white/95 drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)] tabular"
+    : "text-[11px] font-bold text-white/90 tabular";
+
   const actionItems = (
     <>
       <div className="flex flex-col items-center gap-1">
@@ -821,15 +863,15 @@ export function FeedReelsSlider({
           type="button"
           onClick={() => onToggleLike(post.id)}
           aria-label={isLiked ? "Unlike" : "Like"}
-          className={`w-10 h-10 rounded-full grid place-items-center transition rv-pressable cursor-pointer ${
+          className={`${btnSizeCls} rounded-full grid place-items-center transition rv-pressable cursor-pointer ${
             isLiked
               ? "rv-pink-fill text-white border border-transparent"
-              : "bg-white/10 hover:bg-white/20 text-white border border-white/15 backdrop-blur-md"
+              : "bg-black/35 hover:bg-black/55 text-white border border-white/20 backdrop-blur-md"
           }`}
         >
-          <Icon name={isLiked ? "heartFilled" : "heart"} size={20} />
+          <Icon name={isLiked ? "heartFilled" : "heart"} size={iconSz} />
         </button>
-        <span className="text-[11px] font-bold text-white/90 tabular">
+        <span className={labelCls}>
           {isLiked ? "Liked" : post.likesCount || "Like"}
         </span>
       </div>
@@ -839,15 +881,15 @@ export function FeedReelsSlider({
           type="button"
           onClick={() => toggle(post.id)}
           aria-label={isSaved ? "Remove saved video" : "Save video"}
-          className={`w-10 h-10 rounded-full grid place-items-center transition rv-pressable cursor-pointer ${
+          className={`${btnSizeCls} rounded-full grid place-items-center transition rv-pressable cursor-pointer ${
             isSaved
               ? "rv-save-fill text-white border border-transparent"
-              : "bg-white/10 hover:bg-white/20 text-white border border-white/15 backdrop-blur-md"
+              : "bg-black/35 hover:bg-black/55 text-white border border-white/20 backdrop-blur-md"
           }`}
         >
-          <Icon name={isSaved ? "bookmarkFilled" : "bookmark"} size={20} />
+          <Icon name={isSaved ? "bookmarkFilled" : "bookmark"} size={iconSz} />
         </button>
-        <span className="text-[11px] font-bold text-white/90">{isSaved ? "Saved" : "Save"}</span>
+        {!isMobile && <span className={labelCls}>{isSaved ? "Saved" : "Save"}</span>}
       </div>
 
       <div className="flex flex-col items-center gap-1">
@@ -855,14 +897,14 @@ export function FeedReelsSlider({
           type="button"
           onClick={() => onShareFeedback(`Shared "${post.title}"`)}
           aria-label="Share video"
-          className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/15 backdrop-blur-md grid place-items-center transition rv-pressable cursor-pointer"
+          className={`${btnSizeCls} rounded-full bg-black/35 hover:bg-black/55 text-white border border-white/20 backdrop-blur-md grid place-items-center transition rv-pressable cursor-pointer`}
         >
-          <Icon name="share" size={19} />
+          <Icon name="share" size={isMobile ? 18 : 19} />
         </button>
-        <span className="text-[11px] font-bold text-white/90">Share</span>
+        {!isMobile && <span className={labelCls}>Share</span>}
       </div>
 
-      {onProject && <div className="flex flex-col items-center gap-1">
+      {!isMobile && onProject && <div className="flex flex-col items-center gap-1">
         <button
           type="button"
           onClick={() => {
@@ -883,15 +925,14 @@ export function FeedReelsSlider({
           onClick={() => setMenuOpen((v) => !v)}
           aria-label="More options"
           aria-expanded={menuOpen}
-          className={`w-10 h-10 rounded-full grid place-items-center transition rv-pressable cursor-pointer border backdrop-blur-md ${
+          className={`${btnSizeCls} rounded-full grid place-items-center transition rv-pressable cursor-pointer border backdrop-blur-md ${
             menuOpen
               ? "bg-white/25 text-white border-white/40"
-              : "bg-white/10 hover:bg-white/20 text-white border-white/15"
+              : "bg-black/35 hover:bg-black/55 text-white border-white/20"
           }`}
         >
-          <Icon name="moreVert" size={19} />
+          <Icon name="moreVert" size={isMobile ? 18 : 19} />
         </button>
-        {isMobile && <span className="text-[11px] font-bold text-white/90">More</span>}
         <AnimatePresence>
           {menuOpen && (
             <m.div
@@ -1091,43 +1132,41 @@ export function FeedReelsSlider({
           </AnimatePresence>
 
           <header
-            className={`absolute top-0 inset-x-0 z-20 px-4 pt-[max(14px,env(safe-area-inset-top))] pb-8 bg-black/45 flex items-center justify-between gap-2 transition-opacity duration-200 ${
+            className={`absolute top-0 inset-x-0 z-20 px-3.5 pt-[max(12px,env(safe-area-inset-top))] pb-2 flex items-center justify-between gap-2 transition-opacity duration-200 ${
               clearView ? "opacity-0 pointer-events-none" : "opacity-100"
             }`}
           >
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="text-[16px] font-bold text-white tracking-tight truncate">
-                {post.topic}
-              </span>
-            </div>
+            <span className="text-[14px] font-bold text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)] tracking-tight truncate">
+              {post.topic}
+            </span>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
                 onClick={player.toggleMute}
                 aria-label={player.muted ? "Unmute" : "Mute"}
-                className="w-8 h-8 rounded-full bg-black/45 hover:bg-black/70 backdrop-blur-md border border-white/20 text-white grid place-items-center cursor-pointer"
+                className="w-7.5 h-7.5 rounded-full bg-black/40 hover:bg-black/65 backdrop-blur-md border border-white/20 text-white grid place-items-center cursor-pointer"
               >
-                <Icon name={player.muted ? "mute" : "volume"} size={16} />
+                <Icon name={player.muted ? "mute" : "volume"} size={14} />
               </button>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close slider"
-                className="w-8 h-8 rounded-full bg-black/45 hover:bg-black/70 backdrop-blur-md border border-white/20 text-white grid place-items-center cursor-pointer"
+                className="w-7.5 h-7.5 rounded-full bg-black/40 hover:bg-black/65 backdrop-blur-md border border-white/20 text-white grid place-items-center cursor-pointer"
               >
-                <Icon name="close" size={17} />
+                <Icon name="close" size={14} />
               </button>
             </div>
           </header>
 
           <div
-            className={`absolute inset-x-0 bottom-0 z-20 px-4 pb-[max(20px,env(safe-area-inset-bottom))] pt-20 bg-black/45 flex items-end justify-between gap-3 transition-opacity duration-200 pointer-events-none ${
+            className={`absolute inset-x-0 bottom-0 z-20 px-3.5 pb-[max(16px,env(safe-area-inset-bottom))] flex items-end justify-between gap-3 transition-opacity duration-200 pointer-events-none ${
               clearView ? "opacity-0" : "opacity-100"
             }`}
           >
             <div
-              className={`flex-1 min-w-0 text-left space-y-2 ${
+              className={`flex-1 min-w-0 text-left space-y-1.5 ${
                 clearView ? "pointer-events-none" : "pointer-events-auto"
               }`}
             >
@@ -1136,39 +1175,42 @@ export function FeedReelsSlider({
                 className={`inline-flex items-center gap-2 bg-transparent border-0 p-0 text-left max-w-full ${onOpenCreator ? "cursor-pointer" : "cursor-default"}`}
               >
                 <CreatorAvatar post={post} size="sm" onDark />
-                <span className="flex items-center gap-1.5 min-w-0">
-                  <strong className="text-[13px] font-bold text-white truncate">
+                <span className="flex items-center gap-1 min-w-0 drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]">
+                  <strong className="text-[12.5px] font-bold text-white truncate">
                     {post.creator}
                   </strong>
                   {post.verified && (
-                    <Icon name="verified" size={13} className="text-[#34d399] shrink-0" />
+                    <Icon name="verified" size={12} className="text-[#34d399] shrink-0" />
                   )}
-                  {post.postedAgo && <span className="text-[11px] text-white/65 shrink-0">· {post.postedAgo}</span>}
                 </span>
               </CreatorTag>
 
-              <p className="text-[14px] font-bold text-white leading-snug line-clamp-2">
+              <p className="text-[13px] font-bold text-white leading-snug line-clamp-2 drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]">
                 {post.title}
               </p>
 
-              {onProject ? <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onProject();
-                }}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/15 text-[11px] font-medium text-white/95 cursor-pointer max-w-full"
-              >
-                <span className="truncate">{post.contextTitle}</span>
-                <Icon name="arrow" size={12} className="shrink-0" />
-              </button> : (
-                <span className="text-[11px] font-medium text-white/95">{post.contextTitle} · {post.contextMeta}</span>
+              {onProject ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onProject();
+                  }}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] bg-black/40 hover:bg-black/60 backdrop-blur-md border border-white/20 text-[10.5px] font-medium text-white cursor-pointer max-w-full"
+                >
+                  <span className="truncate">{post.contextTitle}</span>
+                  <Icon name="arrow" size={11} className="shrink-0" />
+                </button>
+              ) : (
+                <span className="block text-[10.5px] font-medium text-white/95 drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)] truncate">
+                  {post.contextTitle} · {post.contextMeta}
+                </span>
               )}
             </div>
 
             <aside
               aria-label="Video actions"
-              className={`flex flex-col items-center gap-3.5 shrink-0 ${
+              className={`flex flex-col items-center gap-4 shrink-0 ${
                 clearView ? "pointer-events-none" : "pointer-events-auto"
               }`}
             >

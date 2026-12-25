@@ -21,12 +21,21 @@ import type { SelectedVideo } from "../../lib/types";
 
 export const page = { path: "/project", label: "Project Detail" } as const;
 
+export interface HeroVideoSelection {
+  id: string;
+  title: string;
+  videoSrc: string;
+  poster: string;
+  duration: string;
+}
+
 export interface ProjectDetailProps {
   saved: Set<string>;
   toggle: (id: string) => void;
   onBack: () => void;
   onVideo: (selected?: SelectedVideo) => void;
   onEnquire: () => void;
+  onOpenProfile?: (author: { name: string; role?: string; avatar?: string }) => void;
   onConfigure?: () => void;
 }
 
@@ -61,6 +70,7 @@ export function useProjectDetailController() {
   const [activeTab, setActiveTab] = useState<string>("overview");
   const [overviewAudience, setOverviewAudience] = useState<"self-use" | "investor">("self-use");
   const [heroPlaying, setHeroPlaying] = useState(false);
+  const [selectedHeroVideo, setSelectedHeroVideo] = useState<HeroVideoSelection | null>(null);
   const [activeFloorPlanId, setActiveFloorPlanId] = useState<string>(
     () => project.floorPlans[0]?.id ?? "",
   );
@@ -83,12 +93,22 @@ export function useProjectDetailController() {
 
   useEffect(() => {
     setHeroPlaying(false);
+    setSelectedHeroVideo(null);
     setActiveVideoId(null);
     setActiveDocument(null);
     setActiveFloorPlanId(project.floorPlans[0]?.id ?? "");
     setGalleryCategory("All");
     setLeadForm((prev) => ({ ...prev, budget: project.price }));
   }, [project]);
+
+  const playProjectVideoInHero = useCallback((video: HeroVideoSelection) => {
+    setSelectedHeroVideo(video);
+    setHeroPlaying(true);
+    setActiveVideoId(null);
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, []);
 
   const scrollRafRef = useRef<number | null>(null);
   const isProgrammaticScrollRef = useRef(false);
@@ -282,9 +302,13 @@ export function useProjectDetailController() {
     overviewAudience,
     setOverviewAudience,
     visibleSections,
+    resolveSectionTabId,
     getFieldsForSection,
     heroPlaying,
     setHeroPlaying,
+    selectedHeroVideo,
+    setSelectedHeroVideo,
+    playProjectVideoInHero,
     activeFloorPlanId,
     setActiveFloorPlanId,
     galleryCategory,

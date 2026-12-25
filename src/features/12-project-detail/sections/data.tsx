@@ -1,4 +1,4 @@
-import { useState, type ComponentType } from "react";
+import { useEffect, useState, type ComponentType } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, m } from "framer-motion";
 import AccessTimeRoundedIcon from "@mui/icons-material/AccessTimeRounded";
@@ -246,32 +246,55 @@ export interface SectionVisualTheme {
   tileClass: string;
 }
 
+export function getPropertyType3DIcon(propertyType?: string): Tab3DIconId {
+  switch (propertyType) {
+    case "villas":
+      return "villas";
+    case "independent-houses":
+      return "independentHouses";
+    case "plots":
+      return "tabPlotGrid";
+    case "farm-lands":
+      return "farmLands";
+    case "office-spaces":
+      return "officeSpaces";
+    case "retail-shops":
+      return "retailShops";
+    case "warehouses":
+      return "warehouses";
+    case "commercial":
+      return "commercial";
+    default:
+      return "flats";
+  }
+}
+
 export function getTab3DIcon(tabId: string, propertyType?: string): Tab3DIconId {
   switch (tabId) {
     case "overview":
-      return "primaryMarket";
-    case "pricing":
-      return "rentalIncome";
-    case "specs":
-      if (propertyType === "villas" || propertyType === "independent-houses") return "villas";
-      if (propertyType === "plots" || propertyType === "farm-lands") return "openPlots";
-      if (
-        propertyType === "commercial" ||
-        propertyType === "office-spaces" ||
-        propertyType === "retail-shops" ||
-        propertyType === "warehouses"
-      ) {
-        return "commercial";
-      }
-      return "flats";
-    case "amenities":
-      return "hotDeals";
-    case "approvals":
-      return "readyToMove";
+      return "tabOverview";
     case "media":
-      return "learn";
+      return "projectVideos";
+    case "floor-plans":
+      return "tabFloorPlans";
+    case "pricing":
+      return "tabPricing";
+    case "specs":
+      return getPropertyType3DIcon(propertyType);
+    case "amenities":
+      return "tabAmenities";
+    case "approvals":
+      return "tabApprovals";
+    case "documents":
+      return "tabDocuments";
+    case "builder":
+      return "tabBuilder";
     case "location":
       return "localityInsights";
+    case "connectivity":
+      return "tabConnectivity";
+    case "events-media":
+      return "tabEvents";
     default:
       return "specialOffers";
   }
@@ -280,37 +303,40 @@ export function getTab3DIcon(tabId: string, propertyType?: string): Tab3DIconId 
 export function getSection3DIcon(sectionId: string, propertyType?: string): Tab3DIconId {
   switch (sectionId) {
     case "overview":
-      return "primaryMarket";
+      return "tabOverview";
     case "pricing":
-      return "rentalIncome";
+      return "tabPricing";
     case "flat-specs":
-      return "flats";
+      return propertyType === "independent-houses" ? "independentHouses" : "flats";
     case "villa-details":
-      return "villas";
+      return propertyType === "independent-houses" ? "independentHouses" : "villas";
     case "land-plot":
-      return "openPlots";
+      return propertyType === "farm-lands" ? "farmLands" : "tabPlotGrid";
     case "commercial-details":
+      if (propertyType === "office-spaces") return "officeSpaces";
+      if (propertyType === "retail-shops") return "retailShops";
+      if (propertyType === "warehouses") return "warehouses";
       return "commercial";
     case "amenities":
-      return "hotDeals";
+      return "tabAmenities";
     case "legal-approvals":
-      return "readyToMove";
+      return "tabApprovals";
     case "documents":
-      return "industryUpdates";
+      return "tabDocuments";
     case "builder-architect":
-      return "expertAdvice";
+      return "tabBuilder";
     case "floor-plans":
-      return "secondaryMarket";
+      return "tabFloorPlans";
     case "gallery":
-      return "allProperties";
+      return "tabGallery";
     case "videos":
-      return "learn";
+      return "projectVideos";
     case "location":
       return "localityInsights";
     case "connectivity":
-      return "earlyLaunches";
+      return "tabConnectivity";
     case "related-projects":
-      return "investmentPicks";
+      return "relatedVideos";
     default:
       return getTab3DIcon("custom", propertyType);
   }
@@ -702,7 +728,13 @@ const CUSTOM_FIELD_GLYPHS: readonly SectionGlyphName[] = [
   "spark",
 ];
 
-export function getCustomFieldGlyph(idx: number): SectionGlyphName {
+export function getCustomFieldGlyph(idx: number, label = ""): SectionGlyphName {
+  const l = label.toLowerCase();
+  if (l.includes("water") || l.includes("irrigat") || l.includes("rain")) return "water";
+  if (l.includes("vastu") || l.includes("facing") || l.includes("orientation")) return "compass";
+  if (l.includes("cam") || l.includes("maint") || l.includes("fee") || l.includes("price")) return "pricing";
+  if (l.includes("rera") || l.includes("approval") || l.includes("title")) return "shield";
+  if (l.includes("area") || l.includes("size") || l.includes("plot")) return "sqft";
   return CUSTOM_FIELD_GLYPHS[idx % CUSTOM_FIELD_GLYPHS.length];
 }
 
@@ -756,28 +788,44 @@ export function parseMilestonePct(percentage: string): number {
 export function CustomFieldsStrip({
   fields,
   project,
+  compact = false,
 }: {
   fields: ProjectCustomField[];
   project: RealEstateProject;
+  compact?: boolean;
 }) {
   if (fields.length === 0) return null;
+  const gridCls =
+    compact || fields.length === 1
+      ? "grid-cols-1"
+      : fields.length === 2
+        ? "grid-cols-1 sm:grid-cols-2"
+        : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3";
   return (
-    <div className="pt-3.5 border-t border-[var(--border-subtle)] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+    <div className={`pt-3.5 border-t border-[var(--border-subtle)] grid ${gridCls} gap-3`}>
       {fields.map((field, idx) => {
         const value = project.customFieldValues[field.key] || field.defaultValue || "—";
+        const glyph = getCustomFieldGlyph(idx, field.label);
+        const isWater = glyph === "water";
         return (
           <div
             key={field.id}
-            className="p-3 rounded-[4px] hover:bg-[#f8fafc] dark:hover:bg-white/[0.04] flex items-start gap-2.5"
+            className="p-3.5 rounded-[8px] border border-[var(--border-subtle)] bg-[#f8fafc]/75 dark:bg-white/[0.03] flex items-center gap-3 transition-colors"
           >
-            <span className="w-7 h-7 rounded-[4px] bg-[#f1f5f9] dark:bg-white/[0.06] text-[#c81e32] dark:text-[#ff7a85] grid place-items-center shrink-0 mt-0.5">
-              <SectionGlyph name={getCustomFieldGlyph(idx)} size={14} />
+            <span
+              className={`w-9 h-9 rounded-[8px] grid place-items-center shrink-0 ${
+                isWater
+                  ? "bg-[#ecfeff] dark:bg-[#06b6d4]/15 text-[#0284c7] dark:text-[#38bdf8]"
+                  : "bg-[#fff1f2] dark:bg-[#c81e32]/15 text-[#c81e32] dark:text-[#ff7a85]"
+              }`}
+            >
+              <SectionGlyph name={glyph} size={17} />
             </span>
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <span className="block text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
                 {field.label}
               </span>
-              <strong className="mt-0.5 block text-[13px] font-bold text-[var(--text-primary)]">
+              <strong className="mt-0.5 block text-[13px] font-bold text-[var(--text-primary)] leading-snug">
                 {value}
               </strong>
             </div>
@@ -1001,11 +1049,25 @@ export function AgentContactCard({
     onFeedback(`Scheduled ${callMode} with ${agent.name} for ${activeDay.label} at ${selectedSlot}`);
   };
 
+  useEffect(() => {
+    if (!scheduleOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setScheduleOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [scheduleOpen]);
+
   return (
-    <div className="space-y-3">
+    <div>
       <div
-        className={`bg-white dark:bg-[var(--bg-elevated)] rounded-[8px] shadow-[var(--shadow-sm)] ${
- compact ? "p-4 space-y-3.5" : "p-5 space-y-4"
+        className={`bg-white dark:bg-[var(--bg-elevated)] rounded-[8px] border border-[var(--border-subtle)] shadow-[var(--shadow-sm)] ${
+          compact ? "p-4 space-y-3.5" : "p-5 space-y-4"
         }`}
       >
         <div className="flex items-start gap-3">
@@ -1074,13 +1136,8 @@ export function AgentContactCard({
             whileHover={{ y: -1 }}
             whileTap={{ scale: 0.98 }}
             transition={RV_SPRING}
-            onClick={() => setScheduleOpen((v) => !v)}
-            aria-expanded={scheduleOpen}
-            className={`flex-1 h-10 px-4 rounded-full text-[12px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition ${
- scheduleOpen
-                ? "bg-[#fff1f2] dark:bg-[#c81e32]/18 border border-[#c81e32]/40 text-[#c81e32] dark:text-[#ff7a85]"
-                : "bg-[#c81e32] hover:bg-[#ad1729] text-white shadow-[0_6px_18px_rgba(200,30,50,0.24)]"
-            }`}
+            onClick={() => setScheduleOpen(true)}
+            className="flex-1 h-10 px-4 rounded-full rv-accent-fill text-white text-[12px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition border-0"
           >
             <svg
               width="13"
@@ -1096,12 +1153,7 @@ export function AgentContactCard({
               <rect x="3" y="4" width="18" height="17" rx="2" />
               <path d="M16 2v4M8 2v4M3 10h18" />
             </svg>
-            <span>{scheduleOpen ? "Scheduling Call" : "Schedule a Call"}</span>
-            <Icon
-              name="expand"
-              size={14}
-              className={`transition-transform duration-200 ${scheduleOpen ? "rotate-180" : ""}`}
-            />
+            <span>{bookedSlot ? "Reschedule Call" : "Schedule a Call"}</span>
           </m.button>
 
           {agentCfg.showDirectCall && (
@@ -1119,248 +1171,248 @@ export function AgentContactCard({
         </div>
       </div>
 
-      <AnimatePresence initial={false}>
-        {scheduleOpen && (
-          <m.div
-            initial={{ opacity: 0, height: 0, y: -10 }}
-            animate={{ opacity: 1, height: "auto", y: 0 }}
-            exit={{ opacity: 0, height: 0, y: -8 }}
-            transition={{ duration: 0.28, ease: RV_EASE }}
-            className="overflow-hidden"
-          >
-            <div
-              className={`bg-white dark:bg-[var(--bg-elevated)] rounded-[8px] border border-[#e2e8f0] dark:border-white/10 shadow-[0_14px_34px_rgba(15,23,42,0.08)] ${
- compact ? "p-4 space-y-3.5" : "p-5 space-y-4"
-              }`}
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#0d7a3e] dark:text-[#34d399]">
-                    <span className="relative flex h-2 w-2">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#10b981] opacity-75" />
-                      <span className="relative inline-flex rounded-full h-2 w-2 bg-[#10b981]" />
-                    </span>
-                    <span>Live Advisor Availability</span>
-                  </span>
-                  <h3 className="text-[15px] font-bold text-[var(--text-primary)] mt-0.5">
-                    Pick a Slot with {agent.name}
-                  </h3>
-                </div>
-                <m.button
-                  type="button"
-                  whileHover={{ scale: 1.08, rotate: 90 }}
-                  whileTap={{ scale: 0.92 }}
-                  transition={RV_SPRING}
+      {typeof document !== "undefined" &&
+        createPortal(
+          <AnimatePresence>
+            {scheduleOpen && (
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-label={`Schedule a call with ${agent.name}`}
+                className="fixed inset-0 z-[160] flex items-end sm:items-center justify-center sm:p-4"
+              >
+                <m.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.18 }}
                   onClick={() => setScheduleOpen(false)}
-                  aria-label="Close scheduler"
-                  className="w-7 h-7 rounded-full bg-[#f1f5f9] dark:bg-white/[0.08] text-[var(--text-secondary)] hover:text-[#c81e32] grid place-items-center cursor-pointer shrink-0"
-                >
-                  <Icon name="close" size={13} />
-                </m.button>
-              </div>
+                  className="absolute inset-0 bg-black/50 backdrop-blur-md"
+                />
 
-              <div className="grid grid-cols-3 gap-1 p-1 rounded-full bg-[#f1f5f9] dark:bg-white/[0.06]">
-                {(["Phone Call", "Video Tour", "Site Visit"] as const).map((mode) => {
-                  const active = callMode === mode;
-                  return (
-                    <button
-                      key={mode}
-                      type="button"
-                      onClick={() => {
-                        setCallMode(mode);
-                        setBookedSlot(null);
-                      }}
-                      className={`relative isolate h-8 rounded-full text-[11px] font-bold cursor-pointer transition bg-transparent border-0 ${
- active
-                          ? "text-white"
-                          : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                      }`}
-                    >
-                      {active && (
-                        <m.span
-                          layoutId={`schedule-mode-${project.id}`}
-                          transition={RV_SPRING}
-                          className="absolute inset-0 z-0 rounded-full bg-[#c81e32] shadow-[0_4px_12px_rgba(200,30,50,0.26)]"
+                <m.div
+                  initial={{ opacity: 0, y: 16, scale: 0.96 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 12, scale: 0.97 }}
+                  transition={{ duration: 0.22, ease: RV_EASE }}
+                  onClick={(e) => e.stopPropagation()}
+                  className={`relative z-10 w-full ${
+                    compact
+                      ? "max-w-[430px] rounded-t-[8px] rounded-b-none"
+                      : "max-w-[450px] sm:rounded-[8px]"
+                  } bg-white dark:bg-[var(--bg-elevated)] border border-[var(--border-subtle)] shadow-[0_24px_64px_rgba(15,23,42,0.28)] dark:shadow-[0_28px_72px_rgba(0,0,0,0.65)] max-h-[88dvh] overflow-y-auto p-5 space-y-4`}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      {agentCfg.showAvatar && (
+                        <img
+                          src={agent.avatar}
+                          alt={agent.name}
+                          className="w-10 h-10 rounded-full object-cover object-top shrink-0"
                         />
                       )}
-                      <span className="relative z-10">{mode}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
-                  Available days
-                </span>
-                <div className="flex items-center gap-1">
-                  <m.button
-                    type="button"
-                    whileTap={{ scale: 0.9 }}
-                    transition={RV_SPRING}
-                    onClick={() => handleNavigateDays(-1)}
-                    aria-label="Previous day"
-                    className="grid h-7 w-7 place-items-center rounded-full border border-[#e2e8f0] bg-white text-[var(--text-secondary)] transition hover:border-[#c81e32]/40 hover:text-[#c81e32] dark:border-white/10 dark:bg-white/[0.04] cursor-pointer"
-                  >
-                    <Icon name="chevron" size={13} className="rotate-180" />
-                  </m.button>
-                  <m.button
-                    type="button"
-                    whileTap={{ scale: 0.9 }}
-                    transition={RV_SPRING}
-                    onClick={() => handleNavigateDays(1)}
-                    aria-label="Next day"
-                    className="grid h-7 w-7 place-items-center rounded-full border border-[#e2e8f0] bg-white text-[var(--text-secondary)] transition hover:border-[#c81e32]/40 hover:text-[#c81e32] dark:border-white/10 dark:bg-white/[0.04] cursor-pointer"
-                  >
-                    <Icon name="chevron" size={13} />
-                  </m.button>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-3 gap-2">
-                {visibleDays.map((day, index) => {
-                  const openCount = day.slots.filter((s) => s.available).length;
-                  const dayOffset = dayWindowStart + index;
-                  const active = selectedDayOffset === dayOffset;
-                  return (
-                    <m.button
-                      key={day.id}
-                      type="button"
-                      whileHover={{ y: -2 }}
-                      whileTap={{ scale: 0.97 }}
-                      transition={RV_SPRING}
-                      onClick={() => handleSelectDay(dayOffset)}
-                      aria-pressed={active}
-                      className={`relative p-2.5 rounded-[8px] text-left cursor-pointer border transition ${
- active
-                          ? "bg-[#fff1f2] dark:bg-[#c81e32]/18 border-[#c81e32] text-[#9f1239] dark:text-[#fda4af] shadow-[0_6px_16px_rgba(200,30,50,0.12)]"
-                          : "bg-[#f8fafc] dark:bg-white/[0.04] border-[#e2e8f0] dark:border-white/10 hover:border-[#cbd5e1] text-[var(--text-primary)]"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-1">
-                        <strong className="block text-[12px] font-bold">{day.label}</strong>
-                        {active && (
-                          <m.span
-                            layoutId={`schedule-day-dot-${project.id}`}
-                            transition={RV_SPRING}
-                            className="w-1.5 h-1.5 rounded-full bg-[#c81e32]"
-                          />
-                        )}
-                      </div>
-                      <span className="block text-[10px] mt-0.5 text-[var(--text-tertiary)]">
-                        {day.dateTag}
-                      </span>
-                      <span
-                        className={`block text-[10px] mt-0.5 font-medium ${
- active
-                            ? "text-[#c81e32] dark:text-[#fda4af]"
-                            : "text-[#0d7a3e] dark:text-[#34d399]"
-                        }`}
-                      >
-                        {openCount} slots
-                      </span>
-                    </m.button>
-                  );
-                })}
-              </div>
-
-              <div className="space-y-2">
-                <div className="flex items-center justify-between text-[11px] text-[var(--text-tertiary)] font-medium">
-                  <span>{activeDay.dateTag}</span>
-                  <span>IST · Instant Confirmation</span>
-                </div>
-                <AnimatePresence mode="wait">
-                  <m.div
-                    key={activeDay.id}
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.18, ease: RV_EASE }}
-                    className="grid grid-cols-3 gap-2"
-                  >
-                    {activeDay.slots.map((slot, idx) => {
-                      const selected = selectedSlot === slot.time && slot.available;
-                      return (
-                        <m.button
-                          key={slot.time}
-                          type="button"
-                          disabled={!slot.available}
-                          initial={{ opacity: 0, scale: 0.94 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          transition={{ duration: 0.18, delay: idx * 0.03, ease: RV_EASE }}
-                          whileHover={slot.available ? { y: -1.5 } : undefined}
-                          whileTap={slot.available ? { scale: 0.96 } : undefined}
-                          onClick={() => {
-                            setSelectedSlot(slot.time);
-                            setBookedSlot(null);
-                          }}
-                          className={`h-9 px-2 rounded-[4px] text-[11.5px] font-bold border transition tabular ${
- !slot.available
-                              ? "bg-[#f8fafc] dark:bg-white/[0.02] border-transparent text-[var(--text-tertiary)]/50 line-through cursor-not-allowed"
-                              : selected
-                                ? "bg-[#c81e32] border-transparent text-white shadow-[0_6px_14px_rgba(200,30,50,0.24)] cursor-pointer"
-                                : "bg-[#f8fafc] dark:bg-white/[0.05] border-[#e2e8f0] dark:border-white/10 hover:border-[#c81e32]/50 hover:bg-[#fff1f2] dark:hover:bg-[#c81e32]/15 text-[var(--text-primary)] cursor-pointer"
-                          }`}
-                        >
-                          {slot.time}
-                        </m.button>
-                      );
-                    })}
-                  </m.div>
-                </AnimatePresence>
-              </div>
-
-              <AnimatePresence mode="wait">
-                {bookedSlot ? (
-                  <m.div
-                    key="booked"
-                    initial={{ opacity: 0, scale: 0.96, y: 6 }}
-                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.96 }}
-                    transition={RV_SPRING}
-                    className="p-3.5 rounded-[8px] bg-[#ecfdf5] dark:bg-[#10b981]/15 border border-[#10b981]/30 text-[#0d7a3e] dark:text-[#34d399] text-[12px] flex items-center justify-between gap-2"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <m.span
-                        initial={{ scale: 0.4 }}
-                        animate={{ scale: 1 }}
-                        transition={RV_SPRING}
-                        className="w-7 h-7 rounded-full bg-[#10b981] text-white grid place-items-center shrink-0"
-                      >
-                        <Icon name="check" size={14} />
-                      </m.span>
                       <div className="min-w-0">
-                        <strong className="block font-bold">Slot Confirmed</strong>
-                        <span className="block text-[11px] truncate">{bookedSlot}</span>
+                        <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#0d7a3e] dark:text-[#34d399]">
+                          <span className="relative flex h-2 w-2">
+                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#10b981] opacity-75" />
+                            <span className="relative inline-flex rounded-full h-2 w-2 bg-[#10b981]" />
+                          </span>
+                          <span>Live Availability</span>
+                        </span>
+                        <h3 className="text-[15.5px] font-bold text-[var(--text-primary)] truncate">
+                          Schedule with {agent.name}
+                        </h3>
                       </div>
                     </div>
                     <button
                       type="button"
-                      onClick={() => setBookedSlot(null)}
-                      className="h-7 px-2.5 rounded-full bg-white dark:bg-white/15 text-[#0d7a3e] dark:text-[#34d399] text-[10.5px] font-bold cursor-pointer shrink-0"
+                      onClick={() => setScheduleOpen(false)}
+                      aria-label="Close scheduler"
+                      className="w-8 h-8 rounded-full bg-[#f1f5f9] dark:bg-white/[0.08] text-[var(--text-secondary)] hover:text-[#c81e32] grid place-items-center cursor-pointer shrink-0 transition border-0"
                     >
-                      Change
+                      <Icon name="close" size={14} />
                     </button>
-                  </m.div>
-                ) : (
-                  <m.button
-                    key="confirm-cta"
-                    type="button"
-                    disabled={!selectedSlot}
-                    whileHover={{ y: -1 }}
-                    whileTap={{ scale: 0.98 }}
-                    transition={RV_SPRING}
-                    onClick={handleConfirmBooking}
-                    className="w-full h-10 px-4 rounded-full bg-[#c81e32] hover:bg-[#ad1729] disabled:opacity-45 text-white text-[12px] font-bold cursor-pointer transition shadow-[0_8px_20px_rgba(200,30,50,0.24)]"
-                  >
-                    Confirm {callMode} · {activeDay.label}, {selectedSlot}
-                  </m.button>
-                )}
-              </AnimatePresence>
-            </div>
-          </m.div>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-1 p-1 rounded-full bg-[#f1f5f9] dark:bg-white/[0.06]">
+                    {(["Phone Call", "Video Tour", "Site Visit"] as const).map((mode) => {
+                      const active = callMode === mode;
+                      return (
+                        <button
+                          key={mode}
+                          type="button"
+                          onClick={() => {
+                            setCallMode(mode);
+                            setBookedSlot(null);
+                          }}
+                          className={`relative isolate h-8 rounded-full text-[11px] font-bold cursor-pointer transition bg-transparent border-0 ${
+                            active
+                              ? "text-white"
+                              : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                          }`}
+                        >
+                          {active && (
+                            <m.span
+                              layoutId={`schedule-mode-dialog-${project.id}`}
+                              transition={RV_SPRING}
+                              className="absolute inset-0 z-0 rounded-full rv-accent-fill"
+                            />
+                          )}
+                          <span className="relative z-10">{mode}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+                      Available days
+                    </span>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => handleNavigateDays(-1)}
+                        aria-label="Previous day"
+                        className="grid h-7 w-7 place-items-center rounded-full border border-[var(--border-subtle)] bg-white text-[var(--text-secondary)] transition hover:border-[#c81e32]/40 hover:text-[#c81e32] dark:bg-white/[0.04] cursor-pointer"
+                      >
+                        <Icon name="chevron" size={13} className="rotate-180" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleNavigateDays(1)}
+                        aria-label="Next day"
+                        className="grid h-7 w-7 place-items-center rounded-full border border-[var(--border-subtle)] bg-white text-[var(--text-secondary)] transition hover:border-[#c81e32]/40 hover:text-[#c81e32] dark:bg-white/[0.04] cursor-pointer"
+                      >
+                        <Icon name="chevron" size={13} />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2">
+                    {visibleDays.map((day, index) => {
+                      const openCount = day.slots.filter((s) => s.available).length;
+                      const dayOffset = dayWindowStart + index;
+                      const active = selectedDayOffset === dayOffset;
+                      return (
+                        <button
+                          key={day.id}
+                          type="button"
+                          onClick={() => handleSelectDay(dayOffset)}
+                          aria-pressed={active}
+                          className={`relative p-2.5 rounded-[8px] text-left cursor-pointer border transition ${
+                            active
+                              ? "bg-[#fff1f2] dark:bg-[#c81e32]/18 border-[#c81e32] text-[#9f1239] dark:text-[#fda4af]"
+                              : "bg-[#f8fafc] dark:bg-white/[0.04] border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[var(--text-primary)]"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-1">
+                            <strong className="block text-[12px] font-bold">{day.label}</strong>
+                            {active && (
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#c81e32]" />
+                            )}
+                          </div>
+                          <span className="block text-[10px] mt-0.5 text-[var(--text-tertiary)]">
+                            {day.dateTag}
+                          </span>
+                          <span
+                            className={`block text-[10px] mt-0.5 font-medium ${
+                              active
+                                ? "text-[#c81e32] dark:text-[#fda4af]"
+                                : "text-[#0d7a3e] dark:text-[#34d399]"
+                            }`}
+                          >
+                            {openCount} slots
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-[11px] text-[var(--text-tertiary)] font-medium">
+                      <span>{activeDay.dateTag}</span>
+                      <span>IST · Instant Confirmation</span>
+                    </div>
+                    <AnimatePresence mode="wait">
+                      <m.div
+                        key={activeDay.id}
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: 0.16, ease: RV_EASE }}
+                        className="grid grid-cols-3 gap-2"
+                      >
+                        {activeDay.slots.map((slot) => {
+                          const selected = selectedSlot === slot.time && slot.available;
+                          return (
+                            <button
+                              key={slot.time}
+                              type="button"
+                              disabled={!slot.available}
+                              onClick={() => {
+                                setSelectedSlot(slot.time);
+                                setBookedSlot(null);
+                              }}
+                              className={`h-9 px-2 rounded-[4px] text-[11.5px] font-bold border transition tabular ${
+                                !slot.available
+                                  ? "bg-[#f8fafc] dark:bg-white/[0.02] border-transparent text-[var(--text-tertiary)]/50 line-through cursor-not-allowed"
+                                  : selected
+                                    ? "bg-[#c81e32] border-transparent text-white shadow-[0_6px_14px_rgba(200,30,50,0.24)] cursor-pointer"
+                                    : "bg-[#f8fafc] dark:bg-white/[0.05] border-[var(--border-subtle)] hover:border-[#c81e32]/50 hover:bg-[#fff1f2] dark:hover:bg-[#c81e32]/15 text-[var(--text-primary)] cursor-pointer"
+                              }`}
+                            >
+                              {slot.time}
+                            </button>
+                          );
+                        })}
+                      </m.div>
+                    </AnimatePresence>
+                  </div>
+
+                  <AnimatePresence mode="wait">
+                    {bookedSlot ? (
+                      <m.div
+                        key="booked"
+                        initial={{ opacity: 0, scale: 0.96, y: 6 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        exit={{ opacity: 0, scale: 0.96 }}
+                        transition={RV_SPRING}
+                        className="p-3 rounded-[8px] bg-[#ecfdf5] dark:bg-[#10b981]/15 border border-[#10b981]/30 text-[#0d7a3e] dark:text-[#34d399] text-[12px] flex items-center justify-between gap-2"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span className="w-7 h-7 rounded-full bg-[#10b981] text-white grid place-items-center shrink-0">
+                            <Icon name="check" size={14} />
+                          </span>
+                          <div className="min-w-0">
+                            <strong className="block font-bold">Slot Confirmed</strong>
+                            <span className="block text-[11px] truncate">{bookedSlot}</span>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setBookedSlot(null)}
+                          className="h-7 px-2.5 rounded-full bg-white dark:bg-white/15 text-[#0d7a3e] dark:text-[#34d399] text-[10.5px] font-bold cursor-pointer shrink-0 border-0"
+                        >
+                          Change
+                        </button>
+                      </m.div>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={!selectedSlot}
+                        onClick={handleConfirmBooking}
+                        className="w-full h-10 px-4 rounded-full rv-accent-fill disabled:opacity-45 text-white text-[12.5px] font-bold cursor-pointer transition border-0 rv-pressable"
+                      >
+                        Confirm {callMode} · {activeDay.label}, {selectedSlot}
+                      </button>
+                    )}
+                  </AnimatePresence>
+                </m.div>
+              </div>
+            )}
+          </AnimatePresence>,
+          document.body,
         )}
-      </AnimatePresence>
     </div>
   );
 }
@@ -1382,7 +1434,7 @@ export function DocumentPreviewModal({
       aria-modal="true"
       aria-label={doc.title}
       onClick={() => ctrl.setActiveDocument(null)}
-      className="fixed inset-0 z-[150] bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6"
+      className="fixed inset-0 z-[170] bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6"
     >
       <m.div
         initial={{ opacity: 0, scale: 0.96, y: 12 }}

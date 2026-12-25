@@ -63,6 +63,7 @@ function ActiveSettingsPanel({
     case "saved":
     case "history":
     case "comments":
+    case "polls":
       return (
         <SettingsActivity
           sectionMode={section}

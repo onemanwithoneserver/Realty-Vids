@@ -65,6 +65,7 @@ function MobileSettingsDetail({
     case "saved":
     case "history":
     case "comments":
+    case "polls":
       return (
         <SettingsActivity
           sectionMode={section}

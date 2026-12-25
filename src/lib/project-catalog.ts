@@ -47,12 +47,16 @@ export interface ProjectFloorPlan {
   facing: string;
   price: string;
   image: string;
+  mediaType?: "image" | "video";
+  videoSrc?: string;
   dimensions: readonly { room: string; size: string }[];
 }
 
 export interface ProjectGalleryMedia {
   id: string;
   image: string;
+  mediaType?: "image" | "video";
+  videoSrc?: string;
   title: string;
   category: "Exteriors" | "Interiors" | "Masterplan" | "Site Progress";
   caption: string;
@@ -114,6 +118,7 @@ export interface RealEstateProject {
   reraNumber: string;
   thumbnail: string;
   videoSrc: string;
+  primaryMediaType?: "video" | "image";
   videoCount: number;
   videoDuration: string;
   highlights: readonly string[];

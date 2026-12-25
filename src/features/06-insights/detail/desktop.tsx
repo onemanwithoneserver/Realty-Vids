@@ -1,17 +1,15 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
+import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
 import {
   DesktopCardGridSkeleton,
   Icon,
   Modern3DTabIcon,
   RV_EASE,
-  RV_SPRING,
-  type Tab3DIconId,
 } from "../../../components/common";
 import { useInfiniteFeedItems } from "../../../lib/feed-utils";
 import { useViewport } from "../../../lib/viewport";
-import { useHorizontalTabOverflow } from "../../12-project-detail/data";
 import {
   formatViewsCompact,
   getCategoryMeta,
@@ -19,25 +17,15 @@ import {
   truncateWords,
 } from "../data";
 import {
-  InsightEngagementHub,
   InsightSidebarPulse,
   type EngagementPanelTab,
 } from "../engagement";
 import { useInsightDetailState, type InsightDetailProps } from "./data";
-
-type InsightReadTabId = "overview" | "takeaways" | "images" | "related-videos" | "engage";
-
-const READ_TABS: readonly {
-  id: InsightReadTabId;
-  label: string;
-  icon: Tab3DIconId;
-}[] = [
-  { id: "overview", label: "Overview", icon: "industryUpdates" },
-  { id: "takeaways", label: "Key Takeaways", icon: "expertAdvice" },
-  { id: "images", label: "Images", icon: "localityInsights" },
-  { id: "related-videos", label: "Related Videos", icon: "learn" },
-  { id: "engage", label: "Comments & Polls", icon: "expertTalks" },
-];
+import {
+  InsightCollapsibleComments,
+  InsightInfoIconButton,
+  InsightInformationDialog,
+} from "./info-dialog";
 
 export function DesktopInsightDetail({
   slug,
@@ -55,27 +43,34 @@ export function DesktopInsightDetail({
   const state = useInsightDetailState(slug, initialMediaMode);
   const article = state.article;
 
-  const [activeTab, setActiveTab] = useState<InsightReadTabId>(initialTab ?? "overview");
+  const [infoOpen, setInfoOpen] = useState(false);
+  const [infoInitialTab, setInfoInitialTab] = useState<
+    "overview" | "takeaways" | "images" | "details"
+  >("overview");
+  const [commentsExpanded, setCommentsExpanded] = useState(
+    Boolean(scrollToComments || initialTab === "engage"),
+  );
   const [engagementTab, setEngagementTab] = useState<EngagementPanelTab>("comments");
-  const [briefingNavOpen, setBriefingNavOpen] = useState(false);
-  const [activeSectionId, setActiveSectionId] = useState<string | null>(null);
-  const [heroImage, setHeroImage] = useState<string>(article?.coverImage ?? "");
-  const tabOverflow = useHorizontalTabOverflow(`${article?.id ?? ""}-${activeTab}`);
 
   useEffect(() => {
-    setHeroImage(article?.coverImage ?? "");
-    setActiveTab(initialTab ?? "overview");
+    const shouldExpand = Boolean(scrollToComments || initialTab === "engage");
+    setCommentsExpanded(shouldExpand);
     setEngagementTab("comments");
-    setBriefingNavOpen(false);
-    setActiveSectionId(null);
-    if (scrollToComments || initialTab === "engage") {
+    if (initialTab === "takeaways" || initialTab === "images") {
+      setInfoInitialTab(initialTab);
+      setInfoOpen(true);
+    } else {
+      setInfoInitialTab("overview");
+      setInfoOpen(false);
+    }
+    if (shouldExpand) {
       window.setTimeout(() => {
         document
           .getElementById("insight-engagement-hub")
           ?.scrollIntoView({ behavior: "smooth", block: "start" });
       }, 120);
     }
-  }, [article?.id, article?.coverImage, initialTab, scrollToComments]);
+  }, [article?.id, initialTab, scrollToComments]);
 
   const infiniteRelated = useInfiniteFeedItems(
     state.relatedVideos,
@@ -104,13 +99,6 @@ export function DesktopInsightDetail({
   const catMeta = getCategoryMeta(article.category);
   const isSaved = saved.has(article.id);
   const isShortVideo = article.videoFormat === "portrait";
-  const visibleTabs = isShortVideo
-    ? READ_TABS.filter((tab) => tab.id !== "takeaways")
-    : READ_TABS;
-  const previewThumbs = [
-    article.coverImage,
-    ...state.visualImages.map((g) => g.url).filter((img) => img !== article.coverImage),
-  ].slice(0, 3);
 
   const handleShare = () => {
     if (typeof window !== "undefined" && navigator.clipboard) {
@@ -119,15 +107,9 @@ export function DesktopInsightDetail({
     onShareFeedback(`Copied link for "${article.title}"`);
   };
 
-  const showBriefing = activeTab === "overview";
-  const showTakeaways = !isShortVideo && (activeTab === "overview" || activeTab === "takeaways");
-  const showImages = activeTab === "overview" || activeTab === "images";
-  const showRelated = activeTab === "overview" || activeTab === "related-videos";
-  const showEngage = activeTab === "overview" || activeTab === "engage";
-
   const jumpToEngagement = (panel: EngagementPanelTab) => {
     setEngagementTab(panel);
-    setActiveTab("engage");
+    setCommentsExpanded(true);
     window.setTimeout(() => {
       document
         .getElementById("insight-engagement-hub")
@@ -136,7 +118,7 @@ export function DesktopInsightDetail({
   };
 
   return (
-    <section className="rv-page !max-w-[1460px] !pt-1.5 lg:!pt-2 lg:!px-7 space-y-2.5 pb-10">
+    <section className="rv-page !max-w-[1460px] !pt-1.5 lg:!pt-2 lg:!px-7 space-y-5 pb-10">
       <header className="flex items-center">
         <button
           type="button"
@@ -149,13 +131,13 @@ export function DesktopInsightDetail({
       </header>
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
-        <div className="xl:col-span-8 min-w-0 space-y-3.5">
-          <article className="bg-white dark:bg-[var(--bg-elevated)] rounded-t-[8px] rounded-bl-none rounded-br-[8px] border border-[var(--border-subtle)] shadow-[var(--shadow-sm)] overflow-hidden">
+        <div className="xl:col-span-8 min-w-0 space-y-4">
+          <article className="bg-white dark:bg-[var(--bg-elevated)] rounded-[8px] border border-[var(--border-subtle)] shadow-[var(--shadow-sm)] overflow-hidden">
             {isShortVideo ? (
               <div className="flex flex-col sm:flex-row items-stretch">
-                <div className="relative w-full sm:w-[300px] lg:w-[330px] h-[470px] sm:h-[520px] lg:h-[560px] bg-[#0c0f17] shrink-0 overflow-hidden flex items-center justify-center">
+                <div className="relative w-full sm:w-[310px] lg:w-[340px] h-[470px] sm:h-[520px] bg-[#0c0f17] shrink-0 overflow-hidden flex items-center justify-center">
                   <img
-                    src={heroImage || article.coverImage}
+                    src={article.coverImage}
                     alt=""
                     aria-hidden="true"
                     className="absolute inset-0 w-full h-full object-cover scale-110 blur-[14px] opacity-40 pointer-events-none"
@@ -176,7 +158,7 @@ export function DesktopInsightDetail({
                   ) : (
                     <>
                       <img
-                        src={heroImage || article.coverImage}
+                        src={article.coverImage}
                         alt={article.title}
                         className="relative z-[1] w-full h-full object-contain"
                       />
@@ -187,36 +169,30 @@ export function DesktopInsightDetail({
                             state.setAutoPlayVideo(true);
                             state.setMediaMode("video");
                           }}
-                          className="absolute z-[2] bottom-3.5 left-3.5 h-8.5 px-3.5 rounded-full bg-white text-[#11131a] hover:bg-[#c81e32] hover:text-white text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition shadow-sm"
+                          className="absolute z-[2] inset-0 grid place-items-center bg-transparent border-0 cursor-pointer"
+                          aria-label={`Play ${article.title}`}
                         >
-                          <Icon name="playTriangle" size={10} />
-                          <span>{article.videoDuration || "Play"}</span>
+                          <span className="w-11 h-11 rounded-full bg-white/90 hover:bg-[#c81e32] text-[#11131a] hover:text-white grid place-items-center shadow-lg transition">
+                            <PlayArrowRoundedIcon sx={{ fontSize: 24 }} />
+                          </span>
                         </button>
                       )}
                     </>
                   )}
                   <span
                     style={{ backgroundColor: catMeta.accentColor }}
-                    className="absolute z-[2] top-0 left-0 px-2.5 py-1 rounded-br-[4px] text-white text-[9.5px] font-bold tracking-wide uppercase"
+                    className="absolute z-[2] top-0 right-0 px-2.5 py-1 rounded-bl-[4px] text-white text-[9.5px] font-bold tracking-wide uppercase pointer-events-none"
                   >
-                    Short
+                    {catMeta.label} · Short
                   </span>
                 </div>
 
-                <div className="flex-1 min-w-0 sm:h-[520px] lg:h-[560px] p-4 flex flex-col justify-between gap-3">
-                  <div className="flex-1 min-h-0 flex flex-col gap-2.5 overflow-y-auto no-scrollbar">
-                    <div className="flex items-center justify-between gap-2 shrink-0">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <span
-                          style={{ backgroundColor: catMeta.accentColor }}
-                          className="h-5 px-2.5 rounded-[4px] text-[9.5px] font-bold uppercase tracking-wider text-white inline-flex items-center shrink-0"
-                        >
-                          {catMeta.label}
-                        </span>
-                        <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#c81e32] dark:text-[#ff7a85] truncate">
-                          {article.contentType} · {article.videoDuration || "Short"}
-                        </span>
-                      </div>
+                <div className="flex-1 min-w-0 p-5 flex flex-col justify-between gap-4">
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#c81e32] dark:text-[#ff7a85] truncate">
+                        {article.contentType} · {article.videoDuration || "Short"}
+                      </span>
 
                       <div className="flex items-center gap-1.5 shrink-0">
                         <button
@@ -244,38 +220,17 @@ export function DesktopInsightDetail({
                       </div>
                     </div>
 
-                    <h1 className="text-[19px] xl:text-[21px] font-bold tracking-[-0.02em] text-[var(--text-primary)] leading-[1.22] shrink-0">
+                    <h1 className="text-[20px] xl:text-[22px] font-bold tracking-[-0.02em] text-[var(--text-primary)] leading-[1.22]">
                       {article.title}
                     </h1>
 
-                    <p className="text-[13px] text-[var(--text-secondary)] leading-relaxed shrink-0">
-                      {truncateWords(article.summary || article.subtitle, 40)}
+                    <p className="text-[13px] text-[var(--text-secondary)] leading-relaxed">
+                      {truncateWords(article.summary || article.subtitle, 28)}
                     </p>
-
-                    {article.keyTakeaways.filter(Boolean).length > 0 && (
-                      <div className="pt-2.5 border-t border-[var(--border-subtle)] space-y-2">
-                        <h2 className="text-[13px] font-bold tracking-[-0.01em] text-[var(--text-primary)]">
-                          Key Takeaways
-                        </h2>
-                        <ul className="space-y-2">
-                          {article.keyTakeaways.filter(Boolean).map((point, idx) => (
-                            <li
-                              key={idx}
-                              className="flex items-start gap-2.5 text-[12.5px] text-[var(--text-primary)] leading-relaxed"
-                            >
-                              <span className="w-5 h-5 rounded-full bg-[#c81e32] text-white text-[10px] font-bold grid place-items-center shrink-0 mt-0.5 tabular">
-                                {idx + 1}
-                              </span>
-                              <span>{point}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
                   </div>
 
-                  <div className="space-y-2.5">
-                    <div className="pt-2.5 border-t border-[var(--border-subtle)] grid grid-cols-3 gap-3">
+                  <div className="space-y-3">
+                    <div className="pt-3 border-t border-[var(--border-subtle)] grid grid-cols-3 gap-3">
                       <div className="min-w-0">
                         <span className="block text-[9px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
                           Published
@@ -302,7 +257,7 @@ export function DesktopInsightDetail({
                       </div>
                     </div>
 
-                    <div className="pt-2.5 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
+                    <div className="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
                       <button
                         type="button"
                         onClick={() =>
@@ -318,11 +273,11 @@ export function DesktopInsightDetail({
                         <img
                           src={article.authorAvatar}
                           alt={article.authorName}
-                          className="w-7.5 h-7.5 rounded-full object-cover border border-[var(--border-subtle)] group-hover/author:border-[#c81e32] shrink-0 transition-colors"
+                          className="w-8 h-8 rounded-full object-cover border border-[var(--border-subtle)] group-hover/author:border-[#c81e32] shrink-0 transition-colors"
                         />
                         <div className="min-w-0">
                           <div className="flex items-center gap-1">
-                            <strong className="text-[12px] font-bold text-[var(--text-primary)] group-hover/author:text-[#c81e32] truncate transition-colors">
+                            <strong className="text-[12.5px] font-bold text-[var(--text-primary)] group-hover/author:text-[#c81e32] truncate transition-colors">
                               {article.authorName}
                             </strong>
                             {article.authorVerified && (
@@ -333,22 +288,25 @@ export function DesktopInsightDetail({
                               />
                             )}
                           </div>
-                          <span className="block text-[10px] text-[var(--text-tertiary)] truncate">
+                          <span className="block text-[10.5px] text-[var(--text-tertiary)] truncate">
                             {article.authorRole}
                           </span>
                         </div>
                       </button>
 
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#f4f6f9] dark:bg-white/[0.06] text-[10px] font-bold text-[var(--text-secondary)] shrink-0">
-                        {article.difficulty}
-                      </span>
+                      <InsightInfoIconButton
+                        onOpen={() => {
+                          setInfoInitialTab("overview");
+                          setInfoOpen(true);
+                        }}
+                      />
                     </div>
                   </div>
                 </div>
               </div>
             ) : (
               <div>
-                <div className="group/stage relative w-full h-[320px] sm:h-[380px] lg:h-[440px] xl:h-[480px] bg-[#0c0f17] overflow-hidden">
+                <div className="group/stage relative w-full h-[320px] sm:h-[380px] lg:h-[430px] xl:h-[460px] bg-[#0c0f17] overflow-hidden">
                   {state.mediaMode === "video" && article.videoSrc ? (
                     <video
                       ref={state.videoRef}
@@ -364,66 +322,45 @@ export function DesktopInsightDetail({
                   ) : (
                     <>
                       <img
-                        src={heroImage || article.coverImage}
+                        src={article.coverImage}
                         alt={article.title}
                         className="w-full h-full object-cover group-hover/stage:scale-[1.02] transition duration-700"
                       />
                       <div className="absolute inset-0 bg-black/15 pointer-events-none" />
-
-                      <div className="absolute inset-x-3.5 bottom-3 flex items-center justify-between gap-2">
-                        {article.videoSrc ? (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              state.setAutoPlayVideo(true);
-                              state.setMediaMode("video");
-                            }}
-                            className="h-8 px-3.5 rounded-full bg-white text-[#11131a] hover:bg-[#c81e32] hover:text-white text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition shadow-sm"
-                          >
-                            <Icon name="playTriangle" size={10} />
-                            <span>{article.videoDuration || "Play Video"}</span>
-                          </button>
-                        ) : (
-                          <span />
-                        )}
-
-                        <div className="hidden sm:flex items-center gap-1.5">
-                          {previewThumbs.map((thumb, idx) => {
-                            const active = (heroImage || article.coverImage) === thumb;
-                            return (
-                              <button
-                                key={thumb}
-                                type="button"
-                                onClick={() => setHeroImage(thumb)}
-                                aria-label={`Preview image ${idx + 1}`}
-                                className={`w-11 h-7 rounded-[4px] overflow-hidden transition cursor-pointer p-0 ${
-                                  active
-                                    ? "ring-2 ring-white opacity-100 scale-105"
-                                    : "opacity-75 hover:opacity-100"
-                                }`}
-                              >
-                                <img src={thumb} alt="" className="w-full h-full object-cover" />
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
+                      {article.videoSrc && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            state.setAutoPlayVideo(true);
+                            state.setMediaMode("video");
+                          }}
+                          aria-label={`Play ${article.title}`}
+                          className="absolute inset-0 grid place-items-center bg-transparent border-0 cursor-pointer"
+                        >
+                          <span className="w-12 h-12 rounded-full bg-white/90 hover:bg-[#c81e32] text-[#11131a] hover:text-white grid place-items-center shadow-lg transition">
+                            <PlayArrowRoundedIcon sx={{ fontSize: 26 }} />
+                          </span>
+                        </button>
+                      )}
                     </>
                   )}
+                  <span
+                    style={{ backgroundColor: catMeta.accentColor }}
+                    className="absolute top-0 right-0 z-10 px-3 py-1 rounded-bl-[4px] text-white text-[10px] font-bold uppercase tracking-[0.08em] shadow-sm pointer-events-none"
+                  >
+                    {catMeta.label}
+                  </span>
                 </div>
 
-                <div className="p-4 space-y-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span
-                        style={{ backgroundColor: catMeta.accentColor }}
-                        className="h-5 px-2.5 rounded-[4px] text-[10px] font-bold uppercase tracking-wider text-white inline-flex items-center shrink-0"
-                      >
-                        {catMeta.label}
+                <div className="p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 space-y-1">
+                      <span className="block text-[10.5px] font-bold uppercase tracking-wider text-[#c81e32] dark:text-[#ff7a85]">
+                        {article.contentType} · {article.readTime}
                       </span>
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#c81e32] dark:text-[#ff7a85] truncate">
-                        {article.contentType}
-                      </span>
+                      <h1 className="text-[19px] xl:text-[21px] font-bold tracking-[-0.02em] text-[var(--text-primary)] leading-[1.22]">
+                        {article.title}
+                      </h1>
                     </div>
 
                     <div className="flex items-center gap-1.5 shrink-0">
@@ -452,15 +389,6 @@ export function DesktopInsightDetail({
                     </div>
                   </div>
 
-                  <div className="space-y-1">
-                    <h1 className="text-[19px] xl:text-[21px] font-bold tracking-[-0.02em] text-[var(--text-primary)] leading-[1.2]">
-                      {article.title}
-                    </h1>
-                    <p className="text-[12.5px] text-[var(--text-secondary)] leading-relaxed">
-                      {truncateWords(article.summary || article.subtitle, 26)}
-                    </p>
-                  </div>
-
                   <div className="pt-2.5 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3">
                     <button
                       type="button"
@@ -477,11 +405,11 @@ export function DesktopInsightDetail({
                       <img
                         src={article.authorAvatar}
                         alt={article.authorName}
-                        className="w-7.5 h-7.5 rounded-full object-cover border border-[var(--border-subtle)] group-hover/author:border-[#c81e32] shrink-0 transition-colors"
+                        className="w-8 h-8 rounded-full object-cover border border-[var(--border-subtle)] group-hover/author:border-[#c81e32] shrink-0 transition-colors"
                       />
                       <div className="min-w-0">
                         <div className="flex items-center gap-1">
-                          <strong className="text-[12px] font-bold text-[var(--text-primary)] group-hover/author:text-[#c81e32] truncate transition-colors">
+                          <strong className="text-[12.5px] font-bold text-[var(--text-primary)] group-hover/author:text-[#c81e32] truncate transition-colors">
                             {article.authorName}
                           </strong>
                           {article.authorVerified && (
@@ -492,285 +420,33 @@ export function DesktopInsightDetail({
                             />
                           )}
                         </div>
-                        <span className="block text-[10px] text-[var(--text-tertiary)] truncate">
-                          {article.authorRole}
+                        <span className="block text-[10.5px] text-[var(--text-tertiary)] truncate">
+                          {article.publishedAt} · {formatViewsCompact(article.viewsCount)} reads
                         </span>
                       </div>
                     </button>
 
-                    <div className="flex items-center gap-2.5 text-[11.5px] shrink-0">
-                      <span className="font-medium text-[var(--text-secondary)]">
-                        {article.publishedAt}
-                      </span>
-                      <span className="text-[var(--text-tertiary)]">·</span>
-                      <span className="font-bold text-[#1e3a8a] dark:text-[#93c5fd]">
-                        {article.readTime}
-                      </span>
-                      <span className="text-[var(--text-tertiary)]">·</span>
-                      <span className="font-bold text-[#0d7a3e] dark:text-[#34d399] tabular">
-                        {formatViewsCompact(article.viewsCount)}
-                      </span>
-                      <span className="px-2 py-0.5 rounded-full bg-[#f4f6f9] dark:bg-white/[0.06] text-[10px] font-bold text-[var(--text-secondary)]">
-                        {article.difficulty}
-                      </span>
-                    </div>
+                    <InsightInfoIconButton
+                      onOpen={() => {
+                        setInfoInitialTab("overview");
+                        setInfoOpen(true);
+                      }}
+                    />
                   </div>
                 </div>
               </div>
             )}
           </article>
 
-          <div className="!mt-0 rv-project-sticky-tabs w-fit max-w-full">
-            <div className="rv-liquid-dock rounded-t-none rounded-b-[8px] !border-t-0 px-2 pt-1 pb-1.5 inline-flex items-center gap-1 max-w-full">
-              {tabOverflow.canScrollLeft && (
-                <button
-                  type="button"
-                  onClick={() => tabOverflow.scrollBy("left")}
-                  aria-label="Scroll tabs left"
-                  className="w-7 h-7 rounded-full inline-flex items-center justify-center shrink-0 bg-[var(--bg-surface)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#c81e32] hover:text-[#c81e32] transition cursor-pointer rv-pressable"
-                >
-                  <Icon name="chevron" size={14} className="rotate-180" />
-                </button>
-              )}
-              <div
-                ref={tabOverflow.scrollerRef}
-                className="flex items-center gap-0.5 min-w-0 overflow-x-auto no-scrollbar"
-                role="tablist"
-                aria-label="Insight sections"
-              >
-                {visibleTabs.map((tab) => {
-                  const active = activeTab === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      onClick={() => setActiveTab(tab.id)}
-                      className={`relative isolate h-8 px-2.5 rounded-full text-[11.5px] inline-flex items-center gap-1.5 shrink-0 cursor-pointer transition whitespace-nowrap bg-transparent border-0 ${
-                        active
-                          ? "text-white font-bold"
-                          : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium"
-                      }`}
-                    >
-                      {active && (
-                        <m.span
-                          layoutId="insight-read-tab-pill"
-                          transition={RV_SPRING}
-                          className="absolute inset-0 z-0 rounded-full bg-[#c81e32] shadow-[0_4px_12px_rgba(200,30,50,0.28)]"
-                        />
-                      )}
-                      <Modern3DTabIcon
-                        name={tab.icon}
-                        active={active}
-                        size={15}
-                        className="relative z-10"
-                      />
-                      <span className="relative z-10">{tab.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-              {tabOverflow.canScrollRight && (
-                <button
-                  type="button"
-                  onClick={() => tabOverflow.scrollBy("right")}
-                  aria-label="Scroll tabs right"
-                  className="w-7 h-7 rounded-full inline-flex items-center justify-center shrink-0 bg-[var(--bg-surface)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#c81e32] hover:text-[#c81e32] transition cursor-pointer rv-pressable"
-                >
-                  <Icon name="chevron" size={14} />
-                </button>
-              )}
-            </div>
-          </div>
-
-          {showTakeaways && article.keyTakeaways.filter(Boolean).length > 0 && (
-            <section className="bg-white dark:bg-[var(--bg-elevated)] rounded-[8px] border border-[var(--border-subtle)] p-4 shadow-[var(--shadow-xs)] space-y-2.5">
-              <h2 className="text-[15.5px] font-bold tracking-[-0.015em] text-[var(--text-primary)]">
-                Key Takeaways
-              </h2>
-              <ul className="space-y-2">
-                {article.keyTakeaways.filter(Boolean).map((point, idx) => (
-                  <li
-                    key={idx}
-                    className="flex items-start gap-2.5 text-[13.5px] text-[var(--text-primary)] leading-relaxed"
-                  >
-                    <span className="w-5 h-5 rounded-full bg-[#c81e32] text-white text-[10px] font-bold grid place-items-center shrink-0 mt-0.5 tabular">
-                      {idx + 1}
-                    </span>
-                    <span>{point}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {showBriefing && article.sections.length > 0 && (
-            <section className="bg-white dark:bg-[var(--bg-elevated)] rounded-[8px] border border-[var(--border-subtle)] p-4 shadow-[var(--shadow-xs)] space-y-4">
-              {article.sections.map((section) => (
-                <div
-                  key={section.id}
-                  id={`insight-sec-${section.id}`}
-                  className="scroll-mt-24 space-y-2"
-                >
-                  <h2 className="text-[17.5px] font-bold tracking-[-0.015em] text-[var(--text-primary)] leading-snug">
-                    {section.heading}
-                  </h2>
-
-                  <div className="space-y-2.5">
-                    {section.paragraphs.filter(Boolean).map((para, pIdx) => (
-                      <p
-                        key={pIdx}
-                        className="text-[14px] leading-[1.7] text-[var(--text-secondary)]"
-                      >
-                        {para}
-                      </p>
-                    ))}
-                  </div>
-
-                  {section.stat && section.stat.value && (
-                    <div className="p-3 rounded-[4px] bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] flex items-center gap-3">
-                      <span className="px-2.5 py-1 rounded-[4px] bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[16px] font-bold text-[#c81e32] tabular shrink-0">
-                        {section.stat.value}
-                      </span>
-                      <p className="text-[13px] font-medium text-[var(--text-primary)] leading-snug">
-                        {section.stat.label}
-                      </p>
-                    </div>
-                  )}
-
-                  {section.pullQuote && (
-                    <blockquote className="border-l-[3px] border-[#c81e32] pl-3.5 py-0.5">
-                      <p className="text-[14.5px] font-bold text-[var(--text-primary)] leading-snug">
-                        “{section.pullQuote}”
-                      </p>
-                    </blockquote>
-                  )}
-                </div>
-              ))}
-            </section>
-          )}
-
-          {showEngage && (
-            <div id="insight-engagement-hub" className="scroll-mt-24">
-              <InsightEngagementHub
-                articleId={article.id}
-                articleTitle={article.title}
-                authorName={article.authorName}
-                authorRole={article.authorRole}
-                authorAvatar={article.authorAvatar}
-                onFeedbackToast={onShareFeedback}
-                initialTab={engagementTab}
-                layoutPrefix="desktop-insight-eng"
-              />
-            </div>
-          )}
-
-          {showImages && state.visualImages.length > 0 && (
-            <section className="bg-white dark:bg-[var(--bg-elevated)] rounded-[8px] border border-[var(--border-subtle)] p-4 shadow-[var(--shadow-xs)] space-y-3">
-              <h2 className="text-[15.5px] font-bold tracking-[-0.015em] text-[var(--text-primary)]">
-                Related Images
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                {state.visualImages.map((photo, idx) => (
-                  <button
-                    key={`${photo.url}-${idx}`}
-                    type="button"
-                    onClick={() => state.setLightboxImage(photo)}
-                    className="group text-left rounded-[8px] overflow-hidden bg-[#f8fafc] dark:bg-white/[0.04] border border-[var(--border-subtle)] hover:border-[#c81e32] cursor-pointer transition"
-                  >
-                    <div className="aspect-[16/10] bg-black overflow-hidden">
-                      <img
-                        src={photo.url}
-                        alt={photo.caption}
-                        loading="lazy"
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                    </div>
-                    <p className="p-2.5 text-[12px] text-[var(--text-secondary)] leading-snug">
-                      {photo.caption}
-                    </p>
-                  </button>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {showRelated && state.relatedVideos.length > 0 && (
-            <section className="space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="text-[16px] font-bold text-[var(--text-primary)]">
-                  Related Videos
-                </h2>
-                <button
-                  type="button"
-                  onClick={onBack}
-                  className="text-[12px] font-bold text-[#c81e32] inline-flex items-center gap-1 cursor-pointer hover:underline"
-                >
-                  <span>All Insights</span>
-                  <Icon name="arrow" size={12} />
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 items-stretch">
-                {infiniteRelated.entries.map(({ renderKey, item: rel }) => {
-                  const relCat = getCategoryMeta(rel.category);
-                  const relShort = rel.videoFormat === "portrait";
-                  return (
-                    <m.article
-                      key={renderKey}
-                      initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      whileHover={reduceMotion ? undefined : { y: -2 }}
-                      transition={{ duration: 0.18, ease: RV_EASE }}
-                      onClick={() => onOpenInsight(rel.slug, true)}
-                      className="group h-full flex flex-col justify-between rounded-[8px] bg-white dark:bg-[var(--bg-elevated)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] overflow-hidden cursor-pointer shadow-[var(--shadow-xs)] hover:shadow-[var(--shadow-md)] transition"
-                    >
-                      <InsightMediaFrame
-                        src={rel.videoPoster || rel.coverImage}
-                        alt={rel.title}
-                        isShort={relShort}
-                        className="aspect-[16/9]"
-                      >
-                        <span
-                          style={{ backgroundColor: relCat.accentColor }}
-                          className="absolute z-[2] top-0 left-0 h-5.5 px-2.5 rounded-br-[4px] text-[10px] font-bold text-white inline-flex items-center gap-1"
-                        >
-                          <span>{relCat.label}</span>
-                          {relShort && <span>· Short</span>}
-                        </span>
-                        {rel.videoSrc && (
-                          <span className="absolute z-[2] bottom-2 left-2 h-6 pl-1.5 pr-2 rounded-full bg-black/80 backdrop-blur-md border border-white/25 text-white text-[10px] font-bold inline-flex items-center gap-1 tabular">
-                            <span className="w-3.5 h-3.5 rounded-full bg-[#c81e32] grid place-items-center">
-                              <Icon name="playTriangle" size={8} />
-                            </span>
-                            <span>{rel.videoDuration || "Play"}</span>
-                          </span>
-                        )}
-                      </InsightMediaFrame>
-
-                      <div className="p-3 flex-1 flex flex-col justify-between gap-1.5">
-                        <div className="space-y-1">
-                          <span className="block text-[10px] font-bold text-[#c81e32]">
-                            {rel.contentType} · {rel.readTime}
-                          </span>
-                          <h3 className="text-[14px] font-bold text-[var(--text-primary)] group-hover:text-[#c81e32] line-clamp-2 leading-snug transition-colors">
-                            {rel.title}
-                          </h3>
-                        </div>
-                        <p className="text-[11.5px] text-[var(--text-secondary)] leading-relaxed">
-                          {truncateWords(rel.summary, 14)}
-                        </p>
-                      </div>
-                    </m.article>
-                  );
-                })}
-              </div>
-
-              {infiniteRelated.loadingMore && <DesktopCardGridSkeleton count={2} />}
-              <div ref={infiniteRelated.sentinelRef} className="h-6 w-full" aria-hidden="true" />
-            </section>
-          )}
+          <InsightCollapsibleComments
+            id="insight-engagement-hub"
+            article={article}
+            expanded={commentsExpanded}
+            onToggle={() => setCommentsExpanded((v) => !v)}
+            initialTab={engagementTab}
+            onFeedbackToast={onShareFeedback}
+            layoutPrefix="desktop-insight-eng"
+          />
         </div>
 
         <aside className="xl:col-span-4 xl:sticky xl:top-[calc(var(--preview-bar-h)+10px)] space-y-3.5">
@@ -779,93 +455,146 @@ export function DesktopInsightDetail({
             onOpenEngagement={jumpToEngagement}
             onFeedbackToast={onShareFeedback}
           />
-
-          {article.sections.length > 0 && (
-            <div className="bg-white dark:bg-[var(--bg-elevated)] rounded-[8px] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)] overflow-hidden">
-              <button
-                type="button"
-                aria-expanded={briefingNavOpen}
-                onClick={() => setBriefingNavOpen((v) => !v)}
-                className="w-full px-3.5 py-3 flex items-center justify-between gap-2.5 text-left bg-transparent border-0 cursor-pointer hover:bg-[#f8fafc] dark:hover:bg-white/[0.03] transition"
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="w-6 h-6 rounded-[4px] bg-[#c81e32]/12 text-[#c81e32] text-[11px] font-bold tabular grid place-items-center shrink-0">
-                    {article.sections.length}
-                  </span>
-                  <div className="min-w-0">
-                    <span className="block text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--text-primary)]">
-                      In This Briefing
-                    </span>
-                    {!briefingNavOpen && article.sections[0] && (
-                      <span className="block text-[11px] text-[var(--text-tertiary)] truncate">
-                        {article.sections[0].heading}
-                      </span>
-                    )}
-                  </div>
-                </div>
-                <Icon
-                  name="expand"
-                  size={17}
-                  className={`text-[var(--text-tertiary)] shrink-0 transition-transform duration-200 ${
-                    briefingNavOpen ? "rotate-180 text-[#c81e32]" : ""
-                  }`}
-                />
-              </button>
-
-              <AnimatePresence initial={false}>
-                {briefingNavOpen && (
-                  <m.div
-                    initial={reduceMotion ? false : { height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.24, ease: RV_EASE }}
-                    className="overflow-hidden border-t border-[var(--border-subtle)]"
-                  >
-                    <nav className="px-3.5 py-2.5">
-                      <div className="border-l-2 border-[var(--border-subtle)] pl-3 space-y-1">
-                        {article.sections.map((sec, idx) => {
-                          const isCurrent = activeSectionId === sec.id;
-                          return (
-                            <m.button
-                              key={sec.id}
-                              type="button"
-                              whileHover={reduceMotion ? undefined : { x: 2 }}
-                              transition={{ duration: 0.14 }}
-                              onClick={() => {
-                                setActiveSectionId(sec.id);
-                                setActiveTab("overview");
-                                window.setTimeout(() => state.scrollToSection(sec.id), 40);
-                              }}
-                              className="w-full py-1.5 text-left flex items-start gap-2 bg-transparent border-0 cursor-pointer group"
-                            >
-                              <span
-                                className={`text-[10.5px] font-bold tabular mt-0.5 shrink-0 ${
-                                  isCurrent ? "text-[#c81e32]" : "text-[var(--text-tertiary)] group-hover:text-[#c81e32]"
-                                }`}
-                              >
-                                0{idx + 1}
-                              </span>
-                              <span
-                                className={`text-[12px] leading-snug transition-colors ${
-                                  isCurrent
-                                    ? "font-bold text-[#c81e32]"
-                                    : "font-medium text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]"
-                                }`}
-                              >
-                                {sec.heading}
-                              </span>
-                            </m.button>
-                          );
-                        })}
-                      </div>
-                    </nav>
-                  </m.div>
-                )}
-              </AnimatePresence>
-            </div>
-          )}
         </aside>
       </div>
+
+      {state.relatedVideos.length > 0 && (
+        <section className="space-y-3.5 pt-2">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Modern3DTabIcon name="relatedVideos" active size={23} className="shrink-0" />
+              <h2 className="text-[18px] font-bold tracking-[-0.02em] text-[var(--text-primary)] truncate">
+                Related Videos
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={onBack}
+              className="text-[12px] font-bold text-[#c81e32] inline-flex items-center gap-1 cursor-pointer hover:underline bg-transparent border-0 p-0 shrink-0"
+            >
+              <span>All Insights</span>
+              <Icon name="arrow" size={12} />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
+            {infiniteRelated.entries.map(({ renderKey, item: rel }) => {
+              const relCat = getCategoryMeta(rel.category);
+              const relShort = rel.videoFormat === "portrait";
+              const relSaved = saved.has(rel.id);
+              return (
+                <m.article
+                  key={renderKey}
+                  initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.18, ease: RV_EASE }}
+                  onClick={() => onOpenInsight(rel.slug, true)}
+                  className="group ios-card rounded-[8px] h-full flex flex-col justify-between hover:border-[var(--accent-border)] hover:shadow-[var(--shadow-md)] overflow-hidden cursor-pointer transition-all duration-200"
+                >
+                  <InsightMediaFrame
+                    src={rel.videoPoster || rel.coverImage}
+                    alt={rel.title}
+                    isShort={relShort}
+                    className="aspect-[16/10]"
+                  >
+                    <div className="absolute inset-0 z-[1] bg-black/5 group-hover:bg-black/45 transition-colors duration-300 pointer-events-none" />
+                    <span
+                      style={{ backgroundColor: relCat.accentColor }}
+                      className="absolute z-[2] top-0 left-0 h-5.5 px-2.5 rounded-br-[4px] text-[10px] font-bold text-white inline-flex items-center gap-1"
+                    >
+                      <span>{relCat.label}</span>
+                      {relShort && <span>· Short</span>}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggle(rel.id);
+                      }}
+                      aria-label={relSaved ? "Remove bookmark" : "Bookmark"}
+                      className={`absolute z-[2] top-2 right-2 w-7.5 h-7.5 rounded-full grid place-items-center backdrop-blur-md border transition cursor-pointer ${
+                        relSaved
+                          ? "rv-save-fill border-white/60 text-white"
+                          : "bg-black/55 border-white/30 text-white hover:bg-black/80"
+                      }`}
+                    >
+                      <Icon name={relSaved ? "bookmarkFilled" : "bookmark"} size={13} />
+                    </button>
+                    <span className="absolute z-[2] inset-0 grid place-items-center pointer-events-none">
+                      <span className="w-8.5 h-8.5 rounded-full bg-white/88 text-[#11131a] group-hover:bg-[#c81e32] group-hover:text-white border border-white/40 group-hover:border-[#ff7a85]/45 backdrop-blur-md shadow-[0_4px_14px_rgba(0,0,0,0.22)] group-hover:shadow-[0_6px_18px_rgba(200,30,50,0.45)] grid place-items-center transition-all duration-200">
+                        <PlayArrowRoundedIcon sx={{ fontSize: 18 }} />
+                      </span>
+                    </span>
+                    {rel.videoDuration && (
+                      <span className="pointer-events-none absolute z-[2] bottom-2 right-2 px-1.5 py-0.5 rounded-[4px] bg-black/80 text-white text-[10px] font-bold tabular opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                        {rel.videoDuration}
+                      </span>
+                    )}
+                  </InsightMediaFrame>
+
+                  <div className="p-3 flex-1 flex flex-col justify-between gap-2">
+                    <div className="space-y-1">
+                      <h3 className="text-[13.5px] font-bold text-[var(--text-primary)] group-hover:text-[#c81e32] line-clamp-2 leading-snug transition-colors">
+                        {rel.title}
+                      </h3>
+                      <div className="flex items-center justify-between gap-2 text-[11.5px] text-[var(--text-secondary)]">
+                        <span className="truncate">
+                          {rel.contentType} · {rel.readTime}
+                        </span>
+                        <span className="shrink-0 tabular font-semibold text-[var(--text-tertiary)]">
+                          {formatViewsCompact(rel.viewsCount)}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onOpenAuthor?.({
+                            name: rel.authorName,
+                            role: rel.authorRole,
+                            avatar: rel.authorAvatar,
+                          });
+                        }}
+                        className="group/author flex items-center gap-2 min-w-0 bg-transparent border-0 p-0 text-left cursor-pointer"
+                      >
+                        <img
+                          src={rel.authorAvatar}
+                          alt={rel.authorName}
+                          className="w-6 h-6 rounded-full object-cover border border-[var(--border-subtle)] group-hover/author:border-[#c81e32] shrink-0"
+                        />
+                        <span className="text-[11.5px] font-medium text-[var(--text-secondary)] group-hover/author:text-[#c81e32] truncate">
+                          {rel.authorName}
+                        </span>
+                      </button>
+
+                      <span className="text-[11px] font-bold text-[#c81e32] inline-flex items-center gap-0.5 shrink-0">
+                        <span>Watch</span>
+                        <Icon name="chevron" size={12} />
+                      </span>
+                    </div>
+                  </div>
+                </m.article>
+              );
+            })}
+          </div>
+
+          {infiniteRelated.loadingMore && <DesktopCardGridSkeleton count={3} />}
+          <div ref={infiniteRelated.sentinelRef} className="h-6 w-full" aria-hidden="true" />
+        </section>
+      )}
+
+      <InsightInformationDialog
+        open={infoOpen}
+        onClose={() => setInfoOpen(false)}
+        article={article}
+        visualImages={state.visualImages}
+        initialTab={infoInitialTab}
+        onSelectImage={(photo) => state.setLightboxImage(photo)}
+        onOpenAuthor={onOpenAuthor}
+      />
 
       {typeof document !== "undefined" &&
         createPortal(

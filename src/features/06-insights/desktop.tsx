@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
+import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
 import {
   DesktopCardGridSkeleton,
   DesktopSectionSearch,
@@ -167,6 +168,8 @@ export function DesktopInsights({
                   loading="eager"
                   className="w-full h-full"
                 >
+                  <div className="absolute inset-0 z-[1] bg-black/5 group-hover:bg-black/45 transition-colors duration-300 pointer-events-none" />
+
                   <span
                     style={{ backgroundColor: getCategoryMeta(leadArticle.category).accentColor }}
                     className="absolute z-[2] top-0 left-0 h-6 px-2.5 rounded-br-[4px] text-[10px] font-bold tracking-[0.02em] text-white inline-flex items-center gap-1 shadow-[0_2px_8px_rgba(15,23,42,0.2)]"
@@ -195,19 +198,27 @@ export function DesktopInsights({
                   </button>
 
                   {leadArticle.videoSrc && (
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setLeadPlayingVideo(true);
-                      }}
-                      className="absolute z-[2] bottom-2.5 left-2.5 h-8 pl-2 pr-3.5 rounded-full bg-black/80 hover:bg-[#c81e32] backdrop-blur-md border border-white/30 text-white text-[11.5px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition shadow-lg rv-pressable"
-                    >
-                      <span className="w-5 h-5 rounded-full bg-[#c81e32] grid place-items-center shrink-0">
-                        <Icon name="playTriangle" size={10} className="text-white" />
-                      </span>
-                      <span>Watch Video · {leadArticle.videoDuration || "Play"}</span>
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setLeadPlayingVideo(true);
+                        }}
+                        aria-label={`Play ${leadArticle.title}`}
+                        className="absolute z-[2] inset-0 grid place-items-center bg-transparent border-0 cursor-pointer"
+                      >
+                        <span className="w-9.5 h-9.5 rounded-full bg-white/88 text-[#11131a] group-hover:bg-[#c81e32] group-hover:text-white border border-white/40 group-hover:border-[#ff7a85]/45 backdrop-blur-md shadow-[0_4px_14px_rgba(0,0,0,0.22)] group-hover:shadow-[0_6px_18px_rgba(200,30,50,0.45)] grid place-items-center transition-all duration-200">
+                          <PlayArrowRoundedIcon sx={{ fontSize: 20 }} />
+                        </span>
+                      </button>
+
+                      {leadArticle.videoDuration && (
+                        <span className="pointer-events-none absolute z-[2] bottom-2 right-2 px-1.5 py-0.5 rounded-[4px] bg-black/80 text-white text-[10px] font-bold tabular opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                          {leadArticle.videoDuration}
+                        </span>
+                      )}
+                    </>
                   )}
                 </InsightMediaFrame>
               </div>
@@ -356,10 +367,9 @@ export function DesktopInsights({
                     layout
                     initial={reduceMotion ? false : { opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    whileHover={reduceMotion ? undefined : { y: -2 }}
                     transition={{ duration: 0.18, ease: RV_EASE }}
                     onClick={() => onOpenInsight(article.slug, true)}
-                    className="group h-full flex flex-col justify-between rounded-[8px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] shadow-[0_2px_12px_rgba(15,23,42,0.05)] hover:shadow-[0_14px_32px_rgba(15,23,42,0.1)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.28)] overflow-hidden cursor-pointer transition-all"
+                    className="group ios-card h-full flex flex-col justify-between rounded-[8px] hover:border-[var(--accent-border)] hover:shadow-[var(--shadow-md)] overflow-hidden cursor-pointer transition-all duration-200"
                   >
                     <InsightMediaFrame
                       src={article.videoPoster || article.coverImage}
@@ -367,13 +377,17 @@ export function DesktopInsights({
                       isShort={isShort}
                       className="shrink-0 aspect-[16/9]"
                     >
-                      <span
-                        style={{ backgroundColor: catMeta.accentColor }}
-                        className="absolute z-[2] top-0 left-0 h-6 px-2.5 rounded-br-[4px] text-[10px] font-bold tracking-[0.02em] text-white inline-flex items-center gap-1 shadow-[0_2px_6px_rgba(15,23,42,0.2)]"
-                      >
-                        <span>{catMeta.label}</span>
-                        {isShort && <span>· Short</span>}
-                      </span>
+                      <div className="absolute inset-0 z-[1] bg-black/5 group-hover:bg-black/45 transition-colors duration-300 pointer-events-none" />
+
+                      {activeCategory === "all" && (
+                        <span
+                          style={{ backgroundColor: catMeta.accentColor }}
+                          className="absolute z-[2] top-0 left-0 h-6 px-2.5 rounded-br-[4px] text-[10px] font-bold tracking-[0.02em] text-white inline-flex items-center gap-1 shadow-[0_2px_6px_rgba(15,23,42,0.2)]"
+                        >
+                          <span>{catMeta.label}</span>
+                          {isShort && <span>· Short</span>}
+                        </span>
+                      )}
 
                       <button
                         type="button"
@@ -392,19 +406,19 @@ export function DesktopInsights({
                       </button>
 
                       {article.videoSrc && (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onOpenInsight(article.slug, true);
-                          }}
-                          className="group/play absolute z-[2] bottom-2 left-2 h-7 pl-1.5 pr-2.5 rounded-full bg-black/75 hover:bg-[#c81e32] backdrop-blur-md border border-white/25 text-white text-[11px] font-bold inline-flex items-center gap-1.5 transition tabular cursor-pointer"
-                        >
-                          <span className="w-4 h-4 rounded-full bg-[#c81e32] group-hover/play:bg-white/20 grid place-items-center shrink-0">
-                            <Icon name="playTriangle" size={9} className="text-white" />
+                        <>
+                          <span className="absolute z-[2] inset-0 grid place-items-center pointer-events-none">
+                            <span className="w-8.5 h-8.5 rounded-full bg-white/88 text-[#11131a] group-hover:bg-[#c81e32] group-hover:text-white border border-white/40 group-hover:border-[#ff7a85]/45 backdrop-blur-md shadow-[0_4px_14px_rgba(0,0,0,0.22)] group-hover:shadow-[0_6px_18px_rgba(200,30,50,0.45)] grid place-items-center transition-all duration-200">
+                              <PlayArrowRoundedIcon sx={{ fontSize: 18 }} />
+                            </span>
                           </span>
-                          <span>{article.videoDuration || "Play"}</span>
-                        </button>
+
+                          {article.videoDuration && (
+                            <span className="pointer-events-none absolute z-[2] bottom-2 right-2 px-1.5 py-0.5 rounded-[4px] bg-black/80 text-white text-[10px] font-bold tabular opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                              {article.videoDuration}
+                            </span>
+                          )}
+                        </>
                       )}
                     </InsightMediaFrame>
 

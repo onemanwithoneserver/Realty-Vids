@@ -55,7 +55,7 @@ const ViewportContext = createContext<ViewportContextValue>({
   isMobile: false,
   isPreviewFrame: false,
   headerVisible: true,
-  locationLabel: "Mumbai",
+  locationLabel: "Hyderabad",
   radiusKm: 25,
   onShareFeedback: () => {},
 });

@@ -36,7 +36,11 @@ export interface SettingsProjectConfigurationProps {
   onBrowseModeChange?: (isBrowse: boolean) => void;
 }
 
-export type ProjectConfigViewMode = "browse" | "pick-type" | "editor";
+export type ProjectConfigViewMode =
+  | "browse"
+  | "pick-type"
+  | "upload-media"
+  | "editor";
 export type ProjectSortOption =
   | "default"
   | "price-asc"
@@ -437,9 +441,10 @@ export function createDraftProjectForType(typeId: string): RealEstateProject {
     possession: "Dec 2028",
     primaryApprovalBadge: bp.defaultApprovalBadge,
     reraNumber: "",
-    thumbnail: bp.defaultImage,
-    videoSrc: VIDEOS.feedBanner,
-    videoCount: 1,
+    thumbnail: "",
+    videoSrc: "",
+    primaryMediaType: "video",
+    videoCount: 0,
     videoDuration: "02:40",
     highlights: ["Clear title & verified documentation", "Direct arterial road connectivity"],
     agent: {
@@ -528,26 +533,8 @@ export function createDraftProjectForType(typeId: string): RealEstateProject {
         dimensions: [],
       },
     ],
-    gallery: [
-      {
-        id: `gal-${uid}-1`,
-        image: bp.defaultImage,
-        title: `${bp.label} Primary Elevation`,
-        category: "Exteriors",
-        caption: "Signature facade and arrival view.",
-      },
-    ],
-    videos: [
-      {
-        id: `vid-${uid}-1`,
-        image: bp.defaultImage,
-        videoSrc: VIDEOS.feedBanner,
-        title: `${bp.label} Walkthrough Film`,
-        category: "Flagship Film",
-        duration: "02:40",
-        summary: "Site walkthrough covering access, layout, and finishes.",
-      },
-    ],
+    gallery: [],
+    videos: [],
     documents: [
       {
         id: `doc-${uid}-1`,
@@ -719,6 +706,12 @@ export function useProjectConfigurationStudio(
 
   const confirmSelectedPropertyType = () => {
     if (!pendingTypeId) return;
+    if (editingIsNew && draft && draft.propertyType === pendingTypeId) {
+      triggerSectionTransition(() => {
+        setMode("upload-media");
+      });
+      return;
+    }
     selectPropertyTypeForNew(pendingTypeId);
   };
 
@@ -727,10 +720,29 @@ export function useProjectConfigurationStudio(
       const fresh = createDraftProjectForType(typeId);
       const bp = getBlueprintByType(typeId);
       setDraft(fresh);
+      setPendingTypeId(typeId);
       setEditingIsNew(true);
       setActiveTabId(bp.tabs[0]?.id ?? "overview");
       setNewHighlight("");
       setAmenityInputs({});
+      setMode("upload-media");
+    });
+  };
+
+  const goToUploadMediaPhase = () => {
+    if (!draft) return;
+    triggerSectionTransition(() => {
+      setMode("upload-media");
+    });
+  };
+
+  const goToInfoStepperPhase = () => {
+    if (!draft) return;
+    triggerSectionTransition(() => {
+      const bp = getBlueprintByType(draft.propertyType);
+      if (!bp.tabs.some((t) => t.id === activeTabId)) {
+        setActiveTabId(bp.tabs[0]?.id ?? "overview");
+      }
       setMode("editor");
     });
   };
@@ -775,6 +787,10 @@ export function useProjectConfigurationStudio(
       triggerSectionTransition(() => {
         setActiveTabId(activeTabs[activeTabIndex - 1].id);
       });
+    } else if (editingIsNew) {
+      triggerSectionTransition(() => {
+        setMode("upload-media");
+      });
     }
   };
 
@@ -811,7 +827,9 @@ export function useProjectConfigurationStudio(
       city: draft.city.trim() || "Mumbai",
       price: draft.price.trim() || "Price on Request",
       area: draft.area.trim() || "Custom Sizes",
-      videoCount: Math.max(1, draft.videos.length),
+      thumbnail: draft.thumbnail || bp.defaultImage,
+      videoSrc: draft.videoSrc || VIDEOS.feedBanner,
+      videoCount: Math.max(1, draft.videos.length + (draft.videoSrc ? 1 : 0)),
       builderProfile: {
         ...draft.builderProfile,
         name: draft.builderProfile.name.trim() || draft.builderName.trim() || title,
@@ -1286,6 +1304,99 @@ export function useProjectConfigurationStudio(
     reader.readAsDataURL(file);
   };
 
+  const formatVideoDuration = (seconds: number): string => {
+    if (!Number.isFinite(seconds) || seconds <= 0) return "00:30";
+    const total = Math.max(1, Math.round(seconds));
+    const mins = Math.floor(total / 60);
+    const secs = total % 60;
+    return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  };
+
+  const handleMediaFileUpload = (
+    file: File | undefined,
+    onLoaded: (payload: {
+      url: string;
+      mediaType: "image" | "video";
+      duration?: string;
+      fileName: string;
+    }) => void,
+  ) => {
+    if (!file) return;
+    if (file.type.startsWith("video/")) {
+      const objectUrl = URL.createObjectURL(file);
+      const probe = document.createElement("video");
+      probe.preload = "metadata";
+      probe.onloadedmetadata = () => {
+        onLoaded({
+          url: objectUrl,
+          mediaType: "video",
+          duration: formatVideoDuration(probe.duration),
+          fileName: file.name,
+        });
+      };
+      probe.onerror = () => {
+        onLoaded({
+          url: objectUrl,
+          mediaType: "video",
+          duration: "00:30",
+          fileName: file.name,
+        });
+      };
+      probe.src = objectUrl;
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        onLoaded({
+          url: reader.result,
+          mediaType: "image",
+          fileName: file.name,
+        });
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleMultipleMediaFilesUpload = (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    Array.from(files).forEach((file) => {
+      const baseTitle = file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").trim();
+      handleMediaFileUpload(file, ({ url, mediaType, duration }) => {
+        const uid = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+        if (mediaType === "video") {
+          const item: ProjectWalkthroughVideo = {
+            id: `vid-${uid}`,
+            image: activeBlueprint?.defaultImage ?? IMAGES.tower,
+            videoSrc: url,
+            title: baseTitle || "Project Video",
+            category: "Walkthrough",
+            duration: duration ?? "00:30",
+            summary: "",
+          };
+          updateDraft((prev) => ({
+            ...prev,
+            videos: [...prev.videos, item],
+          }));
+        } else {
+          const item: ProjectGalleryMedia = {
+            id: `gal-${uid}`,
+            image: url,
+            mediaType: "image",
+            title: baseTitle || "Project Photo",
+            category: "Exteriors",
+            caption: "",
+          };
+          updateDraft((prev) => ({
+            ...prev,
+            gallery: [...prev.gallery, item],
+          }));
+        }
+      });
+    });
+  };
+
   return {
     projects,
     filteredProjects,
@@ -1304,6 +1415,8 @@ export function useProjectConfigurationStudio(
     activeTabIndex,
     goPrevTab,
     goNextTab,
+    goToUploadMediaPhase,
+    goToInfoStepperPhase,
     startAddFlow,
     pendingTypeId,
     setPendingTypeId,
@@ -1366,6 +1479,8 @@ export function useProjectConfigurationStudio(
     updateConnectivityItem,
     removeConnectivityItem,
     handleImageFileUpload,
+    handleMediaFileUpload,
+    handleMultipleMediaFilesUpload,
   };
 }
 
@@ -1930,6 +2045,881 @@ export function UploadedImagePreview({
   );
 }
 
+export function CreateProjectPhaseBar({
+  mode,
+  compact = false,
+  onSelectPhase,
+}: {
+  mode: ProjectConfigViewMode;
+  compact?: boolean;
+  onSelectPhase: (phase: "pick-type" | "upload-media" | "editor") => void;
+}) {
+  const phases: {
+    id: "pick-type" | "upload-media" | "editor";
+    step: number;
+    label: string;
+    shortLabel: string;
+  }[] = [
+    { id: "pick-type", step: 1, label: "Property Type", shortLabel: "Type" },
+    { id: "upload-media", step: 2, label: "Video & Media", shortLabel: "Media" },
+    { id: "editor", step: 3, label: "Project Info", shortLabel: "Info" },
+  ];
+
+  const activeIdx = phases.findIndex((p) => p.id === mode);
+  const safeIdx = activeIdx >= 0 ? activeIdx : 0;
+
+  return (
+    <div
+      role="navigation"
+      aria-label="Project creation steps"
+      className={`flex items-center justify-center ${
+        compact ? "gap-1.5" : "gap-2.5"
+      }`}
+    >
+      {phases.map((phase, idx) => {
+        const isActive = idx === safeIdx;
+        const isDone = idx < safeIdx;
+        const canClick = idx <= safeIdx;
+
+        return (
+          <div key={phase.id} className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+            <button
+              type="button"
+              disabled={!canClick}
+              onClick={() => {
+                if (canClick) onSelectPhase(phase.id);
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-full border transition whitespace-nowrap ${
+                compact ? "h-7 px-2.5 text-[11px]" : "h-8 px-3 text-[12px]"
+              } ${
+                isActive
+                  ? "bg-white dark:bg-[#1b2133] border-[var(--accent-border)] text-[#c81e32] dark:text-[#ff7a85] font-bold shadow-[0_2px_10px_rgba(200,30,50,0.1)]"
+                  : isDone
+                    ? "bg-[#f1f5f9] dark:bg-white/[0.06] border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-[#c81e32]/45 font-medium cursor-pointer"
+                    : "bg-transparent border-transparent text-[var(--text-tertiary)] font-medium cursor-default"
+              }`}
+            >
+              <span
+                className={`inline-flex items-center justify-center rounded-full shrink-0 text-[10px] font-bold ${
+                  compact ? "w-4 h-4" : "w-4.5 h-4.5"
+                } ${
+                  isActive
+                    ? "bg-[#c81e32] text-white"
+                    : isDone
+                      ? "bg-[#0f766e] text-white"
+                      : "bg-[#e2e8f0] dark:bg-white/[0.1] text-[var(--text-tertiary)]"
+                }`}
+              >
+                {isDone ? (
+                  <svg
+                    width="10"
+                    height="10"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                ) : (
+                  phase.step
+                )}
+              </span>
+              <span>{compact ? phase.shortLabel : phase.label}</span>
+            </button>
+
+            {idx < phases.length - 1 && (
+              <span
+                aria-hidden="true"
+                className={`h-[1.5px] rounded-full shrink-0 transition-colors ${
+                  compact ? "w-4" : "w-8"
+                } ${
+                  idx < safeIdx
+                    ? "bg-[#c81e32]"
+                    : "bg-[#e2e8f0] dark:bg-white/[0.1]"
+                }`}
+              />
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+export function UploadedMediaPreview({
+  src,
+  alt,
+  mediaType = "image",
+  poster,
+  onRemove,
+  className = "w-full h-24",
+}: {
+  src: string;
+  alt: string;
+  mediaType?: "image" | "video";
+  poster?: string;
+  onRemove?: () => void;
+  className?: string;
+}) {
+  const [previewOpen, setPreviewOpen] = useState(false);
+
+  useEffect(() => {
+    if (!previewOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPreviewOpen(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [previewOpen]);
+
+  return (
+    <>
+      <div
+        className={`relative rounded-[8px] overflow-hidden border border-[var(--border-subtle)] bg-[#0f172a]/5 dark:bg-white/[0.05] group ${className}`}
+      >
+        {mediaType === "video" ? (
+          <video
+            src={src}
+            poster={poster}
+            muted
+            playsInline
+            preload="metadata"
+            className="w-full h-full object-cover bg-black"
+          />
+        ) : (
+          <img
+            src={src}
+            alt={alt}
+            className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+          />
+        )}
+
+        <button
+          type="button"
+          onClick={() => setPreviewOpen(true)}
+          aria-label={mediaType === "video" ? "Play video preview" : "View image"}
+          className="absolute bottom-1.5 left-1.5 h-6 px-2 rounded-full bg-[#0f172a]/75 hover:bg-[#c81e32] text-white text-[10.5px] font-medium backdrop-blur-sm inline-flex items-center gap-1 cursor-pointer transition rv-pressable shadow-sm"
+        >
+          {mediaType === "video" ? (
+            <>
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <polygon points="6 4 20 12 6 20 6 4" />
+              </svg>
+              <span>Play</span>
+            </>
+          ) : (
+            <>
+              <svg
+                width="11"
+                height="11"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.1"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              <span>View</span>
+            </>
+          )}
+        </button>
+
+        {mediaType === "video" && (
+          <span className="pointer-events-none absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-[4px] bg-black/75 text-white text-[9px] font-bold uppercase tracking-[0.06em]">
+            Video
+          </span>
+        )}
+
+        {onRemove && (
+          <button
+            type="button"
+            onClick={onRemove}
+            aria-label={mediaType === "video" ? "Remove video" : "Remove image"}
+            className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-[#0f172a]/75 hover:bg-[#c81e32] text-white backdrop-blur-sm inline-flex items-center justify-center cursor-pointer transition shadow-sm"
+          >
+            <Icon name="close" size={12} />
+          </button>
+        )}
+      </div>
+
+      {previewOpen &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            onClick={() => setPreviewOpen(false)}
+            className="fixed inset-0 z-[160] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="relative max-w-[820px] w-full rounded-[8px] overflow-hidden bg-[#111420] border border-white/15 shadow-2xl"
+            >
+              <button
+                type="button"
+                onClick={() => setPreviewOpen(false)}
+                aria-label="Close preview"
+                className="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-black/65 hover:bg-[#c81e32] text-white inline-flex items-center justify-center cursor-pointer transition"
+              >
+                <Icon name="close" size={14} />
+              </button>
+              {mediaType === "video" ? (
+                <video
+                  src={src}
+                  poster={poster}
+                  controls
+                  autoPlay
+                  playsInline
+                  className="w-full max-h-[80vh] bg-black"
+                />
+              ) : (
+                <img
+                  src={src}
+                  alt={alt}
+                  className="w-full max-h-[80vh] object-contain bg-black"
+                />
+              )}
+            </div>
+          </div>,
+          document.body,
+        )}
+    </>
+  );
+}
+
+export function ProjectMediaUploadPhase({
+  s,
+  compact = false,
+}: {
+  s: ProjectConfigStudioController;
+  compact?: boolean;
+}) {
+  const [phaseTab, setPhaseTab] = useState<"video" | "details">("video");
+  const [draggingPrimary, setDraggingPrimary] = useState(false);
+  const [activeVideoKey, setActiveVideoKey] = useState<string>("primary");
+  const { draft, activeBlueprint } = s;
+  if (!draft || !activeBlueprint) return null;
+
+  const hasPrimaryVideo = Boolean(draft.videoSrc);
+  const custom = draft.customFieldValues ?? {};
+  const showStatus = custom.cardShowStatus !== "false";
+  const showDuration = custom.cardShowDuration !== "false";
+  const showPrice = custom.cardShowPrice !== "false";
+  const showLocation = custom.cardShowLocation !== "false";
+  const showTagline = custom.cardShowTagline === "true";
+  const showType = custom.cardShowType !== "false";
+  const badgeText = (custom.cardBadgeText ?? "").trim() || draft.status || "New Launch";
+
+  const selectedExtraIdx =
+    activeVideoKey === "primary"
+      ? -1
+      : draft.videos.findIndex((v) => v.id === activeVideoKey);
+  const isEditingExtra = selectedExtraIdx >= 0;
+  const selectedExtra = isEditingExtra ? draft.videos[selectedExtraIdx] : null;
+
+  const currentVideoSrc = selectedExtra ? selectedExtra.videoSrc : draft.videoSrc;
+  const currentPoster = selectedExtra ? selectedExtra.image : draft.thumbnail;
+  const currentDuration = selectedExtra ? selectedExtra.duration : draft.videoDuration;
+  const hasAnyVideo = hasPrimaryVideo || draft.videos.length > 0;
+
+  const toggleCustomFlag = (key: string, current: boolean) => {
+    s.updateDraft((p) => ({
+      ...p,
+      customFieldValues: {
+        ...(p.customFieldValues ?? {}),
+        [key]: current ? "false" : "true",
+      },
+    }));
+  };
+
+  const setBadgeText = (val: string) => {
+    s.updateDraft((p) => ({
+      ...p,
+      customFieldValues: {
+        ...(p.customFieldValues ?? {}),
+        cardBadgeText: val,
+      },
+    }));
+  };
+
+  const inputCls = compact
+    ? "w-full h-9 px-3 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.05] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[12.5px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none transition"
+    : "w-full h-10 px-3.5 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.05] border border-transparent focus:bg-white dark:focus:bg-[#141724] focus:border-[#c81e32] text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none transition";
+  const labelCls =
+    "block text-[10.5px] font-medium uppercase tracking-[0.05em] text-[var(--text-tertiary)] mb-1";
+
+  const applyPrimaryVideo = (file: File | undefined) => {
+    if (!file || !file.type.startsWith("video/")) return;
+    s.handleMediaFileUpload(file, ({ url, mediaType, duration }) => {
+      if (mediaType !== "video") return;
+      s.updateDraft((p) => ({
+        ...p,
+        primaryMediaType: "video",
+        videoSrc: url,
+        videoDuration: duration ?? p.videoDuration,
+      }));
+      setActiveVideoKey("primary");
+    });
+  };
+
+  const addNextVideo = (file: File | undefined) => {
+    if (!file || !file.type.startsWith("video/")) return;
+    const baseTitle = file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").trim();
+    s.handleMediaFileUpload(file, ({ url, mediaType, duration }) => {
+      if (mediaType !== "video") return;
+      if (!draft.videoSrc) {
+        s.updateDraft((p) => ({
+          ...p,
+          primaryMediaType: "video",
+          videoSrc: url,
+          videoDuration: duration ?? p.videoDuration,
+        }));
+        setActiveVideoKey("primary");
+        return;
+      }
+      const nextId = `vid-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+      const item: ProjectWalkthroughVideo = {
+        id: nextId,
+        image: "",
+        videoSrc: url,
+        title: baseTitle || `Video ${draft.videos.length + 2}`,
+        category: "Walkthrough",
+        duration: duration ?? "00:30",
+        summary: "",
+      };
+      s.updateDraft((p) => ({
+        ...p,
+        videos: [...p.videos, item],
+      }));
+      setActiveVideoKey(nextId);
+    });
+  };
+
+  const replaceActiveVideo = (file: File | undefined) => {
+    if (!file || !file.type.startsWith("video/")) return;
+    s.handleMediaFileUpload(file, ({ url, mediaType, duration }) => {
+      if (mediaType !== "video") return;
+      if (isEditingExtra && selectedExtraIdx >= 0) {
+        s.updateVideoItem(selectedExtraIdx, "videoSrc", url);
+        if (duration) s.updateVideoItem(selectedExtraIdx, "duration", duration);
+      } else {
+        s.updateDraft((p) => ({
+          ...p,
+          primaryMediaType: "video",
+          videoSrc: url,
+          videoDuration: duration ?? p.videoDuration,
+        }));
+      }
+    });
+  };
+
+  const updateActiveThumbnail = (file: File | undefined) => {
+    if (!file || !file.type.startsWith("image/")) return;
+    s.handleImageFileUpload(file, (url) => {
+      if (isEditingExtra && selectedExtraIdx >= 0) {
+        s.updateVideoItem(selectedExtraIdx, "image", url);
+      } else {
+        s.updateDraft((p) => ({ ...p, thumbnail: url }));
+      }
+    });
+  };
+
+  const removeActiveVideo = () => {
+    if (isEditingExtra && selectedExtraIdx >= 0) {
+      s.removeVideoItem(selectedExtraIdx);
+      setActiveVideoKey("primary");
+    } else {
+      s.updateDraft((p) => ({ ...p, videoSrc: "", thumbnail: "" }));
+    }
+  };
+
+  const customizeOptions: { key: string; label: string; active: boolean }[] = [
+    { key: "cardShowStatus", label: "Badge", active: showStatus },
+    { key: "cardShowDuration", label: "Duration", active: showDuration },
+    { key: "cardShowPrice", label: "Price", active: showPrice },
+    { key: "cardShowLocation", label: "Location", active: showLocation },
+    { key: "cardShowType", label: "Type", active: showType },
+    { key: "cardShowTagline", label: "Caption", active: showTagline },
+  ];
+
+  const livePreviewBlock = (
+    <div className="space-y-3">
+      <div className="group rounded-[8px] bg-white dark:bg-[#191d2d] overflow-hidden shadow-[0_8px_24px_rgba(15,23,42,0.08)] dark:shadow-[0_10px_28px_rgba(0,0,0,0.45)]">
+        <div className="relative aspect-[16/10] bg-black overflow-hidden">
+          {currentPoster ? (
+            <img
+              src={currentPoster}
+              alt={draft.title || activeBlueprint.label}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <video
+              key={currentVideoSrc}
+              src={currentVideoSrc}
+              muted
+              playsInline
+              preload="metadata"
+              className="w-full h-full object-cover bg-black"
+            />
+          )}
+          <div className="absolute inset-0 bg-black/15" />
+
+          {showStatus && (
+            <span className="absolute top-0 left-0 px-2.5 py-1 rounded-br-[4px] bg-[#c81e32] text-white text-[9.5px] font-bold uppercase tracking-[0.07em]">
+              {badgeText}
+            </span>
+          )}
+
+          <span className="absolute inset-0 grid place-items-center pointer-events-none">
+            <span className="w-8.5 h-8.5 rounded-full bg-white/88 text-[#11131a] backdrop-blur-md shadow-md grid place-items-center">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <polygon points="7 4 20 12 7 20 7 4" />
+              </svg>
+            </span>
+          </span>
+
+          {showDuration && (
+            <span className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded-[4px] bg-black/75 text-white text-[9.5px] font-bold tabular">
+              {currentDuration || "02:40"}
+            </span>
+          )}
+        </div>
+
+        <div className="p-3 space-y-1">
+          <div className="flex items-baseline justify-between gap-2">
+            <strong className="text-[13px] font-bold text-[var(--text-primary)] truncate">
+              {draft.title.trim() || `Untitled ${activeBlueprint.label}`}
+            </strong>
+            {showPrice && (
+              <strong className="text-[12.5px] font-bold text-[#c81e32] tabular shrink-0">
+                {draft.price.trim() || "Price TBD"}
+              </strong>
+            )}
+          </div>
+          {(showLocation || showType) && (
+            <span className="block text-[11px] text-[var(--text-secondary)] truncate">
+              {[
+                showLocation
+                  ? [draft.location.trim(), draft.city.trim()].filter(Boolean).join(", ") ||
+                    "Location pending"
+                  : "",
+                showType ? activeBlueprint.label : "",
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </span>
+          )}
+          {showTagline && draft.tagline.trim() && (
+            <span className="block text-[11px] text-[var(--text-tertiary)] truncate">
+              {draft.tagline.trim()}
+            </span>
+          )}
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {customizeOptions.map((opt) => (
+            <button
+              key={opt.key}
+              type="button"
+              onClick={() => toggleCustomFlag(opt.key, opt.active)}
+              className={`h-7 px-2.5 rounded-full text-[11px] font-medium cursor-pointer transition border-0 ${
+                opt.active
+                  ? "bg-[#c81e32] text-white"
+                  : "bg-[#f1f5f9] dark:bg-white/[0.06] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+
+        {showStatus && (
+          <input
+            value={custom.cardBadgeText ?? ""}
+            onChange={(e) => setBadgeText(e.target.value)}
+            placeholder={`Custom badge (${draft.status || "New Launch"})`}
+            className={inputCls}
+          />
+        )}
+      </div>
+    </div>
+  );
+
+  return (
+    <div className={compact ? "space-y-4" : "space-y-5"}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h3
+          className={`${
+            compact ? "text-[15px]" : "text-[16.5px]"
+          } font-bold tracking-[-0.015em] text-[var(--text-primary)] truncate`}
+        >
+          Upload Video &amp; Display Details
+        </h3>
+
+        <div
+          role="tablist"
+          aria-label="Video and display tabs"
+          className="inline-flex items-center gap-1 p-1 rounded-full bg-[#f1f5f9]/85 dark:bg-white/[0.05] border border-[var(--border-subtle)]"
+        >
+          {(
+            [
+              { id: "video", label: "Videos" },
+              { id: "details", label: "Details" },
+            ] as const
+          ).map((tab) => {
+            const active = phaseTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setPhaseTab(tab.id)}
+                className={`relative isolate ${
+                  compact ? "h-7.5 px-3.5 text-[11px]" : "h-8 px-4 text-[12px]"
+                } rounded-full whitespace-nowrap border-0 bg-transparent cursor-pointer transition-colors ${
+                  active
+                    ? "text-[#c81e32] dark:text-[#ff7a85] font-bold"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium"
+                }`}
+              >
+                {active && (
+                  <m.span
+                    layoutId={compact ? "mobile-phase2-toggle-pill" : "desktop-phase2-toggle-pill"}
+                    transition={{ type: "spring", stiffness: 460, damping: 34 }}
+                    className="absolute inset-0 z-0 rounded-full bg-white dark:bg-[#1b2133] border border-[var(--accent-border)] shadow-[0_2px_10px_rgba(200,30,50,0.1)]"
+                  />
+                )}
+                <span className="relative z-10">{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div
+        className={
+          hasAnyVideo && !compact
+            ? "grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
+            : "space-y-5"
+        }
+      >
+        <div className={hasAnyVideo && !compact ? "lg:col-span-7" : ""}>
+          <AnimatePresence mode="wait">
+            {phaseTab === "video" ? (
+              <m.div
+                key="phase2-tab-video"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.16, ease: RV_EASE }}
+                className="space-y-3"
+              >
+                {currentVideoSrc ? (
+                  <div className="space-y-3">
+                    <div className="rounded-[8px] overflow-hidden bg-black aspect-[16/9] w-full">
+                      <video
+                        key={currentVideoSrc}
+                        src={currentVideoSrc}
+                        poster={currentPoster || undefined}
+                        controls
+                        playsInline
+                        className="w-full h-full object-contain bg-black"
+                      />
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <label className="h-8 px-3 rounded-full bg-[#f4f6f9] dark:bg-white/[0.06] hover:bg-[#e2e8f0] dark:hover:bg-white/[0.12] text-[11.5px] font-bold text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer transition">
+                          <CloudUploadIcon size={13} />
+                          <span>Thumbnail</span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => {
+                              updateActiveThumbnail(e.target.files?.[0]);
+                              e.target.value = "";
+                            }}
+                          />
+                        </label>
+
+                        <label className="h-8 px-3 rounded-full bg-[#f4f6f9] dark:bg-white/[0.06] hover:bg-[#e2e8f0] dark:hover:bg-white/[0.12] text-[11.5px] font-bold text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer transition">
+                          <CloudUploadIcon size={13} />
+                          <span>Replace</span>
+                          <input
+                            type="file"
+                            accept="video/*"
+                            className="hidden"
+                            onChange={(e) => {
+                              replaceActiveVideo(e.target.files?.[0]);
+                              e.target.value = "";
+                            }}
+                          />
+                        </label>
+
+                        {currentPoster && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (isEditingExtra && selectedExtraIdx >= 0) {
+                                s.updateVideoItem(selectedExtraIdx, "image", "");
+                              } else {
+                                s.updateDraft((p) => ({ ...p, thumbnail: "" }));
+                              }
+                            }}
+                            className="h-8 px-3 rounded-full bg-[#f4f6f9] dark:bg-white/[0.06] text-[11.5px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer transition border-0"
+                          >
+                            Clear Thumbnail
+                          </button>
+                        )}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={removeActiveVideo}
+                        className="h-8 px-3 rounded-full bg-[#fef2f2] dark:bg-[#c81e32]/15 text-[11.5px] font-bold text-[#c81e32] cursor-pointer transition border-0"
+                      >
+                        Remove
+                      </button>
+                    </div>
+
+                    {isEditingExtra && selectedExtra && (
+                      <input
+                        value={selectedExtra.title}
+                        onChange={(e) =>
+                          s.updateVideoItem(selectedExtraIdx, "title", e.target.value)
+                        }
+                        placeholder="Video title"
+                        className={inputCls}
+                      />
+                    )}
+
+                    <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1 pb-0.5">
+                      {hasPrimaryVideo && (
+                        <button
+                          type="button"
+                          onClick={() => setActiveVideoKey("primary")}
+                          className={`relative shrink-0 w-24 aspect-[16/10] rounded-[4px] overflow-hidden bg-black cursor-pointer transition border-2 ${
+                            activeVideoKey === "primary"
+                              ? "border-[#c81e32]"
+                              : "border-transparent opacity-75 hover:opacity-100"
+                          }`}
+                        >
+                          {draft.thumbnail ? (
+                            <img
+                              src={draft.thumbnail}
+                              alt="Main video"
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <video
+                              src={draft.videoSrc}
+                              muted
+                              playsInline
+                              preload="metadata"
+                              className="w-full h-full object-cover bg-black"
+                            />
+                          )}
+                          <span className="absolute bottom-1 right-1 px-1 py-0.5 rounded-[2px] bg-black/75 text-white text-[8.5px] font-bold tabular">
+                            {draft.videoDuration}
+                          </span>
+                        </button>
+                      )}
+
+                      {draft.videos.map((vid) => (
+                        <button
+                          key={vid.id}
+                          type="button"
+                          onClick={() => setActiveVideoKey(vid.id)}
+                          className={`relative shrink-0 w-24 aspect-[16/10] rounded-[4px] overflow-hidden bg-black cursor-pointer transition border-2 ${
+                            activeVideoKey === vid.id
+                              ? "border-[#c81e32]"
+                              : "border-transparent opacity-75 hover:opacity-100"
+                          }`}
+                        >
+                          {vid.image ? (
+                            <img
+                              src={vid.image}
+                              alt={vid.title || "Video"}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <video
+                              src={vid.videoSrc}
+                              muted
+                              playsInline
+                              preload="metadata"
+                              className="w-full h-full object-cover bg-black"
+                            />
+                          )}
+                          <span className="absolute bottom-1 right-1 px-1 py-0.5 rounded-[2px] bg-black/75 text-white text-[8.5px] font-bold tabular">
+                            {vid.duration}
+                          </span>
+                        </button>
+                      ))}
+
+                      <label className="shrink-0 w-24 aspect-[16/10] rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] hover:bg-[#e2e8f0] dark:hover:bg-white/[0.12] text-[var(--text-primary)] flex flex-col items-center justify-center gap-0.5 cursor-pointer transition">
+                        <Icon name="plus" size={14} />
+                        <span className="text-[10px] font-bold">Add Video</span>
+                        <input
+                          type="file"
+                          accept="video/*"
+                          className="hidden"
+                          onChange={(e) => {
+                            addNextVideo(e.target.files?.[0]);
+                            e.target.value = "";
+                          }}
+                        />
+                      </label>
+                    </div>
+                  </div>
+                ) : (
+                  <label
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      setDraggingPrimary(true);
+                    }}
+                    onDragLeave={() => setDraggingPrimary(false)}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      setDraggingPrimary(false);
+                      applyPrimaryVideo(e.dataTransfer.files?.[0]);
+                    }}
+                    className={`flex flex-col items-center justify-center text-center gap-2.5 rounded-[8px] cursor-pointer transition ${
+                      compact ? "py-10 px-4" : "py-16 px-6"
+                    } ${
+                      draggingPrimary
+                        ? "bg-[#c81e32]/[0.06]"
+                        : "bg-[#f4f6f9] dark:bg-white/[0.04] hover:bg-[#eef2f6] dark:hover:bg-white/[0.06]"
+                    }`}
+                  >
+                    <span className="w-12 h-12 rounded-full bg-[#c81e32]/[0.1] text-[#c81e32] grid place-items-center">
+                      <CloudUploadIcon size={22} />
+                    </span>
+                    <strong className="block text-[13.5px] font-bold text-[var(--text-primary)]">
+                      Drop your project video here, or browse
+                    </strong>
+                    <span className="mt-1 h-8.5 px-5 rounded-full bg-[#c81e32] hover:bg-[#ad1729] text-white text-[12px] font-bold inline-flex items-center gap-1.5 transition">
+                      <CloudUploadIcon size={13} />
+                      <span>Choose Video</span>
+                    </span>
+                    <input
+                      type="file"
+                      accept="video/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        applyPrimaryVideo(e.target.files?.[0]);
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
+                )}
+              </m.div>
+            ) : (
+              <m.div
+                key="phase2-tab-details"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.16, ease: RV_EASE }}
+                className="space-y-3"
+              >
+                <div>
+                  <label className={labelCls}>Project Name *</label>
+                  <input
+                    value={draft.title}
+                    onChange={(e) => s.updateDraft((p) => ({ ...p, title: e.target.value }))}
+                    placeholder={`e.g. Aurelia ${activeBlueprint.label}`}
+                    className={inputCls}
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className={labelCls}>Headline Price</label>
+                    <input
+                      value={draft.price}
+                      onChange={(e) => s.updateDraft((p) => ({ ...p, price: e.target.value }))}
+                      placeholder="₹4.25 Cr"
+                      className={inputCls}
+                    />
+                  </div>
+                  <div>
+                    <label className={labelCls}>Area Range</label>
+                    <input
+                      value={draft.area}
+                      onChange={(e) => s.updateDraft((p) => ({ ...p, area: e.target.value }))}
+                      placeholder="2,540 sq ft"
+                      className={inputCls}
+                    />
+                  </div>
+                  <div>
+                    <label className={labelCls}>Location</label>
+                    <input
+                      value={draft.location}
+                      onChange={(e) => s.updateDraft((p) => ({ ...p, location: e.target.value }))}
+                      placeholder="Mandwa – Alibaug"
+                      className={inputCls}
+                    />
+                  </div>
+                  <div>
+                    <label className={labelCls}>City</label>
+                    <input
+                      value={draft.city}
+                      onChange={(e) => s.updateDraft((p) => ({ ...p, city: e.target.value }))}
+                      placeholder="Mumbai MMR"
+                      className={inputCls}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className={labelCls}>Status</label>
+                    <ModernSelectDropdown
+                      value={draft.status}
+                      options={PROJECT_STATUS_OPTIONS}
+                      onChange={(val) => s.updateDraft((p) => ({ ...p, status: val }))}
+                      compact={compact}
+                      ariaLabel="Project status"
+                    />
+                  </div>
+                  <div>
+                    <label className={labelCls}>Short Display Caption</label>
+                    <input
+                      value={draft.tagline}
+                      onChange={(e) => s.updateDraft((p) => ({ ...p, tagline: e.target.value }))}
+                      placeholder="One-line highlight"
+                      className={inputCls}
+                    />
+                  </div>
+                </div>
+              </m.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        {hasAnyVideo && (
+          <div className={compact ? "pt-2" : "lg:col-span-5"}>
+            {livePreviewBlock}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function ProjectSectionSkeleton({ compact = false }: { compact?: boolean }) {
   const rowCount = compact ? 5 : 4;
   return (
@@ -2144,8 +3134,6 @@ export function ProjectSectionFields({
   const { draft, activeBlueprint, activeTabId } = s;
   if (!draft || !activeBlueprint) return null;
 
-  const activeTabMeta =
-    activeBlueprint.tabs.find((t) => t.id === activeTabId) ?? activeBlueprint.tabs[0];
   const specRows = getSpecsForDraft(draft);
 
   const g2 = compact
@@ -2290,13 +3278,22 @@ export function ProjectSectionFields({
 
           <div className="flex items-center justify-between gap-3 pt-2 border-t border-[var(--border-subtle)]">
             <div className="flex items-center gap-3 min-w-0">
-              <UploadedImagePreview
-                src={draft.thumbnail}
-                alt={draft.title || "Project cover"}
-                className="w-28 h-16 shrink-0"
-              />
+              {draft.primaryMediaType === "video" && draft.videoSrc && !draft.thumbnail ? (
+                <UploadedMediaPreview
+                  src={draft.videoSrc}
+                  alt={draft.title || "Project cover"}
+                  mediaType="video"
+                  className="w-28 h-16 shrink-0"
+                />
+              ) : (
+                <UploadedImagePreview
+                  src={draft.thumbnail || activeBlueprint.defaultImage}
+                  alt={draft.title || "Project cover"}
+                  className="w-28 h-16 shrink-0"
+                />
+              )}
               <span className="block text-[12.5px] font-medium text-[var(--text-primary)] truncate">
-                Cover Image
+                Cover Image / Video
               </span>
             </div>
 
@@ -2305,11 +3302,26 @@ export function ProjectSectionFields({
               <span>Upload</span>
               <input
                 type="file"
-                accept="image/*"
+                accept="image/*,video/*"
                 className="hidden"
                 onChange={(e) => {
-                  s.handleImageFileUpload(e.target.files?.[0], (url) =>
-                    s.updateDraft((p) => ({ ...p, thumbnail: url })),
+                  s.handleMediaFileUpload(
+                    e.target.files?.[0],
+                    ({ url, mediaType, duration }) =>
+                      s.updateDraft((p) =>
+                        mediaType === "video"
+                          ? {
+                              ...p,
+                              primaryMediaType: "video",
+                              videoSrc: url,
+                              videoDuration: duration ?? p.videoDuration,
+                            }
+                          : {
+                              ...p,
+                              thumbnail: url,
+                              primaryMediaType: "image",
+                            },
+                      ),
                   );
                   e.target.value = "";
                 }}
@@ -2547,10 +3559,7 @@ export function ProjectSectionFields({
 
       {activeTabId === "specs" && (
         <div className="space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <h4 className="text-[14px] font-medium text-[var(--text-primary)] truncate">
-              {activeTabMeta?.label}
-            </h4>
+          <div className="flex items-center justify-end">
             <button
               type="button"
               onClick={s.addSpecRow}
@@ -2725,158 +3734,179 @@ export function ProjectSectionFields({
               title="Video Gallery"
               onAdd={s.addVideoItem}
             />
-            <div className={compact ? "divide-y divide-[var(--border-subtle)]" : "space-y-2.5"}>
-              {draft.videos.map((vid, idx) =>
-                compact ? (
-                  <div key={vid.id} className="py-3 first:pt-1 last:pb-0 space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[10.5px] font-medium uppercase tracking-[0.05em] text-[var(--text-tertiary)]">
-                        Video {idx + 1}
-                      </span>
-                      <RemoveIconButton
-                        onClick={() => s.removeVideoItem(idx)}
-                        ariaLabel="Remove video"
-                        compact
-                      />
-                    </div>
-                    <input
-                      value={vid.title}
-                      onChange={(e) => s.updateVideoItem(idx, "title", e.target.value)}
-                      placeholder="Video title"
-                      className={inputCls}
-                    />
-                    <input
-                      value={vid.category}
-                      onChange={(e) =>
-                        s.updateVideoItem(idx, "category", e.target.value)
-                      }
-                      placeholder="Category"
-                      className={inputCls}
-                    />
-                    <input
-                      value={vid.duration}
-                      onChange={(e) =>
-                        s.updateVideoItem(idx, "duration", e.target.value)
-                      }
-                      placeholder="02:45"
-                      className={inputCls}
-                    />
-                  </div>
-                ) : (
-                  <div
-                    key={vid.id}
-                    className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center"
-                  >
-                    <input
-                      value={vid.title}
-                      onChange={(e) => s.updateVideoItem(idx, "title", e.target.value)}
-                      placeholder="Video title"
-                      className={`md:col-span-5 ${inputCls}`}
-                    />
-                    <input
-                      value={vid.category}
-                      onChange={(e) =>
-                        s.updateVideoItem(idx, "category", e.target.value)
-                      }
-                      placeholder="Category"
-                      className={`md:col-span-3 ${inputCls}`}
-                    />
-                    <input
-                      value={vid.duration}
-                      onChange={(e) =>
-                        s.updateVideoItem(idx, "duration", e.target.value)
-                      }
-                      placeholder="02:45"
-                      className={`md:col-span-3 ${inputCls}`}
-                    />
-                    <div className="md:col-span-1 flex justify-end">
-                      <RemoveIconButton
-                        onClick={() => s.removeVideoItem(idx)}
-                        ariaLabel="Remove video"
-                      />
-                    </div>
-                  </div>
-                ),
+            <div className="divide-y divide-[var(--border-subtle)]">
+              {draft.videos.length === 0 && (
+                <p className="py-3 text-[12px] text-[var(--text-secondary)]">
+                  No walkthrough videos added yet. Click Add to upload a video or image.
+                </p>
               )}
+              {draft.videos.map((vid, idx) => (
+                <div key={vid.id} className="py-3 first:pt-1 last:pb-0 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10.5px] font-medium uppercase tracking-[0.05em] text-[var(--text-tertiary)]">
+                      Video {idx + 1}
+                    </span>
+                    <RemoveIconButton
+                      onClick={() => s.removeVideoItem(idx)}
+                      ariaLabel="Remove video"
+                      compact={compact}
+                    />
+                  </div>
+                  <div className={compact ? "space-y-2" : "grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center"}>
+                    <input
+                      value={vid.title}
+                      onChange={(e) => s.updateVideoItem(idx, "title", e.target.value)}
+                      placeholder="Video title"
+                      className={compact ? inputCls : `md:col-span-4 ${inputCls}`}
+                    />
+                    <input
+                      value={vid.category}
+                      onChange={(e) =>
+                        s.updateVideoItem(idx, "category", e.target.value)
+                      }
+                      placeholder="Category"
+                      className={compact ? inputCls : `md:col-span-3 ${inputCls}`}
+                    />
+                    <input
+                      value={vid.duration}
+                      onChange={(e) =>
+                        s.updateVideoItem(idx, "duration", e.target.value)
+                      }
+                      placeholder="02:45"
+                      className={compact ? inputCls : `md:col-span-2 ${inputCls}`}
+                    />
+                    <label
+                      className={`${compact ? "w-full h-9" : "md:col-span-3 h-10"} px-3 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] hover:border-[#c81e32] border border-transparent text-[11.5px] font-medium text-[var(--text-primary)] inline-flex items-center justify-center gap-1.5 cursor-pointer transition`}
+                    >
+                      <CloudUploadIcon size={14} />
+                      <span>Upload Video / Image</span>
+                      <input
+                        type="file"
+                        accept="video/*,image/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          s.handleMediaFileUpload(
+                            e.target.files?.[0],
+                            ({ url, mediaType, duration }) => {
+                              if (mediaType === "video") {
+                                s.updateVideoItem(idx, "videoSrc", url);
+                                if (duration) s.updateVideoItem(idx, "duration", duration);
+                              } else {
+                                s.updateVideoItem(idx, "image", url);
+                              }
+                            },
+                          );
+                          e.target.value = "";
+                        }}
+                      />
+                    </label>
+                  </div>
+                  {(vid.videoSrc || vid.image) && (
+                    <UploadedMediaPreview
+                      src={vid.videoSrc || vid.image}
+                      poster={vid.image || undefined}
+                      alt={vid.title || `Video ${idx + 1}`}
+                      mediaType={vid.videoSrc ? "video" : "image"}
+                      onRemove={() => {
+                        s.updateVideoItem(idx, "videoSrc", "");
+                        s.updateVideoItem(idx, "image", "");
+                      }}
+                      className={compact ? "w-full h-36" : "w-56 h-32"}
+                    />
+                  )}
+                </div>
+              ))}
             </div>
           </div>
 
           <div className={subCardCls}>
             <SectionRowHeader
-              title="Photo Gallery"
+              title="Photo & Media Gallery"
               onAdd={s.addGalleryItem}
             />
-            <div className={compact ? "divide-y divide-[var(--border-subtle)]" : "space-y-2.5"}>
-              {draft.gallery.map((item, idx) =>
-                compact ? (
-                  <div key={item.id} className="py-3 first:pt-1 last:pb-0 space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[10.5px] font-medium uppercase tracking-[0.05em] text-[var(--text-tertiary)]">
-                        Photo {idx + 1}
-                      </span>
-                      <RemoveIconButton
-                        onClick={() => s.removeGalleryItem(idx)}
-                        ariaLabel="Remove photo"
-                        compact
-                      />
-                    </div>
-                    <input
-                      value={item.title}
-                      onChange={(e) => s.updateGalleryItem(idx, "title", e.target.value)}
-                      placeholder="Photo title"
-                      className={inputCls}
-                    />
-                    <ModernSelectDropdown
-                      value={item.category}
-                      options={["Exteriors", "Interiors", "Masterplan", "Site Progress"]}
-                      onChange={(val) => s.updateGalleryItem(idx, "category", val)}
-                      compact
-                      ariaLabel="Gallery category"
-                    />
-                    <input
-                      value={item.caption}
-                      onChange={(e) =>
-                        s.updateGalleryItem(idx, "caption", e.target.value)
-                      }
-                      placeholder="Short caption"
-                      className={inputCls}
-                    />
-                  </div>
-                ) : (
-                  <div
-                    key={item.id}
-                    className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center"
-                  >
-                    <input
-                      value={item.title}
-                      onChange={(e) => s.updateGalleryItem(idx, "title", e.target.value)}
-                      placeholder="Photo title"
-                      className={`md:col-span-4 ${inputCls}`}
-                    />
-                    <ModernSelectDropdown
-                      value={item.category}
-                      options={["Exteriors", "Interiors", "Masterplan", "Site Progress"]}
-                      onChange={(val) => s.updateGalleryItem(idx, "category", val)}
-                      ariaLabel="Gallery category"
-                      className="md:col-span-3"
-                    />
-                    <input
-                      value={item.caption}
-                      onChange={(e) =>
-                        s.updateGalleryItem(idx, "caption", e.target.value)
-                      }
-                      placeholder="Short caption"
-                      className={`md:col-span-4 ${inputCls}`}
-                    />
-                    <div className="md:col-span-1 flex justify-end">
-                      <RemoveIconButton
-                        onClick={() => s.removeGalleryItem(idx)}
-                        ariaLabel="Remove photo"
-                      />
-                    </div>
-                  </div>
-                ),
+            <div className="divide-y divide-[var(--border-subtle)]">
+              {draft.gallery.length === 0 && (
+                <p className="py-3 text-[12px] text-[var(--text-secondary)]">
+                  No gallery items added yet. Click Add to upload an image or video.
+                </p>
               )}
+              {draft.gallery.map((item, idx) => (
+                <div key={item.id} className="py-3 first:pt-1 last:pb-0 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10.5px] font-medium uppercase tracking-[0.05em] text-[var(--text-tertiary)]">
+                      Media {idx + 1}
+                    </span>
+                    <RemoveIconButton
+                      onClick={() => s.removeGalleryItem(idx)}
+                      ariaLabel="Remove media item"
+                      compact={compact}
+                    />
+                  </div>
+                  <div className={compact ? "space-y-2" : "grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center"}>
+                    <input
+                      value={item.title}
+                      onChange={(e) => s.updateGalleryItem(idx, "title", e.target.value)}
+                      placeholder="Media title"
+                      className={compact ? inputCls : `md:col-span-3 ${inputCls}`}
+                    />
+                    <ModernSelectDropdown
+                      value={item.category}
+                      options={["Exteriors", "Interiors", "Masterplan", "Site Progress"]}
+                      onChange={(val) => s.updateGalleryItem(idx, "category", val)}
+                      compact={compact}
+                      ariaLabel="Gallery category"
+                      className={compact ? undefined : "md:col-span-3"}
+                    />
+                    <input
+                      value={item.caption}
+                      onChange={(e) =>
+                        s.updateGalleryItem(idx, "caption", e.target.value)
+                      }
+                      placeholder="Short caption"
+                      className={compact ? inputCls : `md:col-span-3 ${inputCls}`}
+                    />
+                    <label
+                      className={`${compact ? "w-full h-9" : "md:col-span-3 h-10"} px-3 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] hover:border-[#c81e32] border border-transparent text-[11.5px] font-medium text-[var(--text-primary)] inline-flex items-center justify-center gap-1.5 cursor-pointer transition`}
+                    >
+                      <CloudUploadIcon size={14} />
+                      <span>Upload Image / Video</span>
+                      <input
+                        type="file"
+                        accept="image/*,video/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          s.handleMediaFileUpload(
+                            e.target.files?.[0],
+                            ({ url, mediaType }) => {
+                              s.updateGalleryItem(idx, "mediaType", mediaType);
+                              if (mediaType === "video") {
+                                s.updateGalleryItem(idx, "videoSrc", url);
+                              } else {
+                                s.updateGalleryItem(idx, "image", url);
+                                s.updateGalleryItem(idx, "videoSrc", "");
+                              }
+                            },
+                          );
+                          e.target.value = "";
+                        }}
+                      />
+                    </label>
+                  </div>
+                  {(item.videoSrc || item.image) && (
+                    <UploadedMediaPreview
+                      src={item.mediaType === "video" ? item.videoSrc || item.image : item.image}
+                      poster={item.mediaType === "video" ? item.image : undefined}
+                      alt={item.title || `Media ${idx + 1}`}
+                      mediaType={item.mediaType === "video" ? "video" : "image"}
+                      onRemove={() => {
+                        s.updateGalleryItem(idx, "image", "");
+                        s.updateGalleryItem(idx, "videoSrc", "");
+                      }}
+                      className={compact ? "w-full h-36" : "w-56 h-32"}
+                    />
+                  )}
+                </div>
+              ))}
             </div>
           </div>
 
@@ -2934,30 +3964,43 @@ export function ProjectSectionFields({
                       className={inputCls}
                     />
                     <label
-                      className={`${compact ? "h-9" : "h-10"} px-3 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] hover:border-[#c81e32] border border-transparent text-[12px] font-medium text-[var(--text-primary)] inline-flex items-center justify-center gap-1.5 cursor-pointer transition`}
+                      className={`${compact ? "h-9" : "h-10"} px-3 rounded-[4px] bg-[#f4f6f9] dark:bg-white/[0.06] hover:border-[#c81e32] border border-transparent text-[11.5px] font-medium text-[var(--text-primary)] inline-flex items-center justify-center gap-1.5 cursor-pointer transition`}
                     >
-                      <CloudUploadIcon size={15} />
-                      <span>Plan Image</span>
+                      <CloudUploadIcon size={14} />
+                      <span>Plan Image / Video</span>
                       <input
                         type="file"
-                        accept="image/*"
+                        accept="image/*,video/*"
                         className="hidden"
                         onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          s.handleImageFileUpload(file, (url) =>
-                            s.updateFloorPlan(idx, "image", url),
+                          s.handleMediaFileUpload(
+                            e.target.files?.[0],
+                            ({ url, mediaType }) => {
+                              s.updateFloorPlan(idx, "mediaType", mediaType);
+                              if (mediaType === "video") {
+                                s.updateFloorPlan(idx, "videoSrc", url);
+                              } else {
+                                s.updateFloorPlan(idx, "image", url);
+                                s.updateFloorPlan(idx, "videoSrc", "");
+                              }
+                            },
                           );
                           e.target.value = "";
                         }}
                       />
                     </label>
                   </div>
-                  {plan.image && (
-                    <UploadedImagePreview
-                      src={plan.image}
+                  {(plan.videoSrc || plan.image) && (
+                    <UploadedMediaPreview
+                      src={plan.mediaType === "video" ? plan.videoSrc || plan.image : plan.image}
+                      poster={plan.mediaType === "video" ? plan.image : undefined}
                       alt={plan.label || "Floor plan preview"}
-                      onRemove={() => s.updateFloorPlan(idx, "image", "")}
-                      className={compact ? "w-full h-36" : "w-56 h-28"}
+                      mediaType={plan.mediaType === "video" ? "video" : "image"}
+                      onRemove={() => {
+                        s.updateFloorPlan(idx, "image", "");
+                        s.updateFloorPlan(idx, "videoSrc", "");
+                      }}
+                      className={compact ? "w-full h-36" : "w-56 h-32"}
                     />
                   )}
                 </div>

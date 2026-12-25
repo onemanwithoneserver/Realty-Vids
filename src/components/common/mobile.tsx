@@ -683,31 +683,90 @@ export function MobileSectionSearchTrigger({
   hasQuery,
   onClick,
   ariaLabel = "Search section",
+  placeholder = "Search…",
+  query = "",
+  onClear,
+  compact = false,
 }: {
   active: boolean;
   hasQuery: boolean;
   onClick: () => void;
   ariaLabel?: string;
+  placeholder?: string;
+  query?: string;
+  onClear?: () => void;
+  compact?: boolean;
 }) {
+  if (compact) {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        aria-label={ariaLabel}
+        aria-expanded={active}
+        title="Search"
+        className={`relative w-8 h-8 rounded-full grid place-items-center shrink-0 transition rv-pressable ${
+          active
+            ? "rv-accent-fill text-white border-0 shadow-[0_3px_10px_rgba(200,30,50,0.22)]"
+            : "bg-white/65 dark:bg-[#161a29]/65 backdrop-blur-md border border-[var(--border-subtle)] hover:border-[#c81e32] text-[var(--text-primary)]"
+        }`}
+      >
+        <SharedIcon name="search" size={14} />
+        {hasQuery && !active && (
+          <span
+            aria-hidden="true"
+            className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-[#c81e32] ring-2 ring-white dark:ring-[#141724]"
+          />
+        )}
+      </button>
+    );
+  }
+
   return (
     <button
       type="button"
       onClick={onClick}
       aria-label={ariaLabel}
       aria-expanded={active}
-      title="Search"
-      className={`relative w-8 h-8 rounded-full grid place-items-center shrink-0 transition rv-pressable ${
-        active
-          ? "rv-accent-fill text-white border-0 shadow-[0_3px_10px_rgba(200,30,50,0.22)]"
-          : "bg-white/65 dark:bg-[#161a29]/65 backdrop-blur-md border border-[var(--border-subtle)] hover:border-[#c81e32] text-[var(--text-primary)]"
+      className={`w-full h-8.5 px-3 rounded-full backdrop-blur-md border flex items-center gap-1.5 text-left transition rv-pressable min-w-0 ${
+        active || hasQuery
+          ? "bg-white dark:bg-[#161a29] border-[#c81e32]/50 shadow-[0_4px_14px_rgba(200,30,50,0.1)]"
+          : "bg-white/80 dark:bg-[#161a29]/80 border-[var(--border-subtle)] hover:border-[#c81e32]/45"
       }`}
     >
-      <SharedIcon name="search" size={14} />
-      {hasQuery && !active && (
+      <SharedIcon
+        name="search"
+        size={13}
+        className={active || hasQuery ? "text-[#c81e32] shrink-0" : "text-[var(--text-tertiary)] shrink-0"}
+      />
+      <span
+        className={`flex-1 min-w-0 truncate text-[12px] ${
+          hasQuery
+            ? "font-bold text-[var(--text-primary)]"
+            : "font-medium text-[var(--text-tertiary)]"
+        }`}
+      >
+        {hasQuery ? query.trim() : placeholder}
+      </span>
+      {hasQuery && onClear && (
         <span
-          aria-hidden="true"
-          className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-[#c81e32] ring-2 ring-white dark:ring-[#141724]"
-        />
+          role="button"
+          tabIndex={0}
+          aria-label="Clear search"
+          onClick={(e) => {
+            e.stopPropagation();
+            onClear();
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.stopPropagation();
+              onClear();
+            }
+          }}
+          className="w-4.5 h-4.5 rounded-full bg-[#c81e32]/12 text-[#c81e32] grid place-items-center shrink-0"
+        >
+          <SharedIcon name="close" size={10} />
+        </span>
       )}
     </button>
   );
@@ -979,6 +1038,7 @@ export function MobileStickyTabBar({
                 className="overflow-hidden shrink-0"
               >
                 <MobileSectionSearchTrigger
+                  compact
                   active={searchOpen}
                   hasQuery={hasQuery}
                   onClick={onToggleSearch}

@@ -13,17 +13,22 @@ import { RV_EASE } from "../../../components/common";
 import {
   clearWatchHistory,
   deleteActivityComment,
+  deleteActivityPoll,
   removeHistoryEntry,
   restoreWatchHistory,
   useActivityStore,
+  voteActivityPoll,
   type ActivityHistoryItem,
   type ActivityMediaFormat,
   type ActivityMediaSource,
+  type ActivityPollOption,
 } from "../../../lib/activity-store";
 import { IMAGES, VIDEOS } from "../../../lib/assets";
 import {
   deleteInsightMessage,
+  deleteInsightPoll,
   useInsightsEngagementStore,
+  voteInsightPoll,
 } from "../../../lib/insights-engagement-store";
 import { useInsightsStore } from "../../../lib/insights-store";
 import { useOpportunitiesStore } from "../../../lib/opportunities-store";
@@ -37,7 +42,7 @@ import {
 import { DISCOVER_ITEMS } from "../../03-discover/data";
 import { PROFILE_LONG_VIDEOS, PROFILE_REELS } from "../../09-profile/data";
 
-export type ActivitySectionMode = "saved" | "history" | "comments";
+export type ActivitySectionMode = "saved" | "history" | "comments" | "polls";
 export type ActivitySourceTab = "all" | "Discover" | "Insights" | "Opportunities";
 
 export interface SettingsActivityProps {
@@ -99,6 +104,27 @@ export interface UnifiedActivityComment {
   insightSlug?: string;
 }
 
+export interface UnifiedActivityPoll {
+  id: string;
+  origin: "activity" | "insights";
+  targetId: string;
+  targetTitle: string;
+  targetCreator: string;
+  targetSubtitle: string;
+  targetPoster: string;
+  targetDuration: string;
+  targetFormat: ActivityMediaFormat;
+  sourceSection: Exclude<ActivityMediaSource, "Profile">;
+  question: string;
+  options: ActivityPollOption[];
+  votedOptionId: string | null;
+  totalVotes: number;
+  leadingOptionId: string | null;
+  createdAt: string;
+  status: "Live" | "Closed";
+  insightSlug?: string;
+}
+
 export interface ActivityVideoLaunchTarget {
   id: string;
   title: string;
@@ -123,6 +149,7 @@ export const SECTION_TITLES: Record<ActivitySectionMode, string> = {
   saved: "Saved",
   history: "Watch History",
   comments: "Comments",
+  polls: "Polls",
 };
 
 const SEEDED_SAVED_MONTHS: Record<string, { month: string; order: number }> = {
@@ -514,6 +541,7 @@ export function useSettingsActivityController({
   const [sourceTab, setSourceTab] = useState<ActivitySourceTab>("all");
   const [tabLoading, setTabLoading] = useState(false);
   const [commentSearch, setCommentSearch] = useState("");
+  const [pollSearch, setPollSearch] = useState("");
   const [lastClearedHistory, setLastClearedHistory] = useState<ActivityHistoryItem[] | null>(null);
   const timerRef = useRef<number | null>(null);
 
@@ -881,6 +909,66 @@ export function useSettingsActivityController({
     });
   }, [sourceScopedComments, commentSearch]);
 
+  const allPolls = useMemo<UnifiedActivityPoll[]>(() => {
+    const resolvePollMetrics = (options: readonly ActivityPollOption[]) => {
+      const totalVotes = options.reduce((sum, opt) => sum + opt.votes, 0);
+      let leading: ActivityPollOption | null = null;
+      for (const opt of options) {
+        if (!leading || opt.votes > leading.votes) leading = opt;
+      }
+      return {
+        totalVotes,
+        leadingOptionId: leading && leading.votes > 0 ? leading.id : null,
+      };
+    };
+
+    return activityStore.polls
+      .filter((poll) => poll.sourceSection === "Opportunities")
+      .map((poll) => {
+        const { totalVotes, leadingOptionId } = resolvePollMetrics(poll.options);
+        return {
+          id: poll.id,
+          origin: "activity",
+          targetId: poll.targetId,
+          targetTitle: poll.targetTitle,
+          targetCreator: poll.targetCreator,
+          targetSubtitle: poll.targetSubtitle,
+          targetPoster: poll.targetPoster,
+          targetDuration: poll.targetDuration,
+          targetFormat: poll.targetFormat,
+          sourceSection: "Opportunities",
+          question: poll.question,
+          options: poll.options,
+          votedOptionId: poll.votedOptionId,
+          totalVotes,
+          leadingOptionId,
+          createdAt: poll.createdAt,
+          status: poll.status,
+          insightSlug: poll.insightSlug,
+        };
+      });
+  }, [activityStore.polls]);
+
+  const sourceScopedPolls = allPolls;
+
+  const filteredPolls = useMemo(() => {
+    const q = pollSearch.trim().toLowerCase();
+    return sourceScopedPolls.filter((poll) => {
+      if (!q) return true;
+      const optionLabels = poll.options.map((opt) => opt.label).join(" ");
+      return `${poll.question} ${optionLabels} ${poll.targetTitle} ${poll.targetCreator} ${poll.targetSubtitle}`
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [pollSearch, sourceScopedPolls]);
+
+  const pollsSummary = useMemo(() => {
+    const totalPolls = sourceScopedPolls.length;
+    const totalVotes = sourceScopedPolls.reduce((sum, p) => sum + p.totalVotes, 0);
+    const livePolls = sourceScopedPolls.filter((p) => p.status === "Live").length;
+    return { totalPolls, totalVotes, livePolls };
+  }, [sourceScopedPolls]);
+
   const handleUnsave = (item: ActivityVideoItem) => {
     onToggleSave?.(item.id);
     onFeedback?.(`Removed "${item.title}" from Saved`);
@@ -1037,6 +1125,48 @@ export function useSettingsActivityController({
     onFeedback?.("Comment deleted");
   };
 
+  const handleVotePoll = (poll: UnifiedActivityPoll, optionId: string) => {
+    if (poll.status === "Closed") {
+      onFeedback?.("This poll is closed");
+      return;
+    }
+    if (poll.origin === "insights") {
+      voteInsightPoll(poll.id, optionId);
+    } else {
+      voteActivityPoll(poll.id, optionId);
+    }
+    onFeedback?.("Vote recorded");
+  };
+
+  const handleDeletePoll = (poll: UnifiedActivityPoll) => {
+    if (poll.origin === "insights") {
+      deleteInsightPoll(poll.id);
+    } else {
+      deleteActivityPoll(poll.id);
+    }
+    onFeedback?.("Poll deleted");
+  };
+
+  const navigateToPollVideo = (poll: UnifiedActivityPoll) => {
+    navigateFullscreenVideo({
+      id: poll.targetId,
+      title: poll.targetTitle,
+      creator: poll.targetCreator,
+      subtitle: poll.targetSubtitle || poll.sourceSection,
+      poster: poll.targetPoster,
+      videoSrc: "",
+      duration: poll.targetDuration,
+      format: poll.targetFormat,
+      kind:
+        poll.sourceSection === "Opportunities"
+          ? "opportunity"
+          : poll.sourceSection === "Insights"
+            ? "education"
+            : "project",
+      insightSlug: poll.insightSlug,
+    });
+  };
+
   return {
     sectionMode,
     sourceTab,
@@ -1058,6 +1188,13 @@ export function useSettingsActivityController({
     commentSearch,
     setCommentSearch,
     handleDeleteComment,
+    filteredPolls,
+    pollsSummary,
+    pollSearch,
+    setPollSearch,
+    handleVotePoll,
+    handleDeletePoll,
+    navigateToPollVideo,
     handleUnsave,
     navigateFullscreenVideo,
     navigateToCommentSection,

@@ -44,9 +44,34 @@ export interface ActivityCommentRecord {
   insightSlug?: string;
 }
 
+export interface ActivityPollOption {
+  id: string;
+  label: string;
+  votes: number;
+}
+
+export interface ActivityPollRecord {
+  id: string;
+  targetId: string;
+  targetTitle: string;
+  targetCreator: string;
+  targetSubtitle: string;
+  targetPoster: string;
+  targetDuration: string;
+  targetFormat: ActivityMediaFormat;
+  sourceSection: Exclude<ActivityMediaSource, "Profile">;
+  question: string;
+  options: ActivityPollOption[];
+  votedOptionId: string | null;
+  createdAt: string;
+  status: "Live" | "Closed";
+  insightSlug?: string;
+}
+
 export interface ActivityStoreState {
   history: ActivityHistoryItem[];
   comments: ActivityCommentRecord[];
+  polls: ActivityPollRecord[];
 }
 
 const STORAGE_KEY = "realty-vids:activity-store:v4";
@@ -300,9 +325,93 @@ const INITIAL_COMMENTS: ActivityCommentRecord[] = [
   },
 ];
 
+const INITIAL_POLLS: ActivityPollRecord[] = [
+  {
+    id: "act-poll-opp-1",
+    targetId: "deal-04",
+    targetTitle: "Aurelia Sky Decks · Stamp Duty Waiver",
+    targetCreator: "South Mumbai Advisory",
+    targetSubtitle: "Worli · 4 BHK Corner Sky Deck",
+    targetPoster: IMAGES.city,
+    targetDuration: "0:42",
+    targetFormat: "portrait",
+    sourceSection: "Opportunities",
+    question: "Which developer incentive matters most when closing this Aurelia deal?",
+    options: [
+      { id: "apo1-a", label: "Full Stamp Duty & Registration Waiver", votes: 64 },
+      { id: "apo1-b", label: "Complimentary Tandem EV Parking Bays", votes: 38 },
+      { id: "apo1-c", label: "25:75 Possession Payment Plan", votes: 51 },
+    ],
+    votedOptionId: "apo1-a",
+    createdAt: "3h ago",
+    status: "Live",
+  },
+  {
+    id: "act-poll-opp-2",
+    targetId: "deal-01",
+    targetTitle: "Parkside Residences · 3 BHK Ready",
+    targetCreator: "Lower Parel Real Estate Desk",
+    targetSubtitle: "Lower Parel · 1,740 sq ft Carpet",
+    targetPoster: IMAGES.interior,
+    targetDuration: "04:36",
+    targetFormat: "landscape",
+    sourceSection: "Opportunities",
+    question: "What makes this Lower Parel sub-comp deal stand out most for you?",
+    options: [
+      { id: "apo2-a", label: "₹80L Equity Cushion Below Comp Deeds", votes: 72 },
+      { id: "apo2-b", label: "Ready OC & 0% GST Handover", votes: 59 },
+      { id: "apo2-c", label: "14.2% Projected IRR Over 3 Years", votes: 33 },
+    ],
+    votedOptionId: "apo2-a",
+    createdAt: "Yesterday",
+    status: "Live",
+  },
+  {
+    id: "act-poll-opp-3",
+    targetId: "deal-02",
+    targetTitle: "BKC Grade-A Executive Suite",
+    targetCreator: "BKC Institutional Realty",
+    targetSubtitle: "BKC Mumbai · 1,180 sq ft Carpet",
+    targetPoster: IMAGES.lounge,
+    targetDuration: "0:48",
+    targetFormat: "portrait",
+    sourceSection: "Opportunities",
+    question: "Do you prefer locked 5-year corporate leases or higher short-term flex yields?",
+    options: [
+      { id: "apo3-a", label: "Locked 5-Yr Lease (5.8% Yield + 15% Esc.)", votes: 81 },
+      { id: "apo3-b", label: "Short-Term Managed Co-Working Yield", votes: 29 },
+      { id: "apo3-c", label: "Owner Self-Use Capital Appreciation", votes: 24 },
+    ],
+    votedOptionId: "apo3-a",
+    createdAt: "2 days ago",
+    status: "Live",
+  },
+  {
+    id: "act-poll-opp-4",
+    targetId: "deal-05",
+    targetTitle: "Andheri East Media Workspace Floor",
+    targetCreator: "Suburban Commercial Desk",
+    targetSubtitle: "Andheri East · 2,400 sq ft",
+    targetPoster: IMAGES.skyline,
+    targetDuration: "03:52",
+    targetFormat: "landscape",
+    sourceSection: "Opportunities",
+    question: "Would Aqua Line metro proximity make you allocate to suburban strata offices?",
+    options: [
+      { id: "apo4-a", label: "Yes — Transit + 24M Escrow Lowers Risk", votes: 66 },
+      { id: "apo4-b", label: "Only If Ticket Size Stays Under ₹4 Cr", votes: 42 },
+      { id: "apo4-c", label: "Prefer Residential Ready-OC Inventory", votes: 18 },
+    ],
+    votedOptionId: null,
+    createdAt: "4 days ago",
+    status: "Closed",
+  },
+];
+
 const INITIAL_STATE: ActivityStoreState = {
   history: INITIAL_HISTORY,
   comments: INITIAL_COMMENTS,
+  polls: INITIAL_POLLS,
 };
 
 function loadInitialActivity(): ActivityStoreState {
@@ -311,9 +420,13 @@ function loadInitialActivity(): ActivityStoreState {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return INITIAL_STATE;
     const parsed = JSON.parse(raw) as Partial<ActivityStoreState>;
+    const cachedOppPolls = Array.isArray(parsed.polls)
+      ? parsed.polls.filter((poll) => poll.sourceSection === "Opportunities")
+      : [];
     return {
       history: Array.isArray(parsed.history) ? parsed.history : INITIAL_STATE.history,
       comments: Array.isArray(parsed.comments) ? parsed.comments : INITIAL_STATE.comments,
+      polls: cachedOppPolls.length > 0 ? cachedOppPolls : INITIAL_STATE.polls,
     };
   } catch {
     return INITIAL_STATE;
@@ -401,5 +514,32 @@ export function deleteActivityComment(commentId: string) {
   commit({
     ...snapshot,
     comments: snapshot.comments.filter((cmt) => cmt.id !== commentId),
+  });
+}
+
+export function voteActivityPoll(pollId: string, optionId: string) {
+  commit({
+    ...snapshot,
+    polls: snapshot.polls.map((poll) => {
+      if (poll.id !== pollId || poll.votedOptionId === optionId) return poll;
+      return {
+        ...poll,
+        votedOptionId: optionId,
+        options: poll.options.map((opt) => {
+          if (opt.id === optionId) return { ...opt, votes: opt.votes + 1 };
+          if (opt.id === poll.votedOptionId) {
+            return { ...opt, votes: Math.max(0, opt.votes - 1) };
+          }
+          return opt;
+        }),
+      };
+    }),
+  });
+}
+
+export function deleteActivityPoll(pollId: string) {
+  commit({
+    ...snapshot,
+    polls: snapshot.polls.filter((poll) => poll.id !== pollId),
   });
 }

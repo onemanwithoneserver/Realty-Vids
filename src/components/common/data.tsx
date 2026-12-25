@@ -112,8 +112,37 @@ function LongVideoSvg({ sx, className = "" }: { sx?: { fontSize?: number }; clas
       className={className}
       aria-hidden="true"
     >
-      <rect x="2.5" y="5.5" width="19" height="13" rx="3" stroke="currentColor" strokeWidth="1.9" />
-      <path d="M10.2 9.2L15.2 12L10.2 14.8V9.2Z" fill="currentColor" />
+      <rect
+        x="2"
+        y="4.2"
+        width="20"
+        height="13.2"
+        rx="2.6"
+        fill="currentColor"
+        fillOpacity="0.14"
+        stroke="currentColor"
+        strokeWidth="1.8"
+      />
+      <path d="M10.2 8.2L15.2 10.8L10.2 13.4V8.2Z" fill="currentColor" />
+      <line
+        x1="3.5"
+        y1="20"
+        x2="20.5"
+        y2="20"
+        stroke="currentColor"
+        strokeOpacity="0.35"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+      <line
+        x1="3.5"
+        y1="20"
+        x2="12.5"
+        y2="20"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
@@ -129,8 +158,37 @@ function ShortVideoSvg({ sx, className = "" }: { sx?: { fontSize?: number }; cla
       className={className}
       aria-hidden="true"
     >
-      <rect x="6.5" y="2.5" width="11" height="19" rx="3" stroke="currentColor" strokeWidth="1.9" />
-      <path d="M10.2 9.4L14.8 12L10.2 14.6V9.4Z" fill="currentColor" />
+      <rect
+        x="6.2"
+        y="2"
+        width="11.6"
+        height="20"
+        rx="2.8"
+        fill="currentColor"
+        fillOpacity="0.14"
+        stroke="currentColor"
+        strokeWidth="1.8"
+      />
+      <line
+        x1="10.2"
+        y1="4.6"
+        x2="13.8"
+        y2="4.6"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+      <path d="M10.2 9.4L15 12L10.2 14.6V9.4Z" fill="currentColor" />
+      <line
+        x1="9"
+        y1="19.2"
+        x2="15"
+        y2="19.2"
+        stroke="currentColor"
+        strokeOpacity="0.55"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
@@ -371,14 +429,22 @@ export function useInfiniteVideoFeed(items: VerticalVideoItem[], contextKey: str
   };
 }
 
-export function useHorizontalScrollArrows(stepRatio = 0.78, minStep = 210) {
+export function useHorizontalScrollArrows(
+  stepRatio = 0.78,
+  minStep = 210,
+  watchKey?: unknown,
+) {
   const railRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
 
   const syncScrollState = useCallback(() => {
     const el = railRef.current;
-    if (!el) return;
+    if (!el) {
+      setCanScrollLeft(false);
+      setCanScrollRight(false);
+      return;
+    }
     const epsilon = 2;
     const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
     setCanScrollLeft(el.scrollLeft > epsilon);
@@ -387,9 +453,14 @@ export function useHorizontalScrollArrows(stepRatio = 0.78, minStep = 210) {
 
   useEffect(() => {
     const el = railRef.current;
-    if (!el) return;
+    if (!el) {
+      setCanScrollLeft(false);
+      setCanScrollRight(false);
+      return;
+    }
     syncScrollState();
     const raf = window.requestAnimationFrame(syncScrollState);
+    const settle = window.setTimeout(syncScrollState, 160);
     const onScroll = () => syncScrollState();
     el.addEventListener("scroll", onScroll, { passive: true });
     el.addEventListener("scrollend", onScroll, { passive: true });
@@ -401,12 +472,13 @@ export function useHorizontalScrollArrows(stepRatio = 0.78, minStep = 210) {
 
     return () => {
       window.cancelAnimationFrame(raf);
+      window.clearTimeout(settle);
       el.removeEventListener("scroll", onScroll);
       el.removeEventListener("scrollend", onScroll);
       window.removeEventListener("resize", syncScrollState);
       observer?.disconnect();
     };
-  }, [syncScrollState]);
+  }, [syncScrollState, watchKey]);
 
   const scrollByStep = useCallback(
     (direction: -1 | 1) => {

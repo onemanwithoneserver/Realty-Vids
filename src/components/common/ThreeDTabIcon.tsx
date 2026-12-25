@@ -38,7 +38,22 @@ export type Tab3DIconId =
   | "settingsSaved"
   | "settingsHistory"
   | "settingsComments"
-  | "settingsAuthentication";
+  | "settingsPolls"
+  | "settingsAuthentication"
+  | "projectVideos"
+  | "relatedVideos"
+  | "projectInfo"
+  | "tabOverview"
+  | "tabFloorPlans"
+  | "tabGallery"
+  | "tabPricing"
+  | "tabPlotGrid"
+  | "tabAmenities"
+  | "tabApprovals"
+  | "tabDocuments"
+  | "tabBuilder"
+  | "tabConnectivity"
+  | "tabEvents";
 
 const RIM_STROKE = "rgba(15,23,42,0.34)";
 
@@ -726,6 +741,30 @@ function Tab3DIconBody({
         </>
       );
 
+    case "settingsPolls":
+      return (
+        <>
+          <defs>
+            <linearGradient id={`${uid}-spl-bg`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#a855f7" />
+              <stop offset="100%" stopColor="#6d28d9" />
+            </linearGradient>
+            <linearGradient id={`${uid}-spl-badge`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#34d399" />
+              <stop offset="100%" stopColor="#059669" />
+            </linearGradient>
+          </defs>
+          <rect x="2.8" y="4.2" width="16.4" height="16.4" rx="3.8" fill="#4c1d95" transform="translate(0 0.7)" />
+          <rect x="2.8" y="3.4" width="16.4" height="16.4" rx="3.8" fill={`url(#${uid}-spl-bg)`} stroke="#ffffff" strokeOpacity="0.55" strokeWidth="0.7" />
+          <rect x="5.4" y="7" width="11.2" height="2.4" rx="1.2" fill="#ffffff" />
+          <rect x="5.4" y="10.8" width="7.8" height="2.4" rx="1.2" fill="#e9d5ff" />
+          <rect x="5.4" y="14.6" width="9.4" height="2.4" rx="1.2" fill="#ddd6fe" />
+          <circle cx="17.4" cy="17" r="4.4" fill="#064e3b" />
+          <circle cx="17.4" cy="16.4" r="4.4" fill={`url(#${uid}-spl-badge)`} stroke="#ffffff" strokeWidth="0.85" />
+          <path d="M15.6 16.4L16.9 17.7L19.4 15.1" stroke="#ffffff" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        </>
+      );
+
     case "settingsAuthentication":
       return (
         <>
@@ -740,6 +779,257 @@ function Tab3DIconBody({
           <rect x="8.8" y="10.4" width="6.4" height="5.2" rx="1.3" fill="#ffffff" />
           <path d="M10.1 10.4V9C10.1 7.9 10.95 7.1 12 7.1C13.05 7.1 13.9 7.9 13.9 9V10.4" stroke="#ffffff" strokeWidth="1.5" strokeLinecap="round" fill="none" />
           <rect x="11.35" y="12.1" width="1.3" height="2" rx="0.5" fill="#047857" />
+        </>
+      );
+
+    case "projectVideos":
+      return (
+        <>
+          <defs>
+            <linearGradient id={`${uid}-pv-bg`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#ef4444" />
+              <stop offset="100%" stopColor="#991b1b" />
+            </linearGradient>
+            <linearGradient id={`${uid}-pv-top`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#ffffff" stopOpacity="0.4" />
+              <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <rect x="2.6" y="5.6" width="18.8" height="14.2" rx="3.4" fill="#7f1d1d" transform="translate(0 0.8)" />
+          <rect x="2.6" y="4.8" width="18.8" height="14.2" rx="3.4" fill={`url(#${uid}-pv-bg)`} stroke="#ffffff" strokeOpacity="0.55" strokeWidth="0.7" />
+          <rect x="3.3" y="5.3" width="17.4" height="5.5" rx="2.6" fill={`url(#${uid}-pv-top)`} />
+          <path d="M10.1 9.1L15.6 11.9L10.1 14.7V9.1Z" fill="#ffffff" stroke="#ffffff" strokeWidth="0.6" strokeLinejoin="round" />
+        </>
+      );
+
+    case "relatedVideos":
+      return (
+        <>
+          <defs>
+            <linearGradient id={`${uid}-rv-back`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#334155" />
+              <stop offset="100%" stopColor="#0f172a" />
+            </linearGradient>
+            <linearGradient id={`${uid}-rv-front`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#f43f5e" />
+              <stop offset="100%" stopColor="#be123c" />
+            </linearGradient>
+          </defs>
+          <rect x="5" y="3.2" width="14" height="10" rx="2.4" fill={`url(#${uid}-rv-back)`} stroke="#ffffff" strokeOpacity="0.35" strokeWidth="0.6" />
+          <rect x="2.8" y="7.4" width="18.4" height="12.6" rx="3" fill="#881337" transform="translate(0 0.7)" />
+          <rect x="2.8" y="6.7" width="18.4" height="12.6" rx="3" fill={`url(#${uid}-rv-front)`} stroke="#ffffff" strokeOpacity="0.55" strokeWidth="0.7" />
+          <path d="M10.2 10.4L15.2 13L10.2 15.6V10.4Z" fill="#ffffff" stroke="#ffffff" strokeWidth="0.6" strokeLinejoin="round" />
+        </>
+      );
+
+    case "projectInfo":
+      return (
+        <>
+          <defs>
+            <linearGradient id={`${uid}-pi-bg`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#3b82f6" />
+              <stop offset="100%" stopColor="#1d4ed8" />
+            </linearGradient>
+            <linearGradient id={`${uid}-pi-hi`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#ffffff" stopOpacity="0.45" />
+              <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <circle cx="12" cy="12.7" r="9.2" fill="#1e3a8a" />
+          <circle cx="12" cy="12" r="9.2" fill={`url(#${uid}-pi-bg)`} stroke="#ffffff" strokeOpacity="0.6" strokeWidth="0.75" />
+          <ellipse cx="12" cy="7.6" rx="5.5" ry="2.6" fill={`url(#${uid}-pi-hi)`} />
+          <circle cx="12" cy="8.1" r="1.25" fill="#ffffff" />
+          <rect x="10.9" y="10.8" width="2.2" height="6.1" rx="1.1" fill="#ffffff" />
+        </>
+      );
+
+    case "tabOverview":
+      return (
+        <>
+          <defs>
+            <linearGradient id={`${uid}-to-bg`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#1e3a8a" />
+              <stop offset="100%" stopColor="#0f172a" />
+            </linearGradient>
+            <linearGradient id={`${uid}-to-ac`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#fb7185" />
+              <stop offset="100%" stopColor="#c81e32" />
+            </linearGradient>
+          </defs>
+          <rect x="3.2" y="4.2" width="17.6" height="16.4" rx="3.2" fill="#020617" fillOpacity="0.35" />
+          <rect x="3.2" y="3.4" width="17.6" height="16.4" rx="3.2" fill={`url(#${uid}-to-bg)`} stroke="#ffffff" strokeOpacity="0.45" strokeWidth="0.7" />
+          <rect x="5.6" y="6" width="6.2" height="5.2" rx="1.2" fill={`url(#${uid}-to-ac)`} />
+          <path d="M13.6 7.2H18.2M13.6 10H18.2" stroke="#93c5fd" strokeWidth="1.6" strokeLinecap="round" />
+          <path d="M5.8 14H18.2M5.8 16.8H14.6" stroke="#ffffff" strokeOpacity="0.85" strokeWidth="1.6" strokeLinecap="round" />
+        </>
+      );
+
+    case "tabFloorPlans":
+      return (
+        <>
+          <defs>
+            <linearGradient id={`${uid}-tfp-bg`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#0284c7" />
+              <stop offset="100%" stopColor="#0369a1" />
+            </linearGradient>
+          </defs>
+          <rect x="3" y="4" width="18" height="16.8" rx="2.8" fill="#0c4a6e" />
+          <rect x="3" y="3.2" width="18" height="16.8" rx="2.8" fill={`url(#${uid}-tfp-bg)`} stroke="#ffffff" strokeOpacity="0.5" strokeWidth="0.7" />
+          <rect x="5.6" y="5.8" width="12.8" height="11.6" rx="1" fill="none" stroke="#ffffff" strokeWidth="1.5" />
+          <path d="M5.6 11.4H12.4V17.4M12.4 5.8V9.2" stroke="#bae6fd" strokeWidth="1.5" strokeLinecap="round" />
+          <path d="M14.4 11.4H18.4" stroke="#fde047" strokeWidth="1.5" strokeLinecap="round" />
+        </>
+      );
+
+    case "tabGallery":
+      return (
+        <>
+          <defs>
+            <linearGradient id={`${uid}-tg-bg`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#8b5cf6" />
+              <stop offset="100%" stopColor="#5b21b6" />
+            </linearGradient>
+          </defs>
+          <rect x="4.6" y="3.2" width="16.4" height="13.4" rx="2.6" fill="#4c1d95" stroke="#ffffff" strokeOpacity="0.35" strokeWidth="0.6" />
+          <rect x="3" y="6.6" width="16.4" height="13.8" rx="2.8" fill={`url(#${uid}-tg-bg)`} stroke="#ffffff" strokeOpacity="0.5" strokeWidth="0.7" />
+          <circle cx="7.4" cy="10.8" r="1.6" fill="#fde047" />
+          <path d="M5.2 18L9.6 13.6L12.4 16L14.8 14.2L17.4 18H5.2Z" fill="#a7f3d0" />
+        </>
+      );
+
+    case "tabPricing":
+      return (
+        <>
+          <defs>
+            <linearGradient id={`${uid}-tpr-c`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#10b981" />
+              <stop offset="100%" stopColor="#047857" />
+            </linearGradient>
+            <linearGradient id={`${uid}-tpr-g`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#fde047" />
+              <stop offset="100%" stopColor="#d97706" />
+            </linearGradient>
+          </defs>
+          <ellipse cx="14.5" cy="16.8" rx="6" ry="3.2" fill={`url(#${uid}-tpr-g)`} stroke="#78350f" strokeWidth="0.6" />
+          <circle cx="10.5" cy="11.4" r="7.4" fill="#064e3b" transform="translate(0 0.6)" />
+          <circle cx="10.5" cy="10.8" r="7.4" fill={`url(#${uid}-tpr-c)`} stroke="#ffffff" strokeOpacity="0.5" strokeWidth="0.7" />
+          <text x="10.5" y="13.5" textAnchor="middle" fontSize="8.4" fontWeight="700" fill="#ffffff">₹</text>
+        </>
+      );
+
+    case "tabPlotGrid":
+      return (
+        <>
+          <defs>
+            <linearGradient id={`${uid}-tpg-l`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#22c55e" />
+              <stop offset="100%" stopColor="#15803d" />
+            </linearGradient>
+          </defs>
+          <path d="M4.2 6.8L19.8 4.4V17.4L4.2 19.8V6.8Z" fill="#14532d" transform="translate(0 0.7)" />
+          <path d="M4.2 6.2L19.8 3.8V16.8L4.2 19.2V6.2Z" fill={`url(#${uid}-tpg-l)`} stroke="#ffffff" strokeOpacity="0.5" strokeWidth="0.7" strokeLinejoin="round" />
+          <path d="M12 5V18M4.2 12.7L19.8 10.3" stroke="#dcfce7" strokeWidth="1.3" />
+          <circle cx="4.2" cy="6.2" r="1.5" fill="#fde047" />
+          <circle cx="19.8" cy="3.8" r="1.5" fill="#fde047" />
+          <circle cx="19.8" cy="16.8" r="1.5" fill="#fde047" />
+          <circle cx="4.2" cy="19.2" r="1.5" fill="#fde047" />
+        </>
+      );
+
+    case "tabAmenities":
+      return (
+        <>
+          <defs>
+            <linearGradient id={`${uid}-tam-bg`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#14b8a6" />
+              <stop offset="100%" stopColor="#0f766e" />
+            </linearGradient>
+          </defs>
+          <circle cx="12" cy="12.7" r="9.2" fill="#134e4a" />
+          <circle cx="12" cy="12" r="9.2" fill={`url(#${uid}-tam-bg)`} stroke="#ffffff" strokeOpacity="0.5" strokeWidth="0.7" />
+          <path d="M12 5.4L13.6 9.4L17.6 11L13.6 12.6L12 16.6L10.4 12.6L6.4 11L10.4 9.4L12 5.4Z" fill="#fde047" />
+          <path d="M6.4 16.2C8.2 15.1 10 17.1 12 16C14 14.9 15.8 16.9 17.6 15.8" stroke="#ccfbf1" strokeWidth="1.5" strokeLinecap="round" fill="none" />
+        </>
+      );
+
+    case "tabApprovals":
+      return (
+        <>
+          <defs>
+            <linearGradient id={`${uid}-tap-sh`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#059669" />
+              <stop offset="100%" stopColor="#065f46" />
+            </linearGradient>
+          </defs>
+          <path d="M12 3.2L19.4 6V11.8C19.4 16.3 16.2 19.7 12 21.2C7.8 19.7 4.6 16.3 4.6 11.8V6L12 3.2Z" fill="#064e3b" transform="translate(0 0.6)" />
+          <path d="M12 2.6L19.4 5.4V11.2C19.4 15.7 16.2 19.1 12 20.6C7.8 19.1 4.6 15.7 4.6 11.2V5.4L12 2.6Z" fill={`url(#${uid}-tap-sh)`} stroke="#ffffff" strokeOpacity="0.55" strokeWidth="0.7" />
+          <path d="M8.6 11.6L11 14L15.8 9.1" stroke="#fde047" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        </>
+      );
+
+    case "tabDocuments":
+      return (
+        <>
+          <defs>
+            <linearGradient id={`${uid}-tdc-bg`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#f97316" />
+              <stop offset="100%" stopColor="#c2410c" />
+            </linearGradient>
+          </defs>
+          <rect x="6.2" y="3" width="13.4" height="16.2" rx="2.4" fill="#7c2d12" stroke="#ffffff" strokeOpacity="0.35" strokeWidth="0.6" />
+          <rect x="4.4" y="4.8" width="13.4" height="16.4" rx="2.6" fill={`url(#${uid}-tdc-bg)`} stroke="#ffffff" strokeOpacity="0.55" strokeWidth="0.7" />
+          <path d="M7.2 9.4H14.8M7.2 12.8H14.8M7.2 16.2H12.2" stroke="#ffffff" strokeWidth="1.7" strokeLinecap="round" />
+        </>
+      );
+
+    case "tabBuilder":
+      return (
+        <>
+          <defs>
+            <linearGradient id={`${uid}-tbd-hat`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#facc15" />
+              <stop offset="100%" stopColor="#d97706" />
+            </linearGradient>
+          </defs>
+          <rect x="3.5" y="13.4" width="17" height="7" rx="2" fill="#1e293b" stroke="#ffffff" strokeOpacity="0.4" strokeWidth="0.7" />
+          <path d="M5.4 13.4C5.4 8.6 8.3 5.4 12 5.4C15.7 5.4 18.6 8.6 18.6 13.4H5.4Z" fill={`url(#${uid}-tbd-hat)`} stroke="#78350f" strokeWidth="0.7" />
+          <rect x="10.8" y="3.8" width="2.4" height="5.4" rx="1" fill="#fef08a" />
+          <rect x="4" y="12.6" width="16" height="2" rx="1" fill="#b45309" />
+          <path d="M8 16.9H16" stroke="#93c5fd" strokeWidth="1.6" strokeLinecap="round" />
+        </>
+      );
+
+    case "tabConnectivity":
+      return (
+        <>
+          <defs>
+            <linearGradient id={`${uid}-tcn-bg`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#0f172a" />
+              <stop offset="100%" stopColor="#1e293b" />
+            </linearGradient>
+          </defs>
+          <rect x="2.8" y="3.4" width="18.4" height="17.2" rx="4" fill={`url(#${uid}-tcn-bg)`} stroke="#ffffff" strokeOpacity="0.45" strokeWidth="0.7" />
+          <path d="M6.6 15.8C8.6 11 15.4 13 17.4 8.2" stroke="#38bdf8" strokeWidth="2.1" strokeLinecap="round" fill="none" />
+          <circle cx="6.6" cy="15.8" r="2.2" fill="#34d399" stroke="#ffffff" strokeWidth="0.6" />
+          <circle cx="17.4" cy="8.2" r="2.2" fill="#fb7185" stroke="#ffffff" strokeWidth="0.6" />
+        </>
+      );
+
+    case "tabEvents":
+      return (
+        <>
+          <defs>
+            <linearGradient id={`${uid}-tev-bg`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#ec4899" />
+              <stop offset="100%" stopColor="#9d174d" />
+            </linearGradient>
+          </defs>
+          <rect x="2.8" y="6.8" width="18.4" height="13.4" rx="3" fill="#500724" transform="translate(0 0.7)" />
+          <rect x="2.8" y="6.2" width="18.4" height="13.4" rx="3" fill={`url(#${uid}-tev-bg)`} stroke="#ffffff" strokeOpacity="0.5" strokeWidth="0.7" />
+          <path d="M8.4 6.2L9.8 3.8H14.2L15.6 6.2Z" fill="#f472b6" stroke="#ffffff" strokeOpacity="0.45" strokeWidth="0.6" />
+          <circle cx="12" cy="12.9" r="3.8" fill="#fdf2f8" stroke="#831843" strokeWidth="0.9" />
+          <circle cx="12" cy="12.9" r="1.8" fill="#9d174d" />
+          <circle cx="17.5" cy="9.1" r="1" fill="#fde047" />
         </>
       );
   }

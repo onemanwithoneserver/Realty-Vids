@@ -445,6 +445,7 @@ function ShellLayout({
             onBack={() => setView(null)}
             onVideo={(selected) => openVideo("project", "landscape", selected)}
             onEnquire={() => openSettings("notifications", "project")}
+            onOpenProfile={(author) => openThirdParty("project", author)}
             onConfigure={() => openSettings("project-configuration", "project")}
           />
         )}
@@ -582,6 +583,7 @@ function ShellLayout({
             onProject={openRandomProject}
             onProperty={openRandomProject}
             onEnquire={() => openSettings("notifications", null)}
+            onOpenProfile={(author) => openThirdParty(null, author)}
             previewPaused={false}
           />
         )}
@@ -732,7 +734,7 @@ export default function AppShell({ theme, viewMode }: { theme: AppTheme; viewMod
   const navigate = useNavigate();
   const location = useLocation();
   const [headerVisible, setHeaderVisible] = useState(true);
-  const [locationLabel, setLocationLabel] = useState("Mumbai");
+  const [locationLabel, setLocationLabel] = useState("Hyderabad");
   const [radiusKm, setRadiusKm] = useState(25);
   const [toast, setToast] = useState<ToastState | null>(null);
   const [blastWave, setBlastWave] = useState<ThemeBlastWave | null>(null);

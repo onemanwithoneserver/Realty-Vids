@@ -1,4 +1,4 @@
-import { IMAGES, VIDEOS } from "../../lib/assets";
+import { AVATARS, IMAGES, VIDEOS } from "../../lib/assets";
 import type { SelectedVideo, VideoFormat, VideoKind } from "../../lib/types";
 import {
   shortenSearchLabel,
@@ -227,6 +227,20 @@ export interface DiscoverPropertyVideo {
   trendDelta: string;
   image: string;
   videoSrc: string;
+}
+
+export function getDiscoverAdvisorAvatar(item: Pick<DiscoverPropertyVideo, "id">): string {
+  const pool = [
+    AVATARS.vikramSethi,
+    AVATARS.rheaMehta,
+    AVATARS.arjunKapoor,
+    AVATARS.miraShah,
+  ];
+  let hash = 0;
+  for (let i = 0; i < item.id.length; i += 1) {
+    hash = (hash * 31 + item.id.charCodeAt(i)) >>> 0;
+  }
+  return pool[hash % pool.length];
 }
 
 export function getDiscoverAdvisorName(item: Pick<DiscoverPropertyVideo, "id">): string {
@@ -1616,5 +1630,6 @@ export interface DiscoverProps {
   onProject: () => void;
   onProperty: () => void;
   onEnquire: () => void;
+  onOpenProfile?: (author: { name: string; role?: string; avatar?: string }) => void;
   previewPaused: boolean;
 }

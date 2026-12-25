@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { AnimatePresence, m } from "framer-motion";
+import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
 import {
   Icon,
   Modern3DTabIcon,
@@ -9,8 +10,9 @@ import {
 import { useHorizontalTabOverflow } from "../../12-project-detail/data";
 import { getTab3DIcon } from "../../12-project-detail/sections/data";
 import {
-  ApprovalBadgePill,
+  CreateProjectPhaseBar,
   getBlueprintByType,
+  ProjectMediaUploadPhase,
   ProjectSectionFields,
   ProjectSectionSkeleton,
   PROPERTY_TYPE_BLUEPRINTS,
@@ -102,6 +104,8 @@ export function DesktopSettingsProjectConfiguration({
               type="button"
               onClick={() => {
                 if (s.mode === "editor" && s.editingIsNew) {
+                  s.goToUploadMediaPhase();
+                } else if (s.mode === "upload-media") {
                   s.setMode("pick-type");
                 } else {
                   s.cancelFlow();
@@ -129,6 +133,23 @@ export function DesktopSettingsProjectConfiguration({
           </button>
         )}
       </div>
+
+      {s.editingIsNew && s.mode !== "browse" && (
+        <div className="pt-0.5">
+          <CreateProjectPhaseBar
+            mode={s.mode}
+            onSelectPhase={(phase) => {
+              if (phase === "pick-type") {
+                s.setMode("pick-type");
+              } else if (phase === "upload-media") {
+                s.goToUploadMediaPhase();
+              } else {
+                s.goToInfoStepperPhase();
+              }
+            }}
+          />
+        </div>
+      )}
 
       <AnimatePresence mode="wait">
         {s.mode === "pick-type" && (
@@ -206,6 +227,38 @@ export function DesktopSettingsProjectConfiguration({
           </m.div>
         )}
 
+        {s.mode === "upload-media" && s.draft && s.activeBlueprint && (
+          <m.div
+            key="upload-media"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.22, ease: RV_EASE }}
+            className="space-y-4 pt-1"
+          >
+            <ProjectMediaUploadPhase s={s} />
+
+            <div className="pt-1 flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => s.setMode("pick-type")}
+                className="h-9 px-4 rounded-full bg-[#f1f5f9] dark:bg-white/[0.06] hover:bg-[#e2e8f0] dark:hover:bg-white/[0.12] border-0 text-[12.5px] font-medium text-[var(--text-primary)] cursor-pointer transition"
+              >
+                Previous
+              </button>
+
+              <button
+                type="button"
+                onClick={s.goToInfoStepperPhase}
+                className="h-9 px-5 rounded-full bg-[#c81e32] hover:bg-[#ad1729] text-white text-[12.5px] font-medium cursor-pointer transition rv-pressable shadow-[0_6px_16px_rgba(200,30,50,0.22)] inline-flex items-center gap-1.5"
+              >
+                <span>Next: Project Info</span>
+                <Icon name="arrow" size={12} />
+              </button>
+            </div>
+          </m.div>
+        )}
+
         {s.mode === "editor" && s.draft && s.activeBlueprint && (
           <m.div
             key="editor"
@@ -213,76 +266,93 @@ export function DesktopSettingsProjectConfiguration({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.22, ease: RV_EASE }}
-            className="max-w-[840px] mx-auto space-y-4 pt-0"
+            className="space-y-4 pt-1"
           >
-            <h3 className="text-center text-[16px] font-medium tracking-[-0.01em] text-[var(--text-primary)] truncate">
-              {s.editingIsNew
-                ? `New ${s.activeBlueprint.label} Project`
-                : s.draft.title || `Edit ${s.activeBlueprint.label}`}
-            </h3>
+            <header className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <Modern3DTabIcon name="projectInfo" active size={22} className="shrink-0" />
+                <div className="flex items-center gap-2 min-w-0">
+                  <h3 className="text-[16px] sm:text-[17px] font-bold tracking-[-0.02em] text-[var(--text-primary)] truncate">
+                    {s.draft.title.trim() ||
+                      (s.editingIsNew
+                        ? `New ${s.activeBlueprint.label} Project`
+                        : s.activeBlueprint.label)}
+                  </h3>
+                  <span className="px-2 py-0.5 rounded-[4px] bg-[#f1f5f9] dark:bg-white/[0.08] text-[9.5px] font-bold uppercase tracking-[0.06em] text-[var(--text-secondary)] shrink-0">
+                    {s.activeBlueprint.label}
+                  </span>
+                </div>
+              </div>
 
-            <div className="flex items-center justify-center gap-2 max-w-full">
+              <button
+                type="button"
+                onClick={s.saveDraftProject}
+                className="h-9 px-4 rounded-full bg-[#c81e32] hover:bg-[#ad1729] text-white text-[12px] font-bold inline-flex items-center gap-1.5 border-0 cursor-pointer transition rv-pressable shrink-0 shadow-[0_4px_14px_rgba(200,30,50,0.22)]"
+              >
+                <span>{s.editingIsNew ? "Save Project" : "Update Project"}</span>
+              </button>
+            </header>
+
+            <div className="flex items-center gap-2">
               <AnimatePresence initial={false}>
                 {tabOverflow.canScrollLeft && (
                   <m.button
                     key="desktop-tab-prev"
                     type="button"
                     initial={{ opacity: 0, scale: 0.75, width: 0 }}
-                    animate={{ opacity: 1, scale: 1, width: 32 }}
+                    animate={{ opacity: 1, scale: 1, width: 28 }}
                     exit={{ opacity: 0, scale: 0.75, width: 0 }}
-                    transition={{ duration: 0.18, ease: RV_EASE }}
+                    transition={{ duration: 0.16, ease: RV_EASE }}
                     onClick={() => tabOverflow.scrollBy("left")}
                     aria-label="Scroll sections left"
-                    className="h-8 rounded-full inline-flex items-center justify-center shrink-0 overflow-hidden bg-white dark:bg-[#141724] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#c81e32] hover:text-[#c81e32] shadow-sm cursor-pointer transition-colors"
+                    className="h-7 rounded-full inline-flex items-center justify-center shrink-0 overflow-hidden bg-white dark:bg-[#1b2030] border border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-[#c81e32]/50 hover:text-[#c81e32] cursor-pointer transition-colors"
                   >
-                    <Icon name="chevron" size={14} className="rotate-180" />
+                    <Icon name="chevron" size={13} className="rotate-180" />
                   </m.button>
                 )}
               </AnimatePresence>
 
-              <div className="w-fit max-w-full min-w-0 p-1 rounded-full bg-[#f4f6f9] dark:bg-white/[0.05] border border-[var(--border-subtle)] overflow-hidden">
-                <div
-                  ref={tabOverflow.scrollerRef}
-                  role="tablist"
-                  aria-label="Project sections"
-                  className="flex items-center gap-0.5 overflow-x-auto no-scrollbar scroll-smooth rounded-full"
-                >
-                  {s.activeTabs.map((tab) => {
-                    const active = s.activeTabId === tab.id;
-                    return (
-                      <button
-                        key={tab.id}
-                        ref={(el) => {
-                          tabRefs.current[tab.id] = el;
-                        }}
-                        type="button"
-                        role="tab"
-                        aria-selected={active}
-                        onClick={() => s.selectEditorTab(tab.id)}
-                        className={`relative isolate h-8 px-3 rounded-full text-[12px] inline-flex items-center gap-1.5 shrink-0 cursor-pointer transition whitespace-nowrap bg-transparent border-0 ${
-                          active
-                            ? "text-white font-medium"
-                            : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium"
-                        }`}
-                      >
-                        {active && (
-                          <m.span
-                            layoutId="desktop-project-config-tab-pill"
-                            transition={RV_SPRING}
-                            className="absolute inset-0 z-0 rounded-full bg-[#c81e32] shadow-[0_3px_10px_rgba(200,30,50,0.24)]"
-                          />
-                        )}
-                        <Modern3DTabIcon
-                          name={getTab3DIcon(tab.id, s.draft!.propertyType)}
-                          active={active}
-                          size={15}
-                          className="relative z-10"
+              <div
+                ref={tabOverflow.scrollerRef}
+                role="tablist"
+                aria-label="Project information steps"
+                className="w-fit max-w-full min-w-0 inline-flex items-center gap-1 p-1 rounded-full bg-[#f1f5f9]/85 dark:bg-white/[0.05] border border-[var(--border-subtle)] overflow-x-auto no-scrollbar scroll-smooth"
+              >
+                {s.activeTabs.map((tab) => {
+                  const active = s.activeTabId === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      ref={(el) => {
+                        tabRefs.current[tab.id] = el;
+                      }}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => s.selectEditorTab(tab.id)}
+                      className={`relative isolate h-8 px-3 rounded-full inline-flex items-center gap-1.5 text-[11.5px] whitespace-nowrap shrink-0 border-0 bg-transparent cursor-pointer transition-colors ${
+                        active
+                          ? "text-[#c81e32] dark:text-[#ff7a85] font-bold"
+                          : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium"
+                      }`}
+                    >
+                      {active && (
+                        <m.span
+                          layoutId="desktop-project-config-tab-pill"
+                          transition={RV_SPRING}
+                          className="absolute inset-0 z-0 rounded-full bg-white dark:bg-[#1b2133] border border-[var(--accent-border)] shadow-[0_2px_10px_rgba(200,30,50,0.1)]"
                         />
-                        <span className="relative z-10">{tab.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
+                      )}
+                      <Modern3DTabIcon
+                        name={getTab3DIcon(tab.id, s.draft!.propertyType)}
+                        active={active}
+                        size={15}
+                        className="relative z-10 shrink-0"
+                      />
+                      <span className="relative z-10">{tab.label}</span>
+                    </button>
+                  );
+                })}
               </div>
 
               <AnimatePresence initial={false}>
@@ -291,20 +361,20 @@ export function DesktopSettingsProjectConfiguration({
                     key="desktop-tab-next"
                     type="button"
                     initial={{ opacity: 0, scale: 0.75, width: 0 }}
-                    animate={{ opacity: 1, scale: 1, width: 32 }}
+                    animate={{ opacity: 1, scale: 1, width: 28 }}
                     exit={{ opacity: 0, scale: 0.75, width: 0 }}
-                    transition={{ duration: 0.18, ease: RV_EASE }}
+                    transition={{ duration: 0.16, ease: RV_EASE }}
                     onClick={() => tabOverflow.scrollBy("right")}
                     aria-label="Scroll sections right"
-                    className="h-8 rounded-full inline-flex items-center justify-center shrink-0 overflow-hidden bg-white dark:bg-[#141724] border border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[#c81e32] hover:text-[#c81e32] shadow-sm cursor-pointer transition-colors"
+                    className="h-7 rounded-full inline-flex items-center justify-center shrink-0 overflow-hidden bg-white dark:bg-[#1b2030] border border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-[#c81e32]/50 hover:text-[#c81e32] cursor-pointer transition-colors"
                   >
-                    <Icon name="chevron" size={14} />
+                    <Icon name="chevron" size={13} />
                   </m.button>
                 )}
               </AnimatePresence>
             </div>
 
-            <div>
+            <div className="pt-1 space-y-4">
               <AnimatePresence mode="wait">
                 {s.sectionLoading ? (
                   <m.div
@@ -319,10 +389,10 @@ export function DesktopSettingsProjectConfiguration({
                 ) : (
                   <m.div
                     key={`${s.draft.propertyType}-${s.activeTabId}`}
-                    initial={{ opacity: 0, y: 8 }}
+                    initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.2, ease: RV_EASE }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.18, ease: RV_EASE }}
                   >
                     <ProjectSectionFields s={s} />
                   </m.div>
@@ -330,23 +400,24 @@ export function DesktopSettingsProjectConfiguration({
               </AnimatePresence>
             </div>
 
-            <div className="pt-2.5 border-t border-[var(--border-subtle)] flex items-center justify-between gap-3">
+            <footer className="pt-3 flex items-center justify-between gap-3">
               <button
                 type="button"
                 onClick={s.goPrevTab}
-                disabled={s.activeTabIndex === 0}
-                className="h-9 px-4 rounded-full bg-white dark:bg-[#141724] border border-[var(--border-strong)] text-[12.5px] font-medium text-[var(--text-primary)] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed transition"
+                disabled={s.activeTabIndex === 0 && !s.editingIsNew}
+                className="h-9 px-4 rounded-full bg-[#f1f5f9] dark:bg-white/[0.06] hover:bg-[#e2e8f0] dark:hover:bg-white/[0.12] border-0 text-[12.5px] font-medium text-[var(--text-primary)] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed transition"
               >
-                Previous
+                {s.activeTabIndex === 0 && s.editingIsNew ? "Previous: Media" : "Previous"}
               </button>
 
               {s.activeTabIndex < s.activeTabs.length - 1 ? (
                 <button
                   type="button"
                   onClick={s.goNextTab}
-                  className="h-9 px-5 rounded-full bg-[#c81e32] hover:bg-[#ad1729] text-white text-[12.5px] font-medium cursor-pointer transition rv-pressable shadow-[0_6px_16px_rgba(200,30,50,0.22)]"
+                  className="h-9 px-5 rounded-full bg-[#c81e32] hover:bg-[#ad1729] text-white text-[12.5px] font-medium cursor-pointer transition rv-pressable shadow-[0_6px_16px_rgba(200,30,50,0.22)] inline-flex items-center gap-1.5"
                 >
-                  Next
+                  <span>Next</span>
+                  <Icon name="arrow" size={12} />
                 </button>
               ) : (
                 <button
@@ -357,7 +428,7 @@ export function DesktopSettingsProjectConfiguration({
                   {s.editingIsNew ? "Save Project" : "Update Project"}
                 </button>
               )}
-            </div>
+            </footer>
           </m.div>
         )}
       </AnimatePresence>
@@ -369,13 +440,13 @@ export function DesktopSettingsProjectConfiguration({
             <Icon
               name="search"
               size={14}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-tertiary)] pointer-events-none"
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-tertiary)] pointer-events-none"
             />
             <input
               value={s.searchQuery}
               onChange={(e) => s.setSearchQuery(e.target.value)}
               placeholder="Search projects..."
-              className="w-full h-9.5 pl-9 pr-8 rounded-[4px] bg-white dark:bg-[#141724] border border-[var(--border-strong)] text-[12.5px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[#c81e32] transition"
+              className="w-full h-9.5 pl-9 pr-8 rounded-full bg-white/90 dark:bg-[#141724] backdrop-blur-md border border-[var(--border-subtle)] text-[12.5px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[#c81e32] transition"
             />
             {s.searchQuery && (
               <button
@@ -391,14 +462,14 @@ export function DesktopSettingsProjectConfiguration({
 
           <PropertyTypeDropdown value={s.filterType} onChange={s.setFilterType} />
 
-          <div className="inline-flex items-center p-0.5 rounded-[4px] bg-white dark:bg-[#141724] border border-[var(--border-strong)] shrink-0">
+          <div className="inline-flex items-center p-0.5 rounded-full bg-[#f1f5f9]/90 dark:bg-white/[0.06] border border-[var(--border-subtle)] shrink-0">
             <button
               type="button"
               onClick={() => s.setCardsLayout("grid")}
               aria-label="Grid view"
-              className={`h-8 w-8 rounded-[4px] inline-flex items-center justify-center cursor-pointer transition ${
+              className={`h-8 w-8 rounded-full inline-flex items-center justify-center cursor-pointer transition ${
                 s.cardsLayout === "grid"
-                  ? "bg-[#c81e32] text-white"
+                  ? "rv-accent-fill text-white"
                   : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
@@ -408,9 +479,9 @@ export function DesktopSettingsProjectConfiguration({
               type="button"
               onClick={() => s.setCardsLayout("list")}
               aria-label="List view"
-              className={`h-8 w-8 rounded-[4px] inline-flex items-center justify-center cursor-pointer transition ${
+              className={`h-8 w-8 rounded-full inline-flex items-center justify-center cursor-pointer transition ${
                 s.cardsLayout === "list"
-                  ? "bg-[#c81e32] text-white"
+                  ? "rv-accent-fill text-white"
                   : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
@@ -433,7 +504,7 @@ export function DesktopSettingsProjectConfiguration({
                   s.setFilterStatus("all");
                   s.setSortBy("default");
                 }}
-                className="h-8.5 px-3.5 rounded-[4px] bg-white dark:bg-white/[0.06] border border-[var(--border-strong)] text-[12px] font-bold text-[var(--text-primary)] cursor-pointer"
+                className="h-8.5 px-3.5 rounded-full bg-white dark:bg-white/[0.06] border border-[var(--border-strong)] text-[12px] font-bold text-[var(--text-primary)] cursor-pointer"
               >
                 Reset Filters
               </button>
@@ -443,7 +514,7 @@ export function DesktopSettingsProjectConfiguration({
                   s.startAddFlow();
                   scrollToTop();
                 }}
-                className="h-8.5 px-3.5 rounded-[4px] bg-[#c81e32] text-white text-[12px] font-bold cursor-pointer"
+                className="h-8.5 px-3.5 rounded-full rv-accent-fill text-white text-[12px] font-bold cursor-pointer border-0"
               >
                 + Add Project
               </button>
@@ -468,80 +539,59 @@ export function DesktopSettingsProjectConfiguration({
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.2, ease: RV_EASE }}
-                  className={`group rounded-[8px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] shadow-[0_2px_12px_rgba(15,23,42,0.05)] hover:shadow-[0_14px_32px_rgba(15,23,42,0.1)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.28)] transition-all duration-250 overflow-hidden ${
-                    isList ? "flex flex-col sm:flex-row" : "flex flex-col"
+                  className={`group ios-card rounded-[8px] hover:border-[var(--accent-border)] hover:shadow-[var(--shadow-md)] transition-all duration-200 overflow-hidden ${
+                    isList ? "flex flex-col sm:flex-row" : "flex flex-col justify-between"
                   }`}
                 >
                   <div
-                    className={`relative overflow-hidden bg-black/5 shrink-0 ${
-                      isList ? "sm:w-[232px] aspect-[16/10] sm:aspect-auto" : "aspect-[16/9]"
+                    onClick={() => {
+                      s.startEditProject(project);
+                      scrollToTop();
+                    }}
+                    className={`relative overflow-hidden bg-black shrink-0 cursor-pointer ${
+                      isList ? "sm:w-[224px] aspect-[16/10] sm:aspect-auto" : "aspect-[16/10]"
                     }`}
                   >
                     <img
                       src={project.thumbnail}
                       alt={project.title}
-                      className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500 ease-out"
+                      className="w-full h-full object-cover group-hover:scale-[1.03] transition duration-500"
                     />
-                    <span
-                      className="absolute top-0 left-0 h-6.5 px-3 rounded-br-[4px] text-[10.5px] font-bold tracking-[0.02em] text-white inline-flex items-center shadow-[0_2px_8px_rgba(15,23,42,0.2)]"
-                      style={{ backgroundColor: bp.accent }}
-                    >
-                      {bp.label}
+                    <div className="absolute inset-0 bg-black/5 group-hover:bg-black/45 transition-colors duration-300" />
+
+                    <span className="absolute inset-0 grid place-items-center pointer-events-none">
+                      <span className="w-8.5 h-8.5 rounded-full bg-white/88 text-[#11131a] group-hover:bg-[#c81e32] group-hover:text-white border border-white/40 group-hover:border-[#ff7a85]/45 backdrop-blur-md shadow-[0_4px_14px_rgba(0,0,0,0.22)] group-hover:shadow-[0_6px_18px_rgba(200,30,50,0.45)] grid place-items-center transition-all duration-200">
+                        <PlayArrowRoundedIcon sx={{ fontSize: 18 }} />
+                      </span>
+                    </span>
+
+                    <span className="pointer-events-none absolute bottom-2 right-2 px-1.5 py-0.5 rounded-[4px] bg-black/80 text-white text-[10px] font-bold tabular opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                      {project.videoDuration}
                     </span>
                   </div>
 
-                  <div className="p-4 flex-1 min-w-0 flex flex-col justify-between gap-3.5">
-                    <div className="space-y-3">
-                      <div className="space-y-1">
-                        <h3 className="text-[15.5px] font-bold tracking-[-0.015em] text-[var(--text-primary)] leading-snug truncate">
+                  <div className="flex-1 min-w-0 flex flex-col justify-between">
+                    <div className="p-3 pb-2 space-y-0.5">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <h3 className="font-bold text-[13.5px] text-[var(--text-primary)] truncate">
                           {project.title}
                         </h3>
-                        <p className="text-[12px] text-[var(--text-secondary)] flex items-center gap-1.5 truncate mt-1">
-                          <svg
-                            width="12"
-                            height="12"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            aria-hidden="true"
-                            className="shrink-0 text-[var(--text-tertiary)]"
-                          >
-                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                            <circle cx="12" cy="10" r="3" />
-                          </svg>
-                          <span className="truncate">
-                            {project.location}, {project.city}
-                          </span>
-                          <span className="text-[var(--text-tertiary)] shrink-0">·</span>
-                          <span className="text-[var(--text-tertiary)] truncate">
-                            {project.builderName}
-                          </span>
-                        </p>
+                        <strong className="text-[13px] font-bold text-[var(--accent)] tabular shrink-0">
+                          {project.price}
+                        </strong>
                       </div>
-
-                      <div className="pt-2.5 flex flex-wrap items-end justify-between gap-x-2.5 gap-y-2">
-                        <div className="min-w-0">
-                          <div className="text-[15.5px] font-bold tracking-[-0.01em] text-[#c81e32] tabular leading-tight truncate">
-                            {project.price}
-                          </div>
-                          <div className="text-[12px] font-medium text-[var(--text-secondary)] tabular truncate mt-1">
-                            {project.area}
-                          </div>
-                        </div>
-
-                        <ApprovalBadgePill text={project.primaryApprovalBadge} />
-                      </div>
+                      <p className="text-[11.5px] text-[var(--text-secondary)] truncate">
+                        {project.location}, {project.city} · {bp.label}
+                      </p>
                     </div>
 
-                    <div className="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2.5">
+                    <div className="px-3 pb-2.5 pt-2 flex items-center justify-between gap-2 border-t border-[var(--border-subtle)]">
                       <button
                         type="button"
                         onClick={() => s.deleteProject(project)}
+                        title="Delete project"
                         aria-label="Delete project"
-                        className="h-8.5 px-3.5 rounded-[4px] bg-white dark:bg-white/[0.04] hover:bg-[#fef2f2] dark:hover:bg-[#c81e32]/15 border border-[var(--border-strong)] hover:border-[#c81e32]/50 text-[#c81e32] text-[12px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition rv-pressable"
+                        className="w-7 h-7 rounded-full bg-transparent hover:bg-[#fef2f2] dark:hover:bg-[#c81e32]/15 border border-[var(--border-subtle)] hover:border-[#c81e32]/45 text-[var(--text-secondary)] hover:text-[#c81e32] grid place-items-center cursor-pointer transition rv-pressable"
                       >
                         <svg
                           width="13"
@@ -549,7 +599,7 @@ export function DesktopSettingsProjectConfiguration({
                           viewBox="0 0 24 24"
                           fill="none"
                           stroke="currentColor"
-                          strokeWidth="2.2"
+                          strokeWidth="2.1"
                           strokeLinecap="round"
                           strokeLinejoin="round"
                           aria-hidden="true"
@@ -560,7 +610,6 @@ export function DesktopSettingsProjectConfiguration({
                           <path d="M14 11v6" />
                           <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
                         </svg>
-                        <span>Delete</span>
                       </button>
 
                       <button
@@ -569,23 +618,10 @@ export function DesktopSettingsProjectConfiguration({
                           s.startEditProject(project);
                           scrollToTop();
                         }}
-                        className="h-8.5 px-4 rounded-[4px] bg-[#c81e32] hover:bg-[#ad1729] text-white text-[12px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition rv-pressable shadow-[0_3px_10px_rgba(200,30,50,0.2)]"
+                        className="h-7 px-3 rounded-full rv-accent-fill text-white text-[11px] font-bold inline-flex items-center justify-center gap-1 cursor-pointer transition rv-pressable border-0"
                       >
-                        <svg
-                          width="13"
-                          height="13"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2.2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          aria-hidden="true"
-                        >
-                          <path d="M12 20h9" />
-                          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-                        </svg>
                         <span>Edit</span>
+                        <Icon name="arrow" size={11} />
                       </button>
                     </div>
                   </div>

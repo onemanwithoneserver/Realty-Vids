@@ -298,7 +298,7 @@ export function DesktopEngagementHub(props: InsightEngagementHubProps) {
               </div>
             )}
 
-            <div className="space-y-5 max-h-[460px] overflow-y-auto no-scrollbar pr-1">
+            <div className="space-y-5">
               {c.commentThreads.map((group, idx) => (
                 <CommentThreadView
                   key={group.root.id}

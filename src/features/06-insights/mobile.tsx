@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, m } from "framer-motion";
+import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
 import {
   Icon,
   MobileCardGridSkeleton,
@@ -7,6 +8,7 @@ import {
   MobileStickyTabBar,
   Modern3DTabIcon,
   RV_EASE,
+  RV_SPRING,
   useBriefSkeleton,
   useMobileStickySearch,
   type Tab3DIconId,
@@ -42,6 +44,15 @@ const CATEGORY_TABS: readonly {
   })),
 ];
 
+const MOBILE_INSIGHT_MODES: readonly {
+  id: "all" | "shorts" | "videos";
+  label: string;
+}[] = [
+  { id: "all", label: "All" },
+  { id: "shorts", label: "Shorts" },
+  { id: "videos", label: "Videos" },
+];
+
 export function MobileInsights({
   saved,
   toggle,
@@ -51,6 +62,7 @@ export function MobileInsights({
   const { onShareFeedback } = useViewport();
   const allInsights = useInsightsStore();
   const [activeCategory, setActiveCategory] = useState<"all" | InsightCategoryId>("all");
+  const [mediaMode, setMediaMode] = useState<"all" | "shorts" | "videos">("all");
   const stickySearch = useMobileStickySearch();
   const normalizedQuery = stickySearch.searchQuery.trim().toLowerCase();
 
@@ -59,11 +71,13 @@ export function MobileInsights({
     [allInsights],
   );
 
-  const isFiltering = useBriefSkeleton(activeCategory);
+  const isFiltering = useBriefSkeleton(`${activeCategory}-${mediaMode}`);
 
   const filteredInsights = useMemo(() => {
     const exact = publishedInsights.filter((article) => {
       if (activeCategory !== "all" && article.category !== activeCategory) return false;
+      if (mediaMode === "shorts" && article.videoFormat !== "portrait") return false;
+      if (mediaMode === "videos" && article.videoFormat === "portrait") return false;
       if (normalizedQuery) {
         const hay =
           `${article.title} ${article.subtitle} ${article.summary} ${article.category} ${article.contentType} ${article.authorName} ${article.authorRole} ${article.tags.join(" ")}`.toLowerCase();
@@ -71,9 +85,9 @@ export function MobileInsights({
       }
       return true;
     });
-    if (exact.length === 0 && normalizedQuery) return [];
+    if (exact.length === 0 && (normalizedQuery || mediaMode !== "all")) return [];
     return exact.length > 0 ? exact : publishedInsights;
-  }, [activeCategory, normalizedQuery, publishedInsights]);
+  }, [activeCategory, mediaMode, normalizedQuery, publishedInsights]);
 
   const leadArticle = useMemo(() => {
     if (publishedInsights.length === 0) return null;
@@ -83,36 +97,68 @@ export function MobileInsights({
   const feedSource = useMemo(() => {
     if (filteredInsights.length === 0) return [];
     const rest =
-      leadArticle && !normalizedQuery
+      leadArticle && !normalizedQuery && mediaMode === "all"
         ? filteredInsights.filter((a) => a.id !== leadArticle.id)
         : filteredInsights;
     return interleaveShortAndLongInsights(rest.length > 0 ? rest : filteredInsights);
-  }, [filteredInsights, leadArticle, normalizedQuery]);
+  }, [filteredInsights, leadArticle, mediaMode, normalizedQuery]);
 
   const infiniteFeed = useInfiniteFeedItems(
     feedSource,
-    `${activeCategory}-${normalizedQuery}`,
+    `${activeCategory}-${mediaMode}-${normalizedQuery}`,
     4,
     4,
   );
 
   return (
-    <section className="rv-page-mobile space-y-3.5">
+    <section className="rv-page-mobile flex flex-col gap-4">
       <div className="flex items-center justify-between gap-2">
-        <h1 className="ios-large-title text-[24px] leading-tight">Insights</h1>
+        <div
+          className="inline-flex items-center p-0.5 rounded-full rv-glass-tile border border-[var(--border-subtle)] shrink-0"
+          role="group"
+          aria-label="Insights media filter"
+        >
+          {MOBILE_INSIGHT_MODES.map((item) => {
+            const active = mediaMode === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setMediaMode(item.id)}
+                className={`relative isolate h-7.5 px-2.5 rounded-full text-[11px] font-medium transition rv-pressable ${
+                  active ? "text-white font-bold" : "text-[var(--text-secondary)]"
+                }`}
+              >
+                {active && (
+                  <m.span
+                    layoutId="insights-mobile-mode-seg"
+                    transition={RV_SPRING}
+                    className="absolute inset-0 z-0 pointer-events-none rounded-full rv-accent-fill"
+                  />
+                )}
+                <span className="relative z-10">{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
         <AnimatePresence initial={false}>
           {!stickySearch.isStuck && (
             <m.div
               key="insights-header-search"
-              initial={{ opacity: 0, scale: 0.8 }}
+              initial={{ opacity: 0, scale: 0.94 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.8 }}
+              exit={{ opacity: 0, scale: 0.94 }}
               transition={{ duration: 0.16, ease: RV_EASE }}
-              className="shrink-0"
+              className="flex-1 min-w-0"
             >
               <MobileSectionSearchTrigger
                 active={stickySearch.searchOpen}
                 hasQuery={normalizedQuery.length > 0}
+                query={stickySearch.searchQuery}
+                onClear={() => stickySearch.setSearchQuery("")}
+                placeholder="Search insights…"
                 onClick={() => stickySearch.setSearchOpen((v) => !v)}
                 ariaLabel="Search insights"
               />
@@ -125,7 +171,7 @@ export function MobileInsights({
         <div className="space-y-3">
           <article
             onClick={() => onOpenInsight(leadArticle.slug, true)}
-            className="rounded-[8px] overflow-hidden bg-white dark:bg-[#141724] border border-[var(--border-subtle)] shadow-[0_3px_14px_rgba(15,23,42,0.06)]"
+            className="group rounded-[8px] overflow-hidden bg-white dark:bg-[#141724] border border-[var(--border-subtle)] shadow-[0_3px_14px_rgba(15,23,42,0.06)]"
           >
             <InsightMediaFrame
               src={leadArticle.videoPoster || leadArticle.coverImage}
@@ -134,6 +180,8 @@ export function MobileInsights({
               loading="eager"
               className="aspect-[16/9]"
             >
+              <div className="absolute inset-0 z-[1] bg-black/10 group-hover:bg-black/45 transition-colors duration-300 pointer-events-none" />
+
               <span
                 style={{ backgroundColor: getCategoryMeta(leadArticle.category).accentColor }}
                 className="absolute z-[2] top-0 left-0 h-5.5 px-2.5 rounded-br-[4px] text-[9.5px] font-bold tracking-[0.02em] text-white inline-flex items-center gap-1"
@@ -162,19 +210,19 @@ export function MobileInsights({
               </button>
 
               {leadArticle.videoSrc && (
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onOpenInsight(leadArticle.slug, true);
-                  }}
-                  className="absolute z-[2] bottom-2.5 left-2.5 h-7.5 pl-2 pr-3 rounded-full bg-black/80 backdrop-blur-md border border-white/25 text-white text-[10.5px] font-bold inline-flex items-center gap-1.5 tabular"
-                >
-                  <span className="w-4.5 h-4.5 rounded-full bg-[#c81e32] grid place-items-center">
-                    <Icon name="playTriangle" size={9} />
+                <>
+                  <span className="absolute z-[2] inset-0 grid place-items-center pointer-events-none">
+                    <span className="w-8.5 h-8.5 rounded-full bg-white/88 text-[#11131a] group-hover:bg-[#c81e32] group-hover:text-white border border-white/40 group-hover:border-[#ff7a85]/45 backdrop-blur-md shadow-[0_4px_12px_rgba(0,0,0,0.22)] group-hover:shadow-[0_6px_16px_rgba(200,30,50,0.4)] grid place-items-center transition-all duration-200">
+                      <PlayArrowRoundedIcon sx={{ fontSize: 18 }} />
+                    </span>
                   </span>
-                  <span>Watch · {leadArticle.videoDuration || "Play"}</span>
-                </button>
+
+                  {leadArticle.videoDuration && (
+                    <span className="pointer-events-none absolute z-[2] bottom-1.5 right-1.5 px-1.5 py-0.5 rounded-[4px] bg-black/75 text-white text-[9.5px] font-bold tabular">
+                      {leadArticle.videoDuration}
+                    </span>
+                  )}
+                </>
               )}
             </InsightMediaFrame>
 
@@ -226,7 +274,7 @@ export function MobileInsights({
         </div>
       )}
 
-      <div ref={stickySearch.sentinelRef} className="h-px w-full pointer-events-none !mt-0" aria-hidden="true" />
+      <div ref={stickySearch.sentinelRef} className="h-px w-full pointer-events-none -my-2" aria-hidden="true" />
 
       <MobileStickyTabBar
         ariaLabel="Insight topics"
@@ -325,7 +373,7 @@ export function MobileInsights({
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.18, ease: RV_EASE }}
                     onClick={() => onOpenInsight(article.slug, true)}
-                    className="rounded-[8px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] shadow-[0_3px_12px_rgba(15,23,42,0.05)] overflow-hidden"
+                    className="group ios-card rounded-[8px] overflow-hidden"
                   >
                     <InsightMediaFrame
                       src={article.videoPoster || article.coverImage}
@@ -333,13 +381,17 @@ export function MobileInsights({
                       isShort={isShort}
                       className="shrink-0 aspect-[16/9]"
                     >
-                      <span
-                        style={{ backgroundColor: catMeta.accentColor }}
-                        className="absolute z-[2] top-0 left-0 h-5 px-2 rounded-br-[4px] text-[9px] font-bold text-white inline-flex items-center gap-1"
-                      >
-                        <span>{catMeta.label}</span>
-                        {isShort && <span>· Short</span>}
-                      </span>
+                      <div className="absolute inset-0 z-[1] bg-black/10 group-hover:bg-black/45 transition-colors duration-300 pointer-events-none" />
+
+                      {activeCategory === "all" && (
+                        <span
+                          style={{ backgroundColor: catMeta.accentColor }}
+                          className="absolute z-[2] top-0 left-0 h-5 px-2 rounded-br-[4px] text-[9px] font-bold text-white inline-flex items-center gap-1"
+                        >
+                          <span>{catMeta.label}</span>
+                          {isShort && <span>· Short</span>}
+                        </span>
+                      )}
 
                       <button
                         type="button"
@@ -358,17 +410,19 @@ export function MobileInsights({
                       </button>
 
                       {article.videoSrc && (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onOpenInsight(article.slug, true);
-                          }}
-                          className="absolute z-[2] bottom-1.5 left-1.5 h-6 pl-1.5 pr-2 rounded-full bg-black/75 backdrop-blur-md border border-white/25 text-white text-[9.5px] font-bold inline-flex items-center gap-1 tabular"
-                        >
-                          <Icon name="playTriangle" size={9} />
-                          <span>{article.videoDuration || "Play"}</span>
-                        </button>
+                        <>
+                          <span className="absolute z-[2] inset-0 grid place-items-center pointer-events-none">
+                            <span className="w-8 h-8 rounded-full bg-white/88 text-[#11131a] group-hover:bg-[#c81e32] group-hover:text-white border border-white/40 group-hover:border-[#ff7a85]/45 backdrop-blur-md shadow-[0_4px_12px_rgba(0,0,0,0.22)] group-hover:shadow-[0_6px_16px_rgba(200,30,50,0.4)] grid place-items-center transition-all duration-200">
+                              <PlayArrowRoundedIcon sx={{ fontSize: 17 }} />
+                            </span>
+                          </span>
+
+                          {article.videoDuration && (
+                            <span className="pointer-events-none absolute z-[2] bottom-1.5 right-1.5 px-1.5 py-0.5 rounded-[4px] bg-black/75 text-white text-[9.5px] font-bold tabular">
+                              {article.videoDuration}
+                            </span>
+                          )}
+                        </>
                       )}
                     </InsightMediaFrame>
 

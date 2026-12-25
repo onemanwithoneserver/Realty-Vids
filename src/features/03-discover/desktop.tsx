@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import ChevronLeftRoundedIcon from "@mui/icons-material/ChevronLeftRounded";
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
+import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
 import {
   DesktopCardGridSkeleton,
   DesktopSectionSearch,
@@ -20,6 +21,7 @@ import {
   DISCOVER_ITEMS,
   DISCOVER_MARKETS,
   DISCOVER_SPOTLIGHT,
+  getDiscoverAdvisorAvatar,
   getDiscoverAdvisorName,
   groupDiscoverItemsByType,
   type DiscoverGroupedSection,
@@ -32,42 +34,43 @@ import {
 function DesktopDiscoverCard({
   item,
   isSaved,
-  reduceMotion,
   className = "",
   onToggleSave,
   onOpenVideo,
-  onEnquire,
   onOpenDetail,
+  onOpenProfile,
 }: {
   item: DiscoverPropertyVideo;
   isSaved: boolean;
-  reduceMotion: boolean | null;
+  reduceMotion?: boolean | null;
   className?: string;
   onToggleSave: () => void;
   onOpenVideo: () => void;
-  onEnquire: () => void;
+  onEnquire?: () => void;
   onOpenDetail: () => void;
+  onOpenProfile?: (author: { name: string; role?: string; avatar?: string }) => void;
 }) {
+  const advisorAvatar = getDiscoverAdvisorAvatar(item);
   return (
-    <m.article
+    <article
       onClick={onOpenDetail}
-      whileHover={reduceMotion ? undefined : { y: -3 }}
-      transition={{ duration: 0.2, ease: RV_EASE }}
-      className={`group ios-card ios-card-interactive overflow-hidden flex flex-col justify-between cursor-pointer ${className}`}
+      className={`group ios-card hover:border-[var(--accent-border)] hover:shadow-[var(--shadow-md)] transition-all duration-200 overflow-hidden flex flex-col justify-between cursor-pointer ${className}`}
     >
       <div>
-        <div className="relative aspect-[16/10] bg-black overflow-hidden">
+        <div
+          onClick={(e) => {
+            e.stopPropagation();
+            onOpenVideo();
+          }}
+          className="relative aspect-[16/10] bg-black overflow-hidden cursor-pointer"
+        >
           <img
             src={item.image}
             alt={item.title}
             loading="lazy"
-            className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+            className="w-full h-full object-cover group-hover:scale-[1.03] transition duration-500"
           />
-          <div className="absolute inset-0 bg-black/45" />
-
-          <span className="absolute top-0 left-0 px-2.5 py-1 rounded-br-[4px] bg-black/70 backdrop-blur-md border-b border-r border-white/15 text-[10px] font-bold text-white">
-            {item.badge}
-          </span>
+          <div className="absolute inset-0 bg-black/5 group-hover:bg-black/45 transition-colors duration-300" />
 
           <button
             type="button"
@@ -76,89 +79,79 @@ function DesktopDiscoverCard({
               onToggleSave();
             }}
             aria-label={isSaved ? "Unsave" : "Save"}
-            className={`absolute top-2 right-2 w-8 h-8 rounded-full grid place-items-center backdrop-blur-md border transition cursor-pointer rv-pressable ${
+            className={`absolute top-2 right-2 z-10 w-7 h-7 rounded-full grid place-items-center backdrop-blur-md border transition cursor-pointer rv-pressable ${
               isSaved
                 ? "rv-save-fill border-white/60 text-white shadow-[var(--save-glow)]"
-                : "bg-black/55 border-white/30 text-white hover:bg-black/80"
+                : "bg-black/40 border-white/25 text-white hover:bg-black/75"
             }`}
           >
-            <Icon name={isSaved ? "bookmarkFilled" : "bookmark"} size={15} />
+            <Icon name={isSaved ? "bookmarkFilled" : "bookmark"} size={13} />
           </button>
 
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onOpenVideo();
-            }}
-            aria-label={`Play tour for ${item.title}`}
-            className="absolute bottom-2 left-2 h-7 pl-1.5 pr-2.5 rounded-full bg-black/75 hover:bg-black/90 backdrop-blur-md border border-white/25 text-white text-[10.5px] font-medium inline-flex items-center gap-1.5 tabular cursor-pointer transition"
-          >
-            <span className="w-4 h-4 rounded-full bg-[#c81e32] grid place-items-center shrink-0">
-              <Icon name="playTriangle" size={10} className="text-white" />
+          <span className="absolute inset-0 grid place-items-center pointer-events-none">
+            <span className="w-8.5 h-8.5 rounded-full bg-white/88 text-[#11131a] group-hover:bg-[#c81e32] group-hover:text-white border border-white/40 group-hover:border-[#ff7a85]/45 backdrop-blur-md shadow-[0_4px_14px_rgba(0,0,0,0.22)] group-hover:shadow-[0_6px_18px_rgba(200,30,50,0.45)] grid place-items-center transition-all duration-200">
+              <PlayArrowRoundedIcon sx={{ fontSize: 18 }} />
             </span>
-            <span>Tour · {item.duration}</span>
-          </button>
-        </div>
+          </span>
 
-        <div className="p-3.5 space-y-1">
-          <div className="flex items-center justify-between gap-2 text-[10.5px] font-medium text-[var(--text-tertiary)] uppercase tracking-wider">
-            <span className="truncate">
-              {item.location} · {item.verifiedLabel}
-            </span>
-            <span className="shrink-0 text-[var(--emerald)] font-bold">{item.trendDelta}</span>
-          </div>
-
-          <div className="flex items-baseline justify-between gap-2">
-            <h3 className="font-bold text-[15px] text-[var(--text-primary)] truncate">
-              {item.title}
-            </h3>
-            <strong className="text-[14px] font-bold text-[var(--accent)] tabular shrink-0">
-              {item.price}
-            </strong>
-          </div>
-
-          <p className="text-[12px] text-[var(--text-secondary)] truncate">
-            {item.config} · {item.developerOrSource}
-          </p>
-        </div>
-      </div>
-
-      <div className="px-3.5 pb-3.5 pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
-        <div className="relative group/enquire shrink-0">
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onEnquire();
-            }}
-            title="Enquire"
-            aria-label="Enquire"
-            className="w-8.5 h-8.5 rounded-[4px] bg-[#0d7a3e] hover:bg-[#096131] text-white shadow-[0_4px_12px_rgba(13,122,62,0.22)] hover:shadow-[0_6px_16px_rgba(13,122,62,0.28)] grid place-items-center transition rv-pressable cursor-pointer"
-          >
-            <Icon name="mail" size={15} />
-          </button>
-          <span
-            role="tooltip"
-            className="pointer-events-none absolute bottom-full left-0 mb-1.5 px-2 py-0.5 rounded-[4px] bg-[#111116] dark:bg-white text-white dark:text-[#111116] text-[10.5px] font-bold whitespace-nowrap opacity-0 group-hover/enquire:opacity-100 group-focus-within/enquire:opacity-100 transition shadow-sm z-30"
-          >
-            Enquire
+          <span className="pointer-events-none absolute bottom-2 right-2 px-1.5 py-0.5 rounded-[4px] bg-black/80 text-white text-[10px] font-bold tabular opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+            {item.duration}
           </span>
         </div>
 
+        <div className="p-3 pb-2 space-y-0.5">
+          <div className="flex items-baseline justify-between gap-2">
+            <h3 className="font-bold text-[13.5px] text-[var(--text-primary)] truncate">
+              {item.title}
+            </h3>
+            <strong className="text-[13px] font-bold text-[var(--accent)] tabular shrink-0">
+              {item.price}
+            </strong>
+          </div>
+          {item.location && (
+            <p className="text-[11.5px] text-[var(--text-secondary)] truncate">
+              {item.location}
+            </p>
+          )}
+        </div>
+      </div>
+
+      <div className="px-3 pb-2.5 pt-2 flex items-center justify-between gap-2 border-t border-[var(--border-subtle)]">
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onOpenProfile?.({
+              name: item.developerOrSource,
+              role: "Verified Developer & Advisory Desk",
+              avatar: advisorAvatar,
+            });
+          }}
+          aria-label={`View profile of ${item.developerOrSource}`}
+          className="group/profile flex items-center gap-2 min-w-0 bg-transparent border-0 p-0 text-left cursor-pointer rounded-[4px] focus:outline-none"
+        >
+          <img
+            src={advisorAvatar}
+            alt={item.developerOrSource}
+            className="w-6.5 h-6.5 rounded-full object-cover object-top shrink-0 ring-1 ring-black/10 dark:ring-white/15 group-hover/profile:ring-[#c81e32] transition"
+          />
+          <span className="text-[11.5px] font-medium text-[var(--text-secondary)] group-hover/profile:text-[#c81e32] group-hover/profile:underline truncate transition">
+            {item.developerOrSource}
+          </span>
+        </button>
         <button
           type="button"
           onClick={(e) => {
             e.stopPropagation();
             onOpenDetail();
           }}
-          className="!w-auto btn-ios-primary !min-h-[34px] h-8.5 px-3.5 rounded-[4px] text-[12px] font-bold inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
+          className="!w-auto btn-ios-primary !min-h-[28px] h-7 px-3 rounded-full text-[11px] font-bold inline-flex items-center justify-center gap-1 shrink-0 cursor-pointer"
         >
           <span>View Details</span>
-          <Icon name="arrow" size={14} />
+          <Icon name="arrow" size={12} />
         </button>
       </div>
-    </m.article>
+    </article>
   );
 }
 
@@ -174,6 +167,7 @@ function DesktopPropertyTypeRow({
   onEnquire,
   onProject,
   onProperty,
+  onOpenProfile,
 }: {
   group: DiscoverGroupedSection;
   isSingleCategory: boolean;
@@ -186,6 +180,7 @@ function DesktopPropertyTypeRow({
   onEnquire: () => void;
   onProject: () => void;
   onProperty: () => void;
+  onOpenProfile?: (author: { name: string; role?: string; avatar?: string }) => void;
 }) {
   const { railRef, canScrollLeft, canScrollRight, scrollByStep } = useHorizontalScrollArrows(
     0.72,
@@ -235,11 +230,12 @@ function DesktopPropertyTypeRow({
               item={item}
               isSaved={saved.has(item.id)}
               reduceMotion={reduceMotion}
-              className="w-[310px] xl:w-[332px] shrink-0 snap-start"
+              className="w-[310px] xl:w-[332px] shrink-0 snap-center"
               onToggleSave={() => toggle(item.id)}
               onOpenVideo={() => onOpenVideo(item)}
               onEnquire={onEnquire}
               onOpenDetail={item.market === "secondary" ? onProperty : onProject}
+              onOpenProfile={onOpenProfile}
             />
           ))}
         </div>
@@ -258,7 +254,7 @@ function DesktopPropertyTypeRow({
                 scrollByStep(-1);
               }}
               aria-label={`Scroll ${group.category.label} left`}
-              className="absolute left-2.5 top-[97px] xl:top-[104px] -translate-y-1/2 z-20 w-8 h-8 rounded-full inline-flex items-center justify-center bg-white/92 dark:bg-[#161a29]/92 backdrop-blur-md border border-[var(--border-subtle)] hover:border-[#c81e32] text-[var(--text-primary)] hover:text-[#c81e32] shadow-[0_6px_18px_rgba(15,23,42,0.22)] transition cursor-pointer rv-pressable"
+              className="absolute left-0 top-[97px] xl:top-[104px] -translate-y-1/2 z-20 w-8 h-8 rounded-full inline-flex items-center justify-center bg-white dark:bg-[#161a29] border border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-[#c81e32] hover:text-[#c81e32] shadow-[0_2px_10px_rgba(15,23,42,0.14)] transition cursor-pointer rv-pressable"
             >
               <ChevronLeftRoundedIcon sx={{ fontSize: 17 }} />
             </m.button>
@@ -279,7 +275,7 @@ function DesktopPropertyTypeRow({
                 scrollByStep(1);
               }}
               aria-label={`Scroll ${group.category.label} right`}
-              className="absolute right-2.5 top-[97px] xl:top-[104px] -translate-y-1/2 z-20 w-8 h-8 rounded-full inline-flex items-center justify-center bg-white/92 dark:bg-[#161a29]/92 backdrop-blur-md border border-[var(--border-subtle)] hover:border-[#c81e32] text-[var(--text-primary)] hover:text-[#c81e32] shadow-[0_6px_18px_rgba(15,23,42,0.22)] transition cursor-pointer rv-pressable"
+              className="absolute right-0 top-[97px] xl:top-[104px] -translate-y-1/2 z-20 w-8 h-8 rounded-full inline-flex items-center justify-center bg-white dark:bg-[#161a29] border border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-[#c81e32] hover:text-[#c81e32] shadow-[0_2px_10px_rgba(15,23,42,0.14)] transition cursor-pointer rv-pressable"
             >
               <ChevronRightRoundedIcon sx={{ fontSize: 17 }} />
             </m.button>
@@ -297,6 +293,7 @@ export function DesktopDiscover({
   onProject,
   onProperty,
   onEnquire,
+  onOpenProfile,
 }: DiscoverProps) {
   const reduceMotion = useReducedMotion();
   const [market, setMarket] = useState<MarketSegment>("primary");
@@ -630,6 +627,7 @@ export function DesktopDiscover({
                 onOpenVideo={() => openItemVideo(item)}
                 onEnquire={onEnquire}
                 onOpenDetail={item.market === "secondary" ? onProperty : onProject}
+                onOpenProfile={onOpenProfile}
               />
             ))}
           </GlassReveal>
@@ -666,6 +664,7 @@ export function DesktopDiscover({
               onEnquire={onEnquire}
               onProject={onProject}
               onProperty={onProperty}
+              onOpenProfile={onOpenProfile}
             />
           ))}
         </div>
