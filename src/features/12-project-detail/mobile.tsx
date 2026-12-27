@@ -139,15 +139,7 @@ export function MobileProjectDetail({
             )}
           </div>
 
-          <div className="px-3.5 h-[52px] border-t border-[var(--border-subtle)] bg-black/[0.015] dark:bg-white/[0.015] flex items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={onEnquire}
-              className="h-9 px-4 rounded-full rv-accent-fill text-white text-[12px] font-bold inline-flex items-center justify-center gap-1.5 border-0 cursor-pointer rv-pressable shrink-0"
-            >
-              <Icon name="mail" size={13} />
-              <span>{config.agent.enquiryCtaLabel}</span>
-            </button>
+          <div className="px-3.5 py-2 border-t border-[var(--border-subtle)] bg-black/[0.015] dark:bg-white/[0.015] flex items-center justify-end">
             <ProjectInfoIconButton onOpen={() => setInfoDialogOpen(true)} compact />
           </div>
         </div>

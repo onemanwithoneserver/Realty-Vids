@@ -375,22 +375,18 @@ export function ProjectInfoIconButton({
   compact?: boolean;
 }) {
   return (
-    <div className="relative group/info shrink-0">
-      <button
-        type="button"
-        onClick={onOpen}
-        title="Project Information"
-        aria-label="Project Information"
-        className={`${
-          compact ? "w-9 h-9" : "w-9.5 h-9.5"
-        } rounded-full bg-transparent hover:bg-[#eff6ff] dark:hover:bg-[#2563eb]/15 border-0 grid place-items-center cursor-pointer transition rv-pressable`}
-      >
-        <Modern3DTabIcon name="projectInfo" active size={compact ? 22 : 24} />
-      </button>
-      <span className="pointer-events-none absolute bottom-full right-0 mb-1.5 px-2.5 py-1 rounded-[4px] bg-[#11131a] text-white text-[10.5px] font-bold whitespace-nowrap opacity-0 group-hover/info:opacity-100 transition-opacity shadow-md">
-        Project Info
-      </span>
-    </div>
+    <button
+      type="button"
+      onClick={onOpen}
+      title="Project Info"
+      aria-label="Project Info"
+      className={`${
+        compact ? "h-8.5 px-3 text-[11.5px]" : "h-9 px-3.5 text-[12px]"
+      } rounded-full bg-white dark:bg-white/[0.06] border border-[var(--border-subtle)] hover:border-[#c81e32]/45 hover:bg-[#c81e32]/[0.05] text-[var(--text-primary)] hover:text-[#c81e32] font-bold inline-flex items-center gap-2 cursor-pointer transition rv-pressable shrink-0`}
+    >
+      <Modern3DTabIcon name="projectInfo" active size={compact ? 17 : 18} />
+      <span>Project Info</span>
+    </button>
   );
 }
 

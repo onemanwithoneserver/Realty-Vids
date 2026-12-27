@@ -826,20 +826,23 @@ function Tab3DIconBody({
       return (
         <>
           <defs>
-            <linearGradient id={`${uid}-pi-bg`} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#3b82f6" />
-              <stop offset="100%" stopColor="#1d4ed8" />
+            <linearGradient id={`${uid}-pi-back`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#334155" />
+              <stop offset="100%" stopColor="#0f172a" />
             </linearGradient>
-            <linearGradient id={`${uid}-pi-hi`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#ffffff" stopOpacity="0.45" />
-              <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+            <linearGradient id={`${uid}-pi-bg`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#ffffff" />
+              <stop offset="100%" stopColor="#e2e8f0" />
+            </linearGradient>
+            <linearGradient id={`${uid}-pi-bar`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#e11d48" />
+              <stop offset="100%" stopColor="#9f1239" />
             </linearGradient>
           </defs>
-          <circle cx="12" cy="12.7" r="9.2" fill="#1e3a8a" />
-          <circle cx="12" cy="12" r="9.2" fill={`url(#${uid}-pi-bg)`} stroke="#ffffff" strokeOpacity="0.6" strokeWidth="0.75" />
-          <ellipse cx="12" cy="7.6" rx="5.5" ry="2.6" fill={`url(#${uid}-pi-hi)`} />
-          <circle cx="12" cy="8.1" r="1.25" fill="#ffffff" />
-          <rect x="10.9" y="10.8" width="2.2" height="6.1" rx="1.1" fill="#ffffff" />
+          <rect x="6" y="4.8" width="14.2" height="16.4" rx="2.6" fill={`url(#${uid}-pi-back)`} fillOpacity="0.9" />
+          <rect x="3.8" y="3.1" width="14.8" height="17.2" rx="2.8" fill={`url(#${uid}-pi-bg)`} stroke="#94a3b8" strokeOpacity="0.65" strokeWidth="0.7" />
+          <rect x="5.8" y="5.4" width="10.8" height="3.2" rx="1.1" fill={`url(#${uid}-pi-bar)`} />
+          <path d="M6.2 11.4H16M6.2 14.3H16M6.2 17.2H12.4" stroke="#1e293b" strokeWidth="1.65" strokeLinecap="round" />
         </>
       );
 
