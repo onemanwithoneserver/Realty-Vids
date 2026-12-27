@@ -17,7 +17,7 @@ import {
   type ProjectCustomField,
   type ProjectSectionConfig,
 } from "../../lib/project-config-store";
-import type { SelectedVideo } from "../../lib/types";
+import type { SelectedVideo, VideoFormat } from "../../lib/types";
 
 export const page = { path: "/project", label: "Project Detail" } as const;
 
@@ -27,6 +27,7 @@ export interface HeroVideoSelection {
   videoSrc: string;
   poster: string;
   duration: string;
+  videoFormat?: VideoFormat;
 }
 
 export interface ProjectDetailProps {

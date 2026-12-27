@@ -1,10 +1,10 @@
+import type { ReactNode, TouchEvent } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import ChevronLeftRoundedIcon from "@mui/icons-material/ChevronLeftRounded";
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
-import OpenInFullRoundedIcon from "@mui/icons-material/OpenInFullRounded";
 import {
   Icon,
   Modern3DTabIcon,
@@ -23,15 +23,15 @@ import {
 } from "./sections/data";
 import { DesktopProjectSectionRenderer } from "./sections/desktop";
 import { MobileProjectSectionRenderer } from "./sections/mobile";
+import { buildProjectVideoList } from "./video-feeds";
 
 interface HeroMediaSlide {
   id: string;
-  kind: "video" | "image";
   src: string;
   poster?: string;
   label: string;
-  caption: string;
   duration?: string;
+  videoFormat?: "landscape" | "portrait";
 }
 
 interface EventPhotoItem {
@@ -88,12 +88,23 @@ function buildEventPhotos(ctrl: ProjectDetailController): EventPhotoItem[] {
   ];
 }
 
+function getShortHeroDuration(projectId: string): string {
+  const pool = ["0:45", "0:52", "0:38", "0:48", "0:54", "0:42", "0:49"];
+  let hash = 0;
+  for (let i = 0; i < projectId.length; i += 1) {
+    hash = (hash * 31 + projectId.charCodeAt(i)) >>> 0;
+  }
+  return pool[hash % pool.length];
+}
+
 export function ProjectHeroMediaStage({
   ctrl,
   compact = false,
+  onActiveShortChange,
 }: {
   ctrl: ProjectDetailController;
   compact?: boolean;
+  onActiveShortChange?: (isShort: boolean) => void;
 }) {
   const { project, selectedHeroVideo } = ctrl;
   const reduceMotion = useReducedMotion();
@@ -104,44 +115,33 @@ export function ProjectHeroMediaStage({
       title: `${project.title} · Official Walkthrough`,
       videoSrc: project.videoSrc,
       poster: project.thumbnail,
-      duration: project.videoDuration,
+      duration: getShortHeroDuration(project.id),
+      videoFormat: "portrait" as const,
     };
+
+    const resolvedFormat = primaryVideo.videoFormat ?? "portrait";
 
     const base: HeroMediaSlide[] = [
       {
         id: primaryVideo.id,
-        kind: "video",
         src: primaryVideo.videoSrc,
         poster: primaryVideo.poster,
         label: primaryVideo.title,
-        caption: primaryVideo.title,
         duration: primaryVideo.duration,
+        videoFormat: resolvedFormat,
       },
     ];
 
-    const seen = new Set<string>();
-    const imageSources: { url: string; title: string; caption: string }[] = [
-      {
-        url: project.thumbnail,
-        title: "Elevation View",
-        caption: `${project.title} · ${project.location}`,
-      },
-      ...project.gallery.map((g) => ({
-        url: g.image,
-        title: g.title,
-        caption: g.caption,
-      })),
-    ];
-
-    for (const item of imageSources) {
-      if (!item.url || seen.has(item.url) || base.length >= 6) continue;
-      seen.add(item.url);
+    const projectVideoList = buildProjectVideoList(project);
+    for (const vid of projectVideoList) {
+      if (vid.id === primaryVideo.id || base.some((s) => s.id === vid.id)) continue;
       base.push({
-        id: `hero-img-${base.length}`,
-        kind: "image",
-        src: item.url,
-        label: item.title,
-        caption: item.caption,
+        id: vid.id,
+        src: vid.videoSrc,
+        poster: vid.image,
+        label: vid.title,
+        duration: vid.duration,
+        videoFormat: vid.videoFormat ?? "landscape",
       });
     }
 
@@ -163,104 +163,159 @@ export function ProjectHeroMediaStage({
 
   const safeIndex = Math.min(activeSlideIndex, Math.max(0, slides.length - 1));
   const activeSlide = slides[safeIndex];
+  const isActiveShort = activeSlide?.videoFormat === "portrait";
   const canStepPrev = safeIndex > 0;
   const canStepNext = safeIndex < slides.length - 1;
+
+  useEffect(() => {
+    onActiveShortChange?.(isActiveShort);
+  }, [isActiveShort, onActiveShortChange]);
 
   const selectSlide = (nextIdx: number) => {
     const clamped = Math.max(0, Math.min(nextIdx, slides.length - 1));
     setActiveSlideIndex(clamped);
-    if (slides[clamped]?.kind !== "video") {
-      ctrl.setHeroPlaying(false);
+  };
+
+  const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
+
+  const handleTouchStart = (e: TouchEvent<HTMLDivElement>) => {
+    const touch = e.touches[0];
+    if (!touch) return;
+    swipeStartRef.current = { x: touch.clientX, y: touch.clientY };
+  };
+
+  const handleTouchEnd = (e: TouchEvent<HTMLDivElement>) => {
+    const start = swipeStartRef.current;
+    swipeStartRef.current = null;
+    if (!start) return;
+    const touch = e.changedTouches[0];
+    if (!touch) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) < 40 || Math.abs(dx) <= Math.abs(dy)) return;
+    if (dx < 0 && canStepNext) {
+      selectSlide(safeIndex + 1);
+    } else if (dx > 0 && canStepPrev) {
+      selectSlide(safeIndex - 1);
     }
   };
 
   return (
     <div
-      className={`group/stage relative overflow-hidden bg-[#0c0f17] ${
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+      className={`group/stage relative overflow-hidden bg-[#0c0f17] touch-pan-y ${
         compact
-          ? "aspect-[16/10] w-full"
-          : "h-full min-h-[280px] sm:min-h-[310px] lg:min-h-[330px] w-full"
+          ? isActiveShort
+            ? "h-[310px] w-full"
+            : "aspect-[16/10] w-full"
+          : isActiveShort
+            ? "h-full min-h-[300px] xl:min-h-[316px] w-full"
+            : "h-full min-h-[280px] sm:min-h-[310px] lg:min-h-[330px] w-full"
       }`}
     >
       <AnimatePresence mode="wait" initial={false}>
-        {activeSlide.kind === "video" ? (
-          <m.div
-            key={`slide-video-${activeSlide.id}`}
-            initial={reduceMotion ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={reduceMotion ? undefined : { opacity: 0 }}
-            transition={{ duration: 0.22, ease: RV_EASE }}
-            className="absolute inset-0 w-full h-full"
-          >
-            {ctrl.heroPlaying ? (
-              <div className="relative w-full h-full bg-black">
-                <video
-                  key={`${activeSlide.id}-${activeSlide.src}`}
-                  src={activeSlide.src}
-                  poster={activeSlide.poster}
-                  autoPlay
-                  controls
-                  playsInline
-                  className="w-full h-full object-contain bg-black"
-                />
-                <button
-                  type="button"
-                  onClick={() => ctrl.setHeroPlaying(false)}
-                  aria-label="Close video playback"
-                  className="absolute top-3 right-3 z-20 w-8 h-8 rounded-full bg-black/75 hover:bg-[#c81e32] text-white grid place-items-center cursor-pointer transition"
-                >
-                  <Icon name="close" size={14} />
-                </button>
+        <m.div
+          key={`slide-video-${activeSlide.id}`}
+          initial={reduceMotion ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={reduceMotion ? undefined : { opacity: 0 }}
+          transition={{ duration: 0.22, ease: RV_EASE }}
+          className="absolute inset-0 w-full h-full"
+        >
+          {compact && isActiveShort ? (
+            <>
+              <img
+                src={activeSlide.poster || project.thumbnail}
+                alt=""
+                aria-hidden="true"
+                className="absolute inset-0 w-full h-full object-cover scale-110 blur-[12px] opacity-55 pointer-events-none"
+              />
+              <div className="absolute inset-0 bg-black/35 pointer-events-none" />
+              <div className="relative z-[1] w-full h-full flex items-center justify-center py-2.5">
+                <div className="relative h-full aspect-[9/16] rounded-[4px] overflow-hidden ring-1 ring-white/30 shadow-[0_6px_18px_rgba(0,0,0,0.45)] bg-black">
+                  {ctrl.heroPlaying ? (
+                    <>
+                      <video
+                        key={`${activeSlide.id}-${activeSlide.src}`}
+                        src={activeSlide.src}
+                        poster={activeSlide.poster}
+                        autoPlay
+                        controls
+                        playsInline
+                        className="w-full h-full object-cover bg-black"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => ctrl.setHeroPlaying(false)}
+                        aria-label="Close video playback"
+                        className="absolute top-2 right-2 z-20 w-7.5 h-7.5 rounded-full bg-black/75 hover:bg-[#c81e32] text-white grid place-items-center cursor-pointer transition"
+                      >
+                        <Icon name="close" size={13} />
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => ctrl.setHeroPlaying(true)}
+                      aria-label={`Play ${activeSlide.label}`}
+                      className="relative w-full h-full block p-0 border-0 bg-transparent cursor-pointer text-left"
+                    >
+                      <img
+                        src={activeSlide.poster || project.thumbnail}
+                        alt={activeSlide.label}
+                        className="w-full h-full object-cover group-hover/stage:scale-[1.02] transition duration-700"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-black/15 group-hover/stage:from-black/70 group-hover/stage:via-black/25 transition-colors duration-300" />
+                      <span className="absolute inset-0 grid place-items-center pointer-events-none">
+                        <PlayButton small />
+                      </span>
+                    </button>
+                  )}
+                </div>
               </div>
-            ) : (
+            </>
+          ) : ctrl.heroPlaying ? (
+            <div className="relative w-full h-full bg-black">
+              <video
+                key={`${activeSlide.id}-${activeSlide.src}`}
+                src={activeSlide.src}
+                poster={activeSlide.poster}
+                autoPlay
+                controls
+                playsInline
+                className={`w-full h-full bg-black ${
+                  isActiveShort ? "object-cover" : "object-contain"
+                }`}
+              />
               <button
                 type="button"
-                onClick={() => ctrl.setHeroPlaying(true)}
-                aria-label={`Play ${activeSlide.label}`}
-                className="relative w-full h-full block p-0 border-0 bg-transparent cursor-pointer text-left"
+                onClick={() => ctrl.setHeroPlaying(false)}
+                aria-label="Close video playback"
+                className="absolute top-3 right-3 z-20 w-8 h-8 rounded-full bg-black/75 hover:bg-[#c81e32] text-white grid place-items-center cursor-pointer transition"
               >
-                <img
-                  src={activeSlide.poster || project.thumbnail}
-                  alt={activeSlide.label}
-                  className="w-full h-full object-cover group-hover/stage:scale-[1.02] transition duration-700"
-                />
-                <div className="absolute inset-0 bg-black/15 group-hover/stage:bg-black/30 transition-colors" />
-                <span className="absolute inset-0 grid place-items-center pointer-events-none">
-                  <PlayButton small={compact} />
-                </span>
+                <Icon name="close" size={14} />
               </button>
-            )}
-          </m.div>
-        ) : (
-          <m.div
-            key={activeSlide.id}
-            initial={reduceMotion ? false : { opacity: 0, scale: 1.02 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={reduceMotion ? undefined : { opacity: 0 }}
-            transition={{ duration: 0.24, ease: RV_EASE }}
-            className="absolute inset-0 w-full h-full"
-          >
-            <img
-              src={activeSlide.src}
-              alt={activeSlide.label}
-              className="w-full h-full object-cover"
-            />
+            </div>
+          ) : (
             <button
               type="button"
-              onClick={() =>
-                ctrl.setLightboxImage({
-                  image: activeSlide.src,
-                  title: activeSlide.label,
-                  caption: activeSlide.caption,
-                })
-              }
-              aria-label="Inspect full-screen photo"
-              className="absolute bottom-3 right-3 z-10 w-8 h-8 rounded-full bg-black/65 hover:bg-[#c81e32] backdrop-blur-md border border-white/25 text-white grid place-items-center cursor-pointer transition rv-pressable"
+              onClick={() => ctrl.setHeroPlaying(true)}
+              aria-label={`Play ${activeSlide.label}`}
+              className="relative w-full h-full block p-0 border-0 bg-transparent cursor-pointer text-left"
             >
-              <OpenInFullRoundedIcon sx={{ fontSize: 15 }} />
+              <img
+                src={activeSlide.poster || project.thumbnail}
+                alt={activeSlide.label}
+                className="w-full h-full object-cover group-hover/stage:scale-[1.02] transition duration-700"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-black/15 group-hover/stage:from-black/70 group-hover/stage:via-black/25 transition-colors duration-300" />
+              <span className="absolute inset-0 grid place-items-center pointer-events-none">
+                <PlayButton small={compact} />
+              </span>
             </button>
-          </m.div>
-        )}
+          )}
+        </m.div>
       </AnimatePresence>
 
       {!ctrl.heroPlaying && (
@@ -269,40 +324,44 @@ export function ProjectHeroMediaStage({
             {project.propertyTypeLabel}
           </span>
 
-          {activeSlide.kind === "video" && activeSlide.duration && (
-            <span className="pointer-events-none absolute bottom-2.5 right-2.5 z-10 px-2 py-0.5 rounded-[4px] bg-black/75 text-white text-[10.5px] font-bold tabular opacity-0 group-hover/stage:opacity-100 transition-opacity duration-200">
+          {activeSlide.duration && (
+            <span
+              className={`pointer-events-none absolute bottom-2.5 right-2.5 z-10 px-2 py-0.5 rounded-[4px] bg-black/75 text-white text-[10.5px] font-bold tabular transition-opacity duration-200 ${
+                compact ? "opacity-95" : "opacity-0 group-hover/stage:opacity-100"
+              }`}
+            >
               {activeSlide.duration}
             </span>
           )}
-
-          {canStepPrev && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                selectSlide(safeIndex - 1);
-              }}
-              aria-label="Previous media"
-              className="absolute left-2.5 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-white/85 hover:bg-[#c81e32] text-[#11131a] hover:text-white backdrop-blur-md border border-white/50 shadow-md grid place-items-center cursor-pointer transition opacity-0 group-hover/stage:opacity-100 focus-visible:opacity-100 rv-pressable"
-            >
-              <ChevronLeftRoundedIcon sx={{ fontSize: 18 }} />
-            </button>
-          )}
-
-          {canStepNext && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                selectSlide(safeIndex + 1);
-              }}
-              aria-label="Next media"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-white/85 hover:bg-[#c81e32] text-[#11131a] hover:text-white backdrop-blur-md border border-white/50 shadow-md grid place-items-center cursor-pointer transition opacity-0 group-hover/stage:opacity-100 focus-visible:opacity-100 rv-pressable"
-            >
-              <ChevronRightRoundedIcon sx={{ fontSize: 18 }} />
-            </button>
-          )}
         </>
+      )}
+
+      {canStepPrev && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            selectSlide(safeIndex - 1);
+          }}
+          aria-label="Previous video or media"
+          className="absolute left-2.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white/88 hover:bg-[#c81e32] text-[#11131a] hover:text-white backdrop-blur-md border border-white/50 shadow-md grid place-items-center cursor-pointer transition opacity-0 group-hover/stage:opacity-100 focus-visible:opacity-100 rv-pressable"
+        >
+          <ChevronLeftRoundedIcon sx={{ fontSize: 18 }} />
+        </button>
+      )}
+
+      {canStepNext && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            selectSlide(safeIndex + 1);
+          }}
+          aria-label="Next video or media"
+          className="absolute right-2.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white/88 hover:bg-[#c81e32] text-[#11131a] hover:text-white backdrop-blur-md border border-white/50 shadow-md grid place-items-center cursor-pointer transition opacity-0 group-hover/stage:opacity-100 focus-visible:opacity-100 rv-pressable"
+        >
+          <ChevronRightRoundedIcon sx={{ fontSize: 18 }} />
+        </button>
       )}
     </div>
   );

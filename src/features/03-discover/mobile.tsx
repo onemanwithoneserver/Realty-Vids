@@ -23,9 +23,11 @@ import {
   DISCOVER_ITEMS,
   DISCOVER_MARKETS,
   DISCOVER_SPOTLIGHT,
+  DiscoverMediaFrame,
   getDiscoverAdvisorAvatar,
   getDiscoverAdvisorName,
   groupDiscoverItemsByType,
+  interleaveShortAndLongDiscover,
   type DiscoverGroupedSection,
   type DiscoverPropertyVideo,
   type DiscoverProps,
@@ -52,18 +54,20 @@ function MobileDiscoverCard({
   onOpenProfile?: (author: { name: string; role?: string; avatar?: string }) => void;
 }) {
   const advisorAvatar = getDiscoverAdvisorAvatar(item);
-  return (
-    <article
-      onClick={onOpenDetail}
-      className={`group ios-card overflow-hidden flex flex-col justify-between ${className}`}
-    >
-      <div>
+  const isShort = item.videoFormat === "portrait";
+
+  if (isShort) {
+    return (
+      <article
+        onClick={onOpenDetail}
+        className={`group ios-card rounded-[8px] overflow-hidden flex flex-row items-stretch h-full min-h-[272px] ${className}`}
+      >
         <div
           onClick={(e) => {
             e.stopPropagation();
             onOpenVideo();
           }}
-          className="relative aspect-[16/10] bg-black overflow-hidden"
+          className="relative w-[45%] min-w-[138px] max-w-[162px] shrink-0 bg-[#0c0f17] overflow-hidden"
         >
           <img
             src={item.image}
@@ -71,7 +75,8 @@ function MobileDiscoverCard({
             loading="lazy"
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-black/10" />
+          <div className="absolute inset-0 z-[1] bg-gradient-to-t from-black/60 via-black/10 to-black/15 pointer-events-none" />
+
           <button
             type="button"
             onClick={(e) => {
@@ -79,44 +84,177 @@ function MobileDiscoverCard({
               onToggleSave();
             }}
             aria-label={isSaved ? "Unsave" : "Save"}
-            className={`absolute top-1.5 right-1.5 z-10 w-7 h-7 rounded-full grid place-items-center backdrop-blur-md border transition ${
+            className={`absolute top-2 right-2 z-10 w-7 h-7 rounded-full grid place-items-center backdrop-blur-md border transition ${
               isSaved
                 ? "rv-save-fill border-white/60 text-white"
-                : "bg-black/40 border-white/25 text-white"
+                : "bg-black/45 border-white/25 text-white"
             }`}
           >
             <Icon name={isSaved ? "bookmarkFilled" : "bookmark"} size={13} />
           </button>
 
-          <span className="absolute inset-0 grid place-items-center pointer-events-none">
-            <span className="w-8 h-8 rounded-full bg-white/88 text-[#11131a] group-hover:bg-[#c81e32] group-hover:text-white border border-white/40 group-hover:border-[#ff7a85]/45 backdrop-blur-md shadow-[0_4px_12px_rgba(0,0,0,0.22)] group-hover:shadow-[0_6px_16px_rgba(200,30,50,0.4)] grid place-items-center transition-all duration-200">
+          <span className="absolute z-[2] inset-0 grid place-items-center pointer-events-none">
+            <span className="w-8 h-8 rounded-full bg-white/92 text-[#11131a] group-hover:bg-[#c81e32] group-hover:text-white border border-white/40 group-hover:border-transparent shadow-[0_4px_12px_rgba(0,0,0,0.22)] grid place-items-center transition-all duration-200">
               <PlayArrowRoundedIcon sx={{ fontSize: 17 }} />
             </span>
           </span>
 
-          <span className="pointer-events-none absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded-[4px] bg-black/75 text-white text-[9.5px] font-bold tabular">
+          <span className="pointer-events-none absolute z-[2] bottom-2 right-2 px-1.5 py-0.5 rounded-[4px] bg-black/75 text-white text-[9.5px] font-bold tabular">
             {item.duration}
           </span>
         </div>
 
-        <div className="p-2.5 pb-2 space-y-0.5">
+        <div className="flex-1 min-w-0 flex flex-col justify-between">
+          <div className="p-3 pb-2.5 flex-1 flex flex-col justify-between gap-2">
+            <div className="space-y-1">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] shrink-0" />
+                <span className="text-[9px] font-bold uppercase tracking-[0.07em] text-[var(--text-tertiary)] truncate">
+                  {item.stage}
+                </span>
+              </div>
+
+              <h3 className="font-bold text-[13px] leading-[1.3] tracking-[-0.015em] text-[var(--text-primary)] line-clamp-2">
+                {item.title}
+              </h3>
+
+              {item.location && (
+                <p className="flex items-center gap-1 text-[11px] font-medium text-[var(--text-secondary)] min-w-0">
+                  <Icon name="pin" size={10} className="text-[var(--text-tertiary)] shrink-0" />
+                  <span className="truncate">{item.location}</span>
+                </p>
+              )}
+
+              <p className="text-[10.5px] text-[var(--text-tertiary)] truncate">
+                {item.config}
+              </p>
+            </div>
+
+            <div className="pt-1.5 flex items-baseline justify-between gap-1.5">
+              <strong className="text-[14px] font-extrabold tracking-[-0.02em] text-[var(--accent)] tabular leading-none shrink-0">
+                {item.price}
+              </strong>
+              <span className="text-[9px] font-bold text-[#0d7a3e] dark:text-[#34d399] truncate">
+                {item.verifiedLabel}
+              </span>
+            </div>
+          </div>
+
+          <div className="px-2.5 h-[44px] shrink-0 flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] bg-black/[0.015] dark:bg-white/[0.015]">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenProfile?.({
+                  name: item.developerOrSource,
+                  role: "Verified Developer & Advisory Desk",
+                  avatar: advisorAvatar,
+                });
+              }}
+              aria-label={`View profile of ${item.developerOrSource}`}
+              className="group/profile flex items-center gap-1.5 min-w-0 bg-transparent border-0 p-0 text-left cursor-pointer rounded-[4px] focus:outline-none"
+            >
+              <img
+                src={advisorAvatar}
+                alt={item.developerOrSource}
+                className="w-5.5 h-5.5 rounded-full object-cover object-top shrink-0 ring-1 ring-black/10 dark:ring-white/15 group-hover/profile:ring-[#c81e32] transition"
+              />
+              <span className="text-[11px] font-semibold text-[var(--text-secondary)] group-hover/profile:text-[#c81e32] truncate transition">
+                {item.developerOrSource}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenDetail();
+              }}
+              aria-label={`View details for ${item.title}`}
+              className="w-7 h-7 rounded-full bg-[#c81e32]/[0.09] text-[#c81e32] border border-[#c81e32]/25 active:bg-[#c81e32] active:text-white grid place-items-center shrink-0 transition"
+            >
+              <Icon name="arrow" size={12} />
+            </button>
+          </div>
+        </div>
+      </article>
+    );
+  }
+
+  return (
+    <article
+      onClick={onOpenDetail}
+      className={`group ios-card rounded-[8px] overflow-hidden flex flex-col justify-between h-full ${className}`}
+    >
+      <div className="flex-1 flex flex-col">
+        <div
+          onClick={(e) => {
+            e.stopPropagation();
+            onOpenVideo();
+          }}
+        >
+          <DiscoverMediaFrame
+            src={item.image}
+            alt={item.title}
+            isShort={false}
+            compact
+            className="aspect-[16/10]"
+          >
+            <div className="absolute inset-0 z-[1] bg-gradient-to-t from-black/55 via-black/10 to-black/15 pointer-events-none" />
+
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleSave();
+              }}
+              aria-label={isSaved ? "Unsave" : "Save"}
+              className={`absolute top-2 right-2 z-10 w-7 h-7 rounded-full grid place-items-center backdrop-blur-md border transition ${
+                isSaved
+                  ? "rv-save-fill border-white/60 text-white"
+                  : "bg-black/45 border-white/25 text-white"
+              }`}
+            >
+              <Icon name={isSaved ? "bookmarkFilled" : "bookmark"} size={13} />
+            </button>
+
+            <span className="absolute z-[2] inset-0 grid place-items-center pointer-events-none">
+              <span className="w-8 h-8 rounded-full bg-white/92 text-[#11131a] group-hover:bg-[#c81e32] group-hover:text-white border border-white/40 group-hover:border-transparent shadow-[0_4px_12px_rgba(0,0,0,0.22)] grid place-items-center transition-all duration-200">
+                <PlayArrowRoundedIcon sx={{ fontSize: 17 }} />
+              </span>
+            </span>
+
+            <span className="pointer-events-none absolute z-[2] bottom-2 right-2 px-1.5 py-0.5 rounded-[4px] bg-black/75 text-white text-[9.5px] font-bold tabular">
+              {item.duration}
+            </span>
+          </DiscoverMediaFrame>
+        </div>
+
+        <div className="p-3 pb-2.5 flex-1 flex flex-col justify-center space-y-1">
           <div className="flex items-baseline justify-between gap-2">
-            <h3 className="font-bold text-[13px] text-[var(--text-primary)] truncate">
+            <h3 className="font-bold text-[13.5px] tracking-[-0.015em] text-[var(--text-primary)] truncate">
               {item.title}
             </h3>
-            <strong className="text-[12.5px] font-bold text-[var(--accent)] tabular shrink-0">
+            <strong className="text-[13px] font-extrabold tracking-[-0.015em] text-[var(--accent)] tabular shrink-0">
               {item.price}
             </strong>
           </div>
-          {item.location && (
-            <p className="text-[11px] text-[var(--text-secondary)] truncate">
-              {item.location}
-            </p>
-          )}
+          <div className="flex items-center justify-between gap-2">
+            {item.location ? (
+              <p className="flex items-center gap-1 text-[11px] font-medium text-[var(--text-secondary)] min-w-0">
+                <Icon name="pin" size={10} className="text-[var(--text-tertiary)] shrink-0" />
+                <span className="truncate">{item.location}</span>
+              </p>
+            ) : (
+              <span />
+            )}
+            <span className="text-[10px] font-semibold text-[var(--text-tertiary)] shrink-0 truncate max-w-[44%]">
+              {item.stage}
+            </span>
+          </div>
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-2 px-2.5 pb-2.5 pt-2 border-t border-[var(--border-subtle)]">
+      <div className="px-3 h-[44px] shrink-0 flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] bg-black/[0.015] dark:bg-white/[0.015]">
         <button
           type="button"
           onClick={(e) => {
@@ -133,9 +271,9 @@ function MobileDiscoverCard({
           <img
             src={advisorAvatar}
             alt={item.developerOrSource}
-            className="w-6 h-6 rounded-full object-cover object-top shrink-0 ring-1 ring-black/10 dark:ring-white/15 group-hover/profile:ring-[#c81e32] transition"
+            className="w-5.5 h-5.5 rounded-full object-cover object-top shrink-0 ring-1 ring-black/10 dark:ring-white/15 group-hover/profile:ring-[#c81e32] transition"
           />
-          <span className="text-[11px] font-medium text-[var(--text-secondary)] group-hover/profile:text-[#c81e32] truncate transition">
+          <span className="text-[11px] font-semibold text-[var(--text-secondary)] group-hover/profile:text-[#c81e32] truncate transition">
             {item.developerOrSource}
           </span>
         </button>
@@ -145,7 +283,7 @@ function MobileDiscoverCard({
             e.stopPropagation();
             onOpenDetail();
           }}
-          className="!w-auto btn-ios-primary !min-h-[27px] h-6.5 px-2.5 rounded-full text-[10.5px] font-bold inline-flex items-center justify-center gap-1 shrink-0"
+          className="!w-auto h-7 px-2.5 rounded-full bg-[#c81e32]/[0.09] text-[#c81e32] border border-[#c81e32]/25 active:bg-[#c81e32] active:text-white text-[10.5px] font-bold inline-flex items-center justify-center gap-1 shrink-0 transition"
         >
           <span>View Details</span>
           <Icon name="arrow" size={11} />
@@ -312,7 +450,7 @@ function MobilePropertyTypeRow({
               ref={(el) => {
                 slideRefs.current[idx] = el;
               }}
-              className={`shrink-0 ${
+              className={`shrink-0 flex ${
                 count > 1
                   ? `w-[84%] ${idx === 0 ? "snap-start" : idx === count - 1 ? "snap-end" : "snap-center"}`
                   : "w-full snap-center"
@@ -413,9 +551,14 @@ export function MobileDiscover({
     [filteredItems, category],
   );
 
+  const feedSourceItems = useMemo(
+    () => interleaveShortAndLongDiscover(filteredItems),
+    [filteredItems],
+  );
+
   const isFeedView = category !== "All Properties" || normalizedQuery.length > 0;
   const { entries: infiniteFeedItems, loadingMore, sentinelRef, loadMore } = useInfiniteFeedItems(
-    filteredItems,
+    feedSourceItems,
     `${market}-${category}-${normalizedQuery}`,
     6,
     6,
@@ -423,7 +566,7 @@ export function MobileDiscover({
   const isSwitchingView = useBriefSkeleton(`${market}-${category}`, 140);
 
   const openItemVideo = (item: DiscoverPropertyVideo) => {
-    onVideo(item.market === "primary" ? "project" : "property", "landscape", {
+    onVideo(item.market === "primary" ? "project" : "property", item.videoFormat ?? "landscape", {
       title: item.title,
       creator: item.developerOrSource,
       creatorMeta: `${item.location} · ${item.price}`,

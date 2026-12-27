@@ -13,6 +13,7 @@ import {
   formatViewsCompact,
   getCategoryMeta,
   InsightMediaFrame,
+  truncateWords,
 } from "../data";
 import {
   InsightSidebarPulse,
@@ -129,53 +130,58 @@ export function MobileInsightDetail({
 
       <article className="bg-white dark:bg-[var(--bg-elevated)] rounded-[8px] border border-[var(--border-subtle)] shadow-[var(--shadow-sm)] overflow-hidden">
         {isShortVideo ? (
-          <div className="relative w-full h-[60svh] min-h-[380px] max-h-[520px] bg-[#0c0f17] overflow-hidden flex items-center justify-center">
+          <div className="relative w-full h-[330px] bg-[#0c0f17] overflow-hidden flex items-center justify-center">
             <img
               src={article.coverImage}
               alt=""
               aria-hidden="true"
-              className="absolute inset-0 w-full h-full object-cover scale-110 blur-[14px] opacity-40 pointer-events-none"
+              className="absolute inset-0 w-full h-full object-cover scale-110 blur-[12px] opacity-55 pointer-events-none"
             />
-            <div className="absolute inset-0 bg-black/30 pointer-events-none" />
-            {state.mediaMode === "video" && article.videoSrc ? (
-              <video
-                ref={state.videoRef}
-                src={article.videoSrc}
-                poster={article.videoPoster || article.coverImage}
-                autoPlay={state.autoPlayVideo}
-                controls
-                playsInline
-                className="relative z-[1] w-full h-full object-contain"
-              />
-            ) : (
-              <>
-                <img
-                  src={article.coverImage}
-                  alt={article.title}
-                  className="relative z-[1] w-full h-full object-contain"
-                />
-                {article.videoSrc && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      state.setAutoPlayVideo(true);
-                      state.setMediaMode("video");
-                    }}
-                    aria-label={`Play ${article.title}`}
-                    className="absolute z-[2] inset-0 grid place-items-center bg-transparent border-0"
-                  >
-                    <span className="w-10 h-10 rounded-full bg-white/90 text-[#11131a] grid place-items-center shadow-lg">
-                      <PlayArrowRoundedIcon sx={{ fontSize: 22 }} />
-                    </span>
-                  </button>
+            <div className="absolute inset-0 bg-black/35 pointer-events-none" />
+            <div className="relative z-[1] w-full h-full flex items-center justify-center py-2.5">
+              <div className="relative h-full aspect-[9/16] rounded-[4px] overflow-hidden ring-1 ring-white/30 shadow-[0_6px_18px_rgba(0,0,0,0.45)] bg-black">
+                {state.mediaMode === "video" && article.videoSrc ? (
+                  <video
+                    ref={state.videoRef}
+                    src={article.videoSrc}
+                    poster={article.videoPoster || article.coverImage}
+                    autoPlay={state.autoPlayVideo}
+                    controls
+                    playsInline
+                    className="w-full h-full object-cover bg-black"
+                  />
+                ) : (
+                  <>
+                    <img
+                      src={article.coverImage}
+                      alt={article.title}
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-black/15 pointer-events-none" />
+                    {article.videoSrc && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          state.setAutoPlayVideo(true);
+                          state.setMediaMode("video");
+                        }}
+                        aria-label={`Play ${article.title}`}
+                        className="absolute z-[2] inset-0 grid place-items-center bg-transparent border-0"
+                      >
+                        <span className="w-10 h-10 rounded-full bg-white/92 text-[#11131a] grid place-items-center shadow-[0_4px_14px_rgba(0,0,0,0.24)]">
+                          <PlayArrowRoundedIcon sx={{ fontSize: 22 }} />
+                        </span>
+                      </button>
+                    )}
+                  </>
                 )}
-              </>
-            )}
+              </div>
+            </div>
             <span
               style={{ backgroundColor: catMeta.accentColor }}
               className="absolute z-[2] top-0 right-0 px-2.5 py-1 rounded-bl-[4px] text-[9.5px] font-bold uppercase text-white pointer-events-none"
             >
-              {catMeta.label} · Short
+              {catMeta.label}
             </span>
           </div>
         ) : (
@@ -197,7 +203,7 @@ export function MobileInsightDetail({
                   alt={article.title}
                   className="w-full h-full object-cover"
                 />
-                <div className="absolute inset-0 bg-black/15 pointer-events-none" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-black/15 pointer-events-none" />
                 {article.videoSrc && (
                   <button
                     type="button"
@@ -208,7 +214,7 @@ export function MobileInsightDetail({
                     aria-label={`Play ${article.title}`}
                     className="absolute inset-0 grid place-items-center bg-transparent border-0"
                   >
-                    <span className="w-10 h-10 rounded-full bg-white/90 text-[#11131a] grid place-items-center shadow-lg">
+                    <span className="w-10 h-10 rounded-full bg-white/92 text-[#11131a] grid place-items-center shadow-[0_4px_14px_rgba(0,0,0,0.24)]">
                       <PlayArrowRoundedIcon sx={{ fontSize: 22 }} />
                     </span>
                   </button>
@@ -224,42 +230,47 @@ export function MobileInsightDetail({
           </div>
         )}
 
-        <div className="p-3.5 space-y-2.5 border-t border-[var(--border-subtle)]">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0 space-y-0.5">
-              <span className="block text-[10px] font-bold uppercase tracking-wider text-[#c81e32] dark:text-[#ff7a85] truncate">
-                {article.contentType} · {article.readTime}
-              </span>
-              <h1 className="text-[17px] font-bold tracking-[-0.02em] text-[var(--text-primary)] leading-snug">
-                {article.title}
-              </h1>
-            </div>
+        <div className="border-t border-[var(--border-subtle)]">
+          <div className="p-3.5 pb-3">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0 space-y-0.5">
+                <span className="inline-flex items-center gap-1.5 text-[9.5px] font-bold uppercase tracking-[0.06em] text-[#c81e32] dark:text-[#ff7a85] truncate">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#c81e32] shrink-0" />
+                  <span className="truncate">
+                    {article.contentType} · {article.readTime}
+                  </span>
+                </span>
+                <h1 className="text-[17px] font-bold tracking-[-0.02em] text-[var(--text-primary)] leading-snug">
+                  {article.title}
+                </h1>
+              </div>
 
-            <div className="flex items-center gap-1 shrink-0">
-              <button
-                type="button"
-                onClick={() => toggle(article.id)}
-                aria-label={isSaved ? "Remove saved insight" : "Save insight"}
-                className={`w-8 h-8 rounded-full grid place-items-center transition ${
-                  isSaved
-                    ? "rv-save-fill text-white shadow-[var(--save-glow)]"
-                    : "bg-[#f1f5f9] dark:bg-white/[0.08] text-[var(--text-primary)]"
-                }`}
-              >
-                <Icon name={isSaved ? "bookmarkFilled" : "bookmark"} size={14} />
-              </button>
-              <button
-                type="button"
-                onClick={handleShare}
-                aria-label="Share insight"
-                className="w-8 h-8 rounded-full bg-[#f1f5f9] dark:bg-white/[0.08] text-[var(--text-primary)] grid place-items-center"
-              >
-                <Icon name="share" size={14} />
-              </button>
+              <div className="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => toggle(article.id)}
+                  aria-label={isSaved ? "Remove saved insight" : "Save insight"}
+                  className={`w-8 h-8 rounded-full grid place-items-center transition ${
+                    isSaved
+                      ? "rv-save-fill text-white shadow-[var(--save-glow)]"
+                      : "bg-[#f1f5f9] dark:bg-white/[0.08] text-[var(--text-primary)]"
+                  }`}
+                >
+                  <Icon name={isSaved ? "bookmarkFilled" : "bookmark"} size={14} />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleShare}
+                  aria-label="Share insight"
+                  className="w-8 h-8 rounded-full bg-[#f1f5f9] dark:bg-white/[0.08] text-[var(--text-primary)] grid place-items-center"
+                >
+                  <Icon name="share" size={14} />
+                </button>
+              </div>
             </div>
           </div>
 
-          <div className="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
+          <div className="px-3.5 h-[52px] border-t border-[var(--border-subtle)] bg-black/[0.015] dark:bg-white/[0.015] flex items-center justify-between gap-2">
             <button
               type="button"
               onClick={() =>
@@ -287,7 +298,7 @@ export function MobileInsightDetail({
                   )}
                 </div>
                 <span className="block text-[10px] text-[var(--text-tertiary)] truncate">
-                  {article.publishedAt} · {formatViewsCompact(article.viewsCount)} reads
+                  {article.publishedAt} · {formatViewsCompact(article.viewsCount)}
                 </span>
               </div>
             </button>
@@ -334,97 +345,205 @@ export function MobileInsightDetail({
               const relCat = getCategoryMeta(rel.category);
               const relShort = rel.videoFormat === "portrait";
               const relSaved = saved.has(rel.id);
+
+              if (relShort) {
+                return (
+                  <article
+                    key={renderKey}
+                    onClick={() => onOpenInsight(rel.slug, true)}
+                    className="group ios-card rounded-[8px] overflow-hidden flex flex-row items-stretch h-full min-h-[252px]"
+                  >
+                    <div className="relative w-[45%] min-w-[138px] max-w-[162px] shrink-0 bg-[#0c0f17] overflow-hidden">
+                      <img
+                        src={rel.videoPoster || rel.coverImage}
+                        alt={rel.title}
+                        loading="lazy"
+                        className="w-full h-full object-cover"
+                      />
+                      <div className="absolute inset-0 z-[1] bg-gradient-to-t from-black/60 via-black/10 to-black/15 pointer-events-none" />
+                      <span
+                        style={{ backgroundColor: relCat.accentColor }}
+                        className="absolute z-[2] top-0 left-0 h-5 px-2 rounded-br-[4px] text-[9px] font-bold text-white inline-flex items-center"
+                      >
+                        {relCat.label}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggle(rel.id);
+                        }}
+                        aria-label={relSaved ? "Remove bookmark" : "Bookmark"}
+                        className={`absolute z-[2] top-2 right-2 w-7 h-7 rounded-full grid place-items-center backdrop-blur-md border ${
+                          relSaved
+                            ? "rv-save-fill border-white/60 text-white"
+                            : "bg-black/45 border-white/25 text-white"
+                        }`}
+                      >
+                        <Icon name={relSaved ? "bookmarkFilled" : "bookmark"} size={12} />
+                      </button>
+                      <span className="absolute z-[2] inset-0 grid place-items-center pointer-events-none">
+                        <span className="w-8 h-8 rounded-full bg-white/92 text-[#11131a] group-hover:bg-[#c81e32] group-hover:text-white border border-white/40 group-hover:border-transparent shadow-[0_4px_12px_rgba(0,0,0,0.22)] grid place-items-center transition-all duration-200">
+                          <PlayArrowRoundedIcon sx={{ fontSize: 17 }} />
+                        </span>
+                      </span>
+                      {rel.videoDuration && (
+                        <span className="pointer-events-none absolute z-[2] bottom-2 right-2 px-1.5 py-0.5 rounded-[4px] bg-black/75 text-white text-[9.5px] font-bold tabular">
+                          {rel.videoDuration}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex-1 min-w-0 flex flex-col justify-between">
+                      <div className="p-3 pb-2.5 flex-1 flex flex-col justify-between gap-1.5">
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] shrink-0" />
+                            <span className="text-[9px] font-bold uppercase tracking-[0.07em] text-[var(--text-tertiary)] truncate">
+                              {rel.contentType}
+                            </span>
+                          </div>
+                          <h3 className="text-[13px] font-bold text-[var(--text-primary)] line-clamp-2 leading-[1.3]">
+                            {rel.title}
+                          </h3>
+                          <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed line-clamp-2">
+                            {truncateWords(rel.summary, 11)}
+                          </p>
+                        </div>
+
+                        <div className="pt-1.5 flex items-baseline justify-between gap-1.5">
+                          <strong className="text-[11.5px] font-bold text-[var(--accent)] tabular leading-none truncate">
+                            {formatViewsCompact(rel.viewsCount)}
+                          </strong>
+                          <span className="text-[9.5px] font-semibold text-[var(--text-tertiary)] shrink-0 tabular">
+                            {rel.readTime}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="px-2.5 h-[44px] shrink-0 border-t border-[var(--border-subtle)] bg-black/[0.015] dark:bg-white/[0.015] flex items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onOpenAuthor?.({
+                              name: rel.authorName,
+                              role: rel.authorRole,
+                              avatar: rel.authorAvatar,
+                            });
+                          }}
+                          className="flex items-center gap-1.5 min-w-0 bg-transparent border-0 p-0 text-left"
+                        >
+                          <img
+                            src={rel.authorAvatar}
+                            alt={rel.authorName}
+                            className="w-5.5 h-5.5 rounded-full object-cover border border-[var(--border-subtle)] shrink-0"
+                          />
+                          <span className="text-[11px] font-semibold text-[var(--text-secondary)] truncate">
+                            {rel.authorName}
+                          </span>
+                        </button>
+
+                        <span className="w-7 h-7 rounded-full bg-[#c81e32]/[0.09] text-[#c81e32] border border-[#c81e32]/25 grid place-items-center shrink-0">
+                          <Icon name="arrow" size={12} />
+                        </span>
+                      </div>
+                    </div>
+                  </article>
+                );
+              }
+
               return (
                 <article
                   key={renderKey}
                   onClick={() => onOpenInsight(rel.slug, true)}
                   className="group ios-card rounded-[8px] overflow-hidden flex flex-col justify-between"
                 >
-                  <InsightMediaFrame
-                    src={rel.videoPoster || rel.coverImage}
-                    alt={rel.title}
-                    isShort={relShort}
-                    compact
-                    className="aspect-[16/10]"
-                  >
-                    <div className="absolute inset-0 z-[1] bg-black/10 group-hover:bg-black/45 transition-colors duration-300 pointer-events-none" />
-                    <span
-                      style={{ backgroundColor: relCat.accentColor }}
-                      className="absolute z-[2] top-0 left-0 h-5 px-2 rounded-br-[4px] text-[9px] font-bold text-white inline-flex items-center gap-1"
+                  <div>
+                    <InsightMediaFrame
+                      src={rel.videoPoster || rel.coverImage}
+                      alt={rel.title}
+                      isShort={false}
+                      compact
+                      className="aspect-[16/10]"
                     >
-                      <span>{relCat.label}</span>
-                      {relShort && <span>· Short</span>}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        toggle(rel.id);
-                      }}
-                      aria-label={relSaved ? "Remove bookmark" : "Bookmark"}
-                      className={`absolute z-[2] top-1.5 right-1.5 w-7 h-7 rounded-full grid place-items-center backdrop-blur-md border ${
-                        relSaved
-                          ? "rv-save-fill border-white/60 text-white"
-                          : "bg-black/55 border-white/30 text-white"
-                      }`}
-                    >
-                      <Icon name={relSaved ? "bookmarkFilled" : "bookmark"} size={12} />
-                    </button>
-                    <span className="absolute z-[2] inset-0 grid place-items-center pointer-events-none">
-                      <span className="w-8 h-8 rounded-full bg-white/88 text-[#11131a] group-hover:bg-[#c81e32] group-hover:text-white border border-white/40 group-hover:border-[#ff7a85]/45 backdrop-blur-md shadow-[0_4px_12px_rgba(0,0,0,0.22)] group-hover:shadow-[0_6px_16px_rgba(200,30,50,0.4)] grid place-items-center transition-all duration-200">
-                        <PlayArrowRoundedIcon sx={{ fontSize: 17 }} />
+                      <div className="absolute inset-0 z-[1] bg-gradient-to-t from-black/55 via-black/10 to-black/15 pointer-events-none" />
+                      <span
+                        style={{ backgroundColor: relCat.accentColor }}
+                        className="absolute z-[2] top-0 left-0 h-5 px-2 rounded-br-[4px] text-[9px] font-bold text-white inline-flex items-center"
+                      >
+                        {relCat.label}
                       </span>
-                    </span>
-                    {rel.videoDuration && (
-                      <span className="pointer-events-none absolute z-[2] bottom-1.5 right-1.5 px-1.5 py-0.5 rounded-[4px] bg-black/75 text-white text-[9.5px] font-bold tabular">
-                        {rel.videoDuration}
-                      </span>
-                    )}
-                  </InsightMediaFrame>
-
-                  <div className="p-3 flex-1 flex flex-col justify-between gap-2">
-                    <div className="space-y-0.5">
-                      <h3 className="text-[13.5px] font-bold text-[var(--text-primary)] line-clamp-2 leading-snug">
-                        {rel.title}
-                      </h3>
-                      <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--text-secondary)]">
-                        <span className="truncate">
-                          {rel.contentType} · {rel.readTime}
-                        </span>
-                        <span className="shrink-0 tabular font-semibold text-[var(--text-tertiary)]">
-                          {formatViewsCompact(rel.viewsCount)}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
                       <button
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
-                          onOpenAuthor?.({
-                            name: rel.authorName,
-                            role: rel.authorRole,
-                            avatar: rel.authorAvatar,
-                          });
+                          toggle(rel.id);
                         }}
-                        className="flex items-center gap-1.5 min-w-0 bg-transparent border-0 p-0 text-left"
+                        aria-label={relSaved ? "Remove bookmark" : "Bookmark"}
+                        className={`absolute z-[2] top-2 right-2 w-7 h-7 rounded-full grid place-items-center backdrop-blur-md border ${
+                          relSaved
+                            ? "rv-save-fill border-white/60 text-white"
+                            : "bg-black/45 border-white/25 text-white"
+                        }`}
                       >
-                        <img
-                          src={rel.authorAvatar}
-                          alt={rel.authorName}
-                          className="w-5.5 h-5.5 rounded-full object-cover border border-[var(--border-subtle)] shrink-0"
-                        />
-                        <span className="text-[11px] font-medium text-[var(--text-secondary)] truncate">
-                          {rel.authorName}
-                        </span>
+                        <Icon name={relSaved ? "bookmarkFilled" : "bookmark"} size={12} />
                       </button>
-
-                      <span className="text-[11px] font-bold text-[#c81e32] inline-flex items-center gap-0.5 shrink-0">
-                        <span>Watch</span>
-                        <Icon name="chevron" size={11} />
+                      <span className="absolute z-[2] inset-0 grid place-items-center pointer-events-none">
+                        <span className="w-8 h-8 rounded-full bg-white/92 text-[#11131a] group-hover:bg-[#c81e32] group-hover:text-white border border-white/40 group-hover:border-transparent shadow-[0_4px_12px_rgba(0,0,0,0.22)] grid place-items-center transition-all duration-200">
+                          <PlayArrowRoundedIcon sx={{ fontSize: 17 }} />
+                        </span>
                       </span>
+                      {rel.videoDuration && (
+                        <span className="pointer-events-none absolute z-[2] bottom-2 right-2 px-1.5 py-0.5 rounded-[4px] bg-black/75 text-white text-[9.5px] font-bold tabular">
+                          {rel.videoDuration}
+                        </span>
+                      )}
+                    </InsightMediaFrame>
+
+                    <div className="p-3 pb-2.5 space-y-1">
+                      <div className="flex items-center justify-between gap-2 text-[9.5px] font-bold">
+                        <span className="inline-flex items-center gap-1.5 text-[var(--text-tertiary)] uppercase tracking-[0.06em] truncate">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] shrink-0" />
+                          <span className="truncate">{rel.contentType}</span>
+                        </span>
+                        <span className="shrink-0 tabular text-[var(--text-tertiary)]">
+                          {rel.readTime}
+                        </span>
+                      </div>
+                      <h3 className="text-[13.5px] font-bold text-[var(--text-primary)] line-clamp-2 leading-[1.3]">
+                        {rel.title}
+                      </h3>
                     </div>
+                  </div>
+
+                  <div className="px-3 h-[44px] shrink-0 border-t border-[var(--border-subtle)] bg-black/[0.015] dark:bg-white/[0.015] flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onOpenAuthor?.({
+                          name: rel.authorName,
+                          role: rel.authorRole,
+                          avatar: rel.authorAvatar,
+                        });
+                      }}
+                      className="flex items-center gap-1.5 min-w-0 bg-transparent border-0 p-0 text-left"
+                    >
+                      <img
+                        src={rel.authorAvatar}
+                        alt={rel.authorName}
+                        className="w-5.5 h-5.5 rounded-full object-cover border border-[var(--border-subtle)] shrink-0"
+                      />
+                      <span className="text-[11px] font-semibold text-[var(--text-secondary)] truncate">
+                        {rel.authorName}
+                      </span>
+                    </button>
+
+                    <span className="h-7 px-2.5 rounded-full bg-[#c81e32]/[0.09] text-[#c81e32] border border-[#c81e32]/25 text-[10px] font-bold inline-flex items-center gap-1 shrink-0 tabular">
+                      <span>{formatViewsCompact(rel.viewsCount)}</span>
+                      <Icon name="arrow" size={10} />
+                    </span>
                   </div>
                 </article>
               );

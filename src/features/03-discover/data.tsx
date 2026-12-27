@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { AVATARS, IMAGES, VIDEOS } from "../../lib/assets";
 import type { SelectedVideo, VideoFormat, VideoKind } from "../../lib/types";
 import {
@@ -227,6 +228,7 @@ export interface DiscoverPropertyVideo {
   trendDelta: string;
   image: string;
   videoSrc: string;
+  videoFormat?: VideoFormat;
 }
 
 export function getDiscoverAdvisorAvatar(item: Pick<DiscoverPropertyVideo, "id">): string {
@@ -325,12 +327,13 @@ export const DISCOVER_ITEMS: readonly DiscoverPropertyVideo[] = [
     price: "₹5.6 Cr",
     config: "3 & 4 BHK · Pre-Launch",
     possessionOrAge: "Pre-Launch · Q4 2029",
-    duration: "05:08",
+    duration: "0:45",
     badge: "Pre-Launch",
     verifiedLabel: "EOI Access",
     trendDelta: "+14.8% Edge",
     image: IMAGES.city,
     videoSrc: VIDEOS.opportunitiesBanner,
+    videoFormat: "portrait",
   },
   {
     id: "disc-p-flat-3",
@@ -361,12 +364,13 @@ export const DISCOVER_ITEMS: readonly DiscoverPropertyVideo[] = [
     price: "₹7.4 Cr",
     config: "3 & 4 BHK · Jun 2029",
     possessionOrAge: "Possession Jun 2029",
-    duration: "05:45",
+    duration: "0:52",
     badge: "Sea View",
     verifiedLabel: "MahaRERA",
     trendDelta: "+15.1% 3Y",
     image: IMAGES.discover02,
     videoSrc: VIDEOS.feedBanner,
+    videoFormat: "portrait",
   },
   {
     id: "disc-p-villa-1",
@@ -397,12 +401,13 @@ export const DISCOVER_ITEMS: readonly DiscoverPropertyVideo[] = [
     price: "₹6.4 Cr",
     config: "4 BHK Pool Villa · 4,800 sq ft",
     possessionOrAge: "Possession Nov 2027",
-    duration: "06:18",
+    duration: "0:38",
     badge: "Private Pool",
     verifiedLabel: "Title Verified",
     trendDelta: "+21.4% 3Y",
     image: IMAGES.discover09,
     videoSrc: VIDEOS.discoverPrimary,
+    videoFormat: "portrait",
   },
   {
     id: "disc-p-villa-3",
@@ -433,12 +438,13 @@ export const DISCOVER_ITEMS: readonly DiscoverPropertyVideo[] = [
     price: "₹3.85 Cr",
     config: "3 & 4 BHK · Gated Estate",
     possessionOrAge: "Possession Mar 2028",
-    duration: "04:55",
+    duration: "0:48",
     badge: "Gated Estate",
     verifiedLabel: "RERA Verified",
     trendDelta: "+17.6% 3Y",
     image: IMAGES.discover06,
     videoSrc: VIDEOS.opportunitiesBanner,
+    videoFormat: "portrait",
   },
   {
     id: "disc-p-plot-1",
@@ -469,12 +475,13 @@ export const DISCOVER_ITEMS: readonly DiscoverPropertyVideo[] = [
     price: "₹1.45 Cr",
     config: "1,800–3,200 sq ft Plots",
     possessionOrAge: "Handover Dec 2026",
-    duration: "04:12",
+    duration: "0:56",
     badge: "Airport Hub",
     verifiedLabel: "CIDCO Clear",
     trendDelta: "+26.2% 3Y",
     image: IMAGES.discover11,
     videoSrc: VIDEOS.feedBanner,
+    videoFormat: "portrait",
   },
   {
     id: "disc-p-plot-3",
@@ -505,12 +512,13 @@ export const DISCOVER_ITEMS: readonly DiscoverPropertyVideo[] = [
     price: "₹1.25 Cr",
     config: "2,400 sq ft Serviced",
     possessionOrAge: "Handover Q1 2027",
-    duration: "04:28",
+    duration: "0:42",
     badge: "Clear Title",
     verifiedLabel: "NA Sanctioned",
     trendDelta: "+20.8% 3Y",
     image: IMAGES.discover08,
     videoSrc: VIDEOS.opportunitiesBanner,
+    videoFormat: "portrait",
   },
   {
     id: "disc-p-farm-1",
@@ -541,12 +549,13 @@ export const DISCOVER_ITEMS: readonly DiscoverPropertyVideo[] = [
     price: "₹1.95 Cr",
     config: "1.5 Acre · Lake Frontage",
     possessionOrAge: "Immediate Demarcation",
-    duration: "04:50",
+    duration: "0:49",
     badge: "Lakefront",
     verifiedLabel: "Title Audited",
     trendDelta: "+21.0% 3Y",
     image: IMAGES.aerial,
     videoSrc: VIDEOS.preview,
+    videoFormat: "portrait",
   },
   {
     id: "disc-p-farm-3",
@@ -577,12 +586,13 @@ export const DISCOVER_ITEMS: readonly DiscoverPropertyVideo[] = [
     price: "₹1.68 Cr",
     config: "1.0 Acre · Orchard Trees",
     possessionOrAge: "Immediate Possession",
-    duration: "05:02",
+    duration: "0:54",
     badge: "Coastal Acre",
     verifiedLabel: "Survey Verified",
     trendDelta: "+20.2% 3Y",
     image: IMAGES.pool,
     videoSrc: VIDEOS.insightsBanner,
+    videoFormat: "portrait",
   },
   {
     id: "disc-p-comm-1",
@@ -613,12 +623,13 @@ export const DISCOVER_ITEMS: readonly DiscoverPropertyVideo[] = [
     price: "₹6.2 Cr",
     config: "2,100 sq ft Commercial",
     possessionOrAge: "Possession Dec 2027",
-    duration: "05:22",
+    duration: "0:45",
     badge: "Grade-A Hub",
     verifiedLabel: "MahaRERA",
     trendDelta: "6.8% Yield",
     image: IMAGES.city,
     videoSrc: VIDEOS.opportunitiesBanner,
+    videoFormat: "portrait",
   },
   {
     id: "disc-p-comm-3",
@@ -649,12 +660,13 @@ export const DISCOVER_ITEMS: readonly DiscoverPropertyVideo[] = [
     price: "₹2.95 Cr",
     config: "1,650 sq ft Corner Floor",
     possessionOrAge: "Possession Sep 2027",
-    duration: "04:18",
+    duration: "0:52",
     badge: "REIT Grade",
     verifiedLabel: "MahaRERA",
     trendDelta: "7.1% Yield",
     image: IMAGES.skyline,
     videoSrc: VIDEOS.preview,
+    videoFormat: "portrait",
   },
   {
     id: "disc-p-ind-1",
@@ -685,12 +697,13 @@ export const DISCOVER_ITEMS: readonly DiscoverPropertyVideo[] = [
     price: "₹5.8 Cr",
     config: "4 BHK · Private Terrace",
     possessionOrAge: "Possession Jun 2027",
-    duration: "05:05",
+    duration: "0:38",
     badge: "Row House",
     verifiedLabel: "RERA Verified",
     trendDelta: "+14.4% 3Y",
     image: IMAGES.discover03,
     videoSrc: VIDEOS.feedBanner,
+    videoFormat: "portrait",
   },
   {
     id: "disc-p-ind-3",
@@ -721,12 +734,13 @@ export const DISCOVER_ITEMS: readonly DiscoverPropertyVideo[] = [
     price: "₹9.9 Cr",
     config: "4 BHK · 3 Levels",
     possessionOrAge: "Possession Q1 2029",
-    duration: "05:30",
+    duration: "0:48",
     badge: "Townhouse",
     verifiedLabel: "EOI Open",
     trendDelta: "+15.8% 3Y",
     image: IMAGES.discover06,
     videoSrc: VIDEOS.opportunitiesBanner,
+    videoFormat: "portrait",
   },
   {
     id: "disc-p-off-1",
@@ -757,12 +771,13 @@ export const DISCOVER_ITEMS: readonly DiscoverPropertyVideo[] = [
     price: "₹4.1 Cr",
     config: "1,920 sq ft · Grade-A",
     possessionOrAge: "Possession Sep 2027",
-    duration: "04:38",
+    duration: "0:56",
     badge: "Tech Park",
     verifiedLabel: "MahaRERA",
     trendDelta: "7.5% Yield",
     image: IMAGES.lounge,
     videoSrc: VIDEOS.discoverPrimary,
+    videoFormat: "portrait",
   },
   {
     id: "disc-p-off-3",
@@ -793,12 +808,13 @@ export const DISCOVER_ITEMS: readonly DiscoverPropertyVideo[] = [
     price: "₹7.1 Cr",
     config: "2,250 sq ft · Column-Free",
     possessionOrAge: "Possession Q3 2028",
-    duration: "05:24",
+    duration: "0:42",
     badge: "Executive",
     verifiedLabel: "MahaRERA",
     trendDelta: "7.0% Yield",
     image: IMAGES.discover01,
     videoSrc: VIDEOS.preview,
+    videoFormat: "portrait",
   },
   {
     id: "disc-p-ret-1",
@@ -829,12 +845,13 @@ export const DISCOVER_ITEMS: readonly DiscoverPropertyVideo[] = [
     price: "₹6.3 Cr",
     config: "940 sq ft · Corner Glass",
     possessionOrAge: "Possession Aug 2027",
-    duration: "04:45",
+    duration: "0:49",
     badge: "Corner Unit",
     verifiedLabel: "RERA Escrow",
     trendDelta: "7.1% Yield",
     image: IMAGES.discover12,
     videoSrc: VIDEOS.discoverPrimary,
+    videoFormat: "portrait",
   },
   {
     id: "disc-p-ret-3",
@@ -865,12 +882,13 @@ export const DISCOVER_ITEMS: readonly DiscoverPropertyVideo[] = [
     price: "₹5.4 Cr",
     config: "860 sq ft · F&B Ready",
     possessionOrAge: "Possession Q4 2028",
-    duration: "04:36",
+    duration: "0:54",
     badge: "F&B Ready",
     verifiedLabel: "EOI Open",
     trendDelta: "7.3% Yield",
     image: IMAGES.discover13,
     videoSrc: VIDEOS.insightsBanner,
+    videoFormat: "portrait",
   },
   {
     id: "disc-p-wh-1",
@@ -901,12 +919,13 @@ export const DISCOVER_ITEMS: readonly DiscoverPropertyVideo[] = [
     price: "₹4.8 Cr",
     config: "16,000 sq ft · Dock Levelers",
     possessionOrAge: "Possession Feb 2027",
-    duration: "05:10",
+    duration: "0:45",
     badge: "Port Corridor",
     verifiedLabel: "FM2 Floor",
     trendDelta: "8.9% Yield",
     image: IMAGES.aerial,
     videoSrc: VIDEOS.discoverPrimary,
+    videoFormat: "portrait",
   },
   {
     id: "disc-p-wh-3",
@@ -937,12 +956,13 @@ export const DISCOVER_ITEMS: readonly DiscoverPropertyVideo[] = [
     price: "₹3.85 Cr",
     config: "14,200 sq ft · 8 Docks",
     possessionOrAge: "Possession Q2 2027",
-    duration: "04:40",
+    duration: "0:52",
     badge: "Last-Mile",
     verifiedLabel: "MIDC Clear",
     trendDelta: "8.6% Yield",
     image: IMAGES.discover11,
     videoSrc: VIDEOS.feedBanner,
+    videoFormat: "portrait",
   },
   {
     id: "disc-s-flat-1",
@@ -973,12 +993,13 @@ export const DISCOVER_ITEMS: readonly DiscoverPropertyVideo[] = [
     price: "₹7.75 Cr",
     config: "3 BHK · Renovated 2024",
     possessionOrAge: "Ready · Renovated",
-    duration: "04:40",
+    duration: "0:38",
     badge: "Resale",
     verifiedLabel: "Society NOC",
     trendDelta: "+12.8% 2Y",
     image: IMAGES.discover07,
     videoSrc: VIDEOS.preview,
+    videoFormat: "portrait",
   },
   {
     id: "disc-s-flat-3",
@@ -1009,12 +1030,13 @@ export const DISCOVER_ITEMS: readonly DiscoverPropertyVideo[] = [
     price: "₹8.35 Cr",
     config: "3 BHK · 1,960 sq ft",
     possessionOrAge: "Ready · Zero GST",
-    duration: "04:56",
+    duration: "0:48",
     badge: "Zero GST",
     verifiedLabel: "OC Received",
     trendDelta: "+15.3% 3Y",
     image: IMAGES.discover03,
     videoSrc: VIDEOS.feedBanner,
+    videoFormat: "portrait",
   },
   {
     id: "disc-s-villa-1",
@@ -1045,12 +1067,13 @@ export const DISCOVER_ITEMS: readonly DiscoverPropertyVideo[] = [
     price: "₹6.9 Cr",
     config: "4 BHK · Furnished",
     possessionOrAge: "Ready · 2022 Build",
-    duration: "05:30",
+    duration: "0:56",
     badge: "Furnished",
     verifiedLabel: "OC Verified",
     trendDelta: "+17.8% 3Y",
     image: IMAGES.pool,
     videoSrc: VIDEOS.preview,
+    videoFormat: "portrait",
   },
   {
     id: "disc-s-villa-3",
@@ -1081,12 +1104,13 @@ export const DISCOVER_ITEMS: readonly DiscoverPropertyVideo[] = [
     price: "₹4.95 Cr",
     config: "3 BHK · Valley View",
     possessionOrAge: "Ready · 2020 Build",
-    duration: "04:42",
+    duration: "0:42",
     badge: "Valley View",
     verifiedLabel: "Title Clear",
     trendDelta: "+16.9% 3Y",
     image: IMAGES.discover06,
     videoSrc: VIDEOS.feedBanner,
+    videoFormat: "portrait",
   },
   {
     id: "disc-s-plot-1",
@@ -1117,12 +1141,13 @@ export const DISCOVER_ITEMS: readonly DiscoverPropertyVideo[] = [
     price: "₹3.1 Cr",
     config: "5,400 sq ft · Compounded",
     possessionOrAge: "Ready Registration",
-    duration: "04:18",
+    duration: "0:49",
     badge: "Jetty Access",
     verifiedLabel: "7/12 Verified",
     trendDelta: "+21.2% 3Y",
     image: IMAGES.aerial,
     videoSrc: VIDEOS.discoverSecondary,
+    videoFormat: "portrait",
   },
   {
     id: "disc-s-plot-3",
@@ -1153,12 +1178,13 @@ export const DISCOVER_ITEMS: readonly DiscoverPropertyVideo[] = [
     price: "₹1.38 Cr",
     config: "3,600 sq ft · Road Facing",
     possessionOrAge: "Ready Transfer",
-    duration: "04:04",
+    duration: "0:54",
     badge: "Road Facing",
     verifiedLabel: "NA Sanctioned",
     trendDelta: "+16.4% 3Y",
     image: IMAGES.discover08,
     videoSrc: VIDEOS.opportunitiesBanner,
+    videoFormat: "portrait",
   },
   {
     id: "disc-s-farm-1",
@@ -1189,12 +1215,13 @@ export const DISCOVER_ITEMS: readonly DiscoverPropertyVideo[] = [
     price: "₹2.25 Cr",
     config: "2.0 Acres · Dam View",
     possessionOrAge: "Ready Transfer",
-    duration: "05:12",
+    duration: "0:45",
     badge: "Dam View",
     verifiedLabel: "Title Verified",
     trendDelta: "+18.9% 3Y",
     image: IMAGES.aerial,
     videoSrc: VIDEOS.feedBanner,
+    videoFormat: "portrait",
   },
   {
     id: "disc-s-farm-3",
@@ -1225,12 +1252,13 @@ export const DISCOVER_ITEMS: readonly DiscoverPropertyVideo[] = [
     price: "₹1.9 Cr",
     config: "1.5 Acres · Tar Road Touch",
     possessionOrAge: "Ready Sale",
-    duration: "04:15",
+    duration: "0:52",
     badge: "Road Touch",
     verifiedLabel: "7/12 Clear",
     trendDelta: "+16.8% 3Y",
     image: IMAGES.discover11,
     videoSrc: VIDEOS.insightsBanner,
+    videoFormat: "portrait",
   },
   {
     id: "disc-s-comm-1",
@@ -1261,12 +1289,13 @@ export const DISCOVER_ITEMS: readonly DiscoverPropertyVideo[] = [
     price: "₹7.9 Cr",
     config: "2,850 sq ft · 9-Yr Lease",
     possessionOrAge: "Active Tenant",
-    duration: "05:04",
+    duration: "0:38",
     badge: "Bank Tenant",
     verifiedLabel: "Escrow Rent",
     trendDelta: "6.9% Yield",
     image: IMAGES.lounge,
     videoSrc: VIDEOS.discoverSecondary,
+    videoFormat: "portrait",
   },
   {
     id: "disc-s-comm-3",
@@ -1297,12 +1326,13 @@ export const DISCOVER_ITEMS: readonly DiscoverPropertyVideo[] = [
     price: "₹2.45 Cr",
     config: "1,620 sq ft · 5-Yr Lock-In",
     possessionOrAge: "Tenanted · 2021 Build",
-    duration: "03:58",
+    duration: "0:48",
     badge: "Lock-In Lease",
     verifiedLabel: "Lease Verified",
     trendDelta: "7.2% Yield",
     image: IMAGES.tower,
     videoSrc: VIDEOS.insightsBanner,
+    videoFormat: "portrait",
   },
   {
     id: "disc-s-ind-1",
@@ -1333,12 +1363,13 @@ export const DISCOVER_ITEMS: readonly DiscoverPropertyVideo[] = [
     price: "₹6.8 Cr",
     config: "4 BHK · 3,100 sq ft",
     possessionOrAge: "Ready · 2018 Build",
-    duration: "05:08",
+    duration: "0:56",
     badge: "Row House",
     verifiedLabel: "Society NOC",
     trendDelta: "+14.2% 3Y",
     image: IMAGES.interior,
     videoSrc: VIDEOS.preview,
+    videoFormat: "portrait",
   },
   {
     id: "disc-s-ind-3",
@@ -1369,12 +1400,13 @@ export const DISCOVER_ITEMS: readonly DiscoverPropertyVideo[] = [
     price: "₹16.2 Cr",
     config: "5 BHK · Private Yard",
     possessionOrAge: "Ready · Clear Deed",
-    duration: "05:40",
+    duration: "0:42",
     badge: "Heritage Plot",
     verifiedLabel: "Deed Audited",
     trendDelta: "+16.6% 3Y",
     image: IMAGES.discover03,
     videoSrc: VIDEOS.discoverSecondary,
+    videoFormat: "portrait",
   },
   {
     id: "disc-s-off-1",
@@ -1405,12 +1437,13 @@ export const DISCOVER_ITEMS: readonly DiscoverPropertyVideo[] = [
     price: "₹4.35 Cr",
     config: "2,100 sq ft · MNC Tenant",
     possessionOrAge: "Tenanted · 4-Yr Balance",
-    duration: "04:22",
+    duration: "0:49",
     badge: "MNC Lease",
     verifiedLabel: "Lease Audited",
     trendDelta: "7.6% Yield",
     image: IMAGES.city,
     videoSrc: VIDEOS.opportunitiesBanner,
+    videoFormat: "portrait",
   },
   {
     id: "disc-s-off-3",
@@ -1441,12 +1474,13 @@ export const DISCOVER_ITEMS: readonly DiscoverPropertyVideo[] = [
     price: "₹3.25 Cr",
     config: "1,850 sq ft · 4 Car Parks",
     possessionOrAge: "Ready · 2019 Build",
-    duration: "04:10",
+    duration: "0:54",
     badge: "Ready Office",
     verifiedLabel: "OC Verified",
     trendDelta: "7.1% Yield",
     image: IMAGES.tower,
     videoSrc: VIDEOS.insightsBanner,
+    videoFormat: "portrait",
   },
   {
     id: "disc-s-ret-1",
@@ -1477,12 +1511,13 @@ export const DISCOVER_ITEMS: readonly DiscoverPropertyVideo[] = [
     price: "₹4.45 Cr",
     config: "680 sq ft · Wide Frontage",
     possessionOrAge: "Tenanted · 15% Escalation",
-    duration: "03:54",
+    duration: "0:45",
     badge: "Corner Front",
     verifiedLabel: "OC Verified",
     trendDelta: "6.9% Yield",
     image: IMAGES.discover12,
     videoSrc: VIDEOS.preview,
+    videoFormat: "portrait",
   },
   {
     id: "disc-s-ret-3",
@@ -1513,12 +1548,13 @@ export const DISCOVER_ITEMS: readonly DiscoverPropertyVideo[] = [
     price: "₹3.35 Cr",
     config: "640 sq ft · Branded Tenant",
     possessionOrAge: "Active Lease",
-    duration: "04:05",
+    duration: "0:52",
     badge: "Pre-Leased",
     verifiedLabel: "NOC Clear",
     trendDelta: "7.0% Yield",
     image: IMAGES.discover08,
     videoSrc: VIDEOS.opportunitiesBanner,
+    videoFormat: "portrait",
   },
   {
     id: "disc-s-wh-1",
@@ -1549,12 +1585,13 @@ export const DISCOVER_ITEMS: readonly DiscoverPropertyVideo[] = [
     price: "₹5.1 Cr",
     config: "14,000 sq ft · Temp Controlled",
     possessionOrAge: "Operational · 2021 Build",
-    duration: "05:06",
+    duration: "0:38",
     badge: "Cold Chain",
     verifiedLabel: "Fire NOC Clear",
     trendDelta: "9.1% Yield",
     image: IMAGES.aerial,
     videoSrc: VIDEOS.opportunitiesBanner,
+    videoFormat: "portrait",
   },
   {
     id: "disc-s-wh-3",
@@ -1585,12 +1622,13 @@ export const DISCOVER_ITEMS: readonly DiscoverPropertyVideo[] = [
     price: "₹4.45 Cr",
     config: "16,400 sq ft · 10 Docks",
     possessionOrAge: "Ready · Immediate",
-    duration: "04:38",
+    duration: "0:48",
     badge: "10 Loading Docks",
     verifiedLabel: "OC Verified",
     trendDelta: "8.7% Yield",
     image: IMAGES.discover11,
     videoSrc: VIDEOS.feedBanner,
+    videoFormat: "portrait",
   },
 ];
 
@@ -1617,10 +1655,84 @@ export function groupDiscoverItemsByType(
   for (const cat of targetCategories) {
     const matched = items.filter((item) => item.category === cat.id);
     if (matched.length > 0) {
-      groups.push({ category: cat, items: matched });
+      groups.push({ category: cat, items: interleaveShortAndLongDiscover(matched) });
     }
   }
   return groups;
+}
+
+export function interleaveShortAndLongDiscover<T extends DiscoverPropertyVideo>(items: readonly T[]): T[] {
+  const shorts = items.filter((item) => item.videoFormat === "portrait");
+  const longs = items.filter((item) => item.videoFormat !== "portrait");
+  if (shorts.length === 0 || longs.length === 0) return [...items];
+
+  const mixed: T[] = [];
+  const maxLen = Math.max(shorts.length, longs.length);
+  for (let i = 0; i < maxLen; i += 1) {
+    if (i < longs.length) mixed.push(longs[i]);
+    if (i < shorts.length) mixed.push(shorts[i]);
+  }
+  return mixed;
+}
+
+export interface DiscoverMediaFrameProps {
+  src: string;
+  alt: string;
+  isShort?: boolean;
+  compact?: boolean;
+  loading?: "lazy" | "eager";
+  className?: string;
+  children?: ReactNode;
+}
+
+export function DiscoverMediaFrame({
+  src,
+  alt,
+  isShort = false,
+  compact = false,
+  loading = "lazy",
+  className = "",
+  children,
+}: DiscoverMediaFrameProps) {
+  return (
+    <div className={`relative overflow-hidden bg-[#0c0f17] ${className}`}>
+      {isShort ? (
+        <>
+          <img
+            src={src}
+            alt=""
+            aria-hidden="true"
+            loading={loading}
+            decoding="async"
+            className="absolute inset-0 w-full h-full object-cover scale-110 blur-[10px] opacity-55 pointer-events-none"
+          />
+          <div className="absolute inset-0 bg-black/30 pointer-events-none" />
+          <div
+            className={`relative z-[1] w-full h-full flex items-center justify-center ${
+              compact ? "py-1.5" : "py-2"
+            }`}
+          >
+            <img
+              src={src}
+              alt={alt}
+              loading={loading}
+              decoding="async"
+              className="h-full aspect-[9/16] rounded-[4px] object-cover ring-1 ring-white/30 shadow-[0_4px_12px_rgba(0,0,0,0.45)] group-hover:scale-[1.03] transition-transform duration-300"
+            />
+          </div>
+        </>
+      ) : (
+        <img
+          src={src}
+          alt={alt}
+          loading={loading}
+          decoding="async"
+          className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+        />
+      )}
+      {children}
+    </div>
+  );
 }
 
 export interface DiscoverProps {

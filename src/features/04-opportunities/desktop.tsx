@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
+import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
 import {
   DesktopCardGridSkeleton,
   DesktopSectionSearch,
@@ -195,143 +196,267 @@ export function DesktopOpportunities({
                 const isShort = deal.videoFormat === "portrait";
                 const catMeta = getOpportunityCategoryMeta(deal.category);
 
+                if (isShort) {
+                  return (
+                    <m.article
+                      key={renderKey}
+                      layout
+                      initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.2, ease: RV_EASE }}
+                      className="group ios-card h-full min-h-[304px] xl:min-h-[322px] flex flex-row items-stretch rounded-[8px] hover:border-[var(--accent-border)] hover:shadow-[var(--shadow-md)] overflow-hidden transition-all duration-200"
+                    >
+                      <div className="relative w-[46%] shrink-0 bg-[#0c0f17] overflow-hidden">
+                        <button
+                          type="button"
+                          onClick={() => onPlayDeal(filteredDeals, deal.id)}
+                          aria-label={`Play video for ${deal.title}`}
+                          className="relative z-[1] w-full h-full block p-0 border-0 cursor-pointer text-left"
+                        >
+                          <SmoothImage
+                            src={deal.image}
+                            alt={deal.title}
+                            className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500 ease-out"
+                          />
+                          <div className="absolute inset-0 z-[1] bg-gradient-to-t from-black/60 via-black/5 to-black/10 group-hover:from-black/75 group-hover:via-black/35 group-hover:to-black/25 transition-colors duration-300 pointer-events-none" />
+
+                          <span
+                            style={{ backgroundColor: catMeta.accentColor }}
+                            className="absolute z-[2] top-0 left-0 h-5.5 px-2 rounded-br-[4px] text-[9.5px] font-bold tracking-[0.02em] text-white inline-flex items-center shadow-[0_2px_6px_rgba(15,23,42,0.2)]"
+                          >
+                            {deal.category}
+                          </span>
+
+                          <span className="absolute z-[2] inset-0 grid place-items-center pointer-events-none">
+                            <span className="w-9 h-9 rounded-full bg-white/92 text-[#11131a] group-hover:bg-[#c81e32] group-hover:text-white group-hover:scale-105 border border-white/40 group-hover:border-transparent shadow-[0_4px_14px_rgba(0,0,0,0.24)] grid place-items-center transition-all duration-200">
+                              <PlayArrowRoundedIcon sx={{ fontSize: 19 }} />
+                            </span>
+                          </span>
+
+                          <span className="pointer-events-none absolute z-[2] bottom-2 right-2 px-1.5 py-0.5 rounded-[4px] bg-black/80 text-white text-[10px] font-bold tabular opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                            {deal.duration}
+                          </span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => toggle(deal.id)}
+                          aria-label={isSaved ? "Remove saved opportunity" : "Save opportunity"}
+                          className={`absolute top-2 right-2 z-10 w-7 h-7 rounded-full grid place-items-center backdrop-blur-sm border transition cursor-pointer rv-pressable ${
+                            isSaved
+                              ? "rv-save-fill border-white/60 text-white"
+                              : "bg-black/45 border-white/25 text-white hover:bg-black/70"
+                          }`}
+                        >
+                          <Icon name={isSaved ? "bookmarkFilled" : "bookmark"} size={13} />
+                        </button>
+                      </div>
+
+                      <div className="flex-1 min-w-0 flex flex-col justify-between">
+                        <div className="p-3.5 pb-3 flex-1 flex flex-col justify-between gap-2">
+                          <div className="space-y-1.5">
+                            <div className="flex items-center justify-between gap-1.5 min-w-0">
+                              <span className="inline-flex items-center gap-1.5 text-[9.5px] font-bold uppercase tracking-[0.07em] text-[var(--text-tertiary)] truncate">
+                                <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] shrink-0" />
+                                <span className="truncate">{deal.location}</span>
+                              </span>
+                              <span className="text-[10px] font-bold text-[#0d7a3e] dark:text-[#34d399] tabular shrink-0">
+                                {deal.roiPotential}
+                              </span>
+                            </div>
+
+                            <h2 className="text-[13.5px] font-bold tracking-[-0.015em] text-[var(--text-primary)] leading-[1.3] line-clamp-2 group-hover:text-[var(--accent)] transition-colors">
+                              {deal.title}
+                            </h2>
+
+                            <div className="flex items-baseline gap-1.5 flex-wrap pt-0.5">
+                              <strong className="text-[14.5px] font-extrabold tracking-[-0.02em] text-[var(--accent)] tabular leading-none">
+                                {deal.offerValue}
+                              </strong>
+                              <span className="text-[10.5px] text-[var(--text-tertiary)] line-through tabular">
+                                {deal.benchmarkValue}
+                              </span>
+                            </div>
+
+                            <span className="inline-block px-1.5 py-0.5 rounded-[4px] bg-[#0d7a3e]/10 text-[#0d7a3e] dark:text-[#34d399] text-[9.5px] font-bold">
+                              {deal.savingsOrEdge}
+                            </span>
+
+                            <ul className="space-y-1 pt-0.5">
+                              {getOpportunityBulletPoints(deal, 2).map((point) => (
+                                <li
+                                  key={point}
+                                  className="flex items-start gap-1.5 text-[11px] text-[var(--text-secondary)] leading-snug"
+                                >
+                                  <span className="w-1 h-1 rounded-full bg-[#c81e32] shrink-0 mt-[5px]" />
+                                  <span className="truncate">{point}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+
+                          <div className="flex items-center justify-between gap-2 pt-1">
+                            <button
+                              type="button"
+                              onClick={() => onMoreDeal(filteredDeals, deal)}
+                              className="group/more inline-flex items-center gap-0.5 text-[11px] font-bold text-[#c81e32] hover:text-[#ad1729] bg-transparent border-0 p-0 cursor-pointer transition"
+                            >
+                              <span>More</span>
+                              <Icon
+                                name="expand"
+                                size={14}
+                                className="transition-transform duration-200 group-hover/more:translate-y-0.5"
+                              />
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="px-3 h-[46px] shrink-0 border-t border-[var(--border-subtle)] bg-black/[0.015] dark:bg-white/[0.015] flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-semibold text-[var(--text-secondary)] truncate min-w-0">
+                            {deal.developerOrDesk}
+                          </span>
+
+                          <button
+                            type="button"
+                            onClick={() => onPlayDeal(filteredDeals, deal.id)}
+                            aria-label={`Play ${deal.title}`}
+                            title="Play Video"
+                            className="w-7 h-7 rounded-full bg-[#c81e32]/[0.08] text-[#c81e32] border border-[#c81e32]/20 group-hover:bg-[#c81e32] group-hover:text-white group-hover:border-[#c81e32] grid place-items-center shrink-0 transition-all duration-200 cursor-pointer rv-pressable"
+                          >
+                            <Icon name="playTriangle" size={10} />
+                          </button>
+                        </div>
+                      </div>
+                    </m.article>
+                  );
+                }
+
                 return (
                   <m.article
                     key={renderKey}
                     layout
                     initial={reduceMotion ? false : { opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    whileHover={reduceMotion ? undefined : { y: -2 }}
                     transition={{ duration: 0.2, ease: RV_EASE }}
-                    className="group h-full flex flex-col rounded-[8px] bg-white dark:bg-[#141724] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] shadow-[0_2px_12px_rgba(15,23,42,0.05)] hover:shadow-[0_14px_32px_rgba(15,23,42,0.1)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.28)] overflow-hidden transition-all"
+                    className="group ios-card h-full flex flex-col justify-between rounded-[8px] hover:border-[var(--accent-border)] hover:shadow-[var(--shadow-md)] overflow-hidden transition-all duration-200"
                   >
-                    <OpportunityMediaStage
-                      src={deal.image}
-                      isShort={isShort}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => onPlayDeal(filteredDeals, deal.id)}
-                        aria-label={`Play video for ${deal.title}`}
-                        className="relative z-[1] w-full h-full block p-0 border-0 cursor-pointer group/media text-left"
-                      >
-                        {isShort ? (
-                          <div className="w-full h-full flex items-center justify-center py-2">
-                            <img
-                              src={deal.image}
-                              alt={deal.title}
-                              loading="lazy"
-                              className="h-full aspect-[9/16] rounded-[4px] object-cover ring-1 ring-white/30 shadow-[0_4px_14px_rgba(0,0,0,0.45)] group-hover/media:scale-[1.04] transition-transform duration-500"
-                            />
-                          </div>
-                        ) : (
-                          <>
-                            <SmoothImage
-                              src={deal.image}
-                              alt={deal.title}
-                              className="w-full h-full object-cover group-hover/media:scale-[1.04] transition duration-500"
-                            />
-                            <div className="absolute inset-0 bg-black/25 group-hover/media:bg-black/15 transition-colors" />
-                          </>
-                        )}
-
-                        <span
-                          style={{ backgroundColor: catMeta.accentColor }}
-                          className="absolute top-0 left-0 px-2.5 py-1 rounded-br-[4px] text-[10px] font-bold tracking-wide text-white shadow-sm inline-flex items-center gap-1"
-                        >
-                          <span>{deal.category}</span>
-                          {isShort && <span>· Short</span>}
-                        </span>
-
-                        <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-[4px] bg-black/75 backdrop-blur-md text-white text-[10.5px] font-bold tabular">
-                          {deal.duration}
-                        </span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => toggle(deal.id)}
-                        aria-label={isSaved ? "Remove saved opportunity" : "Save opportunity"}
-                        className={`absolute top-2 right-2 z-10 w-8 h-8 rounded-full grid place-items-center backdrop-blur-md border transition cursor-pointer ${
-                          isSaved
-                            ? "rv-save-fill border-white/60 text-white"
-                            : "bg-black/55 border-white/30 text-white hover:bg-black/80"
-                        }`}
-                      >
-                        <Icon name={isSaved ? "bookmarkFilled" : "bookmark"} size={14} />
-                      </button>
-                    </OpportunityMediaStage>
-
-                    <div className="p-4 flex-1 flex flex-col gap-3">
-                      <div className="space-y-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[10.5px] font-bold uppercase tracking-wider text-[var(--text-tertiary)] truncate">
-                            {deal.location}
-                          </span>
-                          <span className="text-[11px] font-bold text-[#0d7a3e] dark:text-[#34d399] tabular shrink-0">
-                            {deal.roiPotential}
-                          </span>
-                        </div>
-                        <h2 className="text-[15.5px] font-bold tracking-[-0.015em] text-[var(--text-primary)] leading-snug line-clamp-2 group-hover:text-[#c81e32] transition-colors">
-                          {deal.title}
-                        </h2>
-                      </div>
-
-                      <div className="flex items-baseline gap-2 flex-wrap">
-                        <strong className="text-[18px] font-bold text-[#c81e32] tabular">
-                          {deal.offerValue}
-                        </strong>
-                        <span className="text-[12px] text-[var(--text-tertiary)] line-through tabular">
-                          {deal.benchmarkValue}
-                        </span>
-                        <span className="px-2 py-0.5 rounded-[4px] bg-[#0d7a3e]/10 text-[#0d7a3e] dark:text-[#34d399] text-[10.5px] font-bold">
-                          {deal.savingsOrEdge}
-                        </span>
-                      </div>
-
-                      <div className="space-y-1.5">
-                        <ul className="space-y-1.5">
-                          {getOpportunityBulletPoints(deal, 3).map((point) => (
-                            <li
-                              key={point}
-                              className="flex items-start gap-2 text-[12px] text-[var(--text-secondary)] leading-snug"
-                            >
-                              <span className="w-1.5 h-1.5 rounded-full bg-[#c81e32] shrink-0 mt-[5px]" />
-                              <span className="truncate">{point}</span>
-                            </li>
-                          ))}
-                        </ul>
-
-                        <button
-                          type="button"
-                          onClick={() => onMoreDeal(filteredDeals, deal)}
-                          className="group/more inline-flex items-center gap-0.5 text-[12px] font-bold text-[#c81e32] hover:text-[#ad1729] bg-transparent border-0 p-0 cursor-pointer transition"
-                        >
-                          <span>More</span>
-                          <Icon
-                            name="expand"
-                            size={15}
-                            className="transition-transform duration-200 group-hover/more:translate-y-0.5"
-                          />
-                        </button>
-                      </div>
-
-                      <div className="mt-auto pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2.5">
-                        <span className="text-[11px] font-medium text-[var(--text-tertiary)] truncate min-w-0">
-                          {deal.developerOrDesk}
-                        </span>
-
+                    <div className="flex-1 flex flex-col">
+                      <OpportunityMediaStage src={deal.image} isShort={false}>
                         <button
                           type="button"
                           onClick={() => onPlayDeal(filteredDeals, deal.id)}
-                          className="btn-ios-primary !w-auto !min-h-[32px] h-8 px-3.5 rounded-[4px] text-[12px] font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+                          aria-label={`Play video for ${deal.title}`}
+                          className="relative z-[1] w-full h-full block p-0 border-0 cursor-pointer group/media text-left"
                         >
-                          <span className="w-[18px] h-[18px] rounded-full bg-white/20 grid place-items-center shrink-0">
-                            <Icon name="playTriangle" size={10} />
+                          <SmoothImage
+                            src={deal.image}
+                            alt={deal.title}
+                            className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500 ease-out"
+                          />
+                          <div className="absolute inset-0 z-[1] bg-gradient-to-t from-black/55 via-black/5 to-black/10 group-hover:from-black/75 group-hover:via-black/35 group-hover:to-black/25 transition-colors duration-300 pointer-events-none" />
+
+                          <span
+                            style={{ backgroundColor: catMeta.accentColor }}
+                            className="absolute z-[2] top-0 left-0 h-5.5 px-2.5 rounded-br-[4px] text-[10px] font-bold tracking-[0.02em] text-white inline-flex items-center shadow-[0_2px_6px_rgba(15,23,42,0.2)]"
+                          >
+                            {deal.category}
                           </span>
-                          <span>Play Video</span>
+
+                          <span className="absolute z-[2] inset-0 grid place-items-center pointer-events-none">
+                            <span className="w-9 h-9 rounded-full bg-white/92 text-[#11131a] group-hover:bg-[#c81e32] group-hover:text-white group-hover:scale-105 border border-white/40 group-hover:border-transparent shadow-[0_4px_14px_rgba(0,0,0,0.24)] grid place-items-center transition-all duration-200">
+                              <PlayArrowRoundedIcon sx={{ fontSize: 19 }} />
+                            </span>
+                          </span>
+
+                          <span className="pointer-events-none absolute z-[2] bottom-2 right-2 px-1.5 py-0.5 rounded-[4px] bg-black/80 text-white text-[10px] font-bold tabular opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                            {deal.duration}
+                          </span>
                         </button>
+
+                        <button
+                          type="button"
+                          onClick={() => toggle(deal.id)}
+                          aria-label={isSaved ? "Remove saved opportunity" : "Save opportunity"}
+                          className={`absolute top-2 right-2 z-10 w-7 h-7 rounded-full grid place-items-center backdrop-blur-sm border transition cursor-pointer rv-pressable ${
+                            isSaved
+                              ? "rv-save-fill border-white/60 text-white"
+                              : "bg-black/45 border-white/25 text-white hover:bg-black/70"
+                          }`}
+                        >
+                          <Icon name={isSaved ? "bookmarkFilled" : "bookmark"} size={13} />
+                        </button>
+                      </OpportunityMediaStage>
+
+                      <div className="p-3.5 pb-3 flex-1 flex flex-col gap-2.5">
+                        <div className="space-y-1">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.06em] text-[var(--text-tertiary)] truncate">
+                              <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] shrink-0" />
+                              <span className="truncate">{deal.location}</span>
+                            </span>
+                            <span className="text-[10.5px] font-bold text-[#0d7a3e] dark:text-[#34d399] tabular shrink-0">
+                              {deal.roiPotential}
+                            </span>
+                          </div>
+                          <h2 className="text-[14.5px] font-bold tracking-[-0.015em] text-[var(--text-primary)] leading-[1.3] line-clamp-2 group-hover:text-[var(--accent)] transition-colors">
+                            {deal.title}
+                          </h2>
+                        </div>
+
+                        <div className="flex items-baseline gap-2 flex-wrap">
+                          <strong className="text-[16px] font-extrabold tracking-[-0.02em] text-[var(--accent)] tabular leading-none">
+                            {deal.offerValue}
+                          </strong>
+                          <span className="text-[11.5px] text-[var(--text-tertiary)] line-through tabular">
+                            {deal.benchmarkValue}
+                          </span>
+                          <span className="px-2 py-0.5 rounded-[4px] bg-[#0d7a3e]/10 text-[#0d7a3e] dark:text-[#34d399] text-[10px] font-bold">
+                            {deal.savingsOrEdge}
+                          </span>
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <ul className="space-y-1">
+                            {getOpportunityBulletPoints(deal, 2).map((point) => (
+                              <li
+                                key={point}
+                                className="flex items-start gap-1.5 text-[11.5px] text-[var(--text-secondary)] leading-snug"
+                              >
+                                <span className="w-1.5 h-1.5 rounded-full bg-[#c81e32] shrink-0 mt-[5px]" />
+                                <span className="truncate">{point}</span>
+                              </li>
+                            ))}
+                          </ul>
+
+                          <button
+                            type="button"
+                            onClick={() => onMoreDeal(filteredDeals, deal)}
+                            className="group/more inline-flex items-center gap-0.5 text-[11.5px] font-bold text-[#c81e32] hover:text-[#ad1729] bg-transparent border-0 p-0 cursor-pointer transition"
+                          >
+                            <span>More</span>
+                            <Icon
+                              name="expand"
+                              size={14}
+                              className="transition-transform duration-200 group-hover/more:translate-y-0.5"
+                            />
+                          </button>
+                        </div>
                       </div>
+                    </div>
+
+                    <div className="px-3.5 h-[46px] shrink-0 border-t border-[var(--border-subtle)] bg-black/[0.015] dark:bg-white/[0.015] flex items-center justify-between gap-2.5">
+                      <span className="text-[11.5px] font-semibold text-[var(--text-secondary)] truncate min-w-0">
+                        {deal.developerOrDesk}
+                      </span>
+
+                      <button
+                        type="button"
+                        onClick={() => onPlayDeal(filteredDeals, deal.id)}
+                        className="h-7 px-3 rounded-full bg-[#c81e32]/[0.08] text-[#c81e32] border border-[#c81e32]/20 group-hover:bg-[#c81e32] group-hover:text-white group-hover:border-[#c81e32] text-[11px] font-bold inline-flex items-center gap-1.5 shrink-0 transition-all duration-200 cursor-pointer rv-pressable"
+                      >
+                        <Icon name="playTriangle" size={9} />
+                        <span>Play Video</span>
+                      </button>
                     </div>
                   </m.article>
                 );

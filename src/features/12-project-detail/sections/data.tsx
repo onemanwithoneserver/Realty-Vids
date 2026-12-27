@@ -1004,12 +1004,14 @@ export function AgentContactCard({
   config,
   onFeedback,
   compact,
+  fillHeight = false,
 }: {
   project: RealEstateProject;
   config: ProjectModuleConfig;
   onFeedback: (msg: string) => void;
   onEnquire?: () => void;
   compact?: boolean;
+  fillHeight?: boolean;
 }) {
   const agentCfg = config.agent;
   const { agent } = project;
@@ -1064,9 +1066,11 @@ export function AgentContactCard({
   }, [scheduleOpen]);
 
   return (
-    <div>
+    <div className={fillHeight ? "h-full" : undefined}>
       <div
         className={`bg-white dark:bg-[var(--bg-elevated)] rounded-[8px] border border-[var(--border-subtle)] shadow-[var(--shadow-sm)] ${
+          fillHeight ? "h-full flex flex-col justify-between" : ""
+        } ${
           compact ? "p-4 space-y-3.5" : "p-5 space-y-4"
         }`}
       >

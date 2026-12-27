@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { AVATARS, IMAGES, VIDEOS } from "./assets";
-import type { SelectedVideo, VideoKind } from "./types";
+import type { SelectedVideo, VideoFormat, VideoKind } from "./types";
 
 export interface ProjectAgentInfo {
   name: string;
@@ -70,6 +70,7 @@ export interface ProjectWalkthroughVideo {
   category: string;
   duration: string;
   summary: string;
+  videoFormat?: VideoFormat;
 }
 
 export interface ProjectDocumentItem {
