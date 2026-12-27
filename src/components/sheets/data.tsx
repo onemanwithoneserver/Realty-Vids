@@ -337,9 +337,17 @@ export function useActionSheetForm({
       setError(`Please enter a name for your custom ${type}.`);
       return;
     }
+    const cleanCity = locationQuery.split(",")[0]?.trim() || "Hyderabad";
+    if (type === "location") {
+      setError("");
+      onSuccess(
+        `Location updated to ${cleanCity} (${radius >= 100 ? "100+" : radius} km).`,
+        { city: cleanCity, radius },
+      );
+      return;
+    }
     setError("");
     setStep("loading");
-    const cleanCity = locationQuery.split(",")[0]?.trim() || "Hyderabad";
     const feedName = name.trim();
     if (type === "feed" && feedName) {
       saveCustomFeedTab(feedName);
@@ -350,14 +358,11 @@ export function useActionSheetForm({
         onSuccess(
           type === "enquiry"
             ? "Enquiry sent. A dedicated advisor will reach out shortly."
-            : type === "location"
-              ? `Location updated to ${cleanCity} (${radius >= 100 ? "100+" : radius} km).`
-              : type === "feed"
-                ? `Custom feed "${feedName}" created and added as new tab.`
-                : type === "list"
-                  ? "Custom list applied."
-                  : "Filters applied.",
-          type === "location" ? { city: cleanCity, radius } : undefined,
+            : type === "feed"
+              ? `Custom feed "${feedName}" created and added as new tab.`
+              : type === "list"
+                ? "Custom list applied."
+                : "Filters applied.",
         );
       }, 620);
     }, 440);

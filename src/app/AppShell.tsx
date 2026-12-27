@@ -9,7 +9,8 @@ import {
   useReducedMotion,
 } from "framer-motion";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Icon, PageSkeleton, RV_EASE } from "../components/common";
+import { Icon, RV_EASE } from "../components/common";
+import { OpeningSkeletonOverlay, PageSkeleton } from "../skeleton";
 import { AppBottomChrome, AppSideChrome, AppTopChrome } from "../components/navigation";
 import PreviewBar from "../components/preview-bar";
 import { ActionSheet } from "../components/sheets";
@@ -925,6 +926,8 @@ export default function AppShell({ theme, viewMode }: { theme: AppTheme; viewMod
   );
 }
 
+let openingSplashShown = false;
+
 function ShellOuter({
   theme,
   viewMode,
@@ -943,6 +946,17 @@ function ShellOuter({
   onLocationApplied: (city: string, radius: number) => void;
 }) {
   const { isPreviewFrame } = useViewport();
+  const [openingLoading, setOpeningLoading] = useState(() => !openingSplashShown);
+
+  useEffect(() => {
+    if (!openingLoading) return;
+    openingSplashShown = true;
+    const reduced =
+      typeof window !== "undefined" &&
+      Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+    const timer = window.setTimeout(() => setOpeningLoading(false), reduced ? 180 : 620);
+    return () => window.clearTimeout(timer);
+  }, [openingLoading]);
 
   return (
     <div
@@ -951,6 +965,8 @@ function ShellOuter({
         !headerVisible ? "header-hidden" : ""
       }`}
     >
+      <OpeningSkeletonOverlay theme={theme} visible={openingLoading} />
+
       <ShellLayout
         theme={theme}
         viewMode={viewMode}

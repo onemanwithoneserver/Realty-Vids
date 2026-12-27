@@ -68,37 +68,7 @@ export const RV_VIEWPORT = {
   amount: "some" as const,
 };
 
-function prefersReducedMotionNow(): boolean {
-  return (
-    typeof window !== "undefined" &&
-    Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
-  );
-}
-
-export function useBriefSkeleton(
-  triggerKey: string | number,
-  durationMs = 240,
-  initialLoad = true,
-): boolean {
-  const [loading, setLoading] = useState(() => initialLoad && !prefersReducedMotionNow());
-  const firstRenderRef = useRef(true);
-
-  useEffect(() => {
-    if (prefersReducedMotionNow()) {
-      setLoading(false);
-      return;
-    }
-    if (firstRenderRef.current) {
-      firstRenderRef.current = false;
-      if (!initialLoad) return;
-    }
-    setLoading(true);
-    const timer = window.setTimeout(() => setLoading(false), durationMs);
-    return () => window.clearTimeout(timer);
-  }, [triggerKey, durationMs, initialLoad]);
-
-  return loading;
-}
+export { useBriefSkeleton, type PageSkeletonVariant } from "../../skeleton";
 
 export function formatRadiusKm(radiusKm: number): string {
   return radiusKm >= 100 ? "100+ km" : `${radiusKm} km`;
